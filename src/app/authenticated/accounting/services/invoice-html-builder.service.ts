@@ -315,13 +315,27 @@ export class InvoiceHtmlBuilderService {
 
   formatInvoiceLedgerRowHtml(line: LedgerLineResponse, ctx: InvoicePrintContext): string {
     const date = this.formatterService.formatDateString(line.ledgerLineDate || ctx.invoice.invoiceDate) || '';
-    const description = (line.description || '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const description = this.getPrintedLedgerDescription(line.description).replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const amount = this.formatterService.currency(line.amount || 0);
     return `              <tr class="ledger-line-row">
                 <td>${date}</td>
                 <td>${description}</td>
                 <td class="amount-col">${amount}</td>
               </tr>`;
+  }
+
+  // EasyPay payment lines keep the TxID in the system for tracing; the invoice sent to the tenant shows only the card or bank.
+  getPrintedLedgerDescription(description: string | null | undefined): string {
+    const text = (description || '').trim();
+    const card = text.match(/^EasyPay card on file charge\s*(.*?)\s*\(TxID[^)]*\)$/i);
+    if (card) {
+      return `Credit Card ${card[1]}`.trim();
+    }
+    const ach = text.match(/^EasyPay ACH debit\s*(.*?)\s*\(TxID[^)]*\)$/i);
+    if (ach) {
+      return `ACH Debit ${ach[1]}`.trim();
+    }
+    return text;
   }
 
   isPaymentLedgerLine(line: LedgerLineResponse, ctx: InvoicePrintContext): boolean {
