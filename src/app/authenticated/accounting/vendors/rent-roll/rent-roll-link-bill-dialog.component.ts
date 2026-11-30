@@ -65,8 +65,8 @@ export class RentRollLinkBillDialogComponent {
       propertyId: isReceiptCompanyPropertyId(this.data.propertyId) ? null : this.data.propertyId,
       startDate: this.data.searchDateRange.startDate ?? null,
       endDate: this.data.searchDateRange.endDate ?? null,
-      includeInactive: false,
-      receiptKind: 1
+      // Bills and card charges can both be linked to a rent roll line (no receiptKind).
+      includeInactive: false
     };
 
     this.receiptService.searchReceipts(request).pipe(take(1)).subscribe({

@@ -776,8 +776,8 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       officeIds,
       startDate: this.searchDateRange.startDate ?? null,
       endDate: this.searchDateRange.endDate ?? null,
-      includeInactive: false,
-      receiptKind: 1
+      // Bills and card charges both settle a rent roll line, so search all receipts (no receiptKind).
+      includeInactive: false
     };
   }
 

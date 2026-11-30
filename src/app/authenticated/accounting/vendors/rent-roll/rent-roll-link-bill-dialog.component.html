@@ -2,7 +2,7 @@
   <div class="flex flex-1 justify-between items-center bg-slate-200 rounded-t-lg p-3">
     <span class="text-2xl items-center flex gap-2 ml-1">
       <mat-icon color="primary">link</mat-icon>
-      Link Bill to Rent Roll Line
+      Link Bill or Card Charge to Rent Roll Line
     </span>
     <button mat-mini-fab mat-dialog-close type="button" class="bg-transparent rent-roll-link-bill-close" color="none">
       <mat-icon>close</mat-icon>
@@ -23,12 +23,12 @@
     @if (isLoading) {
       <div class="rent-roll-link-bill-loading">
         <mat-spinner [diameter]="36"></mat-spinner>
-        <span>Loading bills...</span>
+        <span>Loading bills and card charges...</span>
       </div>
     } @else if (loadError) {
-      <p class="rent-roll-link-bill-empty">Unable to load bills.</p>
+      <p class="rent-roll-link-bill-empty">Unable to load bills and card charges.</p>
     } @else if (billOptions.length === 0) {
-      <p class="rent-roll-link-bill-empty">No matching unlinked bills found for this line, property, vendor, and period.</p>
+      <p class="rent-roll-link-bill-empty">No matching unlinked bills or card charges found for this line, property, vendor, and period.</p>
     } @else {
       <div class="rent-roll-link-bill-table-wrap">
         <table mat-table [dataSource]="billOptions" class="rent-roll-link-bill-table">
