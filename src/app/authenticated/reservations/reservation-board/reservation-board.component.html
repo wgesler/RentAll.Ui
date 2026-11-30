@@ -270,13 +270,18 @@
                 <th class="property-header-cell status-header">&nbsp;</th>
               }
               @for (monthGroup of getMonthGroups(); track monthGroup.monthName + '-' + monthGroup.days + '-' + $index) {
-                <th class="month-header-cell" [attr.colspan]="monthGroup.days">{{ monthGroup.monthName }}</th>
+                <th class="month-header-cell" [attr.colspan]="monthGroup.days">{{ monthGroup.days < 2 ? monthGroup.monthName.charAt(0) : monthGroup.monthName }}</th>
               }
             </tr>
             <!-- Row 2: Property headers + Day of week -->
             <tr class="header-row header-row-2">
               <th class="property-header-cell code-header">Code</th>
-              <th class="property-header-cell address-header">Address</th>
+              <th class="property-header-cell address-header">
+                <select class="address-column-select" [value]="addressColumnMode" (change)="onAddressColumnModeChange($any($event.target).value)" aria-label="Show address or tenant name">
+                  <option value="address">Address</option>
+                  <option value="name">Name</option>
+                </select>
+              </th>
               <th class="property-header-cell rent-header">RENT</th>
               <th class="property-header-cell beds-header">B/B</th>
               @if (hasManagementAccess) {
@@ -327,7 +332,7 @@
                       (click)="onPropertyCodeClick(property.propertyId, $event)">{{ property.propertyCode }}</span>
                   }
                 </td>
-                <td class="property-cell address-cell" [title]="partnersBoardToggleChecked ? null : property.address">{{ formatBoardAddressForCell(property.address) }}</td>
+                <td class="property-cell address-cell" [title]="partnersBoardToggleChecked ? null : getAddressColumnText(property)">{{ formatBoardAddressForCell(getAddressColumnText(property)) }}</td>
                 <td class="property-cell rent-cell">{{ getBoardRentDisplay(property) }}</td>
                 <td class="property-cell beds-cell">{{ property.bedsBaths }}</td>
                 @if (hasManagementAccess) {

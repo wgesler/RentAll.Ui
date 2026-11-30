@@ -29,6 +29,7 @@ import { UserService } from '../../users/services/user.service';
 import { isMobileRentAllTicketTab } from '../mobile-nav';
 import { MobileTicketReturnState } from '../mobile-ticket-return.util';
 import { MobileListField, MobileListFieldOption, MobileTicketNoteDisplay } from '../mobile-list-table/mobile-list.model';
+import { PropertySortService } from '../../properties/services/property-sort.service';
 
 @Component({
   standalone: true,
@@ -47,6 +48,8 @@ export class MobileTicketDetailComponent implements OnInit, OnChanges, OnDestroy
   @ViewChild('stepsToReproduceTextarea') stepsToReproduceTextarea?: ElementRef<HTMLTextAreaElement>;
 
   private ticketService = inject(TicketService);
+
+  private propertySortService = inject(PropertySortService);
   private mappingService = inject(MappingService);
   private userService = inject(UserService);
   private agentService = inject(AgentService);
@@ -854,7 +857,7 @@ export class MobileTicketDetailComponent implements OnInit, OnChanges, OnDestroy
       : this.allProperties.filter(property => Number(property.officeId) === Number(officeId)))
       .filter(property => !isReceiptCompanyPropertyId(property.propertyId));
     return scoped.slice().sort((left, right) =>
-      String(left.propertyCode || '').localeCompare(String(right.propertyCode || ''), undefined, { numeric: true, sensitivity: 'base' })
+      this.propertySortService.compare(left.propertyCode, right.propertyCode)
     );
   }
 

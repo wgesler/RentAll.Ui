@@ -23,6 +23,7 @@ import { OfficeService } from '../../organizations/services/office.service';
 import { PropertyCodeResponse } from '../../properties/models/property.model';
 import { PropertyService } from '../../properties/services/property.service';
 import { getMobileTicketReturnRoute, MobileTicketReturnState } from '../mobile-ticket-return.util';
+import { PropertySortService } from '../../properties/services/property-sort.service';
 
 @Component({
   standalone: true,
@@ -37,6 +38,8 @@ export class MobileWorkOrderDetailComponent extends WorkOrderComponent implement
   @Output() workOrderTitleChange = new EventEmitter<string>();
 
   private mobileRouter = inject(Router);
+
+  private propertySortService = inject(PropertySortService);
   private mobileRoute = inject(ActivatedRoute);
   private readonly mobileOfficeService = inject(OfficeService);
   private readonly mobilePropertyService = inject(PropertyService);
@@ -329,7 +332,7 @@ export class MobileWorkOrderDetailComponent extends WorkOrderComponent implement
       .filter(option => !!option.propertyId
         && !isReceiptCompanyPropertyId(option.propertyId)
         && Number(option.officeId) === Number(this.mobileSelectedOfficeId))
-      .sort((left, right) => (left.propertyCode || '').localeCompare(right.propertyCode || '', undefined, { numeric: true, sensitivity: 'base' }));
+      .sort((left, right) => this.propertySortService.compare(left.propertyCode, right.propertyCode));
   }
 
   private syncSelectedPropertyToOfficeScope(): void {

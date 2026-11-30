@@ -40,6 +40,7 @@ import { UserReceiptDraftNoticeService } from '../services/user-receipt-draft-no
 import { SearchableSelectOption } from '../../shared/models/searchable-select.model';
 import { DashboardNavigationService } from '../../dashboards/services/dashboard-navigation.service';
 import { TitleBarSelectComponent } from '../../shared/titlebar-select/titlebar-select.component';
+import { PropertySortService } from '../../properties/services/property-sort.service';
 
 @Component({
   standalone: true,
@@ -67,6 +68,8 @@ export class MaintenanceShellComponent implements OnInit, OnDestroy, CanComponen
   @ViewChild(CreditReportComponent) creditReport?: CreditReportComponent;
 
   private route = inject(ActivatedRoute);
+
+  private propertySortService = inject(PropertySortService);
   private router = inject(Router);
   private propertyService = inject(PropertyService);
   private reservationService = inject(ReservationService);
@@ -779,7 +782,7 @@ export class MaintenanceShellComponent implements OnInit, OnDestroy, CanComponen
 
     this.availableProperties = scopedProperties
       .map(property => ({ propertyId: property.propertyId, propertyCode: property.propertyCode || '' }))
-      .sort((a, b) => a.propertyCode.localeCompare(b.propertyCode, undefined, { numeric: true, sensitivity: 'base' }));
+      .sort((a, b) => this.propertySortService.compare(a.propertyCode, b.propertyCode));
 
     if (this.selectedPropertyId && !this.isSelectedPropertyInAvailableScope()) {
       const keepRouteProperty = this.isPropertyLoading && this.routePropertyId === this.selectedPropertyId;

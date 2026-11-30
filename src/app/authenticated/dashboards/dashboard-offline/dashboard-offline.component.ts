@@ -15,6 +15,7 @@ import {
 import { DashboardCompanyDataService, DashboardCompanyDataSnapshot, emptyDashboardCompanyDataSnapshot } from '../services/dashboard-company-data.service';
 import { DashboardNavigationService } from '../services/dashboard-navigation.service';
 import { OfflineLeaseTypeSection, OfflineTabRow } from '../models/dashboard-model';
+import { PropertySortService } from '../../properties/services/property-sort.service';
 
 const OFFLINE_LEASE_TYPE_SECTIONS: ReadonlyArray<{ leaseTypeId: PropertyLeaseType; title: string }> = [
   { leaseTypeId: PropertyLeaseType.PropertyManagement, title: 'Property Management' },
@@ -32,6 +33,7 @@ const OFFLINE_LEASE_TYPE_SECTIONS: ReadonlyArray<{ leaseTypeId: PropertyLeaseTyp
 })
 export class DashboardOfflineComponent implements OnInit, OnDestroy {
   private companyDataService = inject(DashboardCompanyDataService);
+  private propertySortService = inject(PropertySortService);
   private router = inject(Router);
   private dashboardNavigation = inject(DashboardNavigationService);
   private cdr = inject(ChangeDetectorRef);
@@ -131,7 +133,7 @@ export class DashboardOfflineComponent implements OnInit, OnDestroy {
       if (byDate !== 0) {
         return byDate;
       }
-      return (a.propertyCode || '').localeCompare(b.propertyCode || '', undefined, { numeric: true, sensitivity: 'base' });
+      return this.propertySortService.compare(a.propertyCode, b.propertyCode);
     });
   }
 

@@ -22,6 +22,7 @@ import { LeadRentalListDisplay, RentalEditSelection, RentalQuotePropertyOption }
 import { formatLeadStateLabel, LEAD_STATE_SELECT_OPTIONS, LeadStateDropdownCell, LeadStateType } from '../models/lead-enums';
 import { RentalQuotePropertySelectDialogComponent } from './rental-quote-property-select-dialog.component';
 import { LeadsService } from '../services/leads.service';
+import { PropertySortService } from '../../properties/services/property-sort.service';
 
 @Component({
   standalone: true,
@@ -37,6 +38,8 @@ export class RentalListComponent implements OnInit, OnChanges, OnDestroy {
   requestEditRental = output<RentalEditSelection>();
 
   private router = inject(Router);
+
+  private propertySortService = inject(PropertySortService);
   private ngZone = inject(NgZone);
   private toastr = inject(ToastrService);
   private dialog = inject(MatDialog);
@@ -164,7 +167,7 @@ export class RentalListComponent implements OnInit, OnChanges, OnDestroy {
             propertyCode: String(property.propertyCode || '').trim()
           }))
           .filter(property => property.propertyId !== '' && property.propertyCode !== '')
-          .sort((a, b) => a.propertyCode.localeCompare(b.propertyCode, undefined, { numeric: true, sensitivity: 'base' }));
+          .sort((a, b) => this.propertySortService.compare(a.propertyCode, b.propertyCode));
         if (options.length === 0) {
           this.toastr.warning('No active properties are available to generate a quote.', 'Warning');
           this.markViewForCheck();

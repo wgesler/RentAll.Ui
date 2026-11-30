@@ -27,6 +27,7 @@ import { getTicketStateType, getTicketStateTypes, TicketStateType } from '../mod
 import { TicketAssigneeDropdownCell, TicketListDisplay, TicketOfficeFilterOption, TicketPropertyFilterOption, TicketReservationFilterOption, TicketResponse } from '../models/ticket-models';
 import { TicketService } from '../services/ticket.service';
 import { TicketPrintService } from '../services/ticket-print.service';
+import { PropertySortService } from '../../properties/services/property-sort.service';
 
 @Component({
   standalone: true,
@@ -50,6 +51,8 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
   @Output() ticketUpdated = new EventEmitter<void>();
 
   private router = inject(Router);
+
+  private propertySortService = inject(PropertySortService);
   private terminologyService = inject(TerminologyService);
   private dialog = inject(MatDialog);
   private toastr = inject(ToastrService);
@@ -595,7 +598,7 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
           .map(ticket => [String(ticket.propertyId || '').trim(), String(ticket.propertyCode || ticket.propertyId || '').trim()])
       ).entries()
     ).map(([propertyId, propertyCode]) => ({ propertyId, propertyCode }))
-      .sort((a, b) => a.propertyCode.localeCompare(b.propertyCode, undefined, { numeric: true, sensitivity: 'base' }));
+      .sort((a, b) => this.propertySortService.compare(a.propertyCode, b.propertyCode));
 
     this.reservationFilterOptions = Array.from(
       new Map(
@@ -644,7 +647,7 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
 
     this.propertyFilterOptions = Array.from(propertyMap.entries())
       .map(([propertyId, propertyCode]) => ({ propertyId, propertyCode }))
-      .sort((a, b) => a.propertyCode.localeCompare(b.propertyCode, undefined, { numeric: true, sensitivity: 'base' }));
+      .sort((a, b) => this.propertySortService.compare(a.propertyCode, b.propertyCode));
 
     this.reservationFilterOptions = Array.from(reservationMap.entries())
       .map(([reservationId, reservationCode]) => ({ reservationId, reservationCode }))

@@ -29,6 +29,7 @@ import { TicketComponent } from '../ticket/ticket.component';
 import { TicketListComponent } from '../ticket-list/ticket-list.component';
 import { SearchableSelectOption } from '../../shared/models/searchable-select.model';
 import { TitleBarSelectComponent } from '../../shared/titlebar-select/titlebar-select.component';
+import { PropertySortService } from '../../properties/services/property-sort.service';
 
 @Component({
   standalone: true,
@@ -77,6 +78,8 @@ export class TicketShellComponent implements OnInit, OnDestroy, CanComponentDeac
   @ViewChild('ticketSection') ticketSection?: TicketComponent;
 
   private route = inject(ActivatedRoute);
+
+  private propertySortService = inject(PropertySortService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private authService = inject(AuthService);
@@ -609,7 +612,7 @@ export class TicketShellComponent implements OnInit, OnDestroy, CanComponentDeac
       ? this.allProperties
       : this.allProperties.filter(property => Number(property.officeId) === Number(this.selectedOfficeId));
     this.properties = scopedByOffice.slice().sort((a, b) =>
-      String(a.propertyCode || '').localeCompare(String(b.propertyCode || ''), undefined, { numeric: true, sensitivity: 'base' })
+      this.propertySortService.compare(a.propertyCode, b.propertyCode)
     );
     const isSelectedPropertyInScope = !!this.selectedPropertyId
       && this.properties.some(property => property.propertyId === this.selectedPropertyId);

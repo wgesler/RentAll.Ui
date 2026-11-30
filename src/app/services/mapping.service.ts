@@ -54,7 +54,8 @@ import { TrackerConfigurationDefinitionResponse, TrackerDefinitionListDisplay, T
 import { getTrackerContextCode, getTrackerContextType } from '../authenticated/organizations/models/tracker-enum';
 import { ManagementFeeType, PropertyLeaseType, PropertyType, TrashDays, effectiveBedTypeIdForPropertySlot, getBedSizeType, getBedSizeTypes, getCheckInTimes, getCheckOutTimes, getPropertyLeaseTypes, getPropertyStatus, getPropertyStatusLetter, getPropertyStatuses, getPropertyStyles, getPropertyType, getPropertyTypes, getTrashPickupDay } from '../authenticated/properties/models/property-enums';
 import { PropertyAgreementLineResponse } from '../authenticated/properties/models/property-agreement.model';
-import { comparePropertyCodes, PropertyBedDropdownCell, PropertyListDisplay, PropertyListResponse, PropertyRequest, PropertyResponse } from '../authenticated/properties/models/property.model';
+import { PropertySortService } from '../authenticated/properties/services/property-sort.service';
+import { PropertyBedDropdownCell, PropertyListDisplay, PropertyListResponse, PropertyRequest, PropertyResponse } from '../authenticated/properties/models/property.model';
 import { BoardProperty, CalendarDay, PropertyHoverFieldGroups } from '../authenticated/reservations/models/reservation-board-model';
 import { getBillingMethods, getBillingTypes, getDepositTypes, getFrequencies, getFrequency, getNoticeStatusTypes, getProrateTypes, getReservationNotices, getReservationStatus, getReservationStatuses, getReservationTypes, NoticeStatusType, ReservationStatus, ReservationType } from '../authenticated/reservations/models/reservation-enum';
 import { ExternalCalendarImportEvent } from '../authenticated/reservations/models/external-calendar-import.model';
@@ -84,6 +85,7 @@ export class MappingService {
   private terminologyService = inject(TerminologyService);
   private utility = inject(UtilityService);
   private workOrderAmountService = inject(WorkOrderAmountService);
+  private propertySortService = inject(PropertySortService);
 
   
   //#region Organization Mapping
@@ -3268,7 +3270,7 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
   }
 
   mapPropertyListRows(properties: PropertyListResponse[]): Array<PropertyListDisplay & { propertyStatusText: string; propertyStatusDropdown: { value: string; isOverridable: boolean; toString: () => string } }> {
-    return this.mapProperties(properties || []).map(property => {
+    const rows = this.mapProperties(properties || []).map(property => {
       const propertyStatusText = getPropertyStatus(property.propertyStatusId);
       return {
         ...property,
@@ -3279,7 +3281,8 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
           toString: () => propertyStatusText
         }
       };
-    }).sort((left, right) => comparePropertyCodes(left.propertyCode, right.propertyCode));
+    });
+    return this.propertySortService.sortByCode(rows, row => row.propertyCode, row => row.officeId);
   }
 
   mapManagementFeeTypeIdFromApi(raw: number | string | null | undefined): ManagementFeeType {
@@ -4185,7 +4188,8 @@ resolveWorkOrderTitle(
     });
 
     const officeGroups = Array.from(officeMap.values()).map(office => {
-      const properties = [...office.properties].sort((a, b) => comparePropertyCodes(a.propertyCode, b.propertyCode));
+      const compareCodes = this.propertySortService.compareCodes([office.officeId]);
+      const properties = [...office.properties].sort((a, b) => compareCodes(a.propertyCode, b.propertyCode));
       const resolvedOfficeName = office.officeName || `Office ${office.officeId}`;
       return {
         rowId: `office:${office.officeId}`,
@@ -8888,7 +8892,7 @@ roundCurrency(value: number): number {
       ? rowsRaw.map(row => this.mapEscrowReportRow(row as Record<string, unknown>))
       : [];
     rows.sort((left, right) =>
-      left.propertyCode.localeCompare(right.propertyCode, undefined, { numeric: true, sensitivity: 'base' })
+      this.propertySortService.compare(left.propertyCode, right.propertyCode)
       || left.ownerName.localeCompare(right.ownerName, undefined, { sensitivity: 'base' })
     );
     const totalsRaw = (raw['totals'] ?? raw['Totals'] ?? {}) as Record<string, unknown>;
@@ -10920,7 +10924,7 @@ getApAgingBillPaidAmountForDetail(receipt: ReceiptResponse, asOfDate: string): n
     return (propertyAgreements || [])
       .flatMap(propertyAgreement => this.mapRentRollRowsFromAgreement(propertyAgreement, range.startDate, range.endDate))
       .sort((left, right) =>
-        left.propertyCode.localeCompare(right.propertyCode, undefined, { sensitivity: 'base', numeric: true })
+        this.propertySortService.compare(left.propertyCode, right.propertyCode)
         || String(left.billDate || '').localeCompare(String(right.billDate || ''), undefined, { sensitivity: 'base' })
         || left.vendorName.localeCompare(right.vendorName, undefined, { sensitivity: 'base' })
         || left.terms.localeCompare(right.terms, undefined, { sensitivity: 'base' })

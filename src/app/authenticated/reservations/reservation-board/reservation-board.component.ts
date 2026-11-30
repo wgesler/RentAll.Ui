@@ -28,6 +28,7 @@ import { PropertySelectionResponse } from '../../properties/models/property-sele
 import { PropertyListResponse, PropertyResponse } from '../../properties/models/property.model';
 import { PropertySelectionFilterService } from '../../properties/services/property-selection-filter.service';
 import { PropertyService } from '../../properties/services/property.service';
+import { PropertySortService } from '../../properties/services/property-sort.service';
 import { PartnerService } from '../../partners/services/partner.service';
 import { PartnerContactResponse } from '../../partners/models/partner.model';
 import { hasRealtorRole } from '../../shared/access/role-access';
@@ -56,6 +57,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   @ViewChild('partnerPropertyDescriptionContent') partnerPropertyDescriptionContent?: ElementRef<HTMLElement>;
 
   private propertyService = inject(PropertyService);
+  private propertySortService = inject(PropertySortService);
   private partnerService = inject(PartnerService);
   private reservationService = inject(ReservationService);
   private contactService = inject(ContactService);
@@ -77,6 +79,9 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   clearPinsEventName = 'rentall-clear-pins';
 
   boardAddressMaxChars = 23;
+  // The Address column shows the property's address, or the tenant's name when Name is picked in its header.
+  addressColumnMode: 'address' | 'name' = 'address';
+  tenantNameByPropertyId = new Map<string, string>();
   petDepartureColor = '#8B5A2B';
   reservationPollIntervalMs = 60_000;
   getPropertyStatusLetter = getPropertyStatusLetter;  
@@ -451,9 +456,9 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
       next: (properties: PropertyListResponse[]) => {
         const activeProperties = (properties || []).filter(p => p.isActive);
         const workingOfficeId = this.selectedOfficeId;
-        this.allPropertyRows = workingOfficeId == null
+        this.allPropertyRows = this.sortBoardPropertyRows(workingOfficeId == null
           ? activeProperties
-          : activeProperties.filter(p => p.officeId === workingOfficeId);
+          : activeProperties.filter(p => p.officeId === workingOfficeId));
         this.applyBoardPropertyFilter();
       },
       error: () => {
@@ -923,6 +928,11 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
     this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'properties');
   }
 
+  // The rows shown follow their offices' Sort Properties Numerically setting.
+  sortBoardPropertyRows(properties: PropertyListResponse[] | null | undefined): PropertyListResponse[] {
+    return this.propertySortService.sortByCode(properties, property => property.propertyCode, property => property.officeId);
+  }
+
   mergePropertyRowsById(...lists: PropertyListResponse[][]): PropertyListResponse[] {
     const byPropertyId = new Map<string, PropertyListResponse>();
     lists.forEach(list => {
@@ -938,7 +948,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   }
 
   applyFiveWayFilterPropertyRows(properties: PropertyListResponse[]): void {
-    this.allPropertyRows = properties || [];
+    this.allPropertyRows = this.sortBoardPropertyRows(properties);
     this.propertyRows = this.allPropertyRows;
     this.isPartnerBoardLoading = false;
     this.loadExternalCalendarReservations();
@@ -2257,6 +2267,44 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
     return `$${text}`;
   }
 
+  onAddressColumnModeChange(mode: string): void {
+    this.addressColumnMode = mode === 'name' ? 'name' : 'address';
+    this.markViewForCheck();
+  }
+
+  getAddressColumnText(property: BoardProperty): string {
+    return this.addressColumnMode === 'name' ? (this.tenantNameByPropertyId.get(property.propertyId) ?? '') : property.address;
+  }
+
+  // The tenant staying today; otherwise the next one to arrive.
+  buildTenantNameByPropertyId(reservations: ReservationListResponse[]): Map<string, string> {
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const current = new Map<string, ReservationListResponse>();
+    const next = new Map<string, ReservationListResponse>();
+    for (const reservation of reservations || []) {
+      const propertyId = reservation?.propertyId;
+      const arrival = String(reservation?.arrivalDate || '').slice(0, 10);
+      const departure = String(reservation?.departureDate || '').slice(0, 10);
+      if (!propertyId || !arrival) {
+        continue;
+      }
+      if (arrival <= today && (!departure || departure >= today)) {
+        current.set(propertyId, reservation);
+      } else if (arrival > today) {
+        const earliest = next.get(propertyId);
+        if (!earliest || arrival < String(earliest.arrivalDate).slice(0, 10)) {
+          next.set(propertyId, reservation);
+        }
+      }
+    }
+    const names = new Map<string, string>();
+    for (const [propertyId, reservation] of [...next, ...current]) {
+      names.set(propertyId, String(reservation.tenantName || reservation.contactName || '').trim());
+    }
+    return names;
+  }
+
   formatBoardAddressForCell(address: string | null | undefined): string {
     const text = address ?? '';
     if (text.length <= this.boardAddressMaxChars) {
@@ -2283,6 +2331,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
     const externalReservations = this.getSelectedAgentCode() ? [] : this.externalCalendarReservations;
     this.reservations = [...filteredApiReservations, ...externalReservations];
     this.properties = this.mappingService.mapPropertiesToBoardProperties(this.propertyRows, this.reservations);
+    this.tenantNameByPropertyId = this.buildTenantNameByPropertyId(this.reservations);
     this.displayTextCache.clear();
     this.markViewForCheck();
   }

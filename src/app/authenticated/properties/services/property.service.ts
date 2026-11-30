@@ -8,8 +8,8 @@ import { MappingService } from '../../../services/mapping.service';
 import { MixedMappingService } from '../../../services/mixed-mapping.service';
 import { CalendarUrlResponse } from '../models/property-calendar';
 import { PropertySelectionRequest, PropertySelectionResponse } from '../models/property-selection.model';
+import { PropertySortService } from './property-sort.service';
 import {
-  comparePropertyCodes,
   PropertyCodeResponse,
   PropertyListResponse,
   PropertyRequest,
@@ -30,6 +30,7 @@ export class PropertyService {
   private authService = inject(AuthService);
   private mappingService = inject(MappingService);
   private mixedMappingService = inject(MixedMappingService);
+  private propertySortService = inject(PropertySortService);
 
   
   private readonly controller = this.configService.config().apiUrl + 'property/';
@@ -64,6 +65,7 @@ getOrganizationId(): string {
     }
     return this.getPropertyCodes().pipe(
       tap((codes) => {
+        this.propertySortService.registerPropertyOffices(codes);
         this.allPropertyCodes$.next(this.sortPropertyCodes(codes));
         this.propertyCodesLoaded$.next(true);
         this.loadedOrganizationId = id;
@@ -130,7 +132,8 @@ refreshCachedPropertyCodesAfterMutation(): void {
   }
 
   getAllPropertyCodes(): Observable<PropertyCodeResponse[]> {
-    return this.allPropertyCodes$.asObservable();
+    // Sorted on read so a change to an office's Sort Properties Numerically applies without reloading the codes.
+    return this.allPropertyCodes$.asObservable().pipe(map(codes => this.sortPropertyCodes(codes)));
   }
 
   // GET: Get property by ID
@@ -208,13 +211,13 @@ refreshCachedPropertyCodesAfterMutation(): void {
   }
 
   mapPropertyListResponses(list: PropertyListResponse[] | null | undefined): PropertyListResponse[] {
-    return (list || [])
-      .map(item => this.mappingService.mapPropertyListResponse(item as unknown as Record<string, unknown>))
-      .sort((left, right) => comparePropertyCodes(left.propertyCode, right.propertyCode));
+    const mapped = (list || []).map(item => this.mappingService.mapPropertyListResponse(item as unknown as Record<string, unknown>));
+    this.propertySortService.registerPropertyOffices(mapped);
+    return this.propertySortService.sortByCode(mapped, property => property.propertyCode, property => property.officeId);
   }
 
   sortPropertyCodes(codes: PropertyCodeResponse[] | null | undefined): PropertyCodeResponse[] {
-    return [...(codes || [])].sort((left, right) => comparePropertyCodes(left.propertyCode, right.propertyCode));
+    return this.propertySortService.sortByCode(codes, code => code.propertyCode, code => code.officeId);
   }
 
   // GET: Get calendar URL/tokenized calendar response for a property

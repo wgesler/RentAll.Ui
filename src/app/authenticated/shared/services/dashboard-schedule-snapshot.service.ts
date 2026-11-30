@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { FormatterService } from '../../../services/formatter-service';
 import { MappingService } from '../../../services/mapping.service';
 import { MixedMappingService } from '../../../services/mixed-mapping.service';
@@ -15,6 +15,7 @@ import {
 } from '../models/mixed-models';
 import { ColumnSet } from '../data-table/models/column-data';
 import { UserResponse } from '../../users/models/user.model';
+import { PropertySortService } from '../../properties/services/property-sort.service';
 
 export type DashboardScheduleSnapshotContext = {
   utilityService: UtilityService;
@@ -70,6 +71,7 @@ type MaintenanceSlices = {
 
 @Injectable({ providedIn: 'root' })
 export class DashboardScheduleSnapshotService {
+  private propertySortService = inject(PropertySortService);
   buildSnapshot(
     context: DashboardScheduleSnapshotContext,
     maintenanceFallbackRows: DashboardScheduleMaintenanceFallbackRow[] = []
@@ -142,7 +144,7 @@ export class DashboardScheduleSnapshotService {
       if (aOrdinal !== bOrdinal) {
         return aOrdinal - bOrdinal;
       }
-      return String(a.propertyCode || '').localeCompare(String(b.propertyCode || ''), undefined, { numeric: true, sensitivity: 'base' });
+      return this.propertySortService.compare(a.propertyCode, b.propertyCode);
     });
   }
 
@@ -235,7 +237,7 @@ export class DashboardScheduleSnapshotService {
     const mapStatusInventoryRows = (statusPredicate: (statusId: number) => boolean): MaintenanceListDisplay[] =>
       context.filteredPropertyMaintenanceList
         .filter(pm => !!pm.propertyId && statusPredicate(Number(pm.propertyStatusId)))
-        .sort((a, b) => (a.propertyCode || '').localeCompare(b.propertyCode || '', undefined, { numeric: true, sensitivity: 'base' }))
+        .sort((a, b) => this.propertySortService.compare(a.propertyCode, b.propertyCode))
         .map(pm => {
           const snap = context.mixedMappingService.getMaintenanceListCurrentReservationFields(
             pm.propertyId,
@@ -385,7 +387,7 @@ export class DashboardScheduleSnapshotService {
       if (aOrdinal !== bOrdinal) {
         return aOrdinal - bOrdinal;
       }
-      return String(a.propertyCode || '').localeCompare(String(b.propertyCode || ''), undefined, { numeric: true, sensitivity: 'base' });
+      return this.propertySortService.compare(a.propertyCode, b.propertyCode);
     });
   }
 

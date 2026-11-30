@@ -37,6 +37,7 @@ import { TicketService } from '../services/ticket.service';
 import { TicketPrintService } from '../services/ticket-print.service';
 import { TicketReceiptDialogComponent } from './ticket-receipt-dialog.component';
 import { TicketWorkOrderDialogComponent } from './ticket-work-order-dialog.component';
+import { PropertySortService } from '../../properties/services/property-sort.service';
 
 @Component({
   standalone: true,
@@ -70,6 +71,8 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   }
 
   private fb = inject(FormBuilder);
+
+  private propertySortService = inject(PropertySortService);
   private route = inject(ActivatedRoute);
   private toastr = inject(ToastrService);
   private authService = inject(AuthService);
@@ -1197,7 +1200,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     this.propertyService.getPropertyList().pipe(take(1)).subscribe({
       next: properties => {
         this.properties = (properties || []).slice().sort((a, b) =>
-          String(a.propertyCode || '').localeCompare(String(b.propertyCode || ''), undefined, { numeric: true, sensitivity: 'base' })
+          this.propertySortService.compare(a.propertyCode, b.propertyCode)
         );
         const selectedPropertyId = this.form?.get('propertyId')?.value == null ? this.selectedPropertyIdFromShell : String(this.form.get('propertyId')?.value);
         this.applyPropertySelection(selectedPropertyId);

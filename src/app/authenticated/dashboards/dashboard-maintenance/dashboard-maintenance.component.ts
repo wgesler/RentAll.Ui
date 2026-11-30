@@ -14,6 +14,7 @@ import { ColumnSet } from '../../shared/data-table/models/column-data';
 import { DashboardCompanyDataService, DashboardCompanyDataSnapshot, emptyDashboardCompanyDataSnapshot } from '../services/dashboard-company-data.service';
 import { DashboardNavigationService } from '../services/dashboard-navigation.service';
 import { DashboardMaintenancePropertyRow } from '../models/dashboard-model';
+import { PropertySortService } from '../../properties/services/property-sort.service';
 
 @Component({
   standalone: true,
@@ -25,6 +26,7 @@ import { DashboardMaintenancePropertyRow } from '../models/dashboard-model';
 })
 export class DashboardMaintenanceComponent implements OnInit, OnDestroy {
   private companyDataService = inject(DashboardCompanyDataService);
+  private propertySortService = inject(PropertySortService);
   private maintenanceItemsService = inject(MaintenanceItemsService);
   private utilityService = inject(UtilityService);
   private formatterService = inject(FormatterService);
@@ -121,7 +123,7 @@ export class DashboardMaintenanceComponent implements OnInit, OnDestroy {
       if (byDue !== 0) {
         return byDue;
       }
-      const byProperty = left.propertyCode.localeCompare(right.propertyCode, undefined, { numeric: true });
+      const byProperty = this.propertySortService.compare(left.propertyCode, right.propertyCode);
       if (byProperty !== 0) {
         return byProperty;
       }

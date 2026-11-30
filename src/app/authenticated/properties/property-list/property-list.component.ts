@@ -28,6 +28,7 @@ import { PropertyCalendarTesterDialogComponent } from '../../shared/modals/prope
 import { CalendarUrlResponse, PropertyCalendarUrlDialogData } from '../models/property-calendar';
 import { PropertyLeaseType, getPropertyStatuses, getPropertyLeaseType } from '../models/property-enums';
 import { PropertySelectionResponse } from '../models/property-selection.model';
+import { PropertySortService } from '../services/property-sort.service';
 import { PropertyListDisplay, PropertyListDisplayRow, PropertyListResponse, comparePropertyCodes, comparePropertyCodesText } from '../models/property.model';
 import { PropertyCalendarUrlDialogComponent } from '../property-calendar-url-dialog/property-calendar-url-dialog.component';
 import { PropertySelectionFilterService } from '../services/property-selection-filter.service';
@@ -59,6 +60,7 @@ export class PropertyListComponent implements OnInit, OnDestroy, OnChanges {
 
   private clipboard = inject(Clipboard);
   private propertyService = inject(PropertyService);
+  private propertySortService = inject(PropertySortService);
   private toastr = inject(ToastrService);
   private router = inject(Router);
   private mappingService = inject(MappingService);
@@ -808,10 +810,7 @@ showPropertyCalendarUrlDialog(
    * number), unchecked sorts as plain text. With All offices showing, numeric sort is used only if every office has it.
    */
   usesCodeSort(): boolean {
-    if (this.selectedOffice) {
-      return !!this.selectedOffice.sortPropertiesNumerically;
-    }
-    return this.offices.length > 0 && this.offices.every(office => !!office.sortPropertiesNumerically);
+    return this.propertySortService.usesNumericSort(this.selectedOffice ? [this.selectedOffice.officeId] : this.offices.map(office => office.officeId));
   }
 
   /** Points the Code column's header sort at the same order as the list. */

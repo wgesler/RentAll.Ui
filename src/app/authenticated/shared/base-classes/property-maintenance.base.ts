@@ -26,9 +26,11 @@ import {
   ReservationPropertyMaintenance
 } from '../models/mixed-models';
 import { ServiceType, getServiceType } from '../models/mixed-enums';
+import { PropertySortService } from '../../properties/services/property-sort.service';
 @Directive()
 export class PropertyMaintenanceBase implements OnInit, OnDestroy {
   protected authService = inject(AuthService);
+  protected readonly propertySortService = inject(PropertySortService);
   protected reservationService = inject(ReservationService);
   protected mixedMappingService = inject(MixedMappingService);
   protected mappingService = inject(MappingService);
@@ -662,12 +664,12 @@ export class PropertyMaintenanceBase implements OnInit, OnDestroy {
     this.propertiesOccupied = officeScopedProperties
       .filter(property => property.propertyStatusId === PropertyStatus.Occupied)
       .map(property => withBeds(property))
-      .sort((a, b) => (a.propertyCode || '').localeCompare(b.propertyCode || '', undefined, { numeric: true, sensitivity: 'base' }));
+      .sort((a, b) => this.propertySortService.compare(a.propertyCode, b.propertyCode));
 
     this.propertiesOfflineStatus = officeScopedProperties
       .filter(property => property.propertyStatusId === PropertyStatus.Offline)
       .map(property => withBeds(property))
-      .sort((a, b) => (a.propertyCode || '').localeCompare(b.propertyCode || '', undefined, { numeric: true, sensitivity: 'base' }));
+      .sort((a, b) => this.propertySortService.compare(a.propertyCode, b.propertyCode));
 
     this.propertiesByVacancy = officeScopedProperties
       .filter(property => vacantStatusIds.has(Number(property.propertyStatusId)))
@@ -691,7 +693,7 @@ export class PropertyMaintenanceBase implements OnInit, OnDestroy {
         if (aOrder !== bOrder) {
           return aOrder - bOrder;
         }
-        return (a.propertyCode || '').localeCompare(b.propertyCode || '', undefined, { numeric: true, sensitivity: 'base' });
+        return this.propertySortService.compare(a.propertyCode, b.propertyCode);
       });
 
     this.propertiesInProcess = this.propertiesOccupied;

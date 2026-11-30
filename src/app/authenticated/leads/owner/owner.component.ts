@@ -27,6 +27,7 @@ import { PropertyService } from '../../properties/services/property.service';
 import { LeadOwnerRequest, LeadOwnerResponse, LeadOwnerUpdateRequest, OwnerLeadFormClosed } from '../models/lead-owner.model';
 import { LEAD_STATE_SELECT_OPTIONS, LeadStateType } from '../models/lead-enums';
 import { LeadsService } from '../services/leads.service';
+import { PropertySortService } from '../../properties/services/property-sort.service';
 
 @Component({
   standalone: true,
@@ -44,6 +45,8 @@ export class OwnerComponent implements OnInit, OnChanges, OnDestroy {
   @Output() officeChange = new EventEmitter<number | null>();
 
   private router = inject(Router);
+
+  private propertySortService = inject(PropertySortService);
   private ngZone = inject(NgZone);
   private fb = inject(FormBuilder);
   private toastr = inject(ToastrService);
@@ -562,7 +565,7 @@ export class OwnerComponent implements OnInit, OnChanges, OnDestroy {
         })).subscribe({
           next: codes => {
             this.allPropertyCodes = (codes || []).slice().sort((a, b) =>
-              String(a.propertyCode || '').localeCompare(String(b.propertyCode || ''), undefined, { numeric: true, sensitivity: 'base' })
+              this.propertySortService.compare(a.propertyCode, b.propertyCode)
             );
           },
           error: () => {

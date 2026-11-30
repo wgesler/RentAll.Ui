@@ -5,7 +5,7 @@
   width: 100%;
   
   // CSS variables for sticky column widths (use px, not ch, for consistency)
-  --col-code: 96px;
+  --col-code: 112px;
   --col-address: 170px;
   --col-rent: 70px;
   --col-beds: 50px;
@@ -1187,9 +1187,9 @@
 
 .calendar-cell {
   display: table-cell;
-  width: 20px !important;
-  min-width: 20px !important;
-  max-width: 20px !important;
+  width: 22px !important;
+  min-width: 22px !important;
+  max-width: 22px !important;
   height: 20px !important;
   border: 1px solid #e0e0e0;
   background-color: white;
@@ -1243,9 +1243,18 @@
 .month-header-cell,
 .dow-header-cell,
 .date-header-cell {
-  width: 20px !important;
-  min-width: 20px !important;
-  max-width: 20px !important;
+  width: 22px !important;
+  min-width: 22px !important;
+  max-width: 22px !important;
+}
+
+// Day headers only: no side padding so two-digit dates fit, centered in the cell.
+.header-row th.month-header-cell,
+.header-row th.dow-header-cell,
+.header-row th.date-header-cell {
+  padding-left: 0;
+  padding-right: 0;
+  text-align: center;
 }
 
 .month-row {
@@ -1336,5 +1345,23 @@
 
   &:hover {
     background-color: #e3f2fd;
+  }
+}
+
+.address-column-select {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+  outline: none;
+
+  option {
+    color: #1f2937;
+    background: #fff;
   }
 }
