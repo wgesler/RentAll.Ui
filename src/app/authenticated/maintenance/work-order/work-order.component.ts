@@ -29,7 +29,7 @@ import { CostCodesService } from '../../accounting/services/cost-codes.service';
 import { InvoiceService } from '../../accounting/services/invoice.service';
 import { PropertyAgreementResponse } from '../../properties/models/property-agreement.model';
 import { getWorkOrderTypes, ReceiptType, WorkOrderType } from '../models/maintenance-enums';
-import { ReceiptRequest, ReceiptResponse, ReceiptSelection, Split } from '../models/receipt.model';
+import { ReceiptResponse, ReceiptSelection, Split } from '../models/receipt.model';
 import { ReceiptSplitOption, WorkOrderItemEditable, WorkOrderItemRequest, WorkOrderItemResponse, WorkOrderItemSnapshot, WorkOrderPreviewSelection, WorkOrderRequest, WorkOrderResponse } from '../models/work-order.model';
 import { WorkOrderAmountService } from '../services/work-order-amount.service';
 import { ReceiptService } from '../services/receipt.service';
@@ -2170,31 +2170,8 @@ syncShellLocationFromWorkOrder(workOrder: WorkOrderResponse): void {
         return of(null);
       }
 
-      const payload: ReceiptRequest = {
-        receiptId: receipt.receiptId,
-        organizationId: receipt.organizationId,
-        officeId: receipt.officeId,
-        propertyIds: (receipt.propertyIds || []).map(propertyId => (propertyId || '').trim()).filter(propertyId => propertyId.length > 0),
-        receiptDate: receipt.receiptDate || '',
-        dueDate: receipt.dueDate,
-        accountingPeriod: receipt.accountingPeriod,
-        billNumber: receipt.billNumber ?? null,
-        ticketId: receipt.ticketId,
-        description: receipt.description ?? '',
-        amount: receipt.amount ?? 0,
-        paidAmount: receipt.paidAmount ?? 0,
-        paidDate: receipt.paidDate ?? null,
-        bankCardId: receipt.bankCardId ?? null,
-        vendorId: receipt.vendorId ?? null,
-        vendorName: receipt.vendorName ?? null,
-        splits: nextSplits,
-        receiptPath: receipt.receiptPath ?? undefined,
-        noReceiptAvailable: receipt.noReceiptAvailable === true,
-        fileDetails: receipt.fileDetails ?? undefined,
-        isUtility: receipt.isUtility ?? false,
-        businessPrivate: receipt.businessPrivate ?? false,
-        isActive: receipt.isActive ?? true
-      };
+      // Copy the whole receipt and change only the splits, so nothing else on the receipt is cleared.
+      const payload = this.mappingService.mapReceiptUpdateRequest(receipt, { splits: nextSplits });
       return this.receiptService.updateReceipt(payload);
     });
 

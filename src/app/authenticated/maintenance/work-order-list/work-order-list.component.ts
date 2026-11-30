@@ -18,7 +18,7 @@ import { DataTableComponent } from '../../shared/data-table/data-table.component
 import { DataTableFilterActionsDirective } from '../../shared/data-table/data-table-filter-actions.directive';
 import { ColumnSet, postingStatusColumn } from '../../shared/data-table/models/column-data';
 import { UserGroups } from '../../users/models/user-enums';
-import { ReceiptRequest, ReceiptResponse } from '../models/receipt.model';
+import { ReceiptResponse } from '../models/receipt.model';
 import { MaintenanceListSearchRequest } from '../models/maintenance-search.model';
 import { WorkOrderType } from '../models/maintenance-enums';
 import { WorkOrderDisplayList, WorkOrderPreviewSelection, WorkOrderResponse, WorkOrderSelection } from '../models/work-order.model';
@@ -565,28 +565,8 @@ export class WorkOrderListComponent implements OnInit, OnChanges, OnDestroy {
               return null;
             }
 
-            const payload: ReceiptRequest = {
-              receiptId: receipt.receiptId,
-              organizationId: receipt.organizationId,
-              officeId: receipt.officeId,
-              propertyIds: receipt.propertyIds || [],
-              receiptDate: receipt.receiptDate || '',
-              dueDate: receipt.dueDate,
-              accountingPeriod: receipt.accountingPeriod,
-              billNumber: receipt.billNumber ?? null,
-              ticketId: receipt.ticketId,
-              amount: receipt.amount,
-              paidAmount: receipt.paidAmount ?? 0,
-              paidDate: receipt.paidDate ?? null,
-              description: receipt.description,
-              splits: nextSplits,
-              receiptPath: receipt.receiptPath ?? null,
-              noReceiptAvailable: receipt.noReceiptAvailable === true,
-              fileDetails: receipt.fileDetails ?? null,
-              isUtility: receipt.isUtility ?? false,
-              businessPrivate: receipt.businessPrivate ?? false,
-              isActive: receipt.isActive
-            };
+            // Copy the whole receipt and change only the splits, so nothing else on the receipt is cleared.
+            const payload = this.mappingService.mapReceiptUpdateRequest(receipt, { splits: nextSplits });
 
             return this.receiptService.updateReceipt(payload);
           })

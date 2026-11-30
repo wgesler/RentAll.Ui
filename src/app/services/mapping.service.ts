@@ -4942,7 +4942,7 @@ getOwnerReportActivityLineSortOrder(line: OwnerStatementPropertyActivityLineResp
 
   mapReceiptUpdateRequest(
     receipt: ReceiptResponse,
-    updates: Partial<Pick<ReceiptRequest, 'bankCardId' | 'vendorId' | 'vendorName' | 'receiptDate' | 'isActive' | 'isUtility' | 'businessPrivate'>> = {}
+    updates: Partial<Pick<ReceiptRequest, 'bankCardId' | 'vendorId' | 'vendorName' | 'receiptDate' | 'isActive' | 'isUtility' | 'businessPrivate' | 'splits'>> = {}
   ): ReceiptRequest {
     const hasBankCardId = Object.prototype.hasOwnProperty.call(updates, 'bankCardId');
     const hasVendorId = Object.prototype.hasOwnProperty.call(updates, 'vendorId');
@@ -4970,8 +4970,10 @@ getOwnerReportActivityLineSortOrder(line: OwnerStatementPropertyActivityLineResp
       paidAmount: Number(receipt.paidAmount ?? 0) || 0,
       paidDate: receipt.paidDate ?? null,
       paymentDescription: receipt.paymentDescription ?? null,
-      splits: this.mapReceiptSplitsForRequest(receipt.splits),
+      splits: this.mapReceiptSplitsForRequest(updates.splits ?? receipt.splits),
       agreementLineId: receipt.agreementLineId ?? null,
+      paymentTypeId: receipt.paymentTypeId,
+      checkPrinted: receipt.checkPrinted,
       receiptPath: receipt.receiptPath ?? null,
       noReceiptAvailable: receipt.noReceiptAvailable === true,
       isUtility: hasIsUtility ? (updates.isUtility ?? receipt.isUtility ?? false) : (receipt.isUtility ?? false),
