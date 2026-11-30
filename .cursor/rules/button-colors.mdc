@@ -1,0 +1,12 @@
+---
+description: Buttons use the primary or secondary (accent) color with an icon and the global height, never white
+alwaysApply: true
+---
+
+# Button colors (mandatory)
+
+- Every button uses the theme's **primary** or **secondary** color: `mat-raised-button` with `color="primary"` or `color="accent"`.
+- Never create white buttons: no `mat-stroked-button`, no plain `mat-button` or `mat-flat-button`, and no button without a color.
+- Every text button has a leading `<mat-icon>` before its label, like the Save and Delete buttons on the reservation page.
+- Use the standard global style: don't set a height, padding or font on a button; the global `--global-action-button-height` applies to raised buttons.
+- Icon-only buttons (`mat-icon-button`) also set `color="primary"` or `color="accent"`.

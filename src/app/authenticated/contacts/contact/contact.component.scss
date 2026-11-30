@@ -437,7 +437,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-bottom: 16px;
 }
 
 .contact-card-list-row {
@@ -470,7 +469,16 @@
   color: #1f3b57;
 }
 
-.contact-card-list-heading {
-  font-weight: 600;
-  margin-bottom: 8px;
+.contact-payment-email-note {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: #334155;
+}
+
+.contact-card-list-empty {
+  margin: 0;
+  color: #666;
 }

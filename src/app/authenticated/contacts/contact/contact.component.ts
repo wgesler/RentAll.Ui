@@ -24,6 +24,8 @@ import { PropertyListResponse } from '../../properties/models/property.model';
 import { EntityType, getContactTypes, getEntityType, OwnerType, getOwnerTypes, VendorType, getVendorTypes, getTermTypes, getFederalTaxTypes, getOwnerDocumentTypes, getOwnerIdTypes, getPropertyManagerTypes } from '../models/contact-enum';
 import { getInvoiceMethods } from '../../accounting/models/accounting-enum';
 import { getProrateTypes } from '../../reservations/models/reservation-enum';
+import { ReservationService } from '../../reservations/services/reservation.service';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ContactBankRequest, ContactCardRequest, ContactCardResponse, ContactRequest, ContactResponse, W9ExtractResponse } from '../models/contact.model';
 import { FileDetails } from '../../documents/models/document.model';
 import { ContactService } from '../services/contact.service';
@@ -77,6 +79,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
 
   private contactService = inject(ContactService);
   private contactCardService = inject(ContactCardService);
+  private reservationService = inject(ReservationService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
@@ -2453,7 +2456,8 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
 
   /** Shows the cards and puts the default one in the editor (after Make Default or removing the default). */
   applyContactCards(cards: ContactCardResponse[]): void {
-    this.contactCards = cards || [];
+    // Default first, then newest.
+    this.contactCards = [...(cards || [])].sort((a, b) => Number(!!b.isDefault) - Number(!!a.isDefault) || b.contactCardId - a.contactCardId);
     const defaultCard = this.contactCards.find(card => card.isDefault) ?? null;
     this.contactCard = defaultCard ? this.mappingService.mapContactCardFromResponse(defaultCard) : this.createBlankContactCard();
     if (this.contact) {
@@ -2476,12 +2480,64 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     if (!this.contactId || card.isDefault) {
       return;
     }
+    // Show the change right away; the server's list replaces it, or the old list comes back if it fails.
+    const previous = this.contactCards;
+    this.applyContactCards(previous.map(item => ({ ...item, isDefault: item.contactCardId === card.contactCardId })));
     this.contactCardService.setDefaultContactCard(this.contactId, card.contactCardId).pipe(take(1)).subscribe({
       next: cards => {
         this.applyContactCards(cards);
         this.toastr.success('Default card updated.');
       },
-      error: () => this.toastr.error('The default card could not be changed.', CommonMessage.Error)
+      error: () => {
+        this.applyContactCards(previous);
+        this.toastr.error('The default card could not be changed.', CommonMessage.Error);
+      }
+    });
+  }
+
+  isSendingPaymentEmail = false;
+
+  /**
+   * Cards and bank accounts are added by the contact through the payment email. It goes out for the contact's
+   * current reservation (not yet departed, latest arrival), or their latest one.
+   */
+  sendPaymentEmail(): void {
+    const contactId = String(this.contactId || '').trim();
+    if (!contactId || contactId === 'new' || this.isSendingPaymentEmail) {
+      return;
+    }
+    this.isSendingPaymentEmail = true;
+    this.markViewForCheck();
+    this.reservationService.getReservationList().pipe(take(1)).subscribe({
+      next: reservations => {
+        const today = new Date().toISOString().slice(0, 10);
+        const byArrival = (reservations ?? [])
+          .filter(reservation => reservation.contactId === contactId)
+          .sort((a, b) => String(b.arrivalDate).localeCompare(String(a.arrivalDate)));
+        const reservation = byArrival.find(item => String(item.departureDate) >= today) ?? byArrival[0];
+        if (!reservation) {
+          this.isSendingPaymentEmail = false;
+          this.toastr.warning('This contact has no reservation to send a payment email for.', CommonMessage.Error);
+          this.markViewForCheck();
+          return;
+        }
+        this.reservationService.sendPaymentRequestEmail(reservation.reservationId).pipe(take(1), finalize(() => {
+          this.isSendingPaymentEmail = false;
+          this.markViewForCheck();
+        })).subscribe({
+          next: () => this.toastr.success(`Payment email sent for reservation ${reservation.reservationCode}.`, CommonMessage.Success),
+          error: (err: HttpErrorResponse) => {
+            const body = err?.error as { message?: string; Message?: string } | string | null;
+            const message = typeof body === 'string' ? body : String(body?.message || body?.Message || 'Payment email could not be sent.');
+            this.toastr.error(message, CommonMessage.Error);
+          }
+        });
+      },
+      error: () => {
+        this.isSendingPaymentEmail = false;
+        this.toastr.error('Could not load the contact\'s reservations.', CommonMessage.Error);
+        this.markViewForCheck();
+      }
     });
   }
 
