@@ -65,11 +65,11 @@
         <mat-icon>photo_camera</mat-icon>
         <span>Take Photo</span>
       </button>
-      <button mat-menu-item type="button" (click)="openUploadCapture(receiptUploadInput)">
+      <button mat-menu-item type="button" (click)="openUploadCapture(receiptLibraryInput)">
         <mat-icon>photo_library</mat-icon>
         <span>Photo Library</span>
       </button>
-      <button mat-menu-item type="button" (click)="openUploadCapture(receiptUploadInput)">
+      <button mat-menu-item type="button" (click)="openUploadCapture(receiptPdfInput)">
         <mat-icon>picture_as_pdf</mat-icon>
         <span>Upload PDF</span>
       </button>
@@ -91,21 +91,33 @@
       }
     </mat-menu>
 
-    <input
-      #receiptCameraInput
-      type="file"
-      accept="image/*"
-      capture="environment"
-      hidden
-      (change)="onReceiptCaptureSelected($event)" />
-    <input
-      #receiptUploadInput
-      type="file"
-      accept="image/*,application/pdf"
-      hidden
-      (change)="onReceiptCaptureSelected($event)" />
-
   </mat-sidenav>
+
+  <!--
+    Receipt capture inputs, one per menu choice. Kept outside the sidenav, which closes as soon as a choice is made.
+    Android builds its picker from accept: image/* alone opens the photo gallery, application/pdf alone the file
+    browser; a mixed image+PDF accept (used before) sent Photo Library to the file browser on Android.
+  -->
+  <input
+    #receiptCameraInput
+    type="file"
+    accept="image/*"
+    capture="environment"
+    hidden
+    (change)="onReceiptCaptureSelected($event)" />
+  <input
+    #receiptLibraryInput
+    type="file"
+    accept="image/*"
+    hidden
+    (change)="onReceiptCaptureSelected($event)" />
+  <input
+    #receiptPdfInput
+    type="file"
+    accept="application/pdf,.pdf"
+    hidden
+    (change)="onReceiptCaptureSelected($event)" />
+
   <mat-sidenav-content>
     <router-outlet />
   </mat-sidenav-content>
