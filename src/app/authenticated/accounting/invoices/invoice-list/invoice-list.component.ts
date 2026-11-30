@@ -19,7 +19,7 @@ import { OfficeResponse } from '../../../organizations/models/office.model';
 import { OfficeService } from '../../../organizations/services/office.service';
 import { TerminologyService } from '../../../organizations/services/terminology.service';
 import { ReservationListResponse, ReservationResponse } from '../../../reservations/models/reservation-model';
-import { BillingMethod, ReservationStatus, ReservationType } from '../../../reservations/models/reservation-enum';
+import { BillingMethod, isCreditCardBillingMethod, ReservationStatus, ReservationType } from '../../../reservations/models/reservation-enum';
 import { MatDialog } from '@angular/material/dialog';
 import { ChargeCardDialogComponent, ChargeCardDialogData, ChargeCardDialogResult } from '../../../reservations/charge-card-dialog/charge-card-dialog.component';
 import { ChargeCardResultDialogComponent, ChargeCardResultDialogData } from '../../../reservations/charge-card-result-dialog/charge-card-result-dialog.component';
@@ -713,10 +713,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       return false;
     }
     const billingMethodId = Number(this.reservations.find(r => r.reservationId === reservationId)?.billingMethodId);
-    return billingMethodId === BillingMethod.CreditCardVisa
-      || billingMethodId === BillingMethod.CreditCardMc
-      || billingMethodId === BillingMethod.CreditCardAmex
-      || billingMethodId === BillingMethod.CreditCardDiscover;
+    return isCreditCardBillingMethod(billingMethodId);
   }
 
   /** EP action: charge the reservation's card on file, starting from this invoice's balance due. */
@@ -727,7 +724,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     }
     const reservation = this.reservations.find(r => r.reservationId === reservationId);
     const dialogRef = this.dialog.open<ChargeCardDialogComponent, ChargeCardDialogData, ChargeCardDialogResult | undefined>(ChargeCardDialogComponent, {
-      data: { reservationCode: reservation?.reservationCode || '', suggestedAmount: Math.max(0, Number(row.dueAmountValue) || 0) },
+      data: { reservationId, reservationCode: reservation?.reservationCode || '', suggestedAmount: Math.max(0, Number(row.dueAmountValue) || 0), invoiceId: row.invoiceId },
       autoFocus: 'first-tabbable'
     });
 
@@ -735,7 +732,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       if (!result || !(result.amount > 0)) {
         return;
       }
-      this.reservationService.chargeCardOnFile(reservationId, result.amount).pipe(take(1)).subscribe({
+      this.reservationService.chargeCardOnFile(reservationId, result.amount, result.contactCardId).pipe(take(1)).subscribe({
         next: (response) => {
           this.openChargeCardResultDialog({ reservationCode: reservation?.reservationCode || '', response });
           if (response?.approved) {

@@ -168,6 +168,8 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
   insurancePdfThumbnailUrl: string | null = null;
 
   contactCard: ContactCardResponse | null = null;
+  /** All of the contact's cards; contactCard (the editor) is the default one. */
+  contactCards: ContactCardResponse[] = [];
   cardTypeOptions: { value: number; label: string }[] = getCardTypes();
   bankAccountTypeOptions: { value: number; label: string }[] = getBankAccountTypes();
   isContactCardSaving = false;
@@ -2428,6 +2430,74 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     this.cardNumberVisible = false;
     this.cardNumberFocused = false;
     setTimeout(() => this.syncCardNumberInput());
+    this.loadContactCards();
+  }
+
+  /** Loads the contact's cards for the list above the default card's editor. */
+  loadContactCards(): void {
+    if (!this.canViewContactCardOnFile || this.isAddMode || !this.contactId || this.contactId === 'new') {
+      this.contactCards = [];
+      return;
+    }
+    this.contactCardService.getContactCards(this.contactId).pipe(take(1)).subscribe({
+      next: cards => {
+        this.contactCards = cards || [];
+        this.markViewForCheck();
+      },
+      error: () => {
+        this.contactCards = [];
+        this.markViewForCheck();
+      }
+    });
+  }
+
+  /** Shows the cards and puts the default one in the editor (after Make Default or removing the default). */
+  applyContactCards(cards: ContactCardResponse[]): void {
+    this.contactCards = cards || [];
+    const defaultCard = this.contactCards.find(card => card.isDefault) ?? null;
+    this.contactCard = defaultCard ? this.mappingService.mapContactCardFromResponse(defaultCard) : this.createBlankContactCard();
+    if (this.contact) {
+      this.contact.contactCardId = defaultCard?.contactCardId ?? null;
+      this.contact.contactCard = defaultCard;
+    }
+    this.cardNumberDecryptToken++;
+    this.isEditingContactCardNumber = false;
+    this.isContactCardPanDecrypting = false;
+    this.revealedContactCardPan = '';
+    this.cardNumberVisible = false;
+    this.cardNumberFocused = false;
+    this.cardNumberTyped = false;
+    setTimeout(() => this.syncCardNumberInput());
+    this.markViewForCheck();
+  }
+
+  /** Make Default: the only way the default card (and the contact's contactCardId) changes. */
+  makeDefaultContactCard(card: ContactCardResponse): void {
+    if (!this.contactId || card.isDefault) {
+      return;
+    }
+    this.contactCardService.setDefaultContactCard(this.contactId, card.contactCardId).pipe(take(1)).subscribe({
+      next: cards => {
+        this.applyContactCards(cards);
+        this.toastr.success('Default card updated.');
+      },
+      error: () => this.toastr.error('The default card could not be changed.', CommonMessage.Error)
+    });
+  }
+
+  /** Removes one of the contact's cards from the list. Removing the default goes through removeContactCard. */
+  removeListedContactCard(card: ContactCardResponse): void {
+    if (!this.contactId) {
+      return;
+    }
+    if (card.isDefault) {
+      this.removeContactCard();
+      return;
+    }
+    this.contactCardService.deleteContactCard(this.contactId, card.contactCardId).pipe(take(1)).subscribe({
+      next: () => this.loadContactCards(),
+      error: () => this.toastr.error('Failed to delete contact card.', CommonMessage.Error)
+    });
   }
 
   createBlankContactCard(): ContactCardResponse {
@@ -2477,7 +2547,13 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       return;
     }
 
-    this.contactCardService.deleteContactCard(this.contactId, previous.contactCardId).pipe(take(1)).subscribe({
+    const contactId = this.contactId;
+    this.contactCardService.deleteContactCard(contactId, previous.contactCardId).pipe(take(1)).subscribe({
+      // The newest remaining card becomes the default; show it in the editor.
+      next: () => this.contactCardService.getContactCards(contactId).pipe(take(1)).subscribe({
+        next: cards => this.applyContactCards(cards),
+        error: () => this.loadContactCards()
+      }),
       error: () => {
         this.contactCard = previous;
         this.cardNumberVisible = previousVisible;
@@ -2583,6 +2659,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
           this.contact.contactCard = this.contactCard;
         }
         this.restoreRevealedCardNumber(digits);
+        this.loadContactCards();
         this.markViewForCheck();
         then?.();
       },

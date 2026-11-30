@@ -949,6 +949,31 @@
                       <mat-expansion-panel-header>
                         <mat-panel-title class="contact-form-title">Card On File</mat-panel-title>
                       </mat-expansion-panel-header>
+                      @if (contactCards.length > 1) {
+                        <!-- All of the contact's cards; the default is edited below and charged when a reservation has no card of its own. -->
+                        <div class="contact-card-list">
+                          @for (card of contactCards; track card.contactCardId) {
+                            <div class="contact-card-list-row" [class.is-default]="card.isDefault">
+                              <mat-icon class="flex-shrink-0">{{ card.isDefault ? 'star' : 'credit_card' }}</mat-icon>
+                              <span class="contact-card-list-label">
+                                {{ card.displayName || ('Card ending ' + card.lastFour) }}
+                                @if (card.expirationDate) {
+                                  <span class="contact-card-list-exp">Exp {{ card.expirationDate }}</span>
+                                }
+                              </span>
+                              @if (card.isDefault) {
+                                <span class="contact-card-list-default">Default</span>
+                              } @else {
+                                <button mat-stroked-button type="button" color="primary" class="text-nowrap" (click)="makeDefaultContactCard(card)">Make Default</button>
+                                <button mat-icon-button type="button" color="accent" (click)="removeListedContactCard(card)" aria-label="Remove card">
+                                  <mat-icon>close</mat-icon>
+                                </button>
+                              }
+                            </div>
+                          }
+                        </div>
+                        <div class="contact-card-list-heading">Default card</div>
+                      }
                       @if (contactCard) {
                         <div class="flex items-center gap-1">
                           <div class="grid flex-1 grid-cols-1 md:grid-cols-5 gap-4">

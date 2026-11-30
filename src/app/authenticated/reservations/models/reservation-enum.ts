@@ -110,17 +110,12 @@ export enum BillingMethod {
   Invoice = 0,
   AchDebit = 1,
   Realtime = 2,
-  CreditCardVisa = 3,
-  CreditCardMc = 4,
-  CreditCardAmex = 5,
-  CreditCardDiscover = 6
+  /** The card type (and its surcharge) is decided when a card is charged. */
+  CreditCard = 3
 }
 
 export function isCreditCardBillingMethod(billingMethodId: number | null | undefined): boolean {
-  return billingMethodId === BillingMethod.CreditCardVisa
-    || billingMethodId === BillingMethod.CreditCardMc
-    || billingMethodId === BillingMethod.CreditCardAmex
-    || billingMethodId === BillingMethod.CreditCardDiscover;
+  return billingMethodId === BillingMethod.CreditCard;
 }
 
 export function isClientPaymentBillingMethod(billingMethodId: number | null | undefined): boolean {
@@ -134,10 +129,7 @@ export function getBillingMethod(billingMethodId: number | undefined): string {
     [BillingMethod.Invoice]: 'Invoice',
     [BillingMethod.AchDebit]: 'ACH Debit',
     [BillingMethod.Realtime]: 'Realtime',
-    [BillingMethod.CreditCardVisa]: 'Credit Card (Visa)',
-    [BillingMethod.CreditCardMc]: 'Credit Card (MC)',
-    [BillingMethod.CreditCardAmex]: 'Credit Card (AmEx)',
-    [BillingMethod.CreditCardDiscover]: 'Credit Card (Discover)'
+    [BillingMethod.CreditCard]: 'Credit Card'
   };
   
   return billingMap[billingMethodId] || '';
@@ -149,10 +141,7 @@ export function getBillingMethods(): { value: number, label: string }[] {
     { value: BillingMethod.Invoice, label: getBillingMethod(BillingMethod.Invoice) },
     { value: BillingMethod.AchDebit, label: getBillingMethod(BillingMethod.AchDebit) },
     { value: BillingMethod.Realtime, label: getBillingMethod(BillingMethod.Realtime) },
-    { value: BillingMethod.CreditCardVisa, label: getBillingMethod(BillingMethod.CreditCardVisa) },
-    { value: BillingMethod.CreditCardMc, label: getBillingMethod(BillingMethod.CreditCardMc) },
-    { value: BillingMethod.CreditCardAmex, label: getBillingMethod(BillingMethod.CreditCardAmex) },
-    { value: BillingMethod.CreditCardDiscover, label: getBillingMethod(BillingMethod.CreditCardDiscover) }
+    { value: BillingMethod.CreditCard, label: getBillingMethod(BillingMethod.CreditCard) }
   ];
 }
 //#endregion

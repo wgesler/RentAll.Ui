@@ -161,6 +161,8 @@ export interface ContactCardResponse {
   hasNumberConsent?: boolean;
   /** The full number is held by the payment processor (Number); there is nothing to decrypt. */
   isExternallyStored?: boolean;
+  /** The contact's default card (contactCardId points to it); charged when a reservation has no card of its own. */
+  isDefault?: boolean;
 }
 
 export interface ContactCardPanResponse {

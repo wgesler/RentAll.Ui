@@ -432,3 +432,45 @@
 }
 
 
+// Card On File: the contact's cards above the default card's editor.
+.contact-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.contact-card-list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+
+  &.is-default {
+    background: #f3f7fd;
+    border-color: #c5d6ee;
+  }
+}
+
+.contact-card-list-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-card-list-exp {
+  margin-left: 8px;
+  color: #666;
+  font-size: 12px;
+}
+
+.contact-card-list-default {
+  font-weight: 600;
+  color: #1f3b57;
+}
+
+.contact-card-list-heading {
+  font-weight: 600;
+  margin-bottom: 8px;
+}

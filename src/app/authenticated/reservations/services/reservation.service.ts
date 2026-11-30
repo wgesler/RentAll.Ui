@@ -7,6 +7,7 @@ import { AuthService } from '../../../services/auth.service';
 import { ConfigService } from '../../../services/config.service';
 import { MixedMappingService } from '../../../services/mixed-mapping.service';
 import {
+  ChargeCardOnFileOptions,
   ChargeCardOnFileRequest,
   ChargeCardOnFileResponse,
   ReservationPaymentLinkResponse,
@@ -286,8 +287,13 @@ export class ReservationService {
     return this.http.post<ReservationPaymentLinkResponse>(this.controller + reservationId + '/payment-request-email', {});
   }
 
-  chargeCardOnFile(reservationId: string, amount: number): Observable<ChargeCardOnFileResponse> {
-    const request: ChargeCardOnFileRequest = { amount };
+  /** The tenant's chargeable cards (default first, each with its surcharge %) and the balance due before surcharge. */
+  getChargeCardOnFileOptions(reservationId: string): Observable<ChargeCardOnFileOptions> {
+    return this.http.get<ChargeCardOnFileOptions>(this.controller + reservationId + '/charge-card-on-file/options');
+  }
+
+  chargeCardOnFile(reservationId: string, amount: number, contactCardId?: number | null): Observable<ChargeCardOnFileResponse> {
+    const request: ChargeCardOnFileRequest = { amount, contactCardId: contactCardId ?? null };
     return this.http.post<ChargeCardOnFileResponse>(this.controller + reservationId + '/charge-card-on-file', request);
   }
 

@@ -11,6 +11,16 @@ export class ContactCardService {
 
   private readonly controller = this.configService.config().apiUrl + 'contact/';
 
+  /** All of the contact's cards, default first, then newest. */
+  getContactCards(contactId: string): Observable<ContactCardResponse[]> {
+    return this.http.get<ContactCardResponse[]>(this.controller + contactId + '/cards');
+  }
+
+  /** Make Default: the only way the default changes. Returns the contact's cards. */
+  setDefaultContactCard(contactId: string, contactCardId: number): Observable<ContactCardResponse[]> {
+    return this.http.put<ContactCardResponse[]>(this.controller + contactId + '/card/' + contactCardId + '/default', {});
+  }
+
   getContactCardPan(contactId: string, contactCardId: number): Observable<ContactCardPanResponse> {
     return this.http.get<ContactCardPanResponse>(this.controller + contactId + '/card/' + contactCardId + '/pan');
   }

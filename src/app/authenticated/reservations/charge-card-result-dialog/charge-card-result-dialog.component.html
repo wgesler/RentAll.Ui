@@ -19,6 +19,10 @@
 
     @if (response) {
       <table class="details">
+        @if (!data.isAch && response.surchargeAmount) {
+          <tr><th>Charges</th><td>{{ response.chargeAmount | currency }}</td></tr>
+          <tr><th>Surcharge ({{ response.surchargePercent | number: '1.0-2' }}%)</th><td>{{ response.surchargeAmount | currency }}</td></tr>
+        }
         <tr><th>Requested</th><td>{{ response.requestedAmount | currency }}</td></tr>
         <tr><th>{{ data.isAch ? 'Accepted' : 'Approved' }}</th><td>{{ response.approvedAmount | currency }}</td></tr>
         @if (kind === 'partial') {

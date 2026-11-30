@@ -1046,7 +1046,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
 
   openChargeCardDialog(reservationId: string, suggestedAmount: number, isAch = false): void {
     const dialogRef = this.dialog.open<ChargeCardDialogComponent, ChargeCardDialogData, ChargeCardDialogResult | undefined>(ChargeCardDialogComponent, {
-      data: { reservationCode: this.reservation?.reservationCode || '', suggestedAmount, isAch },
+      data: { reservationId, reservationCode: this.reservation?.reservationCode || '', suggestedAmount, isAch },
       autoFocus: 'first-tabbable'
     });
 
@@ -1058,7 +1058,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       this.markViewForCheck();
       const charge$ = isAch
         ? this.reservationService.chargeBankOnFile(reservationId, result.amount)
-        : this.reservationService.chargeCardOnFile(reservationId, result.amount);
+        : this.reservationService.chargeCardOnFile(reservationId, result.amount, result.contactCardId);
       charge$.pipe(take(1), finalize(() => {
         this.isChargingCard = false;
         this.markViewForCheck();

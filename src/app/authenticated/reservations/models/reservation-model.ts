@@ -113,9 +113,7 @@ export interface ReservationResponse {
   unitTenantCode?: string | null;
   garageCode?: string | null;
   currentInvoiceNo: number;
-  /** Number saved a card for this reservation. */
   hasNumberCardOnFile?: boolean;
-  /** The tenant contact has a bank account saved with Number (ACH consent). */
   hasNumberBankOnFile?: boolean;
   billingMethodId: number;
   prorateTypeId: number;
@@ -183,11 +181,27 @@ export interface ReservationPaymentLinkResponse {
 /** Charge the reservation's saved Number card (ChargeCardOnFileRequestDto). */
 export interface ChargeCardOnFileRequest {
   amount: number;
+  contactCardId?: number | null;
+}
+
+/** ChargeCardOnFileOptionsResponseDto: the tenant's cards (default first) and what's owed before surcharge. */
+export interface ChargeCardOnFileOptions {
+  cards: ChargeCardOption[];
+  balanceDue: number;
+  invoices: { invoiceId: string; invoiceCode: string; balanceDue: number }[];
+}
+
+export interface ChargeCardOption {
+  contactCardId: number;
+  label: string;
+  cardTypeId: number;
+  expirationDate?: string | null;
+  surchargePercent: number;
+  isDefault: boolean;
 }
 
 /** ChargeCardOnFileResponseDto. */
 export interface ChargeCardOnFileResponse {
-  /** Approved, PartiallyApproved, Declined or Error (Number couldn't process the request). */
   status: string;
   approved: boolean;
   transactionId: number;
@@ -197,6 +211,9 @@ export interface ChargeCardOnFileResponse {
   paymentId?: string | null;
   paymentCode?: string | null;
   cardLabel?: string | null;
+  chargeAmount?: number;
+  surchargePercent?: number;
+  surchargeAmount?: number;
   numberCode: number;
   numberError?: string | null;
   numberResponse?: string | null;
@@ -555,7 +572,6 @@ export interface UnreturnedSecurityDepositDisplay {
   transferDisabled?: boolean;
   paymentProcessedDisabled?: boolean;
   undoDisabled?: boolean;
-  /** Red attention marker for departed deposits (matches sidebar/Bank badge rule). */
   securityDepositAttentionDot?: string;
 }
 

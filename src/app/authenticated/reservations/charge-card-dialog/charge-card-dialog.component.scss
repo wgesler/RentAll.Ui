@@ -83,3 +83,20 @@
 .charge-card-dialog-actions-right > button {
   margin: 0 !important;
 }
+
+.charge-card-dialog__error {
+  margin: 0;
+  color: #b91c1c;
+}
+
+.charge-card-dialog__totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  color: #334155;
+}
+
+.charge-card-dialog__total {
+  font-weight: 600;
+  color: #0f172a;
+}

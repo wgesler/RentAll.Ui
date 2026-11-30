@@ -8,11 +8,29 @@
 
   <mat-dialog-content class="charge-card-dialog-content">
     <p class="charge-card-dialog__intro">
-      {{ data.isAch ? 'Debit the bank account EasyPay saved for reservation' : 'Charge the card EasyPay saved for reservation' }}
+      {{ data.isAch ? 'Debit the bank account EasyPay saved for reservation' : 'Charge a card EasyPay saved for reservation' }}
       <span style="white-space: nowrap;">{{ data.reservationCode }}</span>.
     </p>
 
     <form [formGroup]="form" class="charge-card-dialog__form form-hide-error-text" (ngSubmit)="onConfirm()">
+      @if (!data.isAch) {
+        @if (isLoadingCards) {
+          <p class="charge-card-dialog__range">Loading cards on file...</p>
+        } @else if (cardsError) {
+          <p class="charge-card-dialog__error">{{ cardsError }}</p>
+        } @else {
+          <mat-form-field appearance="outline" class="charge-card-dialog__field">
+            <mat-label>Card</mat-label>
+            <mat-select formControlName="contactCardId">
+              @for (card of cards; track card.contactCardId) {
+                <mat-option [value]="card.contactCardId">
+                  {{ card.label }}@if (card.expirationDate) { (exp {{ card.expirationDate }})}@if (card.isDefault) { - Default}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+      }
       <mat-form-field appearance="outline" class="charge-card-dialog__field">
         <mat-label>Amount</mat-label>
         <span matTextPrefix>$&nbsp;</span>
@@ -21,13 +39,22 @@
           <mat-error>Enter an amount greater than zero, like 1250.00</mat-error>
         }
       </mat-form-field>
+
+      @if (!data.isAch && selectedCard) {
+        <div class="charge-card-dialog__totals">
+          <span>Surcharge ({{ selectedCard.surchargePercent | number: '1.0-2' }}%)</span>
+          <span>{{ surchargeAmount | currency }}</span>
+          <span class="charge-card-dialog__total">Total charged</span>
+          <span class="charge-card-dialog__total">{{ totalAmount | currency }}</span>
+        </div>
+      }
     </form>
 
     <div class="charge-card-dialog-actions">
       <span></span>
       <div class="charge-card-dialog-actions-right">
         <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0" (click)="onCancel()">Cancel</button>
-        <button mat-raised-button type="button" color="primary" class="text-nowrap flex-shrink-0" (click)="onConfirm()">{{ data.isAch ? 'Debit' : 'Charge' }}</button>
+        <button mat-raised-button type="button" color="primary" class="text-nowrap flex-shrink-0" [disabled]="!data.isAch && (isLoadingCards || !selectedCard)" (click)="onConfirm()">{{ data.isAch ? 'Debit' : 'Charge' }}</button>
       </div>
     </div>
   </mat-dialog-content>
