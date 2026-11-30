@@ -513,9 +513,7 @@ onWorkOrderIdChanged(): void {
             itemAmount: item.itemAmount ?? 0
           };
         });
-        if (this.isAddMode) {
-          this.syncReceiptAmounts();
-        }
+        this.syncReceiptAmounts();
         this.hydrateReceiptSplitKeysFromLoadedReceipts();
         this.syncUseDepartureFeeFromItems();
         this.hasUserEditedWorkOrder = false;
@@ -736,9 +734,7 @@ onWorkOrderIdChanged(): void {
         };
       })()
     }));
-    if (this.isAddMode) {
-      this.syncReceiptAmounts();
-    }
+    this.syncReceiptAmounts();
     this.lastMarkupFactor = this.getMarkupFactor();
     this.hasUserEditedWorkOrder = false;
     this.captureInitialWorkOrderItemsSnapshot();
@@ -1061,9 +1057,12 @@ onWorkOrderIdChanged(): void {
         if (item.receiptSplitKey) {
           usedSplitKeys.add(item.receiptSplitKey);
         }
+        // Always the receipt's current amount, so a changed receipt shows here. Left alone if the receipt isn't loaded.
         const splitOption = item.receiptSplitKey ? this.getSplitOptionByKey(item.receiptSplitKey) : null;
-        const amt = splitOption?.amount ?? this.propertyReceipts.find(r => r.receiptId === item.receiptId)?.amount ?? 0;
-        (item as WorkOrderItemEditable).receiptAmount = this.applyPropertyAgreementMarkup(amt);
+        const amt = splitOption?.amount ?? this.propertyReceipts.find(r => r.receiptId === item.receiptId)?.amount;
+        if (amt != null) {
+          (item as WorkOrderItemEditable).receiptAmount = this.applyPropertyAgreementMarkup(amt);
+        }
       }
     });
   }
@@ -1197,8 +1196,15 @@ onWorkOrderIdChanged(): void {
         usedByOthers.add(it.receiptSplitKey);
       }
     });
-    return eligible.filter(
-      option => !usedByOthers.has(option.key) || option.key === currentReceiptSplitKey
+    // Tenant work orders list only Tenant splits; Owner work orders only Owner splits.
+    const workOrderTypeId = this.form?.get('workOrderTypeId')?.value;
+    const requiredReceiptTypeId = workOrderTypeId == null ? null
+      : Number(workOrderTypeId) === WorkOrderType.Tenant ? ReceiptType.Tenant
+      : Number(workOrderTypeId) === WorkOrderType.Owner ? ReceiptType.Owner
+      : null;
+    return eligible.filter(option =>
+      (!usedByOthers.has(option.key) || option.key === currentReceiptSplitKey)
+      && (requiredReceiptTypeId === null || option.receiptTypeId === requiredReceiptTypeId || option.key === currentReceiptSplitKey)
     );
   }
 
@@ -1213,7 +1219,17 @@ onWorkOrderIdChanged(): void {
     return splits.some(split => Number(split.receiptTypeId) === ReceiptType.Tenant);
   }
 
+  // Company costs aren't charged to a work order.
+  hasOnlyCompanyReceiptSplits(receipt: Pick<ReceiptResponse, 'splits'>): boolean {
+    const splits = receipt.splits ?? [];
+    return splits.length > 0 && splits.every(split => Number(split.receiptTypeId) === ReceiptType.Company);
+  }
+
   shouldExcludeReceiptFromWorkOrderDropdown(receipt: ReceiptResponse, allowReceiptId: string | null): boolean {
+    const isAllowed = (receipt.receiptId || '').trim() === (allowReceiptId || '').trim();
+    if (this.hasOnlyCompanyReceiptSplits(receipt)) {
+      return !isAllowed;
+    }
     if (!this.isBillReceipt(receipt) || receipt.isUtility !== true) {
       return false;
     }
@@ -1911,9 +1927,7 @@ syncShellLocationFromWorkOrder(workOrder: WorkOrderResponse): void {
         this.propertyReceipts = this.mergeAssociatedReceipts(activePropertyReceipts);
         this.lastLoadedReceiptPropertyId = requestedPropertyId;
         this.hydrateReceiptSplitKeysFromLoadedReceipts();
-        if (this.isAddMode) {
-          this.syncReceiptAmounts();
-        }
+        this.syncReceiptAmounts();
         this.ensurePrefilledReceiptLoaded(() => {
           if (this.activePropertyReceiptsLoadId !== loadId) {
             return;
@@ -1930,9 +1944,7 @@ syncShellLocationFromWorkOrder(workOrder: WorkOrderResponse): void {
         this.propertyReceipts = this.mergeAssociatedReceipts([]);
         this.lastLoadedReceiptPropertyId = requestedPropertyId;
         this.hydrateReceiptSplitKeysFromLoadedReceipts();
-        if (this.isAddMode) {
-          this.syncReceiptAmounts();
-        }
+        this.syncReceiptAmounts();
         this.ensurePrefilledReceiptLoaded(() => {
           if (this.activePropertyReceiptsLoadId !== loadId) {
             return;
@@ -1975,9 +1987,7 @@ syncShellLocationFromWorkOrder(workOrder: WorkOrderResponse): void {
     const missingIds = associatedIds.filter(receiptId => !existingIds.has(receiptId));
     if (!missingIds.length) {
       this.hydrateReceiptSplitKeysFromLoadedReceipts();
-      if (this.isAddMode) {
-        this.syncReceiptAmounts();
-      }
+      this.syncReceiptAmounts();
       this.refreshBaselineAfterDataLoad();
       this.cdr.detectChanges();
       return;
@@ -1995,9 +2005,7 @@ syncShellLocationFromWorkOrder(workOrder: WorkOrderResponse): void {
         const fetchedReceipts = (receipts || []).filter((receipt): receipt is ReceiptResponse => receipt != null);
         this.propertyReceipts = this.mergeAssociatedReceipts(this.propertyReceipts, fetchedReceipts);
         this.hydrateReceiptSplitKeysFromLoadedReceipts();
-        if (this.isAddMode) {
-          this.syncReceiptAmounts();
-        }
+        this.syncReceiptAmounts();
         this.applyInitialReceiptPrefill();
         this.refreshBaselineAfterDataLoad();
         this.cdr.detectChanges();
@@ -2212,6 +2220,12 @@ syncShellLocationFromWorkOrder(workOrder: WorkOrderResponse): void {
       .map((split, index) => ({ split, index }))
       .filter(({ split }) => {
         if (receipt.isUtility === true && Number(split.receiptTypeId) !== ReceiptType.Tenant) {
+          return false;
+        }
+        // A split already on another work order (by code or by id) isn't offered again.
+        const splitWorkOrderId = String(split.workOrderId ?? '').trim();
+        const currentWorkOrderId = String(this.workOrder?.workOrderId ?? '').trim();
+        if (splitWorkOrderId && splitWorkOrderId !== currentWorkOrderId) {
           return false;
         }
         const splitCode = this.getSplitWorkOrder(split);
