@@ -4,7 +4,7 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, S
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { BehaviorSubject, catchError, forkJoin, finalize, of, skip, Subject, switchMap, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, catchError, forkJoin, finalize, map, Observable, of, skip, Subject, switchMap, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
 import { FormatterService } from '../../../services/formatter-service';
 import { MappingService } from '../../../services/mapping.service';
@@ -602,17 +602,32 @@ onWorkOrderIdChanged(): void {
     if (workOrderTypeId !== WorkOrderType.Tenant || workOrder.useDepartureFee) {
       return;
     }
-    
-    const numericCostCodeId = this.getNumericCostCodeIdForInvoice();
-    if (numericCostCodeId === null) {
-      this.toastr.warning('Work order saved, but invoice was not created because Cost Code is invalid.', 'Partial Update');
+    const officeId = Number(this.property?.officeId || 0);
+    if (!this.property || officeId <= 0) {
+      this.toastr.warning('Work order saved, but the invoice was not created because the property is not loaded.', 'Partial Update');
       return;
     }
+
+    // Looked up now, not left to page-load timing, so a quick save still gets its invoice.
+    this.resolveTenantDamagesCcId(officeId).pipe(take(1)).subscribe(costCodeId => {
+      this.tenantDamagesCcId = costCodeId;
+      const numericCostCodeId = this.getNumericCostCodeIdForInvoice();
+      if (numericCostCodeId === null) {
+        this.toastr.warning('Work order saved, but the invoice was not created: the Accounting Office has no tenant income account with a cost code.', 'Partial Update');
+        return;
+      }
+      this.createInvoiceFromWorkOrder(workOrder, totalAmount, numericCostCodeId);
+    });
+  }
+
+  createInvoiceFromWorkOrder(workOrder: WorkOrderResponse, totalAmount: number, numericCostCodeId: number): void {
+    const property = this.property!;
 
     const now = new Date();
     const todayCalendar =
       this.utilityService.formatDateOnlyForApi(now) ?? this.utilityService.todayAsCalendarDateString();
-    const workOrderRef = this.form.get('workOrderCode')?.value || this.workOrder?.workOrderCode || this.workOrder?.workOrderId || this.workOrderId || 'Work Order';
+    // From the saved work order first: Save & New may have cleared the form by now.
+    const workOrderRef = workOrder.workOrderCode || this.form.get('workOrderCode')?.value || workOrder.workOrderId || 'Work Order';
     const roundedTotalAmount = Math.round(totalAmount * 100) / 100;
 
     const ledgerLines: LedgerLineRequest[] = [
@@ -627,9 +642,9 @@ onWorkOrderIdChanged(): void {
     ];
 
     const invoiceRequest: InvoiceRequest = {
-      organizationId: this.property.organizationId,
-      officeId: this.property.officeId,
-      officeName: this.property.officeName,
+      organizationId: property.organizationId,
+      officeId: property.officeId,
+      officeName: property.officeName,
       reservationId: workOrder.reservationId,
       reservationCode: workOrder.reservationCode,
       invoiceCode: workOrder.workOrderCode,
@@ -647,7 +662,7 @@ onWorkOrderIdChanged(): void {
     };
 
     this.isSubmitting = true;
-    this.invoiceService.getInvoiceByCode(invoiceRequest.invoiceCode || '', [this.property.officeId]).pipe(take(1),
+    this.invoiceService.getInvoiceByCode(invoiceRequest.invoiceCode || '', [property.officeId]).pipe(take(1),
       switchMap(existingInvoice => {
         if (existingInvoice) {
           invoiceRequest.invoiceId = existingInvoice.invoiceId;
@@ -1733,6 +1748,28 @@ onWorkOrderIdChanged(): void {
     this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
       error: () => {}
     });
+  }
+
+  /** The cost code for the office's default tenant income account: from the cached chart of accounts, else the Api. */
+  resolveTenantDamagesCcId(officeId: number): Observable<number | null> {
+    const currentId = this.getNumericCostCodeIdForInvoice();
+    if (currentId !== null) {
+      return of(currentId);
+    }
+    const accountId = this.accountingOffices.find(o => o.officeId === officeId)?.defaultTenantIncAccountId;
+    if (accountId == null || accountId <= 0) {
+      return of(null);
+    }
+    const cachedAccountNo = this.chartOfAccounts
+      .filter(account => account.officeId === officeId)
+      .find(account => account.accountId === accountId)?.accountNo;
+    if (cachedAccountNo) {
+      return of(this.costCodesService.getCostCodeIdByOfficeAndAccountNo(officeId, cachedAccountNo));
+    }
+    return this.chartOfAccountsService.getChartOfAccountById(officeId, accountId).pipe(
+      map(account => this.costCodesService.getCostCodeIdByOfficeAndAccountNo(officeId, account?.accountNo)),
+      catchError(() => of(null))
+    );
   }
 
   setTenantDamagesCcId(officeId: number): void {
