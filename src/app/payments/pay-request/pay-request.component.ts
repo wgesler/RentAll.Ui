@@ -44,6 +44,32 @@ export class PayRequestComponent implements OnInit, OnDestroy {
   cardFormError = '';
   cardResult: PayResponseResponse | null = null;
   cardAuthorized = false;
+
+  /** The office's card surcharges for the disclosure; empty when the office doesn't surcharge. */
+  get cardSurcharges(): { label: string; percent: number }[] {
+    const request = this.request;
+    if (!request) {
+      return [];
+    }
+    return [
+      { label: 'Visa', percent: Number(request.visaSurchargePercent) || 0 },
+      { label: 'MC', percent: Number(request.masterCardSurchargePercent) || 0 },
+      { label: 'Amex', percent: Number(request.amexSurchargePercent) || 0 },
+      { label: 'Discover', percent: Number(request.discoverSurchargePercent) || 0 }
+    ].filter(surcharge => surcharge.percent > 0);
+  }
+
+  /** Each card with its own rate, always in the order Visa, MC, Amex, Discover: "Visa 3.5%, MC 3.5%, Amex 4%, Discover 4%". */
+  get cardSurchargeText(): string {
+    return this.cardSurcharges
+      .map(surcharge => `${surcharge.label} ${Number(surcharge.percent.toFixed(2))}%`)
+      .join(', ');
+  }
+
+  /** The card form unlocks once the tenant checks the authorization (which includes the surcharge disclosure). */
+  get isCardFormUnlocked(): boolean {
+    return this.cardAuthorized;
+  }
   @ViewChild('numberFrame') numberFrame?: ElementRef<HTMLIFrameElement>;
 
   // ACH Debit form. The numbers are sent once to the API (then Number) and never stored on this page.

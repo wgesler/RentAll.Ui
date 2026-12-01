@@ -70,7 +70,7 @@ export class AccountingOfficeComponent implements OnInit, OnDestroy, OnChanges {
   private toastr = inject(ToastrService);
   private authService = inject(AuthService);
   private terminologyService = inject(TerminologyService);
-  private formatterService = inject(FormatterService);
+  protected formatterService = inject(FormatterService);
   private commonService = inject(CommonService);
   private organizationService = inject(OrganizationService);
   private organizationFeatureService = inject(OrganizationFeatureService);
@@ -554,10 +554,11 @@ parseOfficeId(id: string | number | null): number | null {
       hardClosedYear: new FormControl<number>(this.accountingYearMax, this.accountingYearValidators()),
       workOrderNo: new FormControl(0, [Validators.required, Validators.min(0)]),
       paymentIntegrationTypeId: new FormControl<number>(PaymentIntegrationType.None, [Validators.required]),
-      visaFeePercentage: new FormControl<string>('0.00'),
-      mcFeePercentage: new FormControl<string>('0.00'),
-      amexFeePercentage: new FormControl<string>('0.00'),
-      discoverFeePercentage: new FormControl<string>('0.00'),
+      visaFeePercentage: new FormControl<string>('0.00%'),
+      mcFeePercentage: new FormControl<string>('0.00%'),
+      amexFeePercentage: new FormControl<string>('0.00%'),
+      discoverFeePercentage: new FormControl<string>('0.00%'),
+      achDebitFee: new FormControl<string>('$0.00'),
       currentCheckNumber: new FormControl(1, [Validators.required, Validators.min(1)]),
       defaultTenantIncAccountId: new FormControl<number | null>(null),
       defaultTenantExpAccountId: new FormControl<number | null>(null),
@@ -829,6 +830,7 @@ parseOfficeId(id: string | number | null): number | null {
         mcFeePercentage: this.formatCreditCardCharge(this.accountingOffice.mcFeePercentage),
         amexFeePercentage: this.formatCreditCardCharge(this.accountingOffice.amexFeePercentage),
         discoverFeePercentage: this.formatCreditCardCharge(this.accountingOffice.discoverFeePercentage),
+        achDebitFee: this.formatterService.currencyUsd(Number(this.accountingOffice.achDebitFee) || 0),
         currentCheckNumber: this.accountingOffice.currentCheckNumber ?? 1,
         defaultTenantIncAccountId: this.accountingOffice.defaultTenantIncAccountId ?? null,
         defaultTenantExpAccountId: this.accountingOffice.defaultTenantExpAccountId ?? null,
@@ -898,6 +900,7 @@ parseOfficeId(id: string | number | null): number | null {
       mcFeePercentage: this.formatCreditCardCharge(o.mcFeePercentage),
       amexFeePercentage: this.formatCreditCardCharge(o.amexFeePercentage),
       discoverFeePercentage: this.formatCreditCardCharge(o.discoverFeePercentage),
+      achDebitFee: this.formatterService.currencyUsd(Number(o.achDebitFee) || 0),
       defaultTenantIncAccountId: o.defaultTenantIncAccountId ?? null,
       defaultTenantExpAccountId: o.defaultTenantExpAccountId ?? null,
       defaultOwnerIncAccountId: o.defaultOwnerIncAccountId ?? null,
@@ -1006,7 +1009,13 @@ parseOfficeId(id: string | number | null): number | null {
 
   formatCreditCardCharge(value: number | null | undefined): string {
     const parsed = Number(value ?? 0);
-    return Number.isFinite(parsed) ? parsed.toFixed(2) : '0.00';
+    return `${Number.isFinite(parsed) ? parsed.toFixed(2) : '0.00'}%`;
+  }
+
+  /** The flat ACH Debit fee: "$1.50" -> 1.5. */
+  parseAchDebitFee(value: unknown): number {
+    const parsed = parseFloat((value ?? '').toString().replace(/[$,\s]/g, ''));
+    return Number.isFinite(parsed) ? Math.round(parsed * 100) / 100 : 0;
   }
 
   parseCreditCardCharge(value: unknown): number {
@@ -1030,11 +1039,11 @@ parseOfficeId(id: string | number | null): number | null {
     const control = this.form.get(fieldName);
     const raw = (control?.value ?? '').toString().replace('%', '').trim();
     if (raw === '' || raw === '.') {
-      control?.setValue('0.00', { emitEvent: false });
+      control?.setValue('0.00%', { emitEvent: false });
       return;
     }
     const parsed = parseFloat(raw);
-    control?.setValue(Number.isFinite(parsed) ? `${parsed.toFixed(2)}%` : '0.00', { emitEvent: false });
+    control?.setValue(Number.isFinite(parsed) ? `${parsed.toFixed(2)}%` : '0.00%', { emitEvent: false });
   }
 
   formatCreditCardChargeOnEnter(event: KeyboardEvent, fieldName: 'visaFeePercentage' | 'mcFeePercentage' | 'amexFeePercentage' | 'discoverFeePercentage'): void {
@@ -2256,6 +2265,7 @@ clearCheckStockLocal(): void {
       mcFeePercentage: this.parseCreditCardCharge(formValue['mcFeePercentage']),
       amexFeePercentage: this.parseCreditCardCharge(formValue['amexFeePercentage']),
       discoverFeePercentage: this.parseCreditCardCharge(formValue['discoverFeePercentage']),
+      achDebitFee: this.parseAchDebitFee(formValue['achDebitFee']),
       currentCheckNumber: Number(formValue['currentCheckNumber']) || 1,
       checkHtml: this.primaryCheckHtml || this.accountingOffice?.checkHtml || '[]',
       defaultTenantIncAccountId: this.parseOptionalAccountId(formValue['defaultTenantIncAccountId']),

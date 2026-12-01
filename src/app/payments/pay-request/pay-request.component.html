@@ -93,17 +93,24 @@
                 <div class="result error"><mat-icon>error</mat-icon><span>{{ cardFormError }}</span></div>
                 <button mat-raised-button type="button" color="primary" (click)="retryCardForm()">Try again</button>
               } @else if (cardFormUrl) {
-                <div class="frame-wrap" [class.frame-locked]="!cardAuthorized">
-                  <!-- allow: lets Number's frame return to a localhost pay-response page when testing locally (Chrome blocks public sites from loading local addresses otherwise). -->
-                  <iframe #numberFrame class="number-frame" [src]="cardFormUrl" title="Secure card form" allow="local-network-access"></iframe>
+                <div class="card-authorize-box">
+                  <label class="ach-authorize card-authorize-label">
+                    <input type="checkbox" name="cardAuthorized" [(ngModel)]="cardAuthorized" />
+                    <span>
+                      I authorize {{ request.displayName || request.organizationName }} to charge the card I enter below for
+                      payments due under my rental agreement associated with reservation {{ request.reservationCode }}.
+                    </span>
+                  </label>
+                  <div class="frame-wrap" [class.frame-locked]="!isCardFormUnlocked">
+                    <!-- allow: lets Number's frame return to a localhost pay-response page when testing locally (Chrome blocks public sites from loading local addresses otherwise). -->
+                    <iframe #numberFrame class="number-frame" [src]="cardFormUrl" title="Secure card form" allow="local-network-access"></iframe>
+                  </div>
+                  @if (cardSurcharges.length > 0) {
+                    <p class="card-surcharge-note">
+                      The following credit card surcharges apply where permitted by law: {{ cardSurchargeText }}. Debit and prepaid cards are exempt.
+                    </p>
+                  }
                 </div>
-                <label class="ach-authorize">
-                  <input type="checkbox" name="cardAuthorized" [(ngModel)]="cardAuthorized" />
-                  <span>
-                    I authorize {{ request.displayName || request.organizationName }} to charge the card specified above for
-                    payments due under my rental agreement associated with reservation {{ request.reservationCode }}.
-                  </span>
-                </label>
               }
             }
           </section>

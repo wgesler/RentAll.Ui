@@ -11,6 +11,10 @@ export interface PayRequestResponse {
   hasCardOnFile: boolean;
   cardAvailable: boolean;
   bankAvailable: boolean;
+  visaSurchargePercent?: number;
+  masterCardSurchargePercent?: number;
+  discoverSurchargePercent?: number;
+  amexSurchargePercent?: number;
 }
 
 /** A fresh Number form to show in the iFrame (POST .../pay-request/{token}/card-form). */

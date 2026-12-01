@@ -163,6 +163,7 @@ export interface ContactCardResponse {
   isExternallyStored?: boolean;
   /** The contact's default card (contactCardId points to it); charged when a reservation has no card of its own. */
   isDefault?: boolean;
+  disableSurcharge?: boolean;
 }
 
 export interface ContactCardPanResponse {

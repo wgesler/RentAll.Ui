@@ -21,6 +21,10 @@ export class ContactCardService {
     return this.http.put<ContactCardResponse[]>(this.controller + contactId + '/card/' + contactCardId + '/default', {});
   }
 
+  setContactCardDisableSurcharge(contactId: string, contactCardId: number, disableSurcharge: boolean): Observable<ContactCardResponse[]> {
+    return this.http.put<ContactCardResponse[]>(this.controller + contactId + '/card/' + contactCardId + '/disable-surcharge/' + disableSurcharge, {});
+  }
+
   getContactCardPan(contactId: string, contactCardId: number): Observable<ContactCardPanResponse> {
     return this.http.get<ContactCardPanResponse>(this.controller + contactId + '/card/' + contactCardId + '/pan');
   }

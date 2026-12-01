@@ -2495,6 +2495,27 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     });
   }
 
+  /** Turns the credit card surcharge off (or back on) for one card; the change saves right away. */
+  setDisableSurcharge(card: ContactCardResponse, disableSurcharge: boolean): void {
+    if (!this.contactId) {
+      return;
+    }
+    const previous = this.contactCards;
+    this.contactCards = previous.map(item => item.contactCardId === card.contactCardId ? { ...item, disableSurcharge } : item);
+    this.markViewForCheck();
+    this.contactCardService.setContactCardDisableSurcharge(this.contactId, card.contactCardId, disableSurcharge).pipe(take(1)).subscribe({
+      next: cards => {
+        this.applyContactCards(cards);
+        this.toastr.success(disableSurcharge ? 'Surcharge disabled for this card.' : 'Surcharge enabled for this card.');
+      },
+      error: () => {
+        this.contactCards = previous;
+        this.markViewForCheck();
+        this.toastr.error('The card could not be updated.', CommonMessage.Error);
+      }
+    });
+  }
+
   isSendingPaymentEmail = false;
 
   /**

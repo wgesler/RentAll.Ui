@@ -974,6 +974,8 @@
                                   <span class="contact-card-list-exp">Exp {{ card.expirationDate }}</span>
                                 }
                               </span>
+                              <mat-checkbox class="contact-card-list-surcharge" color="primary" [checked]="!!card.disableSurcharge"
+                                (change)="setDisableSurcharge(card, $event.checked)">Disable Surcharge</mat-checkbox>
                               @if (card.isDefault) {
                                 <span class="contact-card-list-default">Default</span>
                               } @else {

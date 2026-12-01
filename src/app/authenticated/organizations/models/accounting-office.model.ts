@@ -39,6 +39,7 @@ export interface AccountingOfficeRequest {
   mcFeePercentage: number;
   amexFeePercentage: number;
   discoverFeePercentage: number;
+  achDebitFee: number;
   defaultTenantIncAccountId?: number | null;
   defaultTenantExpAccountId?: number | null;
   defaultOwnerIncAccountId?: number | null;
@@ -108,6 +109,7 @@ export interface AccountingOfficeResponse {
   mcFeePercentage: number;
   amexFeePercentage: number;
   discoverFeePercentage: number;
+  achDebitFee: number;
   defaultTenantIncAccountId?: number | null;
   defaultTenantExpAccountId?: number | null;
   defaultOwnerIncAccountId?: number | null;
