@@ -512,6 +512,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
       administrativeFeeCcId: new FormControl<number | null>(null),
       securityDepositCcId: new FormControl<number | null>(null),
       securityDepositWaiverCcId: new FormControl<number | null>(null),
+      creditCardSurchargeCcId: new FormControl<number | null>(null),
       quotePreface: new FormControl<string>(''),
       quoteSuffix: new FormControl<string>(''),
       quoteDisclaimer: new FormControl<string>(''),
@@ -606,6 +607,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
           administrativeFeeCcId: this.office.administrativeFeeCcId ?? null,
           securityDepositCcId: this.office.securityDepositCcId ?? null,
           securityDepositWaiverCcId: this.office.securityDepositWaiverCcId ?? null,
+          creditCardSurchargeCcId: this.office.creditCardSurchargeCcId ?? null,
           quotePreface: this.office.quotePreface || '',
           quoteSuffix: this.office.quoteSuffix || '',
           quoteDisclaimer: this.office.quoteDisclaimer || '',
@@ -697,6 +699,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
       administrativeFeeCcId: o.administrativeFeeCcId ?? null,
       securityDepositCcId: o.securityDepositCcId ?? null,
       securityDepositWaiverCcId: o.securityDepositWaiverCcId ?? null,
+      creditCardSurchargeCcId: o.creditCardSurchargeCcId ?? null,
       quotePreface: o.quotePreface || '',
       quoteSuffix: o.quoteSuffix || '',
       quoteDisclaimer: o.quoteDisclaimer || '',
@@ -1172,7 +1175,8 @@ quotePastePlainToHtml(plain: string): string {
       'applicationFeeCcId',
       'administrativeFeeCcId',
       'securityDepositCcId',
-      'securityDepositWaiverCcId'
+      'securityDepositWaiverCcId',
+      'creditCardSurchargeCcId'
     ];
 
     const costCodeValues: Partial<Pick<OfficeRequest, OfficeCostCodeKey>> = {};

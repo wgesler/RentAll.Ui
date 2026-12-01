@@ -75,6 +75,7 @@ export interface OfficeRequest {
   administrativeFeeCcId?: number | null;
   securityDepositCcId?: number | null;
   securityDepositWaiverCcId?: number | null;
+  creditCardSurchargeCcId?: number | null;
   quotePreface?: string | null;
   quoteSuffix?: string | null;
   quoteDisclaimer?: string | null;
@@ -163,6 +164,7 @@ export interface OfficeResponse {
   administrativeFeeCcId?: number | null;
   securityDepositCcId?: number | null;
   securityDepositWaiverCcId?: number | null;
+  creditCardSurchargeCcId?: number | null;
   quotePreface?: string | null;
   quoteSuffix?: string | null;
   quoteDisclaimer?: string | null;
@@ -210,7 +212,8 @@ export type OfficeCostCodeKey =
   | 'applicationFeeCcId'
   | 'administrativeFeeCcId'
   | 'securityDepositCcId'
-  | 'securityDepositWaiverCcId';
+  | 'securityDepositWaiverCcId'
+  | 'creditCardSurchargeCcId';
 
 export interface OfficeCopyPayload {
   office: OfficeResponse;
