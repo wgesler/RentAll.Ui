@@ -660,7 +660,7 @@
                   <mat-form-field appearance="outline" class="col-span-1 w-full">
                     <mat-label>ACH Debit</mat-label>
                     <input matInput type="text" formControlName="achDebitFee" placeholder="$0.00"
-                      (focus)="formatterService.clearCurrencyOnFocus($event, form.get('achDebitFee'))"
+                      (focus)="clearAchDebitFeeOnFocus($event)"
                       (input)="formatterService.formatCurrencyInput($event, form.get('achDebitFee'))"
                       (blur)="formatterService.formatCurrencyControl(form.get('achDebitFee'))"
                       (keydown)="formatterService.formatCurrencyOnEnter($event, form.get('achDebitFee'))">

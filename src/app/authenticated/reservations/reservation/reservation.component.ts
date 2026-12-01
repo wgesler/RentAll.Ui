@@ -1136,7 +1136,14 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     this.costCodesService.ensureCostCodesLoaded().pipe(take(1)).subscribe({
       next: () => {
         this.costCodesService.getAllCostCodes().pipe(takeUntil(this.destroy$)).subscribe(() => {
-          const costCodes = this.costCodesService.getCostCodesForOffice(this.selectedOffice!.officeId);
+          // The cache can update (or be cleared) after the office was cleared: no office, no cost codes.
+          const officeId = this.selectedOffice?.officeId;
+          if (!officeId) {
+            this.chargeCostCodes = [];
+            this.availableChargeCostCodes = [];
+            return;
+          }
+          const costCodes = this.costCodesService.getCostCodesForOffice(officeId);
           this.chargeCostCodes = costCodes.filter(c => c.isActive && c.transactionTypeId !== TransactionType.Payment);
           this.availableChargeCostCodes = this.chargeCostCodes.map(c => ({
             value: c.costCodeId,

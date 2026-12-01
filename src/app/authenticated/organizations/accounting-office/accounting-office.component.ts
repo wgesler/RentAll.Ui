@@ -1033,6 +1033,12 @@ parseOfficeId(id: string | number | null): number | null {
 
   clearCreditCardChargeOnFocus(event: FocusEvent, fieldName: 'visaFeePercentage' | 'mcFeePercentage' | 'amexFeePercentage' | 'discoverFeePercentage'): void {
     this.formatterService.clearPercentageOnFocus(event, this.form.get(fieldName));
+    this.selectAllOnFocus(event);
+  }
+
+  clearAchDebitFeeOnFocus(event: FocusEvent): void {
+    this.formatterService.clearCurrencyOnFocus(event, this.form.get('achDebitFee'));
+    this.selectAllOnFocus(event);
   }
 
   formatCreditCardChargeOnBlur(fieldName: 'visaFeePercentage' | 'mcFeePercentage' | 'amexFeePercentage' | 'discoverFeePercentage'): void {
@@ -2169,8 +2175,10 @@ clearCheckStockLocal(): void {
     this.cdr.markForCheck();
   }
 
+  /** Selects the whole value so typing replaces it; deferred so a mouse click doesn't place its caret over the selection. */
   selectAllOnFocus(event: Event): void {
-    (event.target as HTMLInputElement).select();
+    const input = event.target as HTMLInputElement | null;
+    setTimeout(() => input?.select());
   }
 
   back(): void {
