@@ -32,7 +32,7 @@
           <tr><th>Payment recorded</th><td>{{ response.paymentCode }}</td></tr>
         }
         @if (response.transactionId) {
-          <tr><th>EasyPay transaction</th><td>{{ response.transactionId }}</td></tr>
+          <tr><th>Number transaction</th><td>{{ response.transactionId }}</td></tr>
         }
       </table>
 
@@ -51,11 +51,11 @@
         <div class="explain warn">{{ response.message }}</div>
       }
       @if (data.isAch && kind === 'approved') {
-        <div class="explain">EasyPay accepted the debit. The bank can still return it within a few days (for example, insufficient funds).</div>
+        <div class="explain">Number accepted the debit. The bank can still return it within a few days (for example, insufficient funds).</div>
       }
 
       <div class="number-result">
-        <div class="number-result-heading">EasyPay response</div>
+        <div class="number-result-heading">Number response</div>
         <table class="details small">
           <tr><th>Code</th><td>{{ response.numberCode }}</td></tr>
           @if (response.numberError) {

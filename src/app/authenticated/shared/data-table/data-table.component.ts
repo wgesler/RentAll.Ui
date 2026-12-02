@@ -685,7 +685,7 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
       return String(item.copyTooltip);
     }
     if (buttonName === 'payable' && item?.payableBadge === 'EP') {
-      return 'Charge card on file (EasyPay)';
+      return 'Charge card on file (Number)';
     }
     if (buttonName === 'view' && item?.canView === false) {
       return 'This document type cannot be previewed';

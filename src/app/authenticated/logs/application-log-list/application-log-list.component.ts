@@ -96,7 +96,7 @@ export class ApplicationLogListComponent implements OnInit, OnChanges, OnDestroy
           // View and Copy only on Number rows that carry a request, response or notification body.
           copyHidden: !this.isNumberRow(row),
           viewHidden: !this.isNumberRow(row),
-          copyTooltip: 'Copy EasyPay request / response'
+          copyTooltip: 'Copy Number request / response'
         }));
         if (emitCallback) {
           this.listActionCompleted.emit();
@@ -111,10 +111,10 @@ export class ApplicationLogListComponent implements OnInit, OnChanges, OnDestroy
   //#endregion
 
   //#region Utility Methods
-  /** Number rows with a body to copy: "[EasyPay {Action}Request]", "[EasyPay {Action}Response]" and notifications we receive. */
+  /** Number rows with a body to copy: "[Number {Action}Request]", "[Number {Action}Response]" ("[EasyPay ..." on older rows) and notifications we receive. */
   isNumberRow(row: ApplicationLogResponse): boolean {
     const message = row?.message ?? '';
-    return message.startsWith('[EasyPay ') && /"(Request|Response|Body)"\s*:/.test(row?.properties ?? '');
+    return /^\[(?:EasyPay|Number) /.test(message) && /"(Request|Response|Body)"\s*:/.test(row?.properties ?? '');
   }
 
   /** Shows exactly what Copy puts on the clipboard. */
@@ -126,14 +126,14 @@ export class ApplicationLogListComponent implements OnInit, OnChanges, OnDestroy
   /** Copies a Number row as email-ready text. */
   copyNumberRow(row: ApplicationLogResponse): void {
     navigator.clipboard.writeText(this.buildNumberRowText(row)).then(
-      () => this.toastr.success('EasyPay request / response copied.'),
+      () => this.toastr.success('Number request / response copied.'),
       () => this.toastr.error('Could not copy to the clipboard.')
     );
   }
 
-  /** The action and direction from "[EasyPay {Action}{Direction}] ...", e.g. CreateCardFormRequest. */
+  /** The action and direction from "[Number {Action}{Direction}] ..." (or "[EasyPay ..." on older rows), e.g. CreateCardFormRequest. */
   numberRowLabel(row: ApplicationLogResponse): string {
-    return (row.message ?? '').match(/^\[EasyPay ([^\]]+)\]/)?.[1] ?? 'EasyPay';
+    return (row.message ?? '').match(/^\[(?:EasyPay|Number) ([^\]]+)\]/)?.[1] ?? 'Number';
   }
 
   /** A Number row as email-ready text: the action and direction, the time, then the JSON body, formatted. */

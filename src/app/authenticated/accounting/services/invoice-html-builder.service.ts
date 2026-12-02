@@ -324,14 +324,14 @@ export class InvoiceHtmlBuilderService {
               </tr>`;
   }
 
-  // EasyPay payment lines keep the TxID in the system for tracing; the invoice sent to the tenant shows only the card or bank.
+  // Number payment lines (older ones say "EasyPay") keep the TxID in the system for tracing; the invoice sent to the tenant shows only the card or bank.
   getPrintedLedgerDescription(description: string | null | undefined): string {
     const text = (description || '').trim();
-    const card = text.match(/^EasyPay card on file charge\s*(.*?)\s*\(TxID[^)]*\)$/i);
+    const card = text.match(/^(?:EasyPay|Number) card on file charge\s*(.*?)\s*\(TxID[^)]*\)$/i);
     if (card) {
       return `Credit Card ${card[1]}`.trim();
     }
-    const ach = text.match(/^EasyPay ACH debit\s*(.*?)\s*\(TxID[^)]*\)$/i);
+    const ach = text.match(/^(?:EasyPay|Number) ACH debit\s*(.*?)\s*\(TxID[^)]*\)$/i);
     if (ach) {
       return `ACH Debit ${ach[1]}`.trim();
     }

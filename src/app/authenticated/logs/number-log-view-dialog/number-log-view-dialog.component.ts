@@ -25,7 +25,7 @@ export class NumberLogViewDialogComponent {
   //#region Number-Log-View-Dialog
   copy(): void {
     navigator.clipboard.writeText(this.data.text).then(
-      () => this.toastr.success('EasyPay request / response copied.'),
+      () => this.toastr.success('Number request / response copied.'),
       () => this.toastr.error('Could not copy to the clipboard.')
     );
   }

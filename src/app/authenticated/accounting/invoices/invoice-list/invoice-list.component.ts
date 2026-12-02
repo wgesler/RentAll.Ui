@@ -752,7 +752,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
 
   isProcessingPayments = false;
 
-  /** Process Payment replaces Apply Payment when the list is filtered to a billing method that is charged through EasyPay. */
+  /** Process Payment replaces Apply Payment when the list is filtered to a billing method that is charged through Number. */
   get showProcessPaymentButton(): boolean {
     return this.billingMethodId === BillingMethod.CreditCard
       || this.billingMethodId === BillingMethod.AchDebit

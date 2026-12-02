@@ -18,7 +18,7 @@ export interface ProcessPaymentResultsDialogData {
   results: ProcessPaymentResult[];
 }
 
-/** Process Payment on the Invoices list: one row per reservation charged, with what EasyPay answered. */
+/** Process Payment on the Invoices list: one row per reservation charged, with what Number answered. */
 @Component({
   standalone: true,
   selector: 'app-process-payment-results-dialog',

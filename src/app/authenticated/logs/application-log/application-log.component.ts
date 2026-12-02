@@ -23,9 +23,9 @@ export class ApplicationLogComponent implements OnInit, OnDestroy {
 
   /** Properties that hold whole bodies, each shown in its own copyable block (e.g. a Number request or response). */
   private static readonly BodyProperties: Record<string, string> = {
-    Request: 'Request sent to EasyPay',
-    Response: 'Response from EasyPay',
-    Body: 'Body received from EasyPay'
+    Request: 'Request sent to Number',
+    Response: 'Response from Number',
+    Body: 'Body received from Number'
   };
 
   jsonBlocks: LogJsonBlock[] = [];
@@ -51,9 +51,9 @@ export class ApplicationLogComponent implements OnInit, OnDestroy {
     } catch {
       return [];
     }
-    // "Body" is what Number sent us on a notification row ("[EasyPay PaymentNotification..."), otherwise what we sent.
+    // "Body" is what Number sent us on a notification row ("[Number PaymentNotification...", "[EasyPay ..." on older rows), otherwise what we sent.
     const message = this.row?.message ?? '';
-    const bodyLabel = message.startsWith('[EasyPay PaymentNotification') ? 'Body received from EasyPay' : 'Request sent to EasyPay';
+    const bodyLabel = /^\[(?:EasyPay|Number) PaymentNotification/.test(message) ? 'Body received from Number' : 'Request sent to Number';
     return Object.entries(ApplicationLogComponent.BodyProperties)
       .filter(([key]) => typeof properties[key] === 'string' && (properties[key] as string).trim() !== '')
       .map(([key, label]) => ({ label: key === 'Body' ? bodyLabel : label, text: this.prettyJson(properties[key] as string), copied: false }));

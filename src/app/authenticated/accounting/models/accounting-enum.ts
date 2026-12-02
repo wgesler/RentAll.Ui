@@ -284,7 +284,7 @@ export enum PaymentIntegrationType {
 
 export const PaymentIntegrationTypeLabels: { value: PaymentIntegrationType; label: string }[] = [
   { value: PaymentIntegrationType.None, label: 'None' },
-  { value: PaymentIntegrationType.Number, label: 'Number (EasyPay)' },
+  { value: PaymentIntegrationType.Number, label: 'Number' },
   { value: PaymentIntegrationType.Stripe, label: 'Stripe' }
 ];
 //#endregion

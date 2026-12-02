@@ -59,7 +59,7 @@ export class ChargeCardDialogComponent implements OnInit {
         // The default card comes first and starts selected; staff can pick another.
         this.form.get('contactCardId')?.setValue(this.cards[0]?.contactCardId ?? null);
         if (this.cards.length === 0) {
-          this.cardsError = 'This tenant has no card on file from EasyPay.';
+          this.cardsError = 'This tenant has no card on file from Number.';
         }
 
         // Invoice surcharges are replaced at charge time, so start from what's owed before surcharge.
