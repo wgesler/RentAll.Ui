@@ -102,6 +102,8 @@ import { SecurityDepositJournalSelection, SecurityDepositReportSelection } from 
 import { OwnerReportsCacheService, EscrowReportCacheService } from '../services/owner-reports-cache.service';
 import { OwnerReportSearchRequest } from '../models/owner-report.model';
 import { EscrowReportAmountDrillDownSelection, EscrowReportJournalEntryLineSearchRequest } from '../models/escrow-report.model';
+import { getBillingMethods } from '../../reservations/models/reservation-enum';
+
 @Component({
     selector: 'app-accounting-shell',
     standalone: true,
@@ -269,6 +271,9 @@ export class AccountingShellComponent implements OnInit, OnDestroy {
   selectedOfficeId: number | null = null;
   selectedCompanyId: string | null = null;
   selectedReservationId: string | null = null;
+  // Invoices list filter: only invoices whose reservation uses this billing method (null = all).
+  selectedBillingMethodId: number | null = null;
+  readonly billingMethodOptions = getBillingMethods();
   activeInvoiceId: string | null = null;
   selectedInvoice: InvoiceResponse | null = null;
   invoiceDetailInstance = 0;
@@ -659,6 +664,10 @@ hydrateSelectedInvoiceForActiveId(): void {
     }
     this.selectedReservationId = reservationId;
     this.persistPinnedTopBarIfActive();
+  }
+
+  onAccountingInvoiceBillingMethodDropdownChange(value: string | number | null): void {
+    this.selectedBillingMethodId = value == null || value === '' ? null : Number(value);
   }
 
   onAccountingInvoiceEditorCompanyDropdownChange(value: string | number | null): void {

@@ -174,6 +174,15 @@
               [noResultsText]="'No reservations match your search'"
               (valueChange)="onAccountingInvoiceReservationDropdownChange($event)">
             </app-title-bar-select>
+            <app-title-bar-select
+              [label]="'Billing Method'"
+              [formFieldClass]="'titlebar-field-office'"
+              [value]="selectedBillingMethodId"
+              [options]="billingMethodOptions"
+              [nullOptionLabel]="'All Methods'"
+              [noResultsText]="'No billing methods match your search'"
+              (valueChange)="onAccountingInvoiceBillingMethodDropdownChange($event)">
+            </app-title-bar-select>
             @if (showShellDateRange) {
               <div class="accounting-shell-titlebar-dates">
                 <ng-container [ngTemplateOutlet]="accountingShellDateFields" />
@@ -902,6 +911,7 @@
               [officeId]="selectedOfficeId"
               [reservationId]="selectedReservationId"
               [companyId]="selectedCompanyId"
+              [billingMethodId]="selectedBillingMethodId"
               [organizationId]="selectedOrganizationId"
               [organizationName]="selectedOrganizationName"
               [organizationOptions]="organizationTitleBarOptions"

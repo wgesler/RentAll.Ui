@@ -483,7 +483,14 @@
   color: #666;
 }
 
+// Fixed-width columns so Disable Surcharge, Default / Make Default and remove line up on every row.
 .contact-card-list-surcharge {
-  flex-shrink: 0;
+  flex: 0 0 170px;
   font-size: 13px;
+}
+
+.contact-card-list-default-cell {
+  flex: 0 0 160px;
+  display: flex;
+  justify-content: center;
 }

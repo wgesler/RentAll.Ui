@@ -322,6 +322,8 @@ export interface ReservationListDisplay {
   dailyRate: number;
   billingRate: number;
   billingTypeId: number;
+  billingMethodId: number;
+  billingMethod?: string | { value: string; isOverridable: boolean; options: string[]; toString: () => string };
   arrivalDate: CalendarDateString;
   departureDate: CalendarDateString;
   reservationTypeId: number;

@@ -83,7 +83,8 @@
               (invoiceEvent)="goToInvoice($event)"
               (deleteEvent)="deleteReservation($event)"
               (contactClickEvent)="goToContact($event)"
-              (checkboxChangeEvent)="onReservationCheckboxChange($event)">
+              (checkboxChangeEvent)="onReservationCheckboxChange($event)"
+              (dropdownChangeEvent)="onReservationDropdownChange($event)">
               <div dataTableFilterActions>
                 <div class="table-filter-actions-group form-titlebar-actions-wrap uniform-gap">
                   <mat-slide-toggle color="primary" [checked]="showInactive" (change)="toggleInactive()">

@@ -6710,6 +6710,7 @@ roundCurrency(value: number): number {
         dailyRate: Number(o.dailyRate ?? 0),
         billingRate: Number(o.billingRate ?? 0),
         billingTypeId: Number(o.billingTypeId ?? 0),
+        billingMethodId: Number(o.billingMethodId ?? 0),
         arrivalDate: this.formatter.formatDateString(o.arrivalDate),
         departureDate: this.formatter.formatDateString(o.departureDate),
         reservationTypeId: o.reservationTypeId,

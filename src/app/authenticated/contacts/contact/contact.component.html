@@ -976,14 +976,16 @@
                               </span>
                               <mat-checkbox class="contact-card-list-surcharge" color="primary" [checked]="!!card.disableSurcharge"
                                 (change)="setDisableSurcharge(card, $event.checked)">Disable Surcharge</mat-checkbox>
-                              @if (card.isDefault) {
-                                <span class="contact-card-list-default">Default</span>
-                              } @else {
-                                <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0" (click)="makeDefaultContactCard(card)">
-                                  <mat-icon>star</mat-icon>
-                                  Make Default
-                                </button>
-                              }
+                              <span class="contact-card-list-default-cell">
+                                @if (card.isDefault) {
+                                  <span class="contact-card-list-default">Default</span>
+                                } @else {
+                                  <button mat-raised-button type="button" color="accent" class="text-nowrap" (click)="makeDefaultContactCard(card)">
+                                    <mat-icon>star</mat-icon>
+                                    Make Default
+                                  </button>
+                                }
+                              </span>
                               <button mat-icon-button type="button" color="accent" (click)="removeListedContactCard(card)" aria-label="Remove card">
                                 <mat-icon>close</mat-icon>
                               </button>

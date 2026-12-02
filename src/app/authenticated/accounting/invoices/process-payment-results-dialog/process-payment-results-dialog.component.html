@@ -1,0 +1,46 @@
+<div class="process-payment-wrap">
+  <div class="process-payment-header">
+    <span class="process-payment-title">
+      <mat-icon class="flex-shrink-0">payments</mat-icon>
+      <span class="flex-shrink-0 text-xl font-medium">Process Payment</span>
+    </span>
+  </div>
+
+  <mat-dialog-content class="process-payment-content">
+    <div class="process-payment-summary">
+      {{ paidCount }} paid &middot; {{ failedCount }} not paid &middot; {{ approvedTotal | currency }} collected
+    </div>
+
+    <table class="process-payment-table">
+      <thead>
+        <tr>
+          <th>Reservation</th>
+          <th>Method</th>
+          <th class="amount">Requested</th>
+          <th class="amount">Approved</th>
+          <th>Status</th>
+          <th>Message</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (result of data.results; track $index) {
+          <tr>
+            <td class="nowrap">{{ result.reservationCode }}</td>
+            <td class="nowrap">{{ result.billingMethodLabel }}</td>
+            <td class="amount">{{ result.requestedAmount | currency }}</td>
+            <td class="amount">{{ result.approvedAmount | currency }}</td>
+            <td class="nowrap status {{ result.status }}">{{ statusLabel[result.status] }}</td>
+            <td>{{ result.message }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-raised-button color="primary" type="button" mat-dialog-close>
+      <mat-icon>check</mat-icon>
+      Close
+    </button>
+  </mat-dialog-actions>
+</div>

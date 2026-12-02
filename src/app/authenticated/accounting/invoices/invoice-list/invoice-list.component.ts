@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import {BehaviorSubject, Subject, EMPTY, concatMap, finalize, from, switchMap, take, takeUntil, toArray} from 'rxjs';
+import {BehaviorSubject, Observable, Subject, EMPTY, catchError, concatMap, finalize, from, map, of, switchMap, take, takeUntil, toArray} from 'rxjs';
 import { RouterUrl } from '../../../../app.routes';
 import { CommonMessage } from '../../../../enums/common-message.enum';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
@@ -18,8 +18,9 @@ import { ContactService } from '../../../contacts/services/contact.service';
 import { OfficeResponse } from '../../../organizations/models/office.model';
 import { OfficeService } from '../../../organizations/services/office.service';
 import { TerminologyService } from '../../../organizations/services/terminology.service';
-import { ReservationListResponse, ReservationResponse } from '../../../reservations/models/reservation-model';
-import { BillingMethod, isCreditCardBillingMethod, ReservationStatus, ReservationType } from '../../../reservations/models/reservation-enum';
+import { ChargeCardOnFileResponse, ReservationListResponse, ReservationResponse } from '../../../reservations/models/reservation-model';
+import { BillingMethod, getBillingMethod, isCreditCardBillingMethod, ReservationStatus, ReservationType } from '../../../reservations/models/reservation-enum';
+import { ProcessPaymentResult, ProcessPaymentResultsDialogComponent, ProcessPaymentResultsDialogData } from '../process-payment-results-dialog/process-payment-results-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { ChargeCardDialogComponent, ChargeCardDialogData, ChargeCardDialogResult } from '../../../reservations/charge-card-dialog/charge-card-dialog.component';
 import { ChargeCardResultDialogComponent, ChargeCardResultDialogData } from '../../../reservations/charge-card-result-dialog/charge-card-result-dialog.component';
@@ -60,6 +61,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   @Input() officeId: number | null = null; // Input to accept officeId from parent
   @Input() companyId: string | null = null; // Input to accept companyId from parent
   @Input() reservationId: string | null = null; // Input to accept reservationId from parent
+  @Input() billingMethodId: number | null = null; // Only invoices whose reservation uses this billing method
   @Input() invoiceSearchDateRange: { startDate: string | null; endDate: string | null } | null = null;
   @Input() refreshTrigger = 0;
   /** When true with source=reservation, document preview opens in the host shell instead of routing away. */
@@ -269,6 +271,10 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       }
     }
     
+    if (changes['billingMethodId'] && !changes['billingMethodId'].firstChange) {
+      this.applyFilters();
+    }
+
     // Watch for changes to companyId input from parent (including initial load)
     if (changes['companyId']) {
       const newCompanyId = changes['companyId'].currentValue;
@@ -744,6 +750,100 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     });
   }
 
+  isProcessingPayments = false;
+
+  /** Process Payment replaces Apply Payment when the list is filtered to a billing method that is charged through EasyPay. */
+  get showProcessPaymentButton(): boolean {
+    return this.billingMethodId === BillingMethod.CreditCard
+      || this.billingMethodId === BillingMethod.AchDebit
+      || this.billingMethodId === BillingMethod.Realtime;
+  }
+
+  /**
+   * Process Payment: does what the EP action does, for every listed invoice with a balance due, without its dialog.
+   * Credit Card charges the default card on file (the API adds the surcharge), ACH Debit debits the bank on file.
+   * Invoices are charged one at a time; the results window opens only when something was declined or failed.
+   */
+  processPayments(): void {
+    if (this.isProcessingPayments) {
+      return;
+    }
+    // Same as the EP action on each listed invoice: one charge per invoice for its balance due.
+    const charges = this.invoicesDisplay
+      .map(row => ({ reservationId: String(row?.reservationId || '').trim(), amount: this.roundCurrencyValue(Number(row?.dueAmountValue) || 0) }))
+      .filter(charge => charge.reservationId && charge.amount > 0.005);
+    if (charges.length === 0) {
+      this.toastr.info('No listed invoices have a balance due.');
+      return;
+    }
+
+    this.isProcessingPayments = true;
+    this.cdr.markForCheck();
+    from(charges).pipe(
+      concatMap(charge => this.processReservationPayment(charge.reservationId, charge.amount)),
+      toArray(),
+      take(1),
+      finalize(() => {
+        this.isProcessingPayments = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe(results => {
+      // All paid: just confirm. Anything declined or failed: show every result so staff can see which ones.
+      if (results.every(result => result.status === 'approved')) {
+        this.toastr.success(`${results.length} payment${results.length === 1 ? '' : 's'} processed.`);
+      } else {
+        this.dialog.open<ProcessPaymentResultsDialogComponent, ProcessPaymentResultsDialogData>(ProcessPaymentResultsDialogComponent, {
+          data: { results },
+          maxWidth: '95vw'
+        });
+      }
+      if (results.some(result => result.approvedAmount > 0)) {
+        this.loadInvoicesForCurrentSearchCriteria(true);
+      }
+    });
+  }
+
+  private processReservationPayment(reservationId: string, amount: number): Observable<ProcessPaymentResult> {
+    const reservation = this.reservations.find(r => r.reservationId === reservationId);
+    const reservationCode = reservation?.reservationCode || '';
+    const billingMethodId = Number(reservation?.billingMethodId);
+    const billingMethodLabel = getBillingMethod(billingMethodId);
+    const notCharged = (message: string): ProcessPaymentResult =>
+      ({ reservationCode, billingMethodLabel, requestedAmount: amount, approvedAmount: 0, status: 'error', message });
+
+    let charge$: Observable<ChargeCardOnFileResponse>;
+    if (isCreditCardBillingMethod(billingMethodId)) {
+      charge$ = this.reservationService.chargeCardOnFile(reservationId, amount, null);
+    } else if (billingMethodId === BillingMethod.AchDebit) {
+      charge$ = this.reservationService.chargeBankOnFile(reservationId, amount);
+    } else {
+      return of(notCharged(`${billingMethodLabel || 'This billing method'} can't be charged from here.`));
+    }
+
+    return charge$.pipe(
+      map(response => {
+        const status = response.status === 'Approved' ? 'approved'
+          : response.status === 'PartiallyApproved' ? 'partial'
+          : response.status === 'Declined' ? 'declined'
+          : 'error';
+        const message = response.message
+          || (status === 'approved' ? (response.paymentCode ? `Payment ${response.paymentCode}` : '') : '')
+          || response.codeMeaning || response.numberResponse || response.numberError || '';
+        return {
+          reservationCode,
+          billingMethodLabel,
+          requestedAmount: response.requestedAmount ?? amount,
+          approvedAmount: response.approvedAmount ?? 0,
+          status,
+          message
+        } as ProcessPaymentResult;
+      }),
+      catchError((err: HttpErrorResponse) => of(notCharged(
+        ChargeCardResultDialogComponent.fromHttpError(reservationCode, err, billingMethodId === BillingMethod.AchDebit).errorMessage
+          || 'The payment could not be processed.')))
+    );
+  }
+
   /** Shows Number's answer (approved, partial, declined or error) in a dialog staff can read, instead of a toast. */
   openChargeCardResultDialog(data: ChargeCardResultDialogData): void {
     this.dialog.open<ChargeCardResultDialogComponent, ChargeCardResultDialogData>(ChargeCardResultDialogComponent, {
@@ -878,6 +978,11 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
 
     if (this.selectedReservation) {
       filtered = filtered.filter(invoice => invoice.reservationId === this.selectedReservation!.reservationId);
+    }
+
+    if (this.billingMethodId !== null && this.billingMethodId !== undefined) {
+      const billingMethodByReservationId = new Map(this.reservations.map(r => [r.reservationId, Number(r.billingMethodId)]));
+      filtered = filtered.filter(invoice => billingMethodByReservationId.get(invoice.reservationId ?? '') === this.billingMethodId);
     }
 
     if (this.selectedCompanyContact) {

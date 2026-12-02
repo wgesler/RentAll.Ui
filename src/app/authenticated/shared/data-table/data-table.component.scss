@@ -1772,3 +1772,18 @@ td.mat-mdc-footer-cell[data-text-align="left"] {
   font-weight: 400;
 }
 
+// Billing Method dropdown (reservation list): same font, size and weight as the Contact link (the cell's 12px), in blue, not underlined.
+:host ::ng-deep td.mat-cell.mat-column-billingMethod,
+:host ::ng-deep td.mat-mdc-cell.mat-column-billingMethod {
+    .mat-mdc-select,
+    .mat-mdc-select-min-line,
+    .mat-mdc-select-value,
+    .mat-mdc-select-value-text {
+        font-family: inherit !important;
+        font-size: 12px !important;
+        font-weight: 400 !important;
+        line-height: inherit !important;
+        letter-spacing: inherit !important;
+        color: #1d4ed8 !important;
+    }
+}

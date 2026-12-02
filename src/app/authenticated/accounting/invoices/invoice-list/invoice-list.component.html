@@ -104,9 +104,20 @@
                   ShowPaid
                 </mat-slide-toggle>
               }
-              <button mat-raised-button type="button" color="accent" id="apply-payment-button" (click)="openApplyPaymentDialog()" class="whitespace-nowrap items-center flex gap-1">
-                Apply Payment
-              </button>
+              @if (showProcessPaymentButton) {
+                <button mat-raised-button type="button" color="accent" id="process-payment-button" (click)="processPayments()" [disabled]="isProcessingPayments" class="whitespace-nowrap items-center flex gap-1">
+                  @if (isProcessingPayments) {
+                    <mat-spinner [diameter]="16"></mat-spinner>
+                  } @else {
+                    <mat-icon class="text-base">payments</mat-icon>
+                  }
+                  Process Payment
+                </button>
+              } @else {
+                <button mat-raised-button type="button" color="accent" id="apply-payment-button" (click)="openApplyPaymentDialog()" class="whitespace-nowrap items-center flex gap-1">
+                  Apply Payment
+                </button>
+              }
               @if (source === 'accounting' || source === 'billing') {
                 <button mat-raised-button type="button" color="accent" id="export-invoice-button" (click)="exportInvoicesToIif()" [disabled]="selectedInvoiceIds.size === 0" class="whitespace-nowrap items-center flex gap-1">
                   <mat-icon class="text-base">download</mat-icon>

@@ -31,7 +31,9 @@ import { AddAlertDialogComponent } from '../../shared/modals/add-alert-dialog/ad
 import { AddAlertDialogData } from '../../shared/models/dialog.model';
 import { GenericModalComponent } from '../../shared/modals/generic/generic-modal.component';
 import { GenericModalData } from '../../shared/modals/generic/models/generic-modal-data';
-import { ReservationStatus, ReservationType } from '../models/reservation-enum';
+import { getBillingMethod, getBillingMethods, ReservationStatus, ReservationType } from '../models/reservation-enum';
+import { getUserGroupNumbers } from '../../shared/access/role-access';
+import { UserGroups } from '../../users/models/user-enums';
 import { ReservationListDisplay, ReservationListResponse, ReservationResponse } from '../models/reservation-model';
 import { InvoiceService } from '../../accounting/services/invoice.service';
 import { ReservationService } from '../services/reservation.service';
@@ -91,6 +93,8 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
   officeScopeResolved = false;
   isCompactView = false;
   canEditIsActiveCheckbox = false;
+  canEditBillingMethod = false;
+  readonly billingMethodOptions = getBillingMethods();
 
   /** Page-level office filter: seeded from global; does not write global. */
   pageOfficeId: number | null = null;
@@ -107,6 +111,7 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
     'companyName': { displayAs: 'Company', maxWidth: '15ch' },
     'arrivalDate': { displayAs: 'Arrival', maxWidth: '16ch', alignment: 'center'},
     'departureDate': { displayAs: 'Departure', maxWidth: '16ch', alignment: 'center'},
+    'billingMethod': { displayAs: 'Billing Method', maxWidth: '18ch', wrap: false },
     'isActive': { displayAs: 'IsActive', isCheckbox: true, checkboxEditable: true, wrap: false, alignment: 'center', maxWidth: '20ch' }
   };
   compactReservationsDisplayedColumns: ColumnSet = {
@@ -126,6 +131,8 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
     this.userId = this.user?.userId || '';
     this.organizationId = this.user?.organizationId?.trim() ?? '';
     this.setIsActiveCheckboxEditability();
+    this.canEditBillingMethod = getUserGroupNumbers(this.user?.userGroups as Array<string | number> | undefined)
+      .some(group => [UserGroups.SuperAdmin, UserGroups.Admin, UserGroups.Accounting, UserGroups.AccountingAdmin].includes(group));
     this.updateDisplayedColumns();
     this.pageOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
 
@@ -233,7 +240,7 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
         this.isServiceError = false;
         this.allReservations = this.mappingService.mapReservationList(
           this.mappingService.normalizeReservationListResponses(reservations || [])
-        );
+        ).map(reservation => this.withBillingMethodCell(reservation));
         this.applyFilters();
         this.markViewForCheck();
       },
@@ -823,6 +830,49 @@ resolveOfficeIdsForInvoiceCheck(): number[] {
       this.applyFilters();
       this.markViewForCheck();
     });
+  }
+
+  /** Billing Method column: a dropdown for Admin / Accounting / Accounting Admin, plain text for everyone else. */
+  withBillingMethodCell(reservation: ReservationListDisplay): ReservationListDisplay {
+    const label = getBillingMethod(reservation.billingMethodId);
+    return {
+      ...reservation,
+      billingMethod: this.canEditBillingMethod
+        ? { value: label, isOverridable: true, options: this.billingMethodOptions.map(option => option.label), toString: () => label }
+        : label
+    };
+  }
+
+  onReservationDropdownChange(event: ReservationListDisplay & { __changedDropdownColumn?: string }): void {
+    if (!this.canEditBillingMethod || event?.__changedDropdownColumn !== 'billingMethod') {
+      return;
+    }
+    const cell = event.billingMethod;
+    const selectedLabel = String(typeof cell === 'object' ? cell?.value : cell || '').trim();
+    const selected = this.billingMethodOptions.find(option => option.label === selectedLabel);
+    const previousBillingMethodId = Number(this.allReservations.find(r => r.reservationId === event.reservationId)?.billingMethodId ?? 0);
+    if (!selected || selected.value === previousBillingMethodId) {
+      return;
+    }
+    this.applyReservationBillingMethodValue(event.reservationId, selected.value);
+    // Reads the whole reservation, changes only the billing method, and saves it back.
+    void this.reservationService.updateModifiedReservation(event.reservationId, { billingMethodId: selected.value }).then(() => {
+      this.toastr.success('Reservation updated.', CommonMessage.Success);
+    }).catch(() => {
+      this.applyReservationBillingMethodValue(event.reservationId, previousBillingMethodId);
+      this.toastr.error('Unable to update reservation.', CommonMessage.Error);
+    }).finally(() => {
+      this.applyFilters();
+      this.markViewForCheck();
+    });
+  }
+
+  applyReservationBillingMethodValue(reservationId: string, billingMethodId: number): void {
+    const update = (reservation: ReservationListDisplay) => reservation.reservationId === reservationId
+      ? this.withBillingMethodCell({ ...reservation, billingMethodId })
+      : reservation;
+    this.allReservations = this.allReservations.map(update);
+    this.reservationsDisplay = this.reservationsDisplay.map(update);
   }
 
   applyReservationIsActiveValue(reservationId: string, isActive: boolean): void {

@@ -1,0 +1,66 @@
+// Same frame as the Charge Card on File dialogs.
+.process-payment-wrap {
+  background: #fff;
+  font-family: "Poppins", "Helvetica Neue", sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  min-width: min(100%, 52rem);
+}
+
+.process-payment-header {
+  display: flex;
+  align-items: center;
+  background-color: #cbd5e1;
+  padding: 0 1rem;
+  height: 62px;
+  box-sizing: border-box;
+}
+
+.process-payment-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.process-payment-content {
+  padding: 1rem 1.75rem 1.25rem;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.process-payment-summary {
+  font-weight: 500;
+  margin-bottom: 0.75rem;
+}
+
+.process-payment-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.35rem 0.5rem;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+
+  th {
+    font-weight: 600;
+    background: #f1f5f9;
+  }
+
+  .amount {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .status.approved { color: #15803d; }
+  .status.partial { color: #b45309; }
+  .status.declined,
+  .status.error { color: #b91c1c; }
+}
