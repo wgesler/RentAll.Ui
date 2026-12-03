@@ -2565,12 +2565,19 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     }
   }
 
+  /**
+   * New reservation defaults from the client's Preferences: the company's on Corporate / Platform reservations,
+   * the tenant's on Individual reservations. Staff can still change them on the reservation.
+   */
   applyCompanyBillingDefaults(company: ContactResponse | null | undefined): void {
     const reservationTypeId = this.form?.get('reservationTypeId')?.value as number | null;
-    if (reservationTypeId !== ReservationType.Corporate && reservationTypeId !== ReservationType.Platform) {
+    const isCompanyReservation = reservationTypeId === ReservationType.Corporate || reservationTypeId === ReservationType.Platform;
+    const isTenantReservation = reservationTypeId === ReservationType.Individual;
+    if (!company) {
       return;
     }
-    if (!company || company.entityTypeId !== EntityType.Company) {
+    if (!(isCompanyReservation && company.entityTypeId === EntityType.Company)
+      && !(isTenantReservation && company.entityTypeId === EntityType.Tenant)) {
       return;
     }
 

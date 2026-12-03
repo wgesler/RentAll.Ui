@@ -21,9 +21,9 @@ import { GlobalSelectionService } from '../../organizations/services/global-sele
 import { OfficeService } from '../../organizations/services/office.service';
 import { PropertyService } from '../../properties/services/property.service';
 import { PropertyListResponse } from '../../properties/models/property.model';
-import { EntityType, getContactTypes, getEntityType, OwnerType, getOwnerTypes, VendorType, getVendorTypes, getTermTypes, getFederalTaxTypes, getOwnerDocumentTypes, getOwnerIdTypes, getPropertyManagerTypes } from '../models/contact-enum';
+import { EntityType, getContactTypes, getEntityType, OwnerType, getOwnerTypes, VendorType, getVendorTypes, getTermTypes, TermType, getFederalTaxTypes, getOwnerDocumentTypes, getOwnerIdTypes, getPropertyManagerTypes } from '../models/contact-enum';
 import { ChargeGrouping, InvoiceMethod, getChargeGroupings, getInvoiceMethods } from '../../accounting/models/accounting-enum';
-import { getProrateTypes } from '../../reservations/models/reservation-enum';
+import { getProrateTypes, ProrateType } from '../../reservations/models/reservation-enum';
 import { ReservationService } from '../../reservations/services/reservation.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ContactBankRequest, ContactCardRequest, ContactCardResponse, ContactRequest, ContactResponse, W9ExtractResponse } from '../models/contact.model';
@@ -402,6 +402,9 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     const entityTypeId = getNumberQueryParam(queryParams, 'entityTypeId');
     if (entityTypeId !== null && Object.values(EntityType).includes(entityTypeId)) {
       this.form.patchValue({ entityTypeId: entityTypeId }, patchOptions);
+      if (this.isAddMode) {
+        this.form.patchValue({ prorateTypeId: this.getDefaultProrateTypeId(entityTypeId) }, patchOptions);
+      }
       if (this.isAddMode && entityTypeId === EntityType.Vendor && !Number.isFinite(Number(this.form.getRawValue().vendorTypeId))) {
         this.form.patchValue({ vendorTypeId: VendorType.Company }, patchOptions);
       }
@@ -515,6 +518,8 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     const strippedPhone = this.formatterService.stripPhoneFormatting(formValue.phone);
     const isCompanyType = entityTypeId === EntityType.Company;
     const isVendorType = entityTypeId === EntityType.Vendor;
+    // Companies and tenants are billed clients: their Preferences are saved; other contacts get the defaults.
+    const hasClientPreferences = isCompanyType || entityTypeId === EntityType.Tenant;
     const resolveDisplayName = (): string | null => {
       const entered = (formValue.displayName || '').trim();
       if (entered) {
@@ -568,18 +573,18 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
         ? this.contact?.contactCardId
         : ((this.contactCard?.contactCardId || 0) > 0 ? this.contactCard?.contactCardId : null),
       paymentTermsId: this.compactDialogMode && this.contact
-        ? (this.contact.paymentTermsId ?? null)
-        : (formValue.paymentTermsId ?? null),
-      prorateTypeId: isCompanyType
-        ? (this.compactDialogMode && this.contact ? (this.contact.prorateTypeId ?? null) : (formValue.prorateTypeId ?? null))
-        : null,
-      invoiceMethodTypeId: isCompanyType
+        ? (this.contact.paymentTermsId ?? TermType.DueOnReceipt)
+        : (formValue.paymentTermsId ?? TermType.DueOnReceipt),
+      prorateTypeId: hasClientPreferences
+        ? (this.compactDialogMode && this.contact ? (this.contact.prorateTypeId ?? this.getDefaultProrateTypeId(entityTypeId)) : (formValue.prorateTypeId ?? this.getDefaultProrateTypeId(entityTypeId)))
+        : this.getDefaultProrateTypeId(entityTypeId),
+      invoiceMethodTypeId: hasClientPreferences
         ? (this.compactDialogMode && this.contact ? (this.contact.invoiceMethodTypeId ?? InvoiceMethod.Create) : (formValue.invoiceMethodTypeId ?? InvoiceMethod.Create))
         : InvoiceMethod.Create,
-      includeTermsOnInvoiceLines: isCompanyType
+      includeTermsOnInvoiceLines: hasClientPreferences
         ? (this.compactDialogMode && this.contact ? !!this.contact.includeTermsOnInvoiceLines : !!formValue.includeTermsOnInvoiceLines)
         : false,
-      chargeGroupingId: isCompanyType
+      chargeGroupingId: hasClientPreferences
         ? (this.compactDialogMode && this.contact ? (this.contact.chargeGroupingId ?? ChargeGrouping.Invoice) : (formValue.chargeGroupingId ?? ChargeGrouping.Invoice))
         : ChargeGrouping.Invoice,
       isOwnerReady: !!formValue.isOwnerReady
@@ -738,7 +743,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       identificationNumber: new FormControl('', [Validators.maxLength(9)]),
       ownerDocumentId: new FormControl<number | null>(null),
       propertyManagedBy: new FormControl<number | null>(null),
-      paymentTermsId: new FormControl<number | null>(null),
+      paymentTermsId: new FormControl<number>(TermType.DueOnReceipt, { nonNullable: true }),
       prorateTypeId: new FormControl<number | null>(null),
       invoiceMethodTypeId: new FormControl<number>(InvoiceMethod.Create, { nonNullable: true }),
       includeTermsOnInvoiceLines: new FormControl<boolean>(false),
@@ -751,6 +756,9 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
 
     this.form.get('entityTypeId')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(entityTypeId => {
       this.applyEntityTypeContactValidators(entityTypeId);
+      if (this.isAddMode) {
+        this.form.get('prorateTypeId')?.setValue(this.getDefaultProrateTypeId(entityTypeId), { emitEvent: false });
+      }
       if (entityTypeId !== EntityType.Company && entityTypeId !== EntityType.Vendor) {
         this.form.get('displayName')?.setValue('', { emitEvent: false });
       }
@@ -871,8 +879,8 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
         isOwnerReady: this.contact.isOwnerReady || false,
         isActive: isActiveValue,
         insuranceExpiration: insuranceExpirationDate,
-        paymentTermsId: this.contact.paymentTermsId ?? null,
-        prorateTypeId: this.contact.prorateTypeId ?? null,
+        paymentTermsId: this.contact.paymentTermsId ?? TermType.DueOnReceipt,
+        prorateTypeId: this.contact.prorateTypeId ?? this.getDefaultProrateTypeId(this.contact.entityTypeId),
         invoiceMethodTypeId: this.contact.invoiceMethodTypeId ?? InvoiceMethod.Create,
         includeTermsOnInvoiceLines: !!this.contact.includeTermsOnInvoiceLines,
         chargeGroupingId: this.contact.chargeGroupingId ?? ChargeGrouping.Invoice,
@@ -2443,6 +2451,11 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
   /** A bank account saved for this contact (by the Payment Email); until then the panel shows "No bank account on file." */
   get hasBankAccountOnFile(): boolean {
     return !!(this.contact?.contactBankId || this.contact?.contactBank);
+  }
+
+  /** Tenants prorate the second month; companies and everyone else the first (as new reservations do). */
+  getDefaultProrateTypeId(entityTypeId: number | null | undefined): number {
+    return entityTypeId === EntityType.Tenant ? ProrateType.SecondMonth : ProrateType.FirstMonth;
   }
 
   get canViewBankInformation(): boolean {
