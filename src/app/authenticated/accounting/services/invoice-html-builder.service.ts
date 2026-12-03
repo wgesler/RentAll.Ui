@@ -5,7 +5,7 @@ import { UtilityService } from '../../../services/utility.service';
 import { ContactResponse } from '../../contacts/models/contact.model';
 import { AccountingOfficeResponse } from '../../organizations/models/accounting-office.model';
 import { BillingMethod, getBillingMethod, isCreditCardBillingMethod } from '../../reservations/models/reservation-enum';
-import { TransactionType } from '../models/accounting-enum';
+import { LedgerLineUnit, TransactionType } from '../models/accounting-enum';
 import { InvoiceResponse, LedgerLineResponse } from '../models/invoice.model';
 import { InvoicePrintContext } from '../models/invoice-print-context.model';
 
@@ -265,8 +265,10 @@ export class InvoiceHtmlBuilderService {
     const displayChargeLines = this.collapseChargeLinesForDisplay(chargeLines, ctx);
     const totalLedgerLines = displayChargeLines.length + paymentLines.length;
     const hasPayments = paymentLines.length > 0;
+    // Collapsed charges show one combined amount, so per-line quantity and rate would not add up: leave them off.
+    const includeTerms = this.shouldIncludeTermsOnInvoiceLines(ctx) && displayChargeLines === chargeLines;
 
-    const chargeRows = displayChargeLines.map(l => this.formatInvoiceLedgerRowHtml(l, ctx)).join('\n');
+    const chargeRows = displayChargeLines.map(l => this.formatInvoiceLedgerRowHtml(l, ctx, includeTerms)).join('\n');
     const paymentRows = paymentLines.map(l => this.formatInvoiceLedgerRowHtml(l, ctx)).join('\n');
 
     const totalChargesAmount = chargeLines.reduce((sum, l) => sum + (l.amount || 0), 0);
@@ -313,15 +315,98 @@ export class InvoiceHtmlBuilderService {
     });
   }
 
-  formatInvoiceLedgerRowHtml(line: LedgerLineResponse, ctx: InvoicePrintContext): string {
+  formatInvoiceLedgerRowHtml(line: LedgerLineResponse, ctx: InvoicePrintContext, includeTerms = false): string {
     const date = this.formatterService.formatDateString(line.ledgerLineDate || ctx.invoice.invoiceDate) || '';
-    const description = this.getPrintedLedgerDescription(line.description).replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const printed = includeTerms
+      ? this.appendLineTerms(line, this.getPrintedLedgerDescription(line.description))
+      : this.getPrintedLedgerDescription(line.description);
+    const description = printed.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const amount = this.formatterService.currency(line.amount || 0);
     return `              <tr class="ledger-line-row">
                 <td>${date}</td>
                 <td>${description}</td>
                 <td class="amount-col">${amount}</td>
               </tr>`;
+  }
+
+  /** The client's "Include Terms on Invoice Lines": the reservation's company when it has one, otherwise the tenant. */
+  shouldIncludeTermsOnInvoiceLines(ctx: InvoicePrintContext): boolean {
+    const companyId = (ctx.reservation?.companyId || '').trim();
+    const company = companyId ? ctx.contacts.find(contact => contact.contactId === companyId) : undefined;
+    const client = company ?? ctx.contact ?? undefined;
+    return !!client?.includeTermsOnInvoiceLines;
+  }
+
+  /**
+   * "Rental Fee (12/14-12/17) 3 nights @ $203.00/night": the line's quantity, term and rate after its description.
+   * Lines without a term print as before, except a quantity over 1 ("Pet Fee 2 @ $50.00").
+   * Nightly lines print through the checkout morning; the stored description is not changed.
+   */
+  appendLineTerms(line: LedgerLineResponse, description: string): string {
+    const quantity = Number(line.quantity ?? 1);
+    const unitId = Number(line.unitId ?? LedgerLineUnit.None);
+    const rate = line.rate == null ? null : Number(line.rate);
+    if (rate == null || !Number.isFinite(rate) || !Number.isFinite(quantity) || quantity <= 0) {
+      return description;
+    }
+
+    const qty = Number.isInteger(quantity) ? String(quantity) : quantity.toFixed(2);
+    const money = this.formatterService.currency(rate);
+    let printedDescription = description;
+    let terms: string;
+    switch (unitId) {
+      case LedgerLineUnit.None:
+        if (quantity <= 1) {
+          return description;
+        }
+        terms = `${qty} @ ${money}`;
+        break;
+      case LedgerLineUnit.Night:
+        printedDescription = this.extendRangeThroughCheckout(description, line);
+        terms = `${qty} ${quantity === 1 ? 'night' : 'nights'} @ ${money}/night`;
+        break;
+      case LedgerLineUnit.ProratedDay:
+        terms = `${qty}/30 days @ ${money}/month`;
+        break;
+      case LedgerLineUnit.EveryOtherWeek:
+        terms = `${qty} × every other week @ ${money}`;
+        break;
+      default: {
+        const unit = this.getLineUnitName(unitId);
+        terms = `${qty} ${quantity === 1 ? unit : unit + 's'} @ ${money}/${unit}`;
+        break;
+      }
+    }
+    return `${printedDescription} ${terms}`.trim();
+  }
+
+  getLineUnitName(unitId: number): string {
+    switch (unitId) {
+      case LedgerLineUnit.Day: return 'day';
+      case LedgerLineUnit.Week: return 'week';
+      case LedgerLineUnit.Month: return 'month';
+      case LedgerLineUnit.Quarter: return 'quarter';
+      case LedgerLineUnit.HalfYear: return 'half year';
+      case LedgerLineUnit.Year: return 'year';
+      case LedgerLineUnit.Visit: return 'visit';
+      default: return 'unit';
+    }
+  }
+
+  /** "(12/14-12/16)" on a nightly line prints as "(12/14-12/17)": the last night ends the next morning. */
+  extendRangeThroughCheckout(description: string, line: LedgerLineResponse): string {
+    const match = /\((\d{2})\/(\d{2})-(\d{2})\/(\d{2})\)/.exec(description);
+    if (!match) {
+      return description;
+    }
+    const year = Number(String(line.ledgerLineDate || '').slice(0, 4)) || new Date().getFullYear();
+    const startMonth = Number(match[1]);
+    const endMonth = Number(match[3]);
+    const endYear = endMonth < startMonth ? year + 1 : year;
+    const checkout = new Date(endYear, endMonth - 1, Number(match[4]) + 1);
+    const mm = String(checkout.getMonth() + 1).padStart(2, '0');
+    const dd = String(checkout.getDate()).padStart(2, '0');
+    return description.replace(match[0], `(${match[1]}/${match[2]}-${mm}/${dd})`);
   }
 
   // Number payment lines (older ones say "EasyPay") keep the TxID in the system for tracing; the invoice sent to the tenant shows only the card or bank.
