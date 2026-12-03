@@ -99,6 +99,11 @@
               <mat-slide-toggle id="toggle-invoices" [checked]="showInactive" color="primary" (change)="onInactiveToggleChange($event)" class="whitespace-nowrap">
                 InActive
               </mat-slide-toggle>
+              @if (source === 'reservation' && hasTenantInvoices) {
+                <mat-slide-toggle id="toggle-invoices-tenant" [checked]="showTenantInvoices" color="primary" (change)="onTenantInvoicesToggleChange($event)" class="whitespace-nowrap">
+                  Tenant Invoices
+                </mat-slide-toggle>
+              }
               @if (source === 'accounting' || source === 'billing') {
                 <mat-slide-toggle id="toggle-invoices-show-paid" [checked]="showPaid" color="primary" (change)="onShowPaidToggleChange($event)" class="whitespace-nowrap">
                   ShowPaid

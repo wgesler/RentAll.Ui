@@ -1,0 +1,88 @@
+@if (isLoading) {
+  <mat-spinner diameter="32"></mat-spinner>
+} @else if (!showForm) {
+  <div class="flex items-center gap-3">
+    <span class="text-sm text-slate-600">The company pays everything on this reservation. Add Tenant Incidentals when the tenant pays part of the rent or their own charges.</span>
+    <button mat-raised-button type="button" color="primary" class="text-nowrap flex-shrink-0" [disabled]="!reservationId" (click)="addTenantIncidentals()">
+      <mat-icon>add</mat-icon>
+      Add Tenant Incidentals
+    </button>
+  </div>
+} @else {
+  <form [formGroup]="form">
+    <div class="grid grid-cols-4 form-standard-grid">
+      <!-- Tenant contact, Billing Type, Tenant Billing Rate and Tenant Billing Method on one line -->
+      <div class="col-span-2 grid grid-cols-5 form-standard-grid min-w-0">
+        <app-searchable-select
+          class="col-span-2 min-w-0"
+          [renderInFormField]="true"
+          [formFieldLabel]="'Tenant Contact'"
+          [labelRequiredAsterisk]="true"
+          [required]="true"
+          [showSearchInput]="true"
+          [searchPlaceholder]="'Type to filter contacts...'"
+          [options]="tenantContactOptions"
+          [value]="form.get('tenantContactId')?.value || ''"
+          [nullOptionLabel]="'Select Contact'"
+          [noResultsText]="'No tenants match your search'"
+          [showError]="!!(form.get('tenantContactId')?.invalid && form.get('tenantContactId')?.touched)"
+          [errorText]="'Tenant Contact is required'"
+          (valueChange)="onTenantContactChange($event)">
+        </app-searchable-select>
+
+        <mat-form-field appearance="outline" class="col-span-1 min-w-0">
+          <mat-label>Billing Type</mat-label>
+          <mat-select formControlName="billingTypeId" required>
+            @for (billingType of availableBillingTypes; track billingType.value) {
+              <mat-option [value]="billingType.value">{{ billingType.label }}</mat-option>
+            }
+          </mat-select>
+          @if (form.get('billingTypeId')?.invalid && form.get('billingTypeId')?.touched) {
+            <mat-error>Billing Type is required</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="col-span-1 min-w-0">
+          <mat-label>Tenant Billing Rate</mat-label>
+          <input matInput type="text" formControlName="billingRate" placeholder="0.00" (blur)="formatDecimal('billingRate')" (input)="onDecimalInput($event, 'billingRate')" (focus)="selectAllOnFocus($event)" required>
+          @if (form.get('billingRate')?.invalid && form.get('billingRate')?.touched) {
+            <mat-error>Billing Rate is required</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="col-span-1 min-w-0">
+          <mat-label>Tenant Billing Method</mat-label>
+          <mat-select formControlName="billingMethodId" required>
+            @for (billingMethod of availableBillingMethods; track billingMethod.value) {
+              <mat-option [value]="billingMethod.value">{{ billingMethod.label }}</mat-option>
+            }
+          </mat-select>
+          @if (form.get('billingMethodId')?.invalid && form.get('billingMethodId')?.touched) {
+            <mat-error>Billing Method is required</mat-error>
+          }
+        </mat-form-field>
+      </div>
+      <!-- Invoice Method on the left; the small Remove / Save buttons on the right -->
+      <div class="col-start-3 col-span-2 reservation-billing-invoice-row tenant-incidentals-invoice-row">
+        <div class="reservation-invoice-method-outline">
+          <span class="reservation-invoice-method-outline-label">Invoice Method</span>
+          <mat-radio-group formControlName="invoiceMethodId" color="primary" class="reservation-invoice-method-group">
+            @for (invoiceMethod of availableInvoiceMethods; track invoiceMethod.value) {
+              <mat-radio-button [value]="invoiceMethod.value">{{ invoiceMethod.label }}</mat-radio-button>
+            }
+          </mat-radio-group>
+        </div>
+        <div class="tenant-incidentals-actions">
+          <button mat-raised-button type="button" color="accent" class="tenant-incidentals-action-btn" [disabled]="isSaving" (click)="removeTenantIncidentals()">
+            <mat-icon>delete</mat-icon>
+            Remove
+          </button>
+          <button mat-raised-button type="button" color="primary" class="tenant-incidentals-action-btn" [disabled]="isSaving" (click)="save()">
+            <mat-icon>save</mat-icon>
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+}

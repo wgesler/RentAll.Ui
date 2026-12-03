@@ -469,3 +469,25 @@
   }
 }
 
+// Billing and Fees top line: the Invoice Method box sits at the far right, lined up with the right edge of the
+// fields below, with the same gap the fields use between them. Its top lines up with the fields' tops (52px tall).
+.reservation-billing-invoice-row {
+  gap: var(--global-form-field-gap-x);
+  align-items: center;
+  margin-top: 0;
+  margin-right: 0 !important;
+  margin-bottom: 3px !important;
+
+  // The whole line starts at the fields' top line; the checkboxes and buttons are centred on the box.
+  .reservation-invoice-method-outline {
+    min-height: 52px;
+    height: 52px;
+    margin-left: 1rem;
+  }
+}
+
+// Tenant Pays checkbox at the end of the Pets and Maid Service rows (Corporate reservation with Tenant Incidentals).
+.tenant-pays-cell {
+  padding-left: var(--global-form-field-gap-x);
+  min-height: 52px;
+}

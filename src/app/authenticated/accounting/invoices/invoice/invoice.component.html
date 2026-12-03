@@ -290,6 +290,34 @@
                 }
               </div>
 
+              @if (isAddMode && tenantInvoiceDraft) {
+                <!-- Tenant Incidentals: the tenant's invoice, created with this one -->
+                <div class="col-span-4 tenant-invoice-draft mb-4">
+                  <div class="flex items-center justify-between gap-3">
+                    <mat-checkbox color="primary" [(ngModel)]="createTenantInvoice" [ngModelOptions]="{ standalone: true }">
+                      Also create the tenant invoice for {{ tenantInvoiceDraft.contactName || 'the tenant' }}
+                    </mat-checkbox>
+                    <span class="font-semibold">{{ tenantInvoiceDraft.total | currency }}</span>
+                  </div>
+                  <table class="line-items-table mt-2">
+                    <thead>
+                      <tr>
+                        <th class="text-left">Tenant Charge</th>
+                        <th class="text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (line of tenantInvoiceDraft.ledgerLines; track $index) {
+                        <tr>
+                          <td>{{ line.description }}</td>
+                          <td class="text-right">{{ line.amount | currency }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+
               <!-- Amount Fields: Invoiced Amount, Paid Amount, Total Due -->
               <div class="col-span-4 grid grid-cols-3 gap-x-1.5 mb-4">
                 <!-- Invoiced Amount -->

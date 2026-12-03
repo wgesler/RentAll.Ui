@@ -1,0 +1,208 @@
+// Copied from reservation.component.scss so the tenant fields look exactly like Billing and Fees.
+.line-items-table {
+  font-size: 14px;
+  line-height: 1.25;
+  border-collapse: collapse;
+  width: 100%;
+  
+  th, td {
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  
+  th {
+    background-color: #f5f5f5;
+    font-weight: 500;
+    font-size: 14px !important;
+  }
+  
+  th,
+  td {
+    padding: 8px 12px !important;
+    vertical-align: middle;
+    line-height: 1.25;
+  }
+  
+  tbody td {
+    font-size: 14px !important;
+  }
+  
+  tr:hover {
+    background-color: #fafafa;
+  }
+
+  input[type="text"].editable-input.is-invalid,
+  input[type="text"].editable-input.is-invalid:focus {
+    border-color: var(--mat-form-field-error-text-color, #f44336) !important;
+  }
+ 
+  mat-select {
+    min-height: 32px;
+    height: 32px;
+    font-size: 14px !important;
+  }
+  
+  .mat-mdc-select-trigger {
+    height: 32px;
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    font-size: 14px !important;
+  }
+  
+  input[type="text"] {
+    height: 28px;
+    line-height: 28px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 14px !important;
+    
+    &:focus {
+      outline: none;
+    }
+  }
+  
+  input[type="text"].editable-input {
+    border: 1px solid #ccc !important;
+    border-radius: 4px;
+    background-color: white;
+    
+    &:focus {
+      border-color: #1976d2 !important;
+      outline: none;
+    }
+  }
+
+  input[type="date"] {
+    height: 28px;
+    line-height: 28px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    width: 100%;
+    font-size: 14px !important;
+  }
+
+  input[type="date"].editable-input {
+    border: 1px solid #ccc !important;
+    border-radius: 4px;
+    background-color: white;
+
+    &:focus {
+      border-color: #1976d2 !important;
+      outline: none;
+    }
+  }
+  
+  .mat-mdc-icon-button {
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+  }
+  
+  .delete-ledger-line-btn {
+    .mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+
+.reservation-billing-invoice-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: calc(var(--global-form-field-gap-x) * 2);
+  margin-top: var(--global-form-row-gap);
+  margin-right: var(--global-form-field-gap-x) !important;
+  margin-bottom: var(--global-form-field-gap-y) !important;
+}
+
+.reservation-billing-collapse-charges {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.reservation-invoice-method-outline {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--mat-form-field-outlined-outline-color, var(--mat-sys-outline, rgba(0, 0, 0, 0.38)));
+  border-radius: var(--mdc-outlined-text-field-container-shape, 4px);
+  background: var(--mat-sys-surface, #fff);
+}
+
+.reservation-invoice-method-outline-label {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  transform: translateY(-50%);
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 1;
+  color: rgba(0, 0, 0, 0.6);
+  background: var(--mat-sys-surface, #fff);
+  pointer-events: none;
+}
+
+.reservation-invoice-method-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: calc(var(--global-form-field-gap-x));
+
+  ::ng-deep .mat-mdc-radio-button {
+    flex-shrink: 0;
+  }
+
+  ::ng-deep .mdc-label {
+    white-space: nowrap;
+  }
+}
+
+
+// Small Save / Remove buttons in the section's upper right.
+.tenant-incidentals-action-btn {
+  height: 30px;
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 13px;
+  line-height: 30px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// First line: Invoice Method sits left in its half, the small buttons go to the far right.
+.tenant-incidentals-invoice-row {
+  justify-content: flex-start;
+}
+
+.tenant-incidentals-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+// Invoice Method box ONLY: its top lines up with the fields' tops and it is as tall as they are (52px).
+// The box starts at the top of the line instead of being pushed down and centred.
+.tenant-incidentals-invoice-row .reservation-invoice-method-outline {
+  align-self: flex-start;
+  margin-top: calc(var(--global-form-row-gap) * -1);
+  min-height: 52px;
+  height: 52px;
+}

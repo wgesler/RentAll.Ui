@@ -177,12 +177,25 @@ export interface InvoiceMonthlyDataRequest {
   invoiceDate: string;
   startDate: string;
   endDate: string;
+  /** True: the tenant's charges (Corporate reservation with Tenant Incidentals). */
+  billTenant?: boolean;
 }
 
 export interface InvoiceMonthlyDataResponse {
   invoiceCode: string;
   reservationId: string;
   ledgerLines: LedgerLineResponse[];
+  /** Set on the tenant's charges: the tenant invoice goes to this contact. */
+  billToContactId?: string | null;
+  billToContactName?: string | null;
+}
+
+/** The tenant's invoice (Tenant Incidentals) created alongside the company's invoice. */
+export interface TenantInvoiceDraft {
+  contactId: string;
+  contactName: string | null;
+  ledgerLines: LedgerLineResponse[];
+  total: number;
 }
 
 export interface BillingMonthlyDataRequest {

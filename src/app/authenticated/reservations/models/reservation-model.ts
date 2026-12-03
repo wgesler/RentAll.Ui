@@ -49,6 +49,10 @@ export interface ReservationRequest {
   petDescription?: string | null;
   maidService: boolean;
   maidServiceFee: number;
+  /** Corporate reservation with Tenant Incidentals: pet charges go on the tenant invoice. */
+  tenantPaysPets?: boolean;
+  /** Corporate reservation with Tenant Incidentals: maid service goes on the tenant invoice. */
+  tenantPaysMaid?: boolean;
   frequencyId: number;
   maidStartDate: CalendarDateString;
   referralFee: boolean;
@@ -135,6 +139,10 @@ export interface ReservationResponse {
   petDescription?: string | null;
   maidService: boolean;
   maidServiceFee: number;
+  /** Corporate reservation with Tenant Incidentals: pet charges go on the tenant invoice. */
+  tenantPaysPets?: boolean;
+  /** Corporate reservation with Tenant Incidentals: maid service goes on the tenant invoice. */
+  tenantPaysMaid?: boolean;
   frequencyId: number;
   maidStartDate: CalendarDateString;
   referralFee: boolean;
@@ -437,6 +445,9 @@ export interface ExtraFeeLineRequest {
   feeAmount: number;
   feeFrequencyId: number;
   costCodeId: number;
+  tenantPays?: boolean;
+  /** yyyy-MM-dd. One Time: billed on the invoice holding this date. Recurring: counted from it. Empty: arrival. */
+  startDate?: string | null;
 }
 
 export interface ExtraFeeLineResponse {
@@ -446,6 +457,9 @@ export interface ExtraFeeLineResponse {
   feeAmount: number;
   feeFrequencyId: number;
   costCodeId: number;
+  tenantPays?: boolean;
+  /** yyyy-MM-dd. One Time: billed on the invoice holding this date. Recurring: counted from it. Empty: arrival. */
+  startDate?: string | null;
 }
 
 /** UI state for an extra fee line on the reservation form. */
@@ -455,6 +469,9 @@ export interface ExtraFeeLineDisplay {
   feeAmount: number | undefined;
   feeFrequencyId: number | undefined;
   costCodeId: number | undefined;
+  tenantPays?: boolean;
+  /** yyyy-MM-dd. One Time: billed on the invoice holding this date. Recurring: counted from it. Empty: arrival. */
+  startDate?: string | null;
   isNew?: boolean;
 }
 

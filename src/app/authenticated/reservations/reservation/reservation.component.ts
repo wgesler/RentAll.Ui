@@ -66,11 +66,12 @@ import { UserService } from '../../users/services/user.service';
 import { AccountingOfficeResponse } from '../../organizations/models/accounting-office.model';
 import { AccountingOfficeService } from '../../organizations/services/accounting-office.service';
 import { LeaseAgreementComponent } from '../lease-agreement/lease-agreement.component';
+import { TenantIncidentalsComponent } from '../tenant-incidentals/tenant-incidentals.component';
 
 @Component({
     standalone: true,
     selector: 'app-reservation',
-    imports: [CommonModule, MaterialModule, FormsModule, ReactiveFormsModule, SearchableSelectComponent, TitleBarSelectComponent, LeaseAgreementComponent],
+    imports: [CommonModule, MaterialModule, FormsModule, ReactiveFormsModule, SearchableSelectComponent, TitleBarSelectComponent, LeaseAgreementComponent, TenantIncidentalsComponent],
     templateUrl: './reservation.component.html',
     styleUrl: './reservation.component.scss'
 })
@@ -122,8 +123,42 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   isAddMode: boolean = false;
   propertyPanelOpen: boolean = true;
   billingPanelOpen: boolean = true;
-  paymentsPanelOpen: boolean = true;
-  leaseAgreementPanelOpen: boolean = true;
+  paymentsPanelOpen: boolean = false;
+  leaseAgreementPanelOpen: boolean = false;
+  tenantIncidentalsPanelOpen: boolean = false;
+  /** The reservation has Tenant Incidentals: show the Tenant Pays checkboxes (pets, maid service, extra fee lines). */
+  hasTenantIncidentals = false;
+
+  get showTenantPays(): boolean {
+    return this.hasTenantIncidentals && this.form?.get('reservationTypeId')?.value === ReservationType.Corporate;
+  }
+
+  onTenantIncidentalsExistsChange(exists: boolean): void {
+    this.hasTenantIncidentals = exists;
+    if (!exists) {
+      // Removed: the API turns Tenant Pays off; match it here so a later save sends the same.
+      this.form?.patchValue({ tenantPaysPets: false, tenantPaysMaid: false }, { emitEvent: false });
+      this.extraFeeLines.forEach(line => line.tenantPays = false);
+    }
+    this.cdr.markForCheck();
+  }
+
+  /** Extra fee Start Date (yyyy-MM-dd from the date input; empty clears it). */
+  updateExtraFeeLineStartDate(index: number, value: string): void {
+    const line = this.extraFeeLines[index];
+    if (line) {
+      line.startDate = (value || '').trim() || null;
+      this.form?.markAsDirty();
+    }
+  }
+
+  toggleExtraFeeLineTenantPays(index: number, checked: boolean): void {
+    const line = this.extraFeeLines[index];
+    if (line) {
+      line.tenantPays = checked;
+      this.form?.markAsDirty();
+    }
+  }
   ReservationType = ReservationType;
   ReferralMethodType = ReferralMethodType;
   EntityType = EntityType;
@@ -1223,6 +1258,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       feeAmount: line.feeAmount,
       feeFrequencyId: line.feeFrequencyId !== null && line.feeFrequencyId !== undefined ? Number(line.feeFrequencyId) : undefined,
       costCodeId: line.costCodeId !== null && line.costCodeId !== undefined ? Number(line.costCodeId) : undefined,
+      tenantPays: line.tenantPays === true,
+      startDate: line.startDate ? String(line.startDate).substring(0, 10) : null,
       isNew: false
     }));
   }
@@ -1283,6 +1320,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       administrativeFee: new FormControl<string>('0.00'),
       applicationFee: new FormControl<string>('0.00'),
       maidServiceFee: new FormControl<string>('0.00'),
+      tenantPaysPets: new FormControl<boolean>(false),
+      tenantPaysMaid: new FormControl<boolean>(false),
       overrideOwnerPayout: new FormControl(false, [Validators.required]),
       managementFeeMode: new FormControl<ManagementFeeType>({ value: ManagementFeeType.FlatRate, disabled: true }),
       managementFlatRateAmount: new FormControl<string>({ value: '$0.00', disabled: true }),
@@ -1366,6 +1405,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       applicationFee: formValue['applicationFee'] ? parseFloat(String(formValue['applicationFee'])) : 0,
       maidService: (formValue['maidService'] as boolean | null | undefined) ?? false,
       maidServiceFee: formValue['maidServiceFee'] ? parseFloat(String(formValue['maidServiceFee'])) : 0,
+      tenantPaysPets: formValue['tenantPaysPets'] === true,
+      tenantPaysMaid: formValue['tenantPaysMaid'] === true,
       ...this.resolveOwnerPayoutRequestFields(formValue),
       frequencyId: (formValue['frequencyId'] as number | null | undefined) ?? Frequency.NA,
       ...this.resolveReferralRequestFieldsFromForm(formValue),
@@ -1466,6 +1507,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
         ? String(this.reservation.maidUserId).trim()
         : this.noneAssignedMaidOptionValue,
       maidServiceFee: (this.reservation.maidServiceFee ?? 0).toFixed(2),
+      tenantPaysPets: this.reservation.tenantPaysPets === true,
+      tenantPaysMaid: this.reservation.tenantPaysMaid === true,
       ...this.ownerPayoutFormValues(this.reservation),
       frequencyId: this.reservation.frequencyId ?? Frequency.NA,
       referralFee: this.reservation.referralFee ?? false,
@@ -3368,7 +3411,9 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       feeDescription: line.feeDescription || null,
       feeAmount: line.feeAmount || 0,
       feeFrequencyId: line.feeFrequencyId !== undefined && line.feeFrequencyId !== null ? Number(line.feeFrequencyId) : Frequency.OneTime,
-      costCodeId: line.costCodeId !== undefined && line.costCodeId !== null ? Number(line.costCodeId) : 0
+      costCodeId: line.costCodeId !== undefined && line.costCodeId !== null ? Number(line.costCodeId) : 0,
+      tenantPays: this.showTenantPays && line.tenantPays === true,
+      startDate: line.startDate || null
     }));
   }
 

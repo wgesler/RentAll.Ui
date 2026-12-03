@@ -26,7 +26,7 @@ import { SearchableSelectComponent } from '../../../shared/searchable-select/sea
 import { TitleBarSelectComponent } from '../../../shared/titlebar-select/titlebar-select.component';
 import { LedgerLineUnit, TransactionType, TransactionTypeLabels, getLedgerLineUnits } from '../../models/accounting-enum';
 import { CostCodesResponse } from '../../models/cost-codes.model';
-import { InvoiceMonthlyDataRequest, InvoiceMonthlyDataResponse, InvoicePreviewSelection, InvoiceRequest, InvoiceResponse, LedgerLineListDisplay, LedgerLineRequest } from '../../models/invoice.model';
+import { InvoiceMonthlyDataRequest, InvoiceMonthlyDataResponse, InvoicePreviewSelection, InvoiceRequest, InvoiceResponse, LedgerLineListDisplay, LedgerLineRequest, TenantInvoiceDraft } from '../../models/invoice.model';
 import { InvoiceService } from '../../services/invoice.service';
 import { JournalEntryService } from '../../services/journal-entry.service';
 import { CostCodesService } from '../../services/cost-codes.service';
@@ -1104,12 +1104,32 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
         }
 
         if (isCreating) {
-          if (this.shellMode && this.shellCreateInPlace) {
-            this.invoiceCreated.emit(savedInvoice);
+          const finishCreate = (): void => {
+            if (this.shellMode && this.shellCreateInPlace) {
+              this.invoiceCreated.emit(savedInvoice);
+              return;
+            }
+            this.toInvoiceCreate(savedInvoice || this.invoice, formValue);
+          };
+
+          // Tenant Incidentals: the tenant's invoice for the same dates, created right after the company's.
+          const tenantRequest = this.createTenantInvoice ? this.buildTenantInvoiceRequest(invoiceRequest, savedInvoice) : null;
+          this.tenantInvoiceDraft = null;
+          if (!tenantRequest) {
+            finishCreate();
             return;
           }
-
-          this.toInvoiceCreate(savedInvoice || this.invoice, formValue);
+          this.invoiceService.createInvoice(tenantRequest).pipe(take(1)).subscribe({
+            next: tenantInvoice => {
+              this.toastr.success(`Tenant invoice ${tenantInvoice?.invoiceCode ?? ''} created`, CommonMessage.Success, { timeOut: CommonTimeouts.Success });
+              finishCreate();
+            },
+            error: (tenantErr: HttpErrorResponse) => {
+              const apiMessage = this.utilityService.extractApiErrorMessage(tenantErr);
+              this.toastr.error(apiMessage || 'The company invoice was saved, but the tenant invoice was not. Create it from the Tenant invoices list.', CommonMessage.Error);
+              finishCreate();
+            }
+          });
           return;
         }
 
@@ -1293,6 +1313,78 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
 
+  /** Tenant Incidentals: the tenant's charges for the same dates, created as a second invoice when this one is saved. */
+  tenantInvoiceDraft: TenantInvoiceDraft | null = null;
+  createTenantInvoice = true;
+
+  loadTenantInvoiceDraft(companyRequest: InvoiceMonthlyDataRequest): void {
+    this.tenantInvoiceDraft = null;
+    this.createTenantInvoice = true;
+    if (!this.isAddMode || !this.isCorporateReservationSelected()) {
+      return;
+    }
+    this.invoiceService.getMonthlyLedgerLines({ ...companyRequest, billTenant: true }).pipe(take(1)).subscribe({
+      next: (response: InvoiceMonthlyDataResponse) => {
+        const lines = response.ledgerLines || [];
+        if (!response.billToContactId || lines.length === 0) {
+          return;
+        }
+        const total = Math.round(lines.reduce((sum, line) => sum + (Number(line.amount) || 0), 0) * 100) / 100;
+        this.tenantInvoiceDraft = { contactId: response.billToContactId, contactName: response.billToContactName ?? null, ledgerLines: lines, total };
+        this.cdr.markForCheck();
+      },
+      // No Tenant Incidentals on this reservation: only the company invoice.
+      error: () => { this.tenantInvoiceDraft = null; }
+    });
+  }
+
+  isCorporateReservationSelected(): boolean {
+    const reservationId = this.getEffectiveReservationId();
+    const reservation = reservationId ? this.reservations.find(r => r.reservationId === reservationId) ?? this.selectedReservation : null;
+    const reservationTypeId = this.selectedReservationDetail?.reservationTypeId ?? reservation?.reservationTypeId;
+    return reservationTypeId === ReservationType.Corporate;
+  }
+
+  /** The tenant invoice's code: the next number after the company invoice's code (e.g. ABC-005 -> ABC-006). */
+  getNextInvoiceCode(invoiceCode: string): string {
+    const match = /^(.*-)(\d+)$/.exec((invoiceCode || '').trim());
+    if (!match) {
+      return `${(invoiceCode || 'INV').trim()}-T`;
+    }
+    const next = String(Number(match[2]) + 1).padStart(match[2].length, '0');
+    return `${match[1]}${next}`;
+  }
+
+  buildTenantInvoiceRequest(companyRequest: InvoiceRequest, savedCompanyInvoice: InvoiceResponse | null): InvoiceRequest | null {
+    const draft = this.tenantInvoiceDraft;
+    if (!draft) {
+      return null;
+    }
+    const companyCode = savedCompanyInvoice?.invoiceCode || companyRequest.invoiceCode;
+    return {
+      ...companyRequest,
+      invoiceId: undefined,
+      invoiceCode: this.getNextInvoiceCode(companyCode),
+      contactId: draft.contactId,
+      contactName: draft.contactName,
+      responsibleParty: draft.contactName,
+      totalAmount: draft.total,
+      paidAmount: 0,
+      ledgerLines: draft.ledgerLines.map((line, index) => ({
+        lineNumber: index + 1,
+        costCodeId: line.costCodeId,
+        reservationId: companyRequest.reservationId ?? null,
+        amount: Number(line.amount) || 0,
+        description: line.description || '',
+        quantity: Number(line.quantity) > 0 ? Number(line.quantity) : 1,
+        unitId: line.unitId ?? 0,
+        rate: line.rate ?? null,
+        ledgerLineDate: line.ledgerLineDate || companyRequest.invoiceDate,
+        paymentId: null
+      }))
+    };
+  }
+
   loadMonthlyLedgerLines(reservationId: string): void {
     const invoiceDate = this.form.get('invoiceDate')?.value; 
     const startDate = this.form.get('startDate')?.value;
@@ -1320,9 +1412,11 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
         this.recomputeLedgerLineNumbers();
         this.originalLedgerLines = JSON.parse(JSON.stringify(this.ledgerLines));
         this.updateTotalAmount();
+        this.loadTenantInvoiceDraft(request);
         this.cdr.markForCheck();
       },
       error: (err: HttpErrorResponse) => {
+        this.tenantInvoiceDraft = null;
         this.form.get('invoiceTotal')?.setValue('', { emitEvent: false });
         this.ledgerLines = [];
         this.syncLedgerLineDatesFormArray();
