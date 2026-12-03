@@ -1,0 +1,150 @@
+import { Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild, inject } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { finalize, take } from 'rxjs';
+import { MaterialModule } from '../../../material.module';
+import { PdfThumbnailService } from '../../../services/pdf-thumbnail.service';
+import { UtilityService } from '../../../services/utility.service';
+import { FileDetails } from '../../documents/models/document.model';
+import { LeaseAgreementResponse } from '../models/lease-agreement.model';
+import { LeaseAgreementService } from '../services/lease-agreement.service';
+
+@Component({
+  standalone: true,
+  selector: 'app-lease-agreement',
+  imports: [MaterialModule],
+  templateUrl: './lease-agreement.component.html',
+  styleUrl: './lease-agreement.component.scss'
+})
+export class LeaseAgreementComponent implements OnChanges {
+  @Input() reservationId: string | null = null;
+  @ViewChild('leaseAgreementFileInput') leaseAgreementFileInputRef: ElementRef<HTMLInputElement> | null = null;
+
+  private leaseAgreementService = inject(LeaseAgreementService);
+  private utilityService = inject(UtilityService);
+  private pdfThumbnailService = inject(PdfThumbnailService);
+  private toastr = inject(ToastrService);
+
+  isLoading = false;
+  isSaving = false;
+  fileName: string | null = null;
+  fileDataUrl: string | null = null;
+  fileContentType: string | null = null;
+  filePath: string | null = null;
+  pdfThumbnailUrl: string | null = null;
+
+  //#region Lifecycle
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['reservationId']) {
+      this.loadLeaseAgreement();
+    }
+  }
+  //#endregion
+
+  //#region Load
+  loadLeaseAgreement(): void {
+    this.clearUi();
+    if (!this.reservationId) {
+      return;
+    }
+    this.isLoading = true;
+    this.leaseAgreementService.getLeaseAgreement(this.reservationId).pipe(take(1), finalize(() => { this.isLoading = false; })).subscribe({
+      next: response => this.populate(response),
+      error: () => this.toastr.error('Unable to load the lease agreement.')
+    });
+  }
+
+  populate(response: LeaseAgreementResponse | null): void {
+    const fd = response?.leaseAgreementFileDetails ?? null;
+    const path = response?.leaseAgreementPath ?? null;
+    if (!path) {
+      this.clearUi();
+      return;
+    }
+    this.filePath = path;
+    this.fileDataUrl = this.utilityService.resolveFileDetailsDataUrl(fd, path);
+    this.fileContentType = (this.utilityService.getContentTypeFromDataUrl(this.fileDataUrl) || fd?.contentType || this.utilityService.getContentTypeFromPath(path) || '').trim() || null;
+    this.fileName = fd?.fileName || path.replace(/^.*[/\\]/, '') || 'Lease Agreement';
+    this.setPdfThumbnail();
+  }
+
+  clearUi(): void {
+    this.fileName = null;
+    this.fileDataUrl = null;
+    this.fileContentType = null;
+    this.filePath = null;
+    this.pdfThumbnailUrl = null;
+    if (this.leaseAgreementFileInputRef?.nativeElement) {
+      this.leaseAgreementFileInputRef.nativeElement.value = '';
+    }
+  }
+
+  setPdfThumbnail(): void {
+    this.pdfThumbnailUrl = null;
+    if (!this.fileDataUrl || !this.fileContentType?.toLowerCase().includes('pdf')) {
+      return;
+    }
+    this.pdfThumbnailService.getFirstPageDataUrl(this.fileDataUrl).then(url => { this.pdfThumbnailUrl = url; });
+  }
+  //#endregion
+
+  //#region Upload / Delete
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files?.length || !this.reservationId) {
+      return;
+    }
+    const file = input.files[0];
+    const reader = new FileReader();
+    reader.onload = (): void => {
+      const dataUrl = reader.result as string;
+      const fileDetails: FileDetails = { contentType: file.type, fileName: file.name, file: dataUrl.split(',')[1] ?? '', dataUrl: '' };
+      this.upload(fileDetails);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  upload(fileDetails: FileDetails): void {
+    if (!this.reservationId) {
+      return;
+    }
+    this.isSaving = true;
+    this.leaseAgreementService.updateLeaseAgreement(this.reservationId, { leaseAgreementPath: null, leaseAgreementFileDetails: fileDetails })
+      .pipe(take(1), finalize(() => { this.isSaving = false; }))
+      .subscribe({
+        next: response => {
+          this.populate(response);
+          this.toastr.success('Lease agreement uploaded.');
+        },
+        error: () => this.toastr.error('Unable to upload the lease agreement.')
+      });
+  }
+
+  removeLeaseAgreement(): void {
+    if (!this.reservationId) {
+      return;
+    }
+    this.isSaving = true;
+    this.leaseAgreementService.deleteLeaseAgreement(this.reservationId)
+      .pipe(take(1), finalize(() => { this.isSaving = false; }))
+      .subscribe({
+        next: () => {
+          this.clearUi();
+          this.toastr.success('Lease agreement deleted.');
+        },
+        error: () => this.toastr.error('Unable to delete the lease agreement.')
+      });
+  }
+
+  openLeaseAgreement(): void {
+    if (!this.fileDataUrl?.startsWith('data:')) {
+      this.toastr.warning('Unable to open this file because file bytes are unavailable.');
+      return;
+    }
+    const [header, base64] = this.fileDataUrl.split(',');
+    const contentType = header.replace(/^data:/, '').replace(/;base64$/, '') || 'application/octet-stream';
+    const bytes = Uint8Array.from(atob(base64 ?? ''), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: contentType }));
+    window.open(url, '_blank', 'noopener');
+  }
+  //#endregion
+}

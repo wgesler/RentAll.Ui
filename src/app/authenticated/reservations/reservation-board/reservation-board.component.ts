@@ -38,6 +38,8 @@ import { ReservationListResponse } from '../models/reservation-model';
 import { ReservationService } from '../services/reservation.service';
 import { BoardFilterIndex, FiveWayToggleValue, getBoardFilterMaxIndex, getFiveWayFilterLabel, isAllFilterIndex, isPartnersFilterIndex } from '../models/property-filter-model';
 import { UserGroups } from '../../users/models/user-enums';
+import { DocumentService } from '../../documents/services/document.service';
+import { DocumentType } from '../../documents/models/document.enum';
 
 @Component({
     standalone: true,
@@ -69,6 +71,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   private utilityService = inject(UtilityService);
   private globalSelectionService = inject(GlobalSelectionService);
   private officeService = inject(OfficeService);
+  private documentService = inject(DocumentService);
   private agentService = inject(AgentService);
   private terminologyService = inject(TerminologyService);
   private propertySelectionFilterService = inject(PropertySelectionFilterService);
@@ -82,6 +85,9 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   // The Address column shows the property's address, or the tenant's name when Name is picked in its header.
   addressColumnMode: 'address' | 'name' = 'address';
   tenantNameByPropertyId = new Map<string, string>();
+  // The reservation each Name comes from, and each reservation's latest lease agreement (loaded when Name is shown).
+  tenantReservationIdByPropertyId = new Map<string, string>();
+  leaseDocumentIdByReservationId = new Map<string, string>();
   petDepartureColor = '#8B5A2B';
   reservationPollIntervalMs = 60_000;
   getPropertyStatusLetter = getPropertyStatusLetter;  
@@ -538,6 +544,9 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
     this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'officeScope');
     if (previousOfficeId !== this.selectedOfficeId) {
       this.lastLoadedOfficeId = null;
+      if (this.addressColumnMode === 'name') {
+        this.loadLeaseDocuments();
+      }
       this.syncSelectedAgentWithOfficeScope();
     }
     this.applyAgentFieldLabel();
@@ -2269,7 +2278,84 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
 
   onAddressColumnModeChange(mode: string): void {
     this.addressColumnMode = mode === 'name' ? 'name' : 'address';
+    if (this.addressColumnMode === 'name') {
+      this.loadLeaseDocuments();
+    }
     this.markViewForCheck();
+  }
+
+  /** Latest lease agreement (Document of type ReservationLease) per reservation, for the board's office(s). */
+  loadLeaseDocuments(): void {
+    const officeIds = this.selectedOfficeId != null
+      ? [this.selectedOfficeId]
+      : this.offices.map(office => office.officeId);
+    if (officeIds.length === 0) {
+      return;
+    }
+    this.documentService.getDocuments({ officeIds, documentTypeIds: DocumentType.ReservationLease }).pipe(take(1)).subscribe({
+      next: documents => {
+        const latest = new Map<string, { documentId: string; createdOn: string }>();
+        for (const document of documents || []) {
+          const reservationId = (document.reservationId || '').trim();
+          if (!reservationId || document.isDeleted) {
+            continue;
+          }
+          const current = latest.get(reservationId);
+          if (!current || String(document.createdOn) > current.createdOn) {
+            latest.set(reservationId, { documentId: document.documentId, createdOn: String(document.createdOn) });
+          }
+        }
+        this.leaseDocumentIdByReservationId = new Map([...latest].map(([reservationId, doc]) => [reservationId, doc.documentId]));
+        this.markViewForCheck();
+      },
+      error: () => {
+        this.leaseDocumentIdByReservationId = new Map();
+        this.markViewForCheck();
+      }
+    });
+  }
+
+  /** The lease agreement viewer for the reservation behind this row's Name, when it has one. */
+  getLeaseViewUrl(property: BoardProperty): string | null {
+    if (this.addressColumnMode !== 'name' || this.partnersBoardToggleChecked) {
+      return null;
+    }
+    const reservationId = this.tenantReservationIdByPropertyId.get(property.propertyId);
+    const documentId = reservationId ? this.leaseDocumentIdByReservationId.get(reservationId) : undefined;
+    return documentId ? '/' + RouterUrl.replaceTokens(RouterUrl.DocumentView, [documentId]) : null;
+  }
+
+  /** Address: the office's Property Link. Name: the reservation's lease agreement. Nothing when there is none. */
+  getAddressColumnLinkUrl(property: BoardProperty): string | null {
+    return this.addressColumnMode === 'name' ? this.getLeaseViewUrl(property) : this.getPropertyLinkUrl(property);
+  }
+
+  /**
+   * The office's Property Link with the property code appended, when the office has one and the column shows addresses.
+   * A "/" is added between them unless the link already ends in "/", "=", "?", "#" or "&".
+   */
+  getPropertyLinkUrl(property: BoardProperty): string | null {
+    if (this.addressColumnMode !== 'address' || this.partnersBoardToggleChecked) {
+      return null;
+    }
+    const link = (this.offices.find(office => office.officeId === property.officeId)?.propertyLink || '').trim();
+    const propertyCode = (property.propertyCode || '').trim();
+    if (!link || !propertyCode) {
+      return null;
+    }
+    const separator = /[\/=?#&]$/.test(link) ? '' : '/';
+    return `${link}${separator}${encodeURIComponent(propertyCode)}`;
+  }
+
+  /** Address: opens the office's Property Link for the property. Name: opens the lease agreement. New tab; nothing when there is no link. */
+  onAddressCellClick(property: BoardProperty, event: MouseEvent): void {
+    const url = this.getAddressColumnLinkUrl(property);
+    if (!url) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    window.open(url, '_blank', 'noopener');
   }
 
   getAddressColumnText(property: BoardProperty): string {
@@ -2299,9 +2385,12 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
       }
     }
     const names = new Map<string, string>();
+    const reservationIds = new Map<string, string>();
     for (const [propertyId, reservation] of [...next, ...current]) {
       names.set(propertyId, String(reservation.tenantName || reservation.contactName || '').trim());
+      reservationIds.set(propertyId, reservation.reservationId);
     }
+    this.tenantReservationIdByPropertyId = reservationIds;
     return names;
   }
 

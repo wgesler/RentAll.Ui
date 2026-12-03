@@ -1365,3 +1365,10 @@
     background: #fff;
   }
 }
+
+// Address that opens the office's Property Link (new tab).
+td.address-cell.address-cell-link {
+  cursor: pointer;
+  color: #1d4ed8;
+  text-decoration: underline;
+}

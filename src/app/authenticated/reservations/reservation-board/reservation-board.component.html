@@ -332,7 +332,7 @@
                       (click)="onPropertyCodeClick(property.propertyId, $event)">{{ property.propertyCode }}</span>
                   }
                 </td>
-                <td class="property-cell address-cell" [title]="partnersBoardToggleChecked ? null : getAddressColumnText(property)">{{ formatBoardAddressForCell(getAddressColumnText(property)) }}</td>
+                <td class="property-cell address-cell" [class.address-cell-link]="!!getAddressColumnLinkUrl(property)" [title]="partnersBoardToggleChecked ? null : getAddressColumnText(property)" (click)="onAddressCellClick(property, $event)">{{ formatBoardAddressForCell(getAddressColumnText(property)) }}</td>
                 <td class="property-cell rent-cell">{{ getBoardRentDisplay(property) }}</td>
                 <td class="property-cell beds-cell">{{ property.bedsBaths }}</td>
                 @if (hasManagementAccess) {

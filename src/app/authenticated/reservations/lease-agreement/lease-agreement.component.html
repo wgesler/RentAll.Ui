@@ -1,0 +1,44 @@
+<div class="lease-agreement-container">
+  <div class="lease-agreement-document-box">
+    <h4 class="lease-agreement-document-title text-sm text-slate-600">Signed Lease Agreement</h4>
+    @if (isLoading) {
+      <mat-spinner diameter="32"></mat-spinner>
+    } @else {
+      <div class="flex image-input items-center">
+        @if (fileDataUrl && fileContentType?.startsWith('image/')) {
+          <img class="object-contain max-w-xs max-h-44 border border-slate-300 rounded cursor-pointer hover:opacity-90" alt="Lease Agreement" [src]="fileDataUrl" (click)="openLeaseAgreement()" />
+        } @else if (fileName && fileDataUrl) {
+          <div class="lease-agreement-preview flex items-center justify-center object-contain max-w-xs max-h-44 border border-slate-300 rounded bg-slate-100 p-4 cursor-pointer hover:bg-slate-200 transition-colors" title="Open" (click)="openLeaseAgreement()">
+            @if (pdfThumbnailUrl) {
+              <img class="object-contain max-w-xs max-h-44 w-full h-full" [src]="pdfThumbnailUrl" alt="Lease Agreement PDF" />
+            } @else {
+              <mat-icon class="text-5xl text-slate-400">picture_as_pdf</mat-icon>
+            }
+          </div>
+        } @else if (fileName) {
+          <div class="lease-agreement-preview flex items-center justify-center object-contain max-w-xs max-h-44 border border-slate-300 rounded bg-slate-100 p-4">
+            <mat-icon class="text-5xl text-slate-400">description</mat-icon>
+          </div>
+        } @else {
+          <span class="text-sm text-slate-500">No signed lease agreement on file.</span>
+        }
+        <div class="lease-agreement-document-actions">
+          <button type="button" color="primary" mat-raised-button [disabled]="isSaving || !reservationId" (click)="leaseAgreementFileInput.click()">
+            <mat-icon>upload</mat-icon>
+            {{ fileName ? 'Replace' : 'Upload' }}
+          </button>
+          @if (fileName) {
+            <button type="button" color="accent" mat-raised-button [disabled]="isSaving" (click)="removeLeaseAgreement()">
+              <mat-icon>delete</mat-icon>
+              Delete
+            </button>
+          }
+        </div>
+      </div>
+      @if (fileName) {
+        <div class="text-xs text-slate-600 mt-2">{{ fileName }}</div>
+      }
+    }
+    <input #leaseAgreementFileInput type="file" accept=".pdf,image/*,.doc,.docx" (change)="onFileSelected($event)" class="file-input-hidden" />
+  </div>
+</div>
