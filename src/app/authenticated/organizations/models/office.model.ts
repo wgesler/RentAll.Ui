@@ -14,6 +14,7 @@ export interface OfficeRequest {
   phone: string;
   fax?: string;
   website?: string;
+  propertyLink?: string | null;
   logoPath?: string; // File path (e.g., '/images/logos/organization-logo.png')
   fileDetails?: FileDetails; // Contains base64 image data for display
   isInternational: boolean;
@@ -103,6 +104,7 @@ export interface OfficeResponse {
   phone: string;
   fax?: string;
   website?: string;
+  propertyLink?: string | null;
   logoPath?: string; // File path (e.g., '/images/logos/organization-logo.png')
   fileDetails?: FileDetails; // Contains base64 image data for display
   isInternational: boolean;

@@ -143,15 +143,23 @@
                     </mat-form-field>
                   </div>
 
-                  <!-- Website followed by the office preferences -->
-                  <div class="col-span-4 grid form-standard-grid" [class.grid-cols-7]="hasTicketingAccess" [class.grid-cols-6]="!hasTicketingAccess">
-                    <mat-form-field appearance="outline" class="col-span-2 w-full">
+                  <!-- Website and Property Link -->
+                  <div class="col-span-4 grid form-standard-grid grid-cols-2">
+                    <mat-form-field appearance="outline" class="col-span-1 w-full">
                       <mat-label>Website</mat-label>
                       <input matInput formControlName="website" type="url">
                     </mat-form-field>
+                    <mat-form-field appearance="outline" class="col-span-1 w-full">
+                      <mat-label>Property Link</mat-label>
+                      <input matInput formControlName="propertyLink" type="url" maxlength="2048">
+                    </mat-form-field>
+                  </div>
+
+                  <!-- Office preferences: left-aligned, evenly spaced, wrap to the next line as more are added -->
+                  <div class="col-span-4 flex flex-wrap items-center justify-start gap-y-2 py-1">
 
                     @if (hasTicketingAccess) {
-                      <div class="col-span-1 flex items-center justify-center">
+                      <div class="flex items-center" style="flex: 0 0 13%; min-width: 170px;">
                         <mat-checkbox formControlName="useStrictOnTickets" color="primary">
                           <span class="inline-block text-left leading-tight">
                             Use Strict Checkboxes<br>
@@ -161,7 +169,7 @@
                       </div>
                     }
 
-                    <div class="col-span-1 flex items-center justify-center">
+                    <div class="flex items-center" style="flex: 0 0 13%; min-width: 170px;">
                       <mat-checkbox formControlName="useExternalRefNo" color="primary">
                         <span class="inline-block text-left leading-tight">
                           Use External<br>
@@ -170,7 +178,7 @@
                       </mat-checkbox>
                     </div>
 
-                    <div class="col-span-1 flex items-center justify-center">
+                    <div class="flex items-center" style="flex: 0 0 13%; min-width: 170px;">
                       <mat-checkbox formControlName="petFeeTimesNoDogs" color="primary">
                         <span class="inline-block text-left leading-tight">
                           Invoice Pet Fee<br>
@@ -179,7 +187,7 @@
                       </mat-checkbox>
                     </div>
 
-                    <div class="col-span-1 flex items-center justify-center">
+                    <div class="flex items-center" style="flex: 0 0 13%; min-width: 170px;">
                       <mat-checkbox formControlName="sortPropertiesNumerically" color="primary">
                         <span class="inline-block text-left leading-tight">
                           Sort Properties<br>
@@ -187,7 +195,7 @@
                         </span>
                       </mat-checkbox>
                     </div>
-                    <div class="col-span-1 flex items-center justify-center">
+                    <div class="flex items-center" style="flex: 0 0 13%; min-width: 170px;">
                       <mat-checkbox formControlName="excludeInvoiceFromSubject" color="primary">
                         <span class="inline-block text-left leading-tight">
                           Exclude Invoice<br>

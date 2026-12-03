@@ -240,6 +240,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
       zip: isInternational ? undefined : (formValue.zip || '').trim() || undefined,
       isInternational: isInternational,
       website: formValue.website || undefined,
+      propertyLink: (formValue.propertyLink || '').trim() || null,
       phone: phoneDigits,
       fax: faxDigits || undefined,
       // Send fileDetails if a new file was uploaded OR if fileDetails exists from API (preserve existing logo)
@@ -453,6 +454,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
       phone: new FormControl('', [Validators.required, Validators.pattern(/^(\([0-9]{3}\) [0-9]{3}-[0-9]{4}|\+[0-9\s]+)$/)]),
       fax: new FormControl('', [Validators.pattern(/^(\([0-9]{3}\) [0-9]{3}-[0-9]{4}|\+[0-9\s]+|^$)$/)]),
       website: new FormControl(''),
+      propertyLink: new FormControl(''),
       fileUpload: new FormControl(null, { validators: [], asyncValidators: [fileValidator(['png', 'jpg', 'jpeg', 'jfif', 'gif', 'svg', 'heic', 'heif', 'pdf'], ['image/png', 'image/jpeg', 'image/gif', 'image/svg+xml', 'image/heic', 'image/heif', 'application/pdf'], 2000000, true)] }),
       isInternational: new FormControl(false),
       isActive: new FormControl(true),
@@ -547,6 +549,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
           phone: this.formatterService.phoneNumber(this.office.phone),
           fax: this.formatterService.phoneNumber(this.office.fax) || '',
           website: this.office.website || '',
+          propertyLink: this.office.propertyLink || '',
           isInternational: this.office.isInternational || false,
           isActive: this.office.isActive
         });
@@ -640,6 +643,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
       phone: this.formatterService.phoneNumber(o.phone) || '',
       fax: this.formatterService.phoneNumber(o.fax) || '',
       website: o.website || '',
+      propertyLink: o.propertyLink || '',
       isInternational: o.isInternational || false,
       isActive: o.isActive
     }, { emitEvent: false });
