@@ -22,7 +22,7 @@ import { OfficeService } from '../../organizations/services/office.service';
 import { PropertyService } from '../../properties/services/property.service';
 import { PropertyListResponse } from '../../properties/models/property.model';
 import { EntityType, getContactTypes, getEntityType, OwnerType, getOwnerTypes, VendorType, getVendorTypes, getTermTypes, getFederalTaxTypes, getOwnerDocumentTypes, getOwnerIdTypes, getPropertyManagerTypes } from '../models/contact-enum';
-import { getInvoiceMethods } from '../../accounting/models/accounting-enum';
+import { ChargeGrouping, InvoiceMethod, getChargeGroupings, getInvoiceMethods } from '../../accounting/models/accounting-enum';
 import { getProrateTypes } from '../../reservations/models/reservation-enum';
 import { ReservationService } from '../../reservations/services/reservation.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -74,7 +74,14 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
   @ViewChild('documentFrontFileInput') documentFrontFileInputRef: ElementRef<HTMLInputElement> | null = null;
   @ViewChild('documentBackFileInput') documentBackFileInputRef: ElementRef<HTMLInputElement> | null = null;
   @ViewChild('identificationNumberInput') identificationNumberInputRef: ElementRef<HTMLInputElement> | null = null;
-  @ViewChild('accountNumberInput') accountNumberInputRef: ElementRef<HTMLInputElement> | null = null;
+  accountNumberInputRef: ElementRef<HTMLInputElement> | null = null;
+  // The bank row only renders once a bank account is on file, so fill the masked number in when the input appears.
+  @ViewChild('accountNumberInput') set accountNumberInputElement(ref: ElementRef<HTMLInputElement> | undefined) {
+    this.accountNumberInputRef = ref ?? null;
+    if (ref) {
+      queueMicrotask(() => this.syncAccountNumberInput());
+    }
+  }
   @ViewChild('contactCardPanInput') contactCardPanInputRef: ElementRef<HTMLInputElement> | null = null;
 
   private contactService = inject(ContactService);
@@ -128,6 +135,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
   availablePaymentTerms: { value: number; label: string }[] = [];
   availableProrateTypes: { value: number; label: string }[] = [];
   availableInvoiceMethods: { value: number; label: string }[] = [];
+  readonly availableChargeGroupings = getChargeGroupings();
   availableFederalTaxTypes: { value: number; label: string }[] = [];
   availableOwnerIdTypes: { value: number; label: string }[] = [];
   availableOwnerDocumentTypes: { value: number; label: string }[] = [];
@@ -566,8 +574,14 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
         ? (this.compactDialogMode && this.contact ? (this.contact.prorateTypeId ?? null) : (formValue.prorateTypeId ?? null))
         : null,
       invoiceMethodTypeId: isCompanyType
-        ? (this.compactDialogMode && this.contact ? (this.contact.invoiceMethodTypeId ?? null) : (formValue.invoiceMethodTypeId ?? null))
-        : null,
+        ? (this.compactDialogMode && this.contact ? (this.contact.invoiceMethodTypeId ?? InvoiceMethod.Create) : (formValue.invoiceMethodTypeId ?? InvoiceMethod.Create))
+        : InvoiceMethod.Create,
+      includeTermsOnInvoiceLines: isCompanyType
+        ? (this.compactDialogMode && this.contact ? !!this.contact.includeTermsOnInvoiceLines : !!formValue.includeTermsOnInvoiceLines)
+        : false,
+      chargeGroupingId: isCompanyType
+        ? (this.compactDialogMode && this.contact ? (this.contact.chargeGroupingId ?? ChargeGrouping.Invoice) : (formValue.chargeGroupingId ?? ChargeGrouping.Invoice))
+        : ChargeGrouping.Invoice,
       isOwnerReady: !!formValue.isOwnerReady
     };
     this.applyEntityTypeSpecificContactFields(contactRequest, entityTypeId, formValue);
@@ -726,7 +740,9 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       propertyManagedBy: new FormControl<number | null>(null),
       paymentTermsId: new FormControl<number | null>(null),
       prorateTypeId: new FormControl<number | null>(null),
-      invoiceMethodTypeId: new FormControl<number | null>(null),
+      invoiceMethodTypeId: new FormControl<number>(InvoiceMethod.Create, { nonNullable: true }),
+      includeTermsOnInvoiceLines: new FormControl<boolean>(false),
+      chargeGroupingId: new FormControl<number>(ChargeGrouping.Invoice),
       addAsUser: new FormControl(false)
     });
 
@@ -857,7 +873,9 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
         insuranceExpiration: insuranceExpirationDate,
         paymentTermsId: this.contact.paymentTermsId ?? null,
         prorateTypeId: this.contact.prorateTypeId ?? null,
-        invoiceMethodTypeId: this.contact.invoiceMethodTypeId ?? null,
+        invoiceMethodTypeId: this.contact.invoiceMethodTypeId ?? InvoiceMethod.Create,
+        includeTermsOnInvoiceLines: !!this.contact.includeTermsOnInvoiceLines,
+        chargeGroupingId: this.contact.chargeGroupingId ?? ChargeGrouping.Invoice,
         addAsUser: (this.contact.addAsUser ?? 0) === 1
       }, { emitEvent: false });
 
@@ -2076,7 +2094,9 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       contactCardId: savedContact.contactCardId ?? originalRequest.contactCardId ?? null,
       paymentTermsId: savedContact.paymentTermsId ?? originalRequest.paymentTermsId ?? null,
       prorateTypeId: savedContact.prorateTypeId ?? originalRequest.prorateTypeId ?? null,
-      invoiceMethodTypeId: savedContact.invoiceMethodTypeId ?? originalRequest.invoiceMethodTypeId ?? null,
+      invoiceMethodTypeId: savedContact.invoiceMethodTypeId ?? originalRequest.invoiceMethodTypeId ?? InvoiceMethod.Create,
+      includeTermsOnInvoiceLines: savedContact.includeTermsOnInvoiceLines ?? originalRequest.includeTermsOnInvoiceLines ?? false,
+      chargeGroupingId: savedContact.chargeGroupingId ?? originalRequest.chargeGroupingId ?? ChargeGrouping.Invoice,
       isOwnerReady: savedContact.isOwnerReady ?? originalRequest.isOwnerReady ?? false,
       addAsUser: savedContact.addAsUser ?? originalRequest.addAsUser ?? 0,
       isActive
@@ -2418,6 +2438,11 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       || this.authService.hasRole(UserGroups.Accounting)
       || this.authService.hasRole(UserGroups.AccountingAdmin);
     return isPaymentContact && hasPaymentRole;
+  }
+
+  /** A bank account saved for this contact (by the Payment Email); until then the panel shows "No bank account on file." */
+  get hasBankAccountOnFile(): boolean {
+    return !!(this.contact?.contactBankId || this.contact?.contactBank);
   }
 
   get canViewBankInformation(): boolean {

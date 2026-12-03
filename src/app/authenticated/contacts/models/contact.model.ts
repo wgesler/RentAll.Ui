@@ -33,7 +33,9 @@ export interface ContactRequest {
   markup?: number | null;
   paymentTermsId?: number | null;
   prorateTypeId?: number | null;
-  invoiceMethodTypeId?: number | null;
+  invoiceMethodTypeId?: number;
+  includeTermsOnInvoiceLines?: boolean;
+  chargeGroupingId?: number;
   insurancePath?: string | null;
   insuranceFileDetails?: FileDetails | null;
   insuranceExpiration?: CalendarDateString | null;
@@ -92,7 +94,9 @@ export interface ContactResponse {
   markup?: number | null;
   paymentTermsId?: number | null;
   prorateTypeId?: number | null;
-  invoiceMethodTypeId?: number | null;
+  invoiceMethodTypeId?: number;
+  includeTermsOnInvoiceLines?: boolean;
+  chargeGroupingId?: number;
   insurancePath?: string | null;
   insuranceFileDetails?: FileDetails | null;
   insuranceExpiration?: CalendarDateString | null;

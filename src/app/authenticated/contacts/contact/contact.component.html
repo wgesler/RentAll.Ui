@@ -302,35 +302,7 @@
                     </mat-form-field>
                   </div>
                   <div class="col-span-4 grid gap-x-1.5 gap-y-1 form-grid-tenths">
-                    <mat-form-field appearance="outline" class="field-min-0 col-span-2">
-                      <mat-label>Payment Terms</mat-label>
-                      <mat-select formControlName="paymentTermsId">
-                        @for (term of availablePaymentTerms; track term.value) {
-                          <mat-option [value]="term.value">{{ term.label }}</mat-option>
-                        }
-                      </mat-select>
-                    </mat-form-field>
-                    <mat-form-field appearance="outline" class="field-min-0 col-span-1">
-                      <mat-label>Markup</mat-label>
-                      <input matInput type="text" formControlName="markup" (focus)="clearContactMarkupOnFocus($event)" (input)="onContactMarkupInput($event)" (blur)="formatContactMarkupOnBlur()" (keydown)="formatContactMarkupOnEnter($event)" />
-                    </mat-form-field>
-                    <mat-form-field appearance="outline" class="field-min-0 col-span-2">
-                      <mat-label>Prorate Type</mat-label>
-                      <mat-select formControlName="prorateTypeId">
-                        @for (prorateType of availableProrateTypes; track prorateType.value) {
-                          <mat-option [value]="prorateType.value">{{ prorateType.label }}</mat-option>
-                        }
-                      </mat-select>
-                    </mat-form-field>
-                    <mat-form-field appearance="outline" class="field-min-0 col-span-2">
-                      <mat-label>Invoice Method</mat-label>
-                      <mat-select formControlName="invoiceMethodTypeId">
-                        @for (invoiceMethod of availableInvoiceMethods; track invoiceMethod.value) {
-                          <mat-option [value]="invoiceMethod.value">{{ invoiceMethod.label }}</mat-option>
-                        }
-                      </mat-select>
-                    </mat-form-field>
-                    <mat-form-field appearance="outline" class="field-min-0 col-span-3">
+                    <mat-form-field appearance="outline" class="field-min-0 col-span-4">
                       <mat-label>Email</mat-label>
                       <input matInput type="email" formControlName="email" required>
                     </mat-form-field>
@@ -674,6 +646,52 @@
               }
 
               <ng-template #extraAccordions>
+                    @if (form.get('entityTypeId')?.value === EntityType.Company) {
+                    <mat-expansion-panel [expanded]="false" [class.mb-4]="placeExtraAccordionsOutside">
+                      <mat-expansion-panel-header>
+                        <mat-panel-title class="contact-form-title">Preferences</mat-panel-title>
+                      </mat-expansion-panel-header>
+                      <div class="grid gap-x-1.5 gap-y-1 form-grid-twelfths items-center" [formGroup]="form">
+                        <mat-form-field appearance="outline" class="field-min-0 col-span-2">
+                          <mat-label>Payment Terms</mat-label>
+                          <mat-select formControlName="paymentTermsId">
+                            @for (term of availablePaymentTerms; track term.value) {
+                              <mat-option [value]="term.value">{{ term.label }}</mat-option>
+                            }
+                          </mat-select>
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" class="field-min-0 col-span-1">
+                          <mat-label>Markup</mat-label>
+                          <input matInput type="text" formControlName="markup" (focus)="clearContactMarkupOnFocus($event)" (input)="onContactMarkupInput($event)" (blur)="formatContactMarkupOnBlur()" (keydown)="formatContactMarkupOnEnter($event)" />
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" class="field-min-0 col-span-2">
+                          <mat-label>Prorate Type</mat-label>
+                          <mat-select formControlName="prorateTypeId">
+                            @for (prorateType of availableProrateTypes; track prorateType.value) {
+                              <mat-option [value]="prorateType.value">{{ prorateType.label }}</mat-option>
+                            }
+                          </mat-select>
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" class="field-min-0 col-span-2">
+                          <mat-label>Invoice Method</mat-label>
+                          <mat-select formControlName="invoiceMethodTypeId">
+                            @for (invoiceMethod of availableInvoiceMethods; track invoiceMethod.value) {
+                              <mat-option [value]="invoiceMethod.value">{{ invoiceMethod.label }}</mat-option>
+                            }
+                          </mat-select>
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" class="field-min-0 col-span-2">
+                          <mat-label>Charge Grouping</mat-label>
+                          <mat-select formControlName="chargeGroupingId">
+                            @for (chargeGrouping of availableChargeGroupings; track chargeGrouping.value) {
+                              <mat-option [value]="chargeGrouping.value">{{ chargeGrouping.label }}</mat-option>
+                            }
+                          </mat-select>
+                        </mat-form-field>
+                        <mat-checkbox class="col-span-3" color="primary" formControlName="includeTermsOnInvoiceLines">Include Terms on Invoice Lines</mat-checkbox>
+                      </div>
+                    </mat-expansion-panel>
+                    }
                     @if (form.get('entityTypeId')?.value === EntityType.Owner) {
                     <mat-expansion-panel [expanded]="false" [class.mb-4]="placeExtraAccordionsOutside">
                       <mat-expansion-panel-header>
@@ -913,6 +931,7 @@
                           Send Payment Email
                         </button>
                       </div>
+                      @if (hasBankAccountOnFile) {
                       <div class="flex items-center gap-1" [formGroup]="form">
                         <div class="grid flex-1 grid-cols-1 md:grid-cols-5 gap-4">
                           <mat-form-field appearance="outline">
@@ -949,6 +968,9 @@
                           <mat-icon>close</mat-icon>
                         </button>
                       </div>
+                      } @else {
+                        <p class="contact-card-list-empty">No bank account on file.</p>
+                      }
                     </mat-expansion-panel>
                     }
                     @if (canViewContactCardOnFile) {

@@ -343,8 +343,8 @@ export class MappingService {
     const rawInvoiceMethodTypeId = raw['invoiceMethodTypeId'] ?? raw['InvoiceMethodTypeId'];
     const invoiceMethodTypeId =
       rawInvoiceMethodTypeId === undefined || rawInvoiceMethodTypeId === null || rawInvoiceMethodTypeId === ''
-        ? null
-        : (Number.isFinite(Number(rawInvoiceMethodTypeId)) ? Number(rawInvoiceMethodTypeId) : null);
+        ? 0
+        : (Number.isFinite(Number(rawInvoiceMethodTypeId)) ? Number(rawInvoiceMethodTypeId) : 0);
 
     return {
       ...base,
@@ -357,6 +357,8 @@ export class MappingService {
       paymentTermsId,
       prorateTypeId,
       invoiceMethodTypeId,
+      includeTermsOnInvoiceLines: (raw['includeTermsOnInvoiceLines'] ?? raw['IncludeTermsOnInvoiceLines']) === true,
+      chargeGroupingId: Number(raw['chargeGroupingId'] ?? raw['ChargeGroupingId'] ?? 0) || 0,
       contactCardId: Number.isFinite(Number(raw['contactCardId'])) && Number(raw['contactCardId']) > 0 ? Number(raw['contactCardId']) : (base.contactCardId ?? null),
       contactCard: this.mapContactCardFromResponse(raw['contactCard'] ?? base.contactCard),
       externalRefNo: String(raw['externalRefNo'] ?? raw['ExternalRefNo'] ?? base.externalRefNo ?? '').trim() || null
@@ -1883,7 +1885,7 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
       overrides.prorateTypeId = this.resolveLabeledId(text('prorateTypeId'), getProrateTypes(), contact.prorateTypeId ?? null);
     }
     if (values.has('invoiceMethodTypeId')) {
-      overrides.invoiceMethodTypeId = this.resolveLabeledId(text('invoiceMethodTypeId'), getInvoiceMethods(), contact.invoiceMethodTypeId ?? null);
+      overrides.invoiceMethodTypeId = this.resolveLabeledId(text('invoiceMethodTypeId'), getInvoiceMethods(), contact.invoiceMethodTypeId ?? 0);
     }
     if (values.has('firstName')) {
       overrides.firstName = text('firstName') || null;

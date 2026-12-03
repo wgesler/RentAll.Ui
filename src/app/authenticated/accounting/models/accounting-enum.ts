@@ -819,3 +819,26 @@ export function getLedgerLineUnits(): { value: number; label: string }[] {
   return LedgerLineUnitLabels.map(({ value, label }) => ({ value, label }));
 }
 //#endregion
+
+//#region ChargeGrouping
+/** How a client's charges are grouped when billed (Accounting.ChargeGrouping). */
+export enum ChargeGrouping {
+  Invoice = 0,
+  Reservation = 1,
+  Client = 2
+}
+
+export const ChargeGroupingLabels: { value: ChargeGrouping; label: string }[] = [
+  { value: ChargeGrouping.Invoice, label: 'Invoice' },
+  { value: ChargeGrouping.Reservation, label: 'Reservation' },
+  { value: ChargeGrouping.Client, label: 'Client' }
+];
+
+export function getChargeGrouping(chargeGroupingId: number | undefined | null): string {
+  return ChargeGroupingLabels.find(item => item.value === chargeGroupingId)?.label ?? '';
+}
+
+export function getChargeGroupings(): { value: number; label: string }[] {
+  return ChargeGroupingLabels.map(({ value, label }) => ({ value, label }));
+}
+//#endregion
