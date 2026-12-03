@@ -698,6 +698,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       dueDate,
       vendorId: row.vendorId,
       vendorName: row.vendorName,
+      bankCardId: row.bankCardId ?? null,
       chartOfAccountId: row.chartOfAccountId,
       terms: row.terms,
       description,

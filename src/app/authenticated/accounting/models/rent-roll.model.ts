@@ -66,6 +66,7 @@ export interface RentRollCreateBillRequest {
   dueDate: string | null;
   vendorId: string | null;
   vendorName: string;
+  bankCardId: number | null;
   chartOfAccountId: number | null;
   terms: string;
   description: string;

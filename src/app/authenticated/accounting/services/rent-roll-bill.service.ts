@@ -156,7 +156,7 @@ export class RentRollBillService {
         accountingPeriod: billDate,
         description,
         amount,
-        bankCardId: 0,
+        bankCardId: Number(request.bankCardId) > 0 ? Number(request.bankCardId) : 0,
         vendorId: request.vendorId,
         vendorName: request.vendorName,
         split: {
