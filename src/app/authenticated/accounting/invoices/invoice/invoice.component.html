@@ -192,6 +192,9 @@
                           <th class="text-left ledger-col-cost-center">Cost Center</th>
                           <th class="text-left ledger-col-type">Type</th>
                           <th class="text-left ledger-col-description">Description</th>
+                          <th class="text-left ledger-col-qty">Qty</th>
+                          <th class="text-left ledger-col-unit">Term</th>
+                          <th class="text-left ledger-col-rate">Rate</th>
                           <th class="text-left ledger-col-amount">Amount</th>
                           <th class="text-right ledger-col-actions"></th>
                         </tr>
@@ -238,6 +241,27 @@
                                 [class.invoice-line-invalid]="isLedgerLineFieldInvalid(line, 'description')"
                                 [value]="line.description || ''"
                                 (input)="updateLedgerLineField(i, 'description', $any($event.target).value || '')">
+                            </td>
+                            <td class="ledger-col-qty">
+                              <input type="text" class="w-full editable-input"
+                                [value]="getLedgerQuantityDisplay(line)"
+                                (blur)="onLedgerQuantityBlur($event, i)">
+                            </td>
+                            <td class="ledger-col-unit">
+                              <div class="ledger-field-box">
+                                <app-searchable-select
+                                  [value]="line.unitId ?? 0"
+                                  [options]="ledgerLineUnitOptions"
+                                  [showInstructionOption]="false"
+                                  [noResultsText]="'No terms match your search'"
+                                  (valueChange)="onLedgerUnitChange(i, $event)">
+                                </app-searchable-select>
+                              </div>
+                            </td>
+                            <td class="ledger-col-rate">
+                              <input type="text" class="w-full editable-input"
+                                [value]="getLedgerRateDisplay(line)"
+                                (blur)="onLedgerRateBlur($event, i)">
                             </td>
                             <td class="ledger-col-amount">
                               <input type="text" class="w-full editable-input" 

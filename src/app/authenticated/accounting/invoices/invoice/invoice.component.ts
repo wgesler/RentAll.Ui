@@ -24,7 +24,7 @@ import { ContactService } from '../../../contacts/services/contact.service';
 import { PropertyCodeResponse } from '../../../properties/models/property.model';
 import { SearchableSelectComponent } from '../../../shared/searchable-select/searchable-select.component';
 import { TitleBarSelectComponent } from '../../../shared/titlebar-select/titlebar-select.component';
-import { TransactionType, TransactionTypeLabels } from '../../models/accounting-enum';
+import { LedgerLineUnit, TransactionType, TransactionTypeLabels, getLedgerLineUnits } from '../../models/accounting-enum';
 import { CostCodesResponse } from '../../models/cost-codes.model';
 import { InvoiceMonthlyDataRequest, InvoiceMonthlyDataResponse, InvoicePreviewSelection, InvoiceRequest, InvoiceResponse, LedgerLineListDisplay, LedgerLineRequest } from '../../models/invoice.model';
 import { InvoiceService } from '../../services/invoice.service';
@@ -1007,6 +1007,9 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
           reservationId: reservationId || null,
           amount: line.amount || 0,
           description: line.description || '',
+          quantity: Number(line.quantity) > 0 ? Number(line.quantity) : 1,
+          unitId: line.unitId ?? 0,
+          rate: line.rate ?? null,
           ledgerLineDate: this.utilityService.toDateOnlyJsonString(this.getLedgerLineDateControl(index).value) ?? line.ledgerLineDate ?? invoiceDateString,
           paymentId: line.paymentId ?? null
         };
@@ -2084,6 +2087,12 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       
       input.value = formattedValue;
       line.amount = numValue;
+      // A typed amount keeps the line consistent: its rate becomes Amount ÷ Qty.
+      if (line.rate != null) {
+        const quantity = Number(line.quantity) > 0 ? Number(line.quantity) : 1;
+        const multiplier = line.unitId === LedgerLineUnit.ProratedDay ? this.prorateDays : 1;
+        line.rate = Math.round((numValue * multiplier / quantity) * 100) / 100;
+      }
       this.updateTotalAmount();
     }
   }
@@ -2126,6 +2135,63 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     return line.amount.toFixed(2);
   }
 
+  readonly ledgerLineUnitOptions = getLedgerLineUnits();
+
+  getLedgerQuantityDisplay(line: LedgerLineListDisplay): string {
+    const quantity = Number(line.quantity);
+    return Number.isFinite(quantity) && quantity > 0 ? String(+quantity.toFixed(2)) : '1';
+  }
+
+  getLedgerRateDisplay(line: LedgerLineListDisplay): string {
+    return line.rate == null ? '' : Number(line.rate).toFixed(2);
+  }
+
+  /** Qty: a positive number (blank or invalid is 1). With a rate, Amount becomes Qty × Rate. */
+  onLedgerQuantityBlur(event: Event, index: number): void {
+    const line = this.ledgerLines[index];
+    if (!line) {
+      return;
+    }
+    const parsed = parseFloat((event.target as HTMLInputElement).value.replace(/[^0-9.]/g, ''));
+    line.quantity = Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed * 100) / 100 : 1;
+    (event.target as HTMLInputElement).value = this.getLedgerQuantityDisplay(line);
+    this.applyLedgerQuantityTimesRate(line);
+  }
+
+  onLedgerUnitChange(index: number, value: string | number | null): void {
+    const line = this.ledgerLines[index];
+    if (line) {
+      line.unitId = value == null || value === '' ? 0 : Number(value);
+      this.applyLedgerQuantityTimesRate(line);
+    }
+  }
+
+  /** Rate: blank clears it (Amount is then typed directly). With a rate, Amount becomes Qty × Rate. */
+  onLedgerRateBlur(event: Event, index: number): void {
+    const line = this.ledgerLines[index];
+    if (!line) {
+      return;
+    }
+    const raw = (event.target as HTMLInputElement).value.replace(/[^0-9.-]/g, '').trim();
+    const parsed = parseFloat(raw);
+    line.rate = raw === '' || !Number.isFinite(parsed) ? null : Math.round(parsed * 100) / 100;
+    (event.target as HTMLInputElement).value = this.getLedgerRateDisplay(line);
+    this.applyLedgerQuantityTimesRate(line);
+  }
+
+  /** Prorated Day lines count days of a 30-day month at the monthly rate, as Get Charges bills them. */
+  readonly prorateDays = 30;
+
+  applyLedgerQuantityTimesRate(line: LedgerLineListDisplay): void {
+    if (line.rate == null) {
+      return;
+    }
+    const quantity = Number(line.quantity) > 0 ? Number(line.quantity) : 1;
+    const divisor = line.unitId === LedgerLineUnit.ProratedDay ? this.prorateDays : 1;
+    line.amount = Math.round((quantity * Number(line.rate) / divisor) * 100) / 100;
+    this.updateTotalAmount();
+  }
+
   addLedgerLine(): void {
     this.recomputeLedgerLineNumbers();
     const invoiceDateString = this.utilityService.toDateOnlyJsonString(this.form?.get('invoiceDate')?.value) ?? this.utilityService.todayAsCalendarDateString();
@@ -2137,6 +2203,9 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       transactionType: '',
       description: '',
       amount: undefined as any,
+      quantity: 1,
+      unitId: 0,
+      rate: null,
       ledgerLineDate: invoiceDateString,
       isNew: true
     };

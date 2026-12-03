@@ -116,6 +116,23 @@
     text-align: right;
   }
 
+  .ledger-col-qty {
+    width: 70px;
+  }
+
+  .ledger-col-unit {
+    width: 150px;
+  }
+
+  .ledger-col-rate {
+    width: 110px;
+  }
+
+  .ledger-col-qty input[type="text"],
+  .ledger-col-rate input[type="text"] {
+    text-align: right;
+  }
+
   /* Compact mat-form-field date — same baseline as sibling controls */
   .ledger-line-date-field {
     width: 100%;

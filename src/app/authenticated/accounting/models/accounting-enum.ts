@@ -779,3 +779,43 @@ export function getClassLabel(
   return options.find(type => type.value === classId)?.label ?? getClass(classId);
 }
 //#endregion
+
+//#region LedgerLineUnit
+/** What an invoice line's Quantity counts (Accounting.LedgerLineUnit). None is a flat line: Quantity 1 × Rate. */
+export enum LedgerLineUnit {
+  None = 0,
+  Night = 1,
+  Day = 2,
+  Week = 3,
+  EveryOtherWeek = 4,
+  Month = 5,
+  Quarter = 6,
+  HalfYear = 7,
+  Year = 8,
+  Visit = 9,
+  /** Days out of a 30-day month: Rate is the monthly rate, Amount = Rate × Quantity ÷ 30. */
+  ProratedDay = 10
+}
+
+export const LedgerLineUnitLabels: { value: LedgerLineUnit; label: string }[] = [
+  { value: LedgerLineUnit.None, label: 'None' },
+  { value: LedgerLineUnit.Night, label: 'Night' },
+  { value: LedgerLineUnit.Day, label: 'Day' },
+  { value: LedgerLineUnit.Week, label: 'Week' },
+  { value: LedgerLineUnit.EveryOtherWeek, label: 'Every Other Week' },
+  { value: LedgerLineUnit.Month, label: 'Month' },
+  { value: LedgerLineUnit.Quarter, label: 'Quarter' },
+  { value: LedgerLineUnit.HalfYear, label: 'Half Year' },
+  { value: LedgerLineUnit.Year, label: 'Year' },
+  { value: LedgerLineUnit.Visit, label: 'Visit' },
+  { value: LedgerLineUnit.ProratedDay, label: 'Prorated Day' }
+];
+
+export function getLedgerLineUnit(unitId: number | undefined | null): string {
+  return LedgerLineUnitLabels.find(item => item.value === unitId)?.label ?? '';
+}
+
+export function getLedgerLineUnits(): { value: number; label: string }[] {
+  return LedgerLineUnitLabels.map(({ value, label }) => ({ value, label }));
+}
+//#endregion

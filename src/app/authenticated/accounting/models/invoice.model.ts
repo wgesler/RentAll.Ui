@@ -206,6 +206,9 @@ export interface LedgerLineRequest {
   reservationId?: string | null;
   amount: number;
   description: string;
+  quantity?: number;
+  unitId?: number;
+  rate?: number | null;
   ledgerLineDate: CalendarDateString;
   paymentId?: string | null;
 }
@@ -219,6 +222,9 @@ export interface LedgerLineResponse {
   reservationId?: string | null;
   amount: number;
   description: string;
+  quantity?: number;
+  unitId?: number;
+  rate?: number | null;
   ledgerLineDate: CalendarDateString;
   paymentId?: string | null;
 }
@@ -232,6 +238,9 @@ export interface LedgerLineListDisplay {
   transactionType: string;
   description: string;
   amount: number;
+  quantity?: number;
+  unitId?: number;
+  rate?: number | null;
   ledgerLineDate?: CalendarDateString;
   paymentId?: string | null;
   isNew?: boolean; // Track if this is a newly added line (should remain editable)
