@@ -22,7 +22,6 @@ import { OfficeService } from '../../organizations/services/office.service';
 import { SearchableSelectOption } from '../../shared/models/searchable-select.model';
 import { TitleBarSelectComponent } from '../../shared/titlebar-select/titlebar-select.component';
 import { LeaseComponent } from '../lease/lease.component';
-import { LeaseAgreementComponent } from '../lease-agreement/lease-agreement.component';
 import { LeaseInformationComponent } from '../lease-information/lease-information.component';
 import { ReservationListResponse, ReservationLoadedContext } from '../models/reservation-model';
 import { ReservationComponent } from '../reservation/reservation.component';
@@ -38,7 +37,6 @@ import { ReservationService } from '../services/reservation.service';
     ReservationComponent,
     TitleBarSelectComponent,
     LeaseComponent,
-    LeaseAgreementComponent,
     LeaseInformationComponent,
     InvoiceComponent,
     InvoiceCreateComponent,
@@ -201,8 +199,6 @@ export class ReservationShellComponent implements OnInit, OnDestroy, CanComponen
         return this.getInformationTabIndex() >= 0 ? this.getInformationTabIndex() : 0;
       case 'lease':
         return this.getLeaseTabIndex() >= 0 ? this.getLeaseTabIndex() : 0;
-      case 'lease-agreement':
-        return this.getLeaseAgreementTabIndex() >= 0 ? this.getLeaseAgreementTabIndex() : 0;
       case 'invoices':
         return this.getInvoicesTabIndex();
       case 'emails':
@@ -220,9 +216,6 @@ export class ReservationShellComponent implements OnInit, OnDestroy, CanComponen
     }
     if (tabIndex === this.getLeaseTabIndex()) {
       return 'lease';
-    }
-    if (tabIndex === this.getLeaseAgreementTabIndex()) {
-      return 'lease-agreement';
     }
     if (tabIndex === this.getInvoicesTabIndex()) {
       return 'invoices';
@@ -626,18 +619,11 @@ export class ReservationShellComponent implements OnInit, OnDestroy, CanComponen
     return this.isAdmin ? 2 : 1;
   }
 
-  getLeaseAgreementTabIndex(): number {
-    if (!this.hasLeasingAccess) {
-      return -1;
-    }
-    return this.getLeaseTabIndex() + 1;
-  }
-
   getInvoicesTabIndex(): number {
     if (!this.hasLeasingAccess) {
       return 1;
     }
-    return this.isAdmin ? 4 : 3;
+    return this.isAdmin ? 3 : 2;
   }
 
   getEmailsTabIndex(): number {

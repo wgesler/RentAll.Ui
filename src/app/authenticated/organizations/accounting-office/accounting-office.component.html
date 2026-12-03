@@ -440,7 +440,7 @@
                       } @else {
                         <span class="bank-account-stock-thumb bank-account-stock-thumb-spacer" aria-hidden="true"></span>
                       }
-                      <button mat-raised-button type="button" color="primary" class="bank-account-action" (click)="primaryCheckStockInput.click()">Upload Check</button>
+                      <button mat-raised-button type="button" color="primary" class="bank-account-action" (click)="primaryCheckStockInput.click()"><mat-icon>upload</mat-icon> Upload Check</button>
                       @if (checkStockPreviewDataUrl || checkStockPath) {
                         <button mat-raised-button type="button" color="accent" class="bank-account-action" (click)="removeCheckStock()">Delete Check</button>
                         <button mat-raised-button type="button" color="primary" class="bank-account-action" (click)="openPrimaryCheckLayoutEditor()">Align Layout</button>
@@ -485,7 +485,7 @@
                         } @else {
                           <span class="bank-account-stock-thumb bank-account-stock-thumb-spacer" aria-hidden="true"></span>
                         }
-                        <button mat-raised-button type="button" color="primary" class="bank-account-action" (click)="bankStockInput.click()">Upload Check</button>
+                        <button mat-raised-button type="button" color="primary" class="bank-account-action" (click)="bankStockInput.click()"><mat-icon>upload</mat-icon> Upload Check</button>
                         @if (bank.checkStockPreviewDataUrl || bank.checkStockPath) {
                           <button mat-raised-button type="button" color="accent" class="bank-account-action" (click)="removeBankCheckStock(bank)">Delete Check</button>
                           <button mat-raised-button type="button" color="primary" class="bank-account-action" (click)="openCheckLayoutEditor(bank)">Align Layout</button>

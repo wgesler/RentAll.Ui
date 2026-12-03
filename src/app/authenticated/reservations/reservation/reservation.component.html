@@ -1069,6 +1069,17 @@
             </div>
               </mat-expansion-panel>
 
+              <mat-expansion-panel [expanded]="leaseAgreementPanelOpen" class="mb-4">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Lease Agreement</mat-panel-title>
+                </mat-expansion-panel-header>
+                @if (!isAddMode && reservationId) {
+                  <app-lease-agreement [reservationId]="reservationId"></app-lease-agreement>
+                } @else {
+                  <p class="text-gray-500 italic">Save the reservation first to upload a lease agreement.</p>
+                }
+              </mat-expansion-panel>
+
               <mat-expansion-panel [expanded]="paymentsPanelOpen" class="mb-4">
                 <mat-expansion-panel-header>
                   <mat-panel-title>Payment History</mat-panel-title>

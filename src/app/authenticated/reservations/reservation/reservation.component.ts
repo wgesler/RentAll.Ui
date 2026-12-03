@@ -65,11 +65,12 @@ import { UserResponse } from '../../users/models/user.model';
 import { UserService } from '../../users/services/user.service';
 import { AccountingOfficeResponse } from '../../organizations/models/accounting-office.model';
 import { AccountingOfficeService } from '../../organizations/services/accounting-office.service';
+import { LeaseAgreementComponent } from '../lease-agreement/lease-agreement.component';
 
 @Component({
     standalone: true,
     selector: 'app-reservation',
-    imports: [CommonModule, MaterialModule, FormsModule, ReactiveFormsModule, SearchableSelectComponent, TitleBarSelectComponent],
+    imports: [CommonModule, MaterialModule, FormsModule, ReactiveFormsModule, SearchableSelectComponent, TitleBarSelectComponent, LeaseAgreementComponent],
     templateUrl: './reservation.component.html',
     styleUrl: './reservation.component.scss'
 })
@@ -122,6 +123,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   propertyPanelOpen: boolean = true;
   billingPanelOpen: boolean = true;
   paymentsPanelOpen: boolean = true;
+  leaseAgreementPanelOpen: boolean = true;
   ReservationType = ReservationType;
   ReferralMethodType = ReferralMethodType;
   EntityType = EntityType;

@@ -55,6 +55,7 @@
               <h3 class="pt-2">Document</h3>
               <div class="flex items-center gap-3 flex-wrap mb-3">
                 <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="stateFormFileInput.click()" [disabled]="isUploadingDocument">
+                  <mat-icon>upload</mat-icon>
                   Upload
                 </button>
                 @if (fileName) {

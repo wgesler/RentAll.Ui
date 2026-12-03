@@ -235,7 +235,7 @@
             }
             <div class="property-agreement-document-actions">
               @if (isPropertyManagementLease) {
-                <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="openAgreementW9FilePicker()">Upload</button>
+                <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="openAgreementW9FilePicker()"><mat-icon>upload</mat-icon> Upload</button>
                 @if (agreementW9FileName || agreementW9Path) {
                   <button type="button" color="accent" mat-raised-button (click)="removeAgreementW9()">Delete</button>
                 }
@@ -282,7 +282,7 @@
             }
             <div class="property-agreement-document-actions">
               @if (isPropertyManagementLease) {
-                <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="openAgreementInsuranceFilePicker()">Upload</button>
+                <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="openAgreementInsuranceFilePicker()"><mat-icon>upload</mat-icon> Upload</button>
                 @if (agreementInsuranceFileName || agreementInsurancePath) {
                   <button type="button" color="accent" mat-raised-button (click)="removeAgreementInsurance()">Delete</button>
                 }
@@ -314,7 +314,7 @@
               </div>
             }
             <div class="property-agreement-document-actions">
-              <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="agreementDocFileInput.click()">Upload</button>
+              <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="agreementDocFileInput.click()"><mat-icon>upload</mat-icon> Upload</button>
               @if (agreementDocFileName || agreementDocPath) {
                 <button type="button" color="accent" mat-raised-button (click)="removeAgreementDoc()">Delete</button>
               }

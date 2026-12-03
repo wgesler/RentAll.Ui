@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewChecked, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
@@ -38,8 +39,9 @@ import { ReservationListResponse } from '../models/reservation-model';
 import { ReservationService } from '../services/reservation.service';
 import { BoardFilterIndex, FiveWayToggleValue, getBoardFilterMaxIndex, getFiveWayFilterLabel, isAllFilterIndex, isPartnersFilterIndex } from '../models/property-filter-model';
 import { UserGroups } from '../../users/models/user-enums';
-import { DocumentService } from '../../documents/services/document.service';
-import { DocumentType } from '../../documents/models/document.enum';
+import { GenericModalComponent } from '../../shared/modals/generic/generic-modal.component';
+import { GenericModalData } from '../../shared/modals/generic/models/generic-modal-data';
+import { LeaseAgreementService } from '../services/lease-agreement.service';
 
 @Component({
     standalone: true,
@@ -71,7 +73,8 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   private utilityService = inject(UtilityService);
   private globalSelectionService = inject(GlobalSelectionService);
   private officeService = inject(OfficeService);
-  private documentService = inject(DocumentService);
+  private leaseAgreementService = inject(LeaseAgreementService);
+  private dialog = inject(MatDialog);
   private agentService = inject(AgentService);
   private terminologyService = inject(TerminologyService);
   private propertySelectionFilterService = inject(PropertySelectionFilterService);
@@ -87,7 +90,6 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   tenantNameByPropertyId = new Map<string, string>();
   // The reservation each Name comes from, and each reservation's latest lease agreement (loaded when Name is shown).
   tenantReservationIdByPropertyId = new Map<string, string>();
-  leaseDocumentIdByReservationId = new Map<string, string>();
   petDepartureColor = '#8B5A2B';
   reservationPollIntervalMs = 60_000;
   getPropertyStatusLetter = getPropertyStatusLetter;  
@@ -544,9 +546,6 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
     this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'officeScope');
     if (previousOfficeId !== this.selectedOfficeId) {
       this.lastLoadedOfficeId = null;
-      if (this.addressColumnMode === 'name') {
-        this.loadLeaseDocuments();
-      }
       this.syncSelectedAgentWithOfficeScope();
     }
     this.applyAgentFieldLabel();
@@ -2278,56 +2277,20 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
 
   onAddressColumnModeChange(mode: string): void {
     this.addressColumnMode = mode === 'name' ? 'name' : 'address';
-    if (this.addressColumnMode === 'name') {
-      this.loadLeaseDocuments();
-    }
     this.markViewForCheck();
   }
 
-  /** Latest lease agreement (Document of type ReservationLease) per reservation, for the board's office(s). */
-  loadLeaseDocuments(): void {
-    const officeIds = this.selectedOfficeId != null
-      ? [this.selectedOfficeId]
-      : this.offices.map(office => office.officeId);
-    if (officeIds.length === 0) {
-      return;
-    }
-    this.documentService.getDocuments({ officeIds, documentTypeIds: DocumentType.ReservationLease }).pipe(take(1)).subscribe({
-      next: documents => {
-        const latest = new Map<string, { documentId: string; createdOn: string }>();
-        for (const document of documents || []) {
-          const reservationId = (document.reservationId || '').trim();
-          if (!reservationId || document.isDeleted) {
-            continue;
-          }
-          const current = latest.get(reservationId);
-          if (!current || String(document.createdOn) > current.createdOn) {
-            latest.set(reservationId, { documentId: document.documentId, createdOn: String(document.createdOn) });
-          }
-        }
-        this.leaseDocumentIdByReservationId = new Map([...latest].map(([reservationId, doc]) => [reservationId, doc.documentId]));
-        this.markViewForCheck();
-      },
-      error: () => {
-        this.leaseDocumentIdByReservationId = new Map();
-        this.markViewForCheck();
-      }
-    });
-  }
-
-  /** The lease agreement viewer for the reservation behind this row's Name, when it has one. */
-  getLeaseViewUrl(property: BoardProperty): string | null {
+  /** The reservation behind this row's Name (tenant staying today, else the next arrival). */
+  getNameReservationId(property: BoardProperty): string | null {
     if (this.addressColumnMode !== 'name' || this.partnersBoardToggleChecked) {
       return null;
     }
-    const reservationId = this.tenantReservationIdByPropertyId.get(property.propertyId);
-    const documentId = reservationId ? this.leaseDocumentIdByReservationId.get(reservationId) : undefined;
-    return documentId ? '/' + RouterUrl.replaceTokens(RouterUrl.DocumentView, [documentId]) : null;
+    return this.tenantReservationIdByPropertyId.get(property.propertyId) ?? null;
   }
 
-  /** Address: the office's Property Link. Name: the reservation's lease agreement. Nothing when there is none. */
-  getAddressColumnLinkUrl(property: BoardProperty): string | null {
-    return this.addressColumnMode === 'name' ? this.getLeaseViewUrl(property) : this.getPropertyLinkUrl(property);
+  /** Address: there is a Property Link. Name: there is a tenant reservation (its uploaded lease agreement is checked on click). */
+  isAddressColumnLink(property: BoardProperty): boolean {
+    return this.addressColumnMode === 'name' ? !!this.getNameReservationId(property) : !!this.getPropertyLinkUrl(property);
   }
 
   /**
@@ -2347,15 +2310,64 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
     return `${link}${separator}${encodeURIComponent(propertyCode)}`;
   }
 
-  /** Address: opens the office's Property Link for the property. Name: opens the lease agreement. New tab; nothing when there is no link. */
+  /** Address: opens the office's Property Link for the property. Name: opens the uploaded lease agreement. New tab. */
   onAddressCellClick(property: BoardProperty, event: MouseEvent): void {
-    const url = this.getAddressColumnLinkUrl(property);
+    if (this.addressColumnMode === 'name') {
+      const reservationId = this.getNameReservationId(property);
+      if (!reservationId) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      this.openLeaseAgreement(reservationId);
+      return;
+    }
+    const url = this.getPropertyLinkUrl(property);
     if (!url) {
       return;
     }
     event.preventDefault();
     event.stopPropagation();
     window.open(url, '_blank', 'noopener');
+  }
+
+  /** Opens the reservation's uploaded lease agreement in a new tab, or says there is none. */
+  openLeaseAgreement(reservationId: string): void {
+    // Check for the lease first: no lease shows the dialog only; a tab opens only when there is a file.
+    this.leaseAgreementService.getLeaseAgreement(reservationId).pipe(take(1)).subscribe({
+      next: response => {
+        const fd = response?.leaseAgreementFileDetails;
+        const dataUrl = this.utilityService.resolveFileDetailsDataUrl(fd, response?.leaseAgreementPath ?? null);
+        if (!response?.leaseAgreementPath || !dataUrl?.startsWith('data:')) {
+          this.showNoLeaseAgreementDialog();
+          return;
+        }
+        const [header, base64] = dataUrl.split(',');
+        const contentType = header.replace(/^data:/, '').replace(/;base64$/, '') || fd?.contentType || 'application/octet-stream';
+        const bytes = Uint8Array.from(atob(base64 ?? ''), c => c.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: contentType }));
+        if (!window.open(url, '_blank')) {
+          this.toastr.warning('Your browser blocked the new tab. Please allow pop-ups for this site.');
+        }
+      },
+      error: () => {
+        this.toastr.error('Unable to load the lease agreement.', CommonMessage.Error);
+      }
+    });
+  }
+
+  showNoLeaseAgreementDialog(): void {
+    const dialogData: GenericModalData = {
+      title: 'Lease Agreement',
+      message: 'No lease agreement stored for this tenant',
+      icon: 'info',
+      iconColor: 'primary',
+      no: '',
+      yes: 'OK',
+      callback: (dialogRef) => dialogRef.close(),
+      useHTML: false
+    };
+    this.dialog.open(GenericModalComponent, { data: dialogData, width: '35rem' });
   }
 
   getAddressColumnText(property: BoardProperty): string {

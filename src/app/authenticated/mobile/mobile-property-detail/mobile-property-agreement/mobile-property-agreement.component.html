@@ -209,7 +209,7 @@
           <h4 class="mobile-property-agreement-section-title">W9 Form</h4>
           <div class="mobile-property-agreement-upload-actions">
             @if (isPropertyManagementLease) {
-              <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="openAgreementW9FilePicker()">Upload</button>
+              <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="openAgreementW9FilePicker()"><mat-icon>upload</mat-icon> Upload</button>
               @if (agreementW9FileName || agreementW9FileDataUrl) {
                 <button type="button" color="accent" mat-raised-button (click)="removeAgreementW9()">Delete</button>
               }
@@ -234,7 +234,7 @@
           }
           <div class="mobile-property-agreement-upload-actions">
             @if (isPropertyManagementLease) {
-              <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="openAgreementInsuranceFilePicker()">Upload</button>
+              <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="openAgreementInsuranceFilePicker()"><mat-icon>upload</mat-icon> Upload</button>
               @if (agreementInsuranceFileName || agreementInsuranceFileDataUrl) {
                 <button type="button" color="accent" mat-raised-button (click)="removeAgreementInsurance()">Delete</button>
               }
@@ -249,7 +249,7 @@
       <div class="mobile-property-agreement-upload-block">
         <h4 class="mobile-property-agreement-section-title">Owner Agreement</h4>
         <div class="mobile-property-agreement-upload-actions">
-          <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="agreementDocFileInput.click()">Upload</button>
+          <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="agreementDocFileInput.click()"><mat-icon>upload</mat-icon> Upload</button>
           @if (agreementDocFileName || agreementDocFileDataUrl) {
             <button type="button" color="accent" mat-raised-button (click)="removeAgreementDoc()">Delete</button>
           }

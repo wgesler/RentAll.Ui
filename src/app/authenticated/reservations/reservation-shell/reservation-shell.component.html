@@ -150,13 +150,6 @@
             </app-lease>
           }
         </mat-tab>
-        <mat-tab label="Lease Agreement">
-          @if (selectedTabIndex === getLeaseAgreementTabIndex() && activeReservationId) {
-            <app-lease-agreement
-              [reservationId]="activeReservationId">
-            </app-lease-agreement>
-          }
-        </mat-tab>
         }
 
         <mat-tab label="Invoices">
