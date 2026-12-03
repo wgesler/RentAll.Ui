@@ -266,9 +266,10 @@ export class InvoiceHtmlBuilderService {
     const totalLedgerLines = displayChargeLines.length + paymentLines.length;
     const hasPayments = paymentLines.length > 0;
     // Collapsed charges show one combined amount, so per-line quantity and rate would not add up: leave them off.
-    const includeTerms = this.shouldIncludeTermsOnInvoiceLines(ctx) && displayChargeLines === chargeLines;
+    const showTerms = displayChargeLines === chargeLines;
+    const clientWantsAllTerms = this.shouldIncludeTermsOnInvoiceLines(ctx);
 
-    const chargeRows = displayChargeLines.map(l => this.formatInvoiceLedgerRowHtml(l, ctx, includeTerms)).join('\n');
+    const chargeRows = displayChargeLines.map(l => this.formatInvoiceLedgerRowHtml(l, ctx, showTerms, clientWantsAllTerms)).join('\n');
     const paymentRows = paymentLines.map(l => this.formatInvoiceLedgerRowHtml(l, ctx)).join('\n');
 
     const totalChargesAmount = chargeLines.reduce((sum, l) => sum + (l.amount || 0), 0);
@@ -276,6 +277,15 @@ export class InvoiceHtmlBuilderService {
     const balanceDueFromLedger = totalChargesAmount - totalPaymentsAmount;
 
     result = result.replace(/\{\{chargeLedgerLineRows\}\}/g, chargeRows);
+    // When any charge line shows its terms, the charges table's Description heading gets a "Qty / Rate" sub-heading over them.
+    const anyChargeTerms = showTerms && clientWantsAllTerms && displayChargeLines.some(l =>
+      this.shouldShowLineTerms(l, ctx, true) && !!this.getLineTermsParts(l, this.getPrintedLedgerDescription(l.description)).terms);
+    if (anyChargeTerms) {
+      result = result.replace(
+        /(<table class="charges-table">[\s\S]*?<thead>[\s\S]*?)<th>Description<\/th>/i,
+        `$1<th><span style="display: inline-block; width: ${this.termsColumnStart}; vertical-align: top;">Description</span><span style="display: inline-block; width: ${this.termsColumnWidth}; vertical-align: top;">Qty / Rate</span></th>`
+      );
+    }
     result = result.replace(/\{\{paymentLedgerLineRows\}\}/g, paymentRows);
     result = result.replace(/\{\{totalCharges\}\}/g, this.formatterService.currency(totalChargesAmount));
     result = result.replace(/\{\{totalPayments\}\}/g, this.formatterService.currency(totalPaymentsAmount));
@@ -315,19 +325,31 @@ export class InvoiceHtmlBuilderService {
     });
   }
 
-  formatInvoiceLedgerRowHtml(line: LedgerLineResponse, ctx: InvoicePrintContext, includeTerms = false): string {
+  formatInvoiceLedgerRowHtml(line: LedgerLineResponse, ctx: InvoicePrintContext, showTerms = false, clientWantsAllTerms = false): string {
     const date = this.formatterService.formatDateString(line.ledgerLineDate || ctx.invoice.invoiceDate) || '';
-    const printed = includeTerms
-      ? this.appendLineTerms(line, this.getPrintedLedgerDescription(line.description))
-      : this.getPrintedLedgerDescription(line.description);
-    const description = printed.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const printedDescription = this.getPrintedLedgerDescription(line.description);
+    const parts = showTerms && this.shouldShowLineTerms(line, ctx, clientWantsAllTerms)
+      ? this.getLineTermsParts(line, printedDescription)
+      : { description: printedDescription, terms: '' };
+    const description = this.escapeHtml(parts.description);
+    // With the preference: terms in a left-justified "Qty / Rate" sub-column of the description cell (no template change).
+    // Without it: terms follow the description on the same line, with no heading.
+    const descriptionCell = !parts.terms
+      ? description
+      : !clientWantsAllTerms
+        ? `${description} ${this.escapeHtml(parts.terms)}`
+        : `<span style="display: inline-block; width: ${this.termsColumnStart}; vertical-align: top;">${description}</span><span style="display: inline-block; width: ${this.termsColumnWidth}; vertical-align: top; white-space: nowrap;">${this.escapeHtml(parts.terms)}</span>`;
     const amount = this.formatterService.currency(line.amount || 0);
     return `              <tr class="ledger-line-row">
                 <td>${date}</td>
-                <td>${description}</td>
+                <td>${descriptionCell}</td>
                 <td class="amount-col">${amount}</td>
               </tr>`;
   }
+
+  /** Where the Qty / Rate sub-column starts inside the Description cell (heading and lines use the same split). */
+  readonly termsColumnStart = '62%';
+  readonly termsColumnWidth = '38%';
 
   /** The client's "Include Terms on Invoice Lines": the reservation's company when it has one, otherwise the tenant. */
   shouldIncludeTermsOnInvoiceLines(ctx: InvoicePrintContext): boolean {
@@ -338,16 +360,41 @@ export class InvoiceHtmlBuilderService {
   }
 
   /**
-   * "Rental Fee (12/14-12/17) 3 nights @ $203.00/night": the line's quantity, term and rate after its description.
-   * Lines without a term print as before, except a quantity over 1 ("Pet Fee 2 @ $50.00").
-   * Nightly lines print through the checkout morning; the stored description is not changed.
+   * Which charge lines print their quantity and rate:
+   * - Clients with "Include Terms on Invoice Lines": every line with a term, and flat lines with a quantity over 1, in the
+   *   "Qty / Rate" sub-column.
+   * - Everyone else: no Qty / Rate column and never on rent (or the waiver / protection fee prorated with it). Maid service
+   *   always shows its visits; other extras with a term show when the quantity is over 1, on the same line after the description.
    */
-  appendLineTerms(line: LedgerLineResponse, description: string): string {
+  shouldShowLineTerms(line: LedgerLineResponse, ctx: InvoicePrintContext, clientWantsAllTerms: boolean): boolean {
+    const quantity = Number(line.quantity ?? 1);
+    const unitId = Number(line.unitId ?? LedgerLineUnit.None);
+    const hasTerm = unitId !== LedgerLineUnit.None;
+    if (clientWantsAllTerms) {
+      return hasTerm || quantity > 1;
+    }
+    if (!hasTerm || this.isRentOrRentProratedLine(line, ctx)) {
+      return false;
+    }
+    return unitId === LedgerLineUnit.Visit || quantity > 1;
+  }
+
+  /** Rent, and the Security Deposit Waiver / Property Protection Fee that are prorated with it. */
+  isRentOrRentProratedLine(line: LedgerLineResponse, ctx: InvoicePrintContext): boolean {
+    return this.isRentChargeLedgerLine(line, ctx)
+      || /^(Security Deposit Waiver|Property Protection Fee)/i.test(line.description || '');
+  }
+
+  /**
+   * "3 nights @ $203.00/night": the line's quantity, term and rate. Nightly lines print through the checkout morning
+   * (the stored description is not changed). Returns no terms when the line has no rate.
+   */
+  getLineTermsParts(line: LedgerLineResponse, description: string): { description: string; terms: string } {
     const quantity = Number(line.quantity ?? 1);
     const unitId = Number(line.unitId ?? LedgerLineUnit.None);
     const rate = line.rate == null ? null : Number(line.rate);
     if (rate == null || !Number.isFinite(rate) || !Number.isFinite(quantity) || quantity <= 0) {
-      return description;
+      return { description, terms: '' };
     }
 
     const qty = Number.isInteger(quantity) ? String(quantity) : quantity.toFixed(2);
@@ -357,7 +404,7 @@ export class InvoiceHtmlBuilderService {
     switch (unitId) {
       case LedgerLineUnit.None:
         if (quantity <= 1) {
-          return description;
+          return { description, terms: '' };
         }
         terms = `${qty} @ ${money}`;
         break;
@@ -377,7 +424,7 @@ export class InvoiceHtmlBuilderService {
         break;
       }
     }
-    return `${printedDescription} ${terms}`.trim();
+    return { description: printedDescription, terms };
   }
 
   getLineUnitName(unitId: number): string {
