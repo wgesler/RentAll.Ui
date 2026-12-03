@@ -2,7 +2,7 @@
   <div class="flex flex-1 justify-between items-center bg-slate-200 rounded-t-lg p-3">
     <span class="text-2xl items-center flex gap-2 ml-1">
       <mat-icon color="primary">edit_note</mat-icon>
-      Add Line Agreement
+      {{ data.isEdit ? 'Edit' : 'Add' }} Line Agreement
     </span>
     <button mat-mini-fab mat-dialog-close type="button" class="bg-transparent rent-roll-edit-line-close" color="none">
       <mat-icon>close</mat-icon>

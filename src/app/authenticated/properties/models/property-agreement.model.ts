@@ -23,6 +23,7 @@ export interface PropertyAgreementLineRequest {
 export interface PropertyAgreementLineResponse {
   agreementLineId?: string | null;
   propertyId?: string | null;
+  officeId?: number | null;
   title?: string | null;
   vendorId?: string | null;
   vendorName?: string | null;

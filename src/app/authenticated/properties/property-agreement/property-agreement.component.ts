@@ -954,10 +954,12 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   mapAgreementLinesToRequest(): PropertyAgreementLineRequest[] {
+    const officeId = this.resolveAgreementOfficeId();
     return (this.agreementLines || [])
       .filter(line => !this.isAgreementLineBlank(line))
       .map(line => ({
         agreementLineId: line.agreementLineId || null,
+        officeId: officeId ?? null,
         title: line.title ?? null,
         vendorId: Number(line.bankCardId) > 0 ? null : (line.vendorId ?? null),
         vendorName: Number(line.bankCardId) > 0 ? ((line.vendorName || '').trim() || null) : null,

@@ -73,6 +73,7 @@ export interface RentRollCreateBillRequest {
 }
 
 export interface RentRollEditLineDialogData {
+  isEdit?: boolean;
   propertyId?: string | null;
   propertyCode: string;
   allowPropertySelection?: boolean;

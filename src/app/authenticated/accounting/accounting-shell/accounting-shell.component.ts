@@ -26,7 +26,7 @@ import { UserGroups } from '../../users/models/user-enums';
 import { getNumberQueryParam, getStringQueryParam } from '../../shared/query-param.utils';
 import { TitleBarSelectComponent } from '../../shared/titlebar-select/titlebar-select.component';
 import { MaintenanceListSearchRequest } from '../../maintenance/models/maintenance-search.model';
-import { ReceiptPrefill, ReceiptRequest, ReceiptResponse, ReceiptSelection, isReceiptCompanyPropertyId, resolveFirstRealReceiptPropertyId } from '../../maintenance/models/receipt.model';
+import { RECEIPT_COMPANY_PROPERTY_ID, ReceiptPrefill, ReceiptRequest, ReceiptResponse, ReceiptSelection, isReceiptCompanyPropertyId, resolveFirstRealReceiptPropertyId } from '../../maintenance/models/receipt.model';
 import { ReceiptComponent } from '../../maintenance/receipt/receipt.component';
 import { WorkOrderComponent } from '../../maintenance/work-order/work-order.component';
 import { WorkOrderCreateComponent } from '../../maintenance/work-order-create/work-order-create.component';
@@ -6372,6 +6372,11 @@ navigateAccountingShellListUrl(queryParams: Record<string, string | null> = {}):
     });
   }
 
+  /** Rent Roll's Properties list: Company (lines with no property) first, then the office's properties. */
+  get rentRollPropertyTitleBarOptions(): SearchableSelectOption[] {
+    return [{ value: RECEIPT_COMPANY_PROPERTY_ID, label: 'Company' }, ...this.shellBillsPropertyTitleBarOptions];
+  }
+
   refreshBillsPropertyOptions(): void {
     const filteredProperties = this.selectedOfficeId == null
       ? this.glProperties
@@ -6380,7 +6385,8 @@ navigateAccountingShellListUrl(queryParams: Record<string, string | null> = {}):
       value: property.propertyId,
       label: property.propertyCode
     }));
-    if (this.selectedBillsPropertyId && !filteredProperties.some(property => property.propertyId === this.selectedBillsPropertyId)) {
+    if (this.selectedBillsPropertyId && !isReceiptCompanyPropertyId(this.selectedBillsPropertyId)
+      && !filteredProperties.some(property => property.propertyId === this.selectedBillsPropertyId)) {
       this.selectedBillsPropertyId = null;
     }
   }

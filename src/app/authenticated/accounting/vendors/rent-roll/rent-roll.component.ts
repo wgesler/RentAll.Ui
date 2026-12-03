@@ -37,6 +37,7 @@ import { RentRollLinkBillDialogComponent } from './rent-roll-link-bill-dialog.co
 export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
 
   @Input() officeId: number | null = null;
+  @Input() propertyId: string | null = null;
   @Input() searchDateRange: { startDate: string | null; endDate: string | null } = { startDate: null, endDate: null };
   @Input() refreshTrigger = 0;
   @Output() createBill = new EventEmitter<RentRollCreateBillRequest>();
@@ -105,7 +106,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['officeId'] || changes['refreshTrigger']) {
+    if (changes['officeId'] || changes['propertyId'] || changes['refreshTrigger']) {
       this.loadRentRoll();
       return;
     }
@@ -136,7 +137,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
         if (this.shouldIgnoreLoadResult(currentLoadSequence)) {
           return;
         }
-        this.propertyAgreements = this.filterPropertyAgreementsByOffice(propertyAgreements || []);
+        this.propertyAgreements = this.filterPropertyAgreementsByProperty(this.filterPropertyAgreementsByOffice(propertyAgreements || []));
         this.rebuildRentRollRowsFromCachedAgreements();
         this.loadExistingBillsForDateRange(currentLoadSequence);
         this.markViewForCheck();
@@ -163,13 +164,19 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     if (this.officeId == null) {
       return propertyAgreements;
     }
-    return propertyAgreements
-      .filter(propertyAgreement =>
-        propertyAgreement.officeId === this.officeId
-        || isReceiptCompanyPropertyId(propertyAgreement.propertyId))
-      .map(propertyAgreement => isReceiptCompanyPropertyId(propertyAgreement.propertyId)
-        ? { ...propertyAgreement, officeId: this.officeId }
-        : propertyAgreement);
+    // Company lines carry their own office like property lines, so they are filtered the same way.
+    return propertyAgreements.filter(propertyAgreement => propertyAgreement.officeId === this.officeId);
+  }
+
+  /** Top bar Properties: one property, or Company for the lines with no property. */
+  filterPropertyAgreementsByProperty(propertyAgreements: RentRollPropertyAgreement[]): RentRollPropertyAgreement[] {
+    const selectedPropertyId = (this.propertyId || '').trim().toLowerCase();
+    if (!selectedPropertyId) {
+      return propertyAgreements;
+    }
+    return propertyAgreements.filter(propertyAgreement => isReceiptCompanyPropertyId(selectedPropertyId)
+      ? isReceiptCompanyPropertyId(propertyAgreement.propertyId)
+      : (propertyAgreement.propertyId || '').trim().toLowerCase() === selectedPropertyId);
   }
 
   rebuildRentRollRowsFromCachedAgreements(): void {
@@ -369,6 +376,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     const dialogRef = this.dialog.open(RentRollEditLineDialogComponent, {
       width: '88rem',
       data: {
+        isEdit: true,
         propertyCode: row.propertyCode,
         officeId: row.officeId,
         vendorId: row.vendorId,
@@ -392,6 +400,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
         return;
       }
       this.updateAgreementLine(row, {
+        officeId: result.officeId ?? row.officeId ?? null,
         vendorId: result.vendorId,
         vendorName: result.vendorName,
         bankCardId: result.bankCardId,
@@ -501,7 +510,8 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
         propertyId: row?.propertyId ?? null,
         propertyCode: row?.propertyCode || '',
         allowPropertySelection: true,
-        officeId: row?.officeId ?? this.officeId ?? null,
+        // The top bar's office first; a row's office only when the top bar is on All Offices.
+        officeId: this.officeId ?? row?.officeId ?? null,
         vendorId: null,
         vendorName: '',
         bankCardId: null,

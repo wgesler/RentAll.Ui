@@ -278,7 +278,7 @@
               [label]="'Properties'"
               [formFieldClass]="'titlebar-field-property-code'"
               [value]="selectedBillsPropertyId"
-              [options]="shellBillsPropertyTitleBarOptions"
+              [options]="selectedBillsReceiptKind === 'rentRoll' ? rentRollPropertyTitleBarOptions : shellBillsPropertyTitleBarOptions"
               [nullOptionLabel]="'All Properties'"
               [noResultsText]="'No properties match your search'"
               (valueChange)="onShellBillsPropertyDropdownChange($event)">
@@ -1223,6 +1223,7 @@
               } @else {
                 <app-rent-roll
                   [officeId]="selectedOfficeId"
+                  [propertyId]="selectedBillsPropertyId"
                   [searchDateRange]="invoiceSearchDateRange"
                   [refreshTrigger]="rentRollRefreshTrigger"
                   (createBill)="onRentRollCreateBill($event)"
