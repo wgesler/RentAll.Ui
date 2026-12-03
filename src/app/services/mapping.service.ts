@@ -1304,6 +1304,9 @@ resolveJournalEntryLineSourceDisplay(
       transactionTypeId: line.transactionTypeId,
       amount: Number(line.amount) || 0,
       description: line.description || '',
+      quantity: Number(line.quantity) > 0 ? Number(line.quantity) : 1,
+      unitId: line.unitId ?? 0,
+      rate: line.rate ?? null,
       ledgerLineDate: line.ledgerLineDate || invoice.invoiceDate
     }));
 
@@ -1346,6 +1349,9 @@ normalizeLedgerLineResponse(line: unknown): LedgerLineResponse {
       transactionTypeId: Number.isFinite(transactionTypeId) ? transactionTypeId : 0,
       amount: Number(raw['amount'] ?? raw['Amount'] ?? 0),
       description: String(raw['description'] ?? raw['Description'] ?? ''),
+      quantity: Number(raw['quantity'] ?? raw['Quantity'] ?? 1) || 1,
+      unitId: Number(raw['unitId'] ?? raw['UnitId'] ?? 0) || 0,
+      rate: (raw['rate'] ?? raw['Rate']) == null ? null : Number(raw['rate'] ?? raw['Rate']),
       ledgerLineDate: this.utility.coerceCalendarDateStringFromApi(
         raw['ledgerLineDate'] ?? raw['LedgerLineDate']
       ) ?? String(raw['ledgerLineDate'] ?? raw['LedgerLineDate'] ?? ''),

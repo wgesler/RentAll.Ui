@@ -272,6 +272,9 @@ export class BillingComponent implements OnInit, OnDestroy {
           costCodeId: Number.isInteger(numericCostCodeId) && numericCostCodeId > 0 ? numericCostCodeId : undefined,
           amount: line.amount || 0,
           description: line.description || '',
+          quantity: Number(line.quantity) > 0 ? Number(line.quantity) : 1,
+          unitId: line.unitId ?? 0,
+          rate: line.rate ?? null,
           ledgerLineDate: this.utilityService.toDateOnlyJsonString(this.getLedgerLineDateControl(index).value) ?? line.ledgerLineDate ?? invoiceDateString,
           paymentId: line.paymentId ?? null
         };
