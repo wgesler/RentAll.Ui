@@ -741,6 +741,8 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
   ): Partial<PropertyRequest> {
     const overrides: Partial<PropertyRequest> = {
       propertyCode: String(formValue['propertyCode'] ?? ''),
+      // Not on the screen: an existing property keeps its ExternalRefNo; a new one gets its PropertyCode (API).
+      externalRefNo: context.isAddMode ? null : this.property?.externalRefNo ?? null,
       isActive: (formValue['isActive'] as boolean) ?? true,
       dailyRate: formValue['dailyRate'] ? parseFloat(String(formValue['dailyRate'])) : 0,
       monthlyRate: formValue['monthlyRate'] ? parseFloat(String(formValue['monthlyRate'])) : 0,

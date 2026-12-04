@@ -6,6 +6,8 @@ export interface PropertyRequest {
   propertyId?: string | null;
   organizationId: string;
   propertyCode: string;
+  /** Blank on save: the API stores the PropertyCode. */
+  externalRefNo?: string | null;
   propertyLeaseTypeId: number;
   agentId?: string | null;
   owner1Id?: string | null;
@@ -153,6 +155,8 @@ export interface PropertyResponse {
   propertyId: string;
   organizationId: string;
   propertyCode: string;
+  /** Blank on save: the API stores the PropertyCode. */
+  externalRefNo?: string | null;
   propertyLeaseTypeId: number;
   agentId?: string | null;
   owner1Id?: string | null;
@@ -301,6 +305,7 @@ export interface PropertyResponse {
 export interface PropertyListResponse{
   propertyId: string;
   propertyCode: string;
+  externalRefNo?: string | null;
   noticeStatusId?: number | null;
   propertyLeaseTypeId: number;
   agentId?: string | null;
@@ -374,6 +379,7 @@ export function comparePropertyCodes(left: string | null | undefined, right: str
 export interface PropertyListDisplay {
   propertyId: string;
   propertyCode: string;
+  externalRefNo?: string | null;
   propertyLeaseTypeId: number;
   agentId?: string | null;
   shortAddress:string;

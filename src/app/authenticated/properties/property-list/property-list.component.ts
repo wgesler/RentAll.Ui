@@ -109,6 +109,7 @@ export class PropertyListComponent implements OnInit, OnDestroy, OnChanges {
 
   fullPropertiesDisplayedColumns: ColumnSet = {
     'propertyCode': { displayAs: 'Code', maxWidth: '16ch', sortType: 'text', wrap: false },
+    'externalRefNo': { displayAs: 'Ref No', maxWidth: '14ch', sortType: 'natural', wrap: false },
     'contactName': { displayAs: 'Owner/Vendor', maxWidth: '25ch', wrap: false },
     'propertyStatusDropdown': { displayAs: 'Status', wrap: false, maxWidth: '15ch', sort: true, options: this.propertyStatusLabels },
     'bedrooms': { displayAs: 'Beds', wrap: false , maxWidth: '10ch', alignment: 'center'},
@@ -667,6 +668,7 @@ showPropertyCalendarUrlDialog(
     });
 
     this.applyFilters();
+    this.updateDisplayedColumns();
   }
 
   resolveOfficeScope(officeId: number | null, emitChange: boolean): void {
@@ -700,6 +702,7 @@ showPropertyCalendarUrlDialog(
       ? explicitFromParent
       : officeId;
     this.resolveOfficeScope(officeIdToUse, false);
+    this.updateDisplayedColumns();
   }
   //#endregion
 
@@ -830,9 +833,20 @@ showPropertyCalendarUrlDialog(
     this.updateDisplayedColumns();
   }
 
+  officeUsesExternalRefNo(): boolean {
+    if (this.pageOfficeId != null && this.pageOfficeId > 0) {
+      return !!this.offices.find(office => office.officeId === this.pageOfficeId)?.useExternalRefNo;
+    }
+    return this.offices.some(office => !!office.useExternalRefNo);
+  }
+
   updateDisplayedColumns(): void {
     this.isCompactView = window.innerWidth <= this.compactViewportWidth;
-    this.propertiesDisplayedColumns = this.isCompactView ? this.compactPropertiesDisplayedColumns : this.fullPropertiesDisplayedColumns;
+    const columns = { ...(this.isCompactView ? this.compactPropertiesDisplayedColumns : this.fullPropertiesDisplayedColumns) };
+    if (!this.officeUsesExternalRefNo()) {
+      delete columns['externalRefNo'];
+    }
+    this.propertiesDisplayedColumns = columns;
   }
 
   setIsActiveCheckboxEditability(): void {

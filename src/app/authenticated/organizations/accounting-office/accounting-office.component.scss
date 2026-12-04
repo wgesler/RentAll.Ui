@@ -406,3 +406,10 @@ input.no-spinner[type='number'] {
 .btn-full-width {
   width: 100%;
 }
+
+// Merchant ID beside the Payment Integration radios: a third of one Credit Card Fees column (1/5 of the row).
+.merchant-id-field {
+  flex: 0 0 calc(100% / 15);
+  margin-left: 2rem;
+  min-width: 0;
+}

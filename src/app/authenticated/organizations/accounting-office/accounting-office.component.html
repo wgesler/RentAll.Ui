@@ -618,22 +618,21 @@
                   <mat-panel-title>Client Billing Methods</mat-panel-title>
                 </mat-expansion-panel-header>
                 <h4 class="text-base font-semibold mb-3 mt-1">Payment Integration</h4>
-                <mat-radio-group formControlName="paymentIntegrationTypeId" color="primary" class="flex items-center gap-4 mb-4">
-                  @for (option of paymentIntegrationTypes; track option.value) {
-                    <mat-radio-button [value]="option.value">{{ option.label }}</mat-radio-button>
-                  }
-                </mat-radio-group>
-                @if (isNumberPaymentIntegration) {
-                  <div class="grid grid-cols-5 form-standard-grid">
-                    <mat-form-field appearance="outline" class="col-span-1 w-full">
-                      <mat-label>Merchant ID</mat-label>
-                      <input matInput type="text" formControlName="merchId" inputmode="numeric" required (input)="onIntegerInput($event, 'merchId')">
-                      @if (form.get('merchId')?.invalid && form.get('merchId')?.touched) {
-                        <mat-error>Merchant ID is required for Number</mat-error>
-                      }
-                    </mat-form-field>
-                  </div>
-                }
+                <div class="flex items-center gap-4 mb-4">
+                  <mat-radio-group formControlName="paymentIntegrationTypeId" color="primary" class="flex items-center gap-4">
+                    @for (option of paymentIntegrationTypes; track option.value) {
+                      <mat-radio-button [value]="option.value">{{ option.label }}</mat-radio-button>
+                    }
+                  </mat-radio-group>
+                  <!-- Always laid out so the row keeps its height; only visible for Number. -->
+                  <mat-form-field appearance="outline" class="merchant-id-field" [class.invisible]="!isNumberPaymentIntegration">
+                    <mat-label>Merchant ID</mat-label>
+                    <input matInput type="text" formControlName="merchId" inputmode="numeric" [required]="isNumberPaymentIntegration" (input)="onIntegerInput($event, 'merchId')">
+                    @if (form.get('merchId')?.invalid && form.get('merchId')?.touched) {
+                      <mat-error>Merchant ID is required for Number</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
                 <h4 class="text-base font-semibold mb-3 mt-1">Credit Card Fees:</h4>
                 <div class="grid grid-cols-5 form-standard-grid">
                   <mat-form-field appearance="outline" class="col-span-1 w-full">

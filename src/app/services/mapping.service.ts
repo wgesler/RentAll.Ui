@@ -2992,6 +2992,7 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
       return {
         propertyId: o.propertyId,
         propertyCode: o.propertyCode,
+        externalRefNo: (o.externalRefNo || '').trim() || null,
         propertyLeaseTypeId: o.propertyLeaseTypeId,
         agentId: o.agentId ?? null,
         shortAddress: o.shortAddress,
