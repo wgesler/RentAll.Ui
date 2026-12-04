@@ -35,6 +35,7 @@ export interface AccountingOfficeRequest {
   hardClosedYear: number;
   workOrderNo: number;
   paymentIntegrationTypeId: number;
+  merchId?: number | null;
   visaFeePercentage: number;
   mcFeePercentage: number;
   amexFeePercentage: number;
@@ -105,6 +106,7 @@ export interface AccountingOfficeResponse {
   banks?: BankAccountResponse[];
   workOrderNo: number;
   paymentIntegrationTypeId: number;
+  merchId?: number | null;
   visaFeePercentage: number;
   mcFeePercentage: number;
   amexFeePercentage: number;

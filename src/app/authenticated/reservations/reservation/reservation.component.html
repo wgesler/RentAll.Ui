@@ -1028,41 +1028,50 @@
                               placeholder="Enter fee description">
                           </td>
                           <td style="width: 350px;">
-                            <app-searchable-select
-                              [renderInFormField]="false"
-                              [value]="line.costCodeId || null"
-                              [options]="availableChargeCostCodes"
-                              [disabled]="!selectedOffice"
-                              [openOnFocus]="true"
-                              [showSearchInput]="true"
-                              [hideSearchHint]="true"
-                              [hideSearchText]="true"
-                              [nullOptionLabel]="'Select Cost Code'"
-                              [noResultsText]="'No cost codes match your search'"
-                              [selectClass]="'w-full'"
-                              (valueChange)="updateExtraFeeLineField(i, 'costCodeId', $event)">
-                            </app-searchable-select>
+                            <div class="ledger-field-box">
+                              <app-searchable-select
+                                [renderInFormField]="false"
+                                [value]="line.costCodeId || null"
+                                [options]="availableChargeCostCodes"
+                                [disabled]="!selectedOffice"
+                                [openOnFocus]="true"
+                                [showSearchInput]="true"
+                                [hideSearchHint]="true"
+                                [hideSearchText]="true"
+                                [nullOptionLabel]="'Select Cost Code'"
+                                [noResultsText]="'No cost codes match your search'"
+                                [selectClass]="'w-full'"
+                                (valueChange)="updateExtraFeeLineField(i, 'costCodeId', $event)">
+                              </app-searchable-select>
+                            </div>
                           </td>
                           <td style="width: 250px;">
-                            <app-searchable-select
-                              [renderInFormField]="false"
-                              [value]="getExtraFeeFrequencyValue(line.feeFrequencyId)"
-                              [options]="availableFrequencies"
-                              [openOnFocus]="true"
-                              [showSearchInput]="true"
-                              [hideSearchHint]="true"
-                              [hideSearchText]="true"
-                              [nullOptionLabel]="'Select Frequency'"
-                              [noResultsText]="'No frequencies match your search'"
-                              [selectClass]="'w-full'"
-                              (valueChange)="updateExtraFeeLineField(i, 'feeFrequencyId', $event)">
-                            </app-searchable-select>
+                            <div class="ledger-field-box">
+                              <app-searchable-select
+                                [renderInFormField]="false"
+                                [value]="getExtraFeeFrequencyValue(line.feeFrequencyId)"
+                                [options]="availableFrequencies"
+                                [openOnFocus]="true"
+                                [showSearchInput]="true"
+                                [hideSearchHint]="true"
+                                [hideSearchText]="true"
+                                [nullOptionLabel]="'Select Frequency'"
+                                [noResultsText]="'No frequencies match your search'"
+                                [selectClass]="'w-full'"
+                                (valueChange)="updateExtraFeeLineField(i, 'feeFrequencyId', $event)">
+                              </app-searchable-select>
+                            </div>
                           </td>
                           <td style="width: 150px;">
-                            <input type="date" class="w-full editable-input"
-                              [value]="line.startDate || ''"
-                              (change)="updateExtraFeeLineStartDate(i, $any($event.target).value)"
-                              matTooltip="One Time: billed on the invoice for this date. Recurring: starts on this date. Empty: arrival.">
+                            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="ledger-line-date-field">
+                              <input matInput [matDatepicker]="extraFeeStartDatePicker"
+                                [ngModel]="line.startDate ?? null"
+                                [ngModelOptions]="{ standalone: true }"
+                                (ngModelChange)="updateExtraFeeLineStartDate(i, $event)"
+                                matTooltip="One Time: billed on the invoice for this date. Recurring: starts on this date. Empty: arrival.">
+                              <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="extraFeeStartDatePicker"></mat-datepicker-toggle>
+                              <mat-datepicker #extraFeeStartDatePicker></mat-datepicker>
+                            </mat-form-field>
                           </td>
                           <td style="width: 120px;">
                             <input type="text" class="w-full editable-input" 
@@ -1108,6 +1117,10 @@
                   @if (!isAddMode && reservationId) {
                     <app-tenant-incidentals
                       (existsChange)="onTenantIncidentalsExistsChange($event)"
+                      (removed)="onTenantIncidentalsRemoved()"
+                      [numberPaymentsEnabled]="isNumberPaymentOffice()"
+                      (sendPaymentEmail)="onTenantSendPaymentEmail($event)"
+                      (chargeOnFile)="onTenantChargeOnFile($event)"
                       [reservationId]="reservationId"
                       [officeId]="selectedOffice?.officeId ?? null"
                       [defaultBillingTypeId]="form.get('billingTypeId')?.value ?? null"

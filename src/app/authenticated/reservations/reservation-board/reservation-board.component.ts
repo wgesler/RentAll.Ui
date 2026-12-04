@@ -2347,7 +2347,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
         const bytes = Uint8Array.from(atob(base64 ?? ''), c => c.charCodeAt(0));
         const url = URL.createObjectURL(new Blob([bytes], { type: contentType }));
         if (!window.open(url, '_blank')) {
-          this.toastr.warning('Your browser blocked the new tab. Please allow pop-ups for this site.');
+          this.toastr.warning('Your browser blocked the new tab. Please allow pop-ups for this site.', 'Lease Agreement');
         }
       },
       error: () => {

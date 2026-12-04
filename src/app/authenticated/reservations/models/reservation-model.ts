@@ -470,8 +470,8 @@ export interface ExtraFeeLineDisplay {
   feeFrequencyId: number | undefined;
   costCodeId: number | undefined;
   tenantPays?: boolean;
-  /** yyyy-MM-dd. One Time: billed on the invoice holding this date. Recurring: counted from it. Empty: arrival. */
-  startDate?: string | null;
+  /** One Time: billed on the invoice holding this date. Recurring: counted from it. Empty: arrival. */
+  startDate?: Date | null;
   isNew?: boolean;
 }
 

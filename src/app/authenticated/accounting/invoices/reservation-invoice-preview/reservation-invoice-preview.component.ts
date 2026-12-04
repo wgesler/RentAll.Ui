@@ -453,16 +453,19 @@ export class ReservationInvoicePreviewComponent implements OnInit, OnChanges, On
   }
 
   getRowKey(
-    invoice: Pick<InvoiceResponse, 'reservationCode' | 'accountingPeriod' | 'billedPeriodStart'> | null | undefined
+    invoice: Pick<InvoiceResponse, 'reservationCode' | 'accountingPeriod' | 'billedPeriodStart' | 'contactId'> | null | undefined
   ): string {
     const reservationCode = (invoice?.reservationCode || this.reservationCode || '').trim();
     const monthKey = this.invoiceService.firstDayOfMonthFromCalendarDate(invoice?.accountingPeriod || '');
     const periodStartKey = (invoice?.billedPeriodStart || '').trim();
+    // Tenant Incidentals: the company and tenant invoices share a month, so the contact keeps their rows apart.
+    const contactKey = (invoice?.contactId || '').trim().toLowerCase();
     if (!reservationCode || !monthKey) {
       return '';
     }
 
-    return periodStartKey ? `${reservationCode}|${monthKey}|${periodStartKey}` : `${reservationCode}|${monthKey}`;
+    const key = periodStartKey ? `${reservationCode}|${monthKey}|${periodStartKey}` : `${reservationCode}|${monthKey}`;
+    return contactKey ? `${key}|${contactKey}` : key;
   }
 
   markViewForCheck(): void {

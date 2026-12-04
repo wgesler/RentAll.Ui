@@ -17,7 +17,6 @@
           class="col-span-2 min-w-0"
           [renderInFormField]="true"
           [formFieldLabel]="'Tenant Contact'"
-          [labelRequiredAsterisk]="true"
           [required]="true"
           [showSearchInput]="true"
           [searchPlaceholder]="'Type to filter contacts...'"
@@ -71,6 +70,26 @@
               <mat-radio-button [value]="invoiceMethod.value">{{ invoiceMethod.label }}</mat-radio-button>
             }
           </mat-radio-group>
+        </div>
+        <div class="tenant-incidentals-payment-actions">
+          @if (showTenantSendPaymentEmail()) {
+            <button mat-raised-button type="button" color="primary" class="tenant-incidentals-action-btn" (click)="onSendTenantPaymentEmail()">
+              <mat-icon>email</mat-icon>
+              Send Payment Email
+            </button>
+          }
+          @if (showTenantChargeCardOnFile()) {
+            <button mat-raised-button type="button" color="primary" class="tenant-incidentals-action-btn" (click)="onChargeTenantOnFile(false)">
+              <mat-icon>credit_card</mat-icon>
+              Charge Card on File
+            </button>
+          }
+          @if (showTenantChargeBankOnFile()) {
+            <button mat-raised-button type="button" color="primary" class="tenant-incidentals-action-btn" (click)="onChargeTenantOnFile(true)">
+              <mat-icon>account_balance</mat-icon>
+              ACH Debit
+            </button>
+          }
         </div>
         <div class="tenant-incidentals-actions">
           <button mat-raised-button type="button" color="accent" class="tenant-incidentals-action-btn" [disabled]="isSaving" (click)="removeTenantIncidentals()">

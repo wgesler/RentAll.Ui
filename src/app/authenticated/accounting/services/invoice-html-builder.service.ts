@@ -4,7 +4,7 @@ import { FormatterService } from '../../../services/formatter-service';
 import { UtilityService } from '../../../services/utility.service';
 import { ContactResponse } from '../../contacts/models/contact.model';
 import { AccountingOfficeResponse } from '../../organizations/models/accounting-office.model';
-import { BillingMethod, getBillingMethod, isCreditCardBillingMethod } from '../../reservations/models/reservation-enum';
+import { BillingMethod, ReservationType, getBillingMethod, isCreditCardBillingMethod } from '../../reservations/models/reservation-enum';
 import { LedgerLineUnit, TransactionType } from '../models/accounting-enum';
 import { InvoiceResponse, LedgerLineResponse } from '../models/invoice.model';
 import { InvoicePrintContext } from '../models/invoice-print-context.model';
@@ -530,7 +530,45 @@ export class InvoiceHtmlBuilderService {
     };
   }
 
+  /** Tenant Incidentals: on a Corporate reservation, an invoice addressed to anyone but the company is the tenant's. */
+  isTenantInvoice(ctx: InvoicePrintContext): boolean {
+    const contactId = (ctx.invoice?.contactId || '').trim().toLowerCase();
+    const companyId = (ctx.reservation?.companyId || '').trim().toLowerCase();
+    return Number(ctx.reservation?.reservationTypeId) === ReservationType.Corporate && !!contactId && !!companyId && contactId !== companyId;
+  }
+
+  /** The tenant's invoice: Client is the tenant contact (name and address), not the company. */
+  getTenantResponsiblePartyBlock(ctx: InvoicePrintContext): string {
+    const contactId = (ctx.invoice?.contactId || '').trim().toLowerCase();
+    const tenant = ctx.contacts.find(c => (c.contactId || '').toLowerCase() === contactId) ?? null;
+    const tenantName = this.escapeHtml(
+      (tenant ? this.utilityService.getContactLegalName(tenant) : '')
+      || ctx.invoice?.contactName
+      || ctx.invoice?.responsibleParty
+      || '');
+    const address1Raw = this.utilityService.getResponsiblePartyAddress1(tenant);
+    const address2Raw = this.utilityService.getResponsiblePartyAddress2(tenant);
+    const address1 = this.escapeHtml(address1Raw);
+    const address2 = this.escapeHtml(address2Raw);
+    const addressSingleLine = [address1, address2].filter(part => part).join(', ');
+    const occupant = this.escapeHtml(ctx.reservation.tenantName);
+    const refNo = this.escapeHtml(ctx.reservation.referenceNo);
+    const useSingleAddressLine = this.utilityService.isAddressSingleLine('Address:', address1Raw, address2Raw);
+    return [
+      `<span style="font-weight: bold">Client:</span> ${tenantName}`,
+      useSingleAddressLine
+        ? `<span style="font-weight: bold">Address:</span> ${addressSingleLine}`
+        : `<span style="font-weight: bold">Address:</span> ${address1}`,
+      ...(!useSingleAddressLine && address2 ? [`&nbsp;&nbsp;&nbsp;&nbsp;${address2}`] : []),
+      `<span style="font-weight: bold">Occupant:</span> ${occupant}`,
+      ...(refNo ? [`<span style="font-weight: bold">Ref No:</span> ${refNo}`] : [])
+    ].join('<br>');
+  }
+
   getResponsiblePartiesBlock(ctx: InvoicePrintContext): string {
+    if (this.isTenantInvoice(ctx)) {
+      return this.getTenantResponsiblePartyBlock(ctx);
+    }
     const contacts = this.getResponsibleContacts(ctx);
     if (contacts.length === 0) {
       return '';

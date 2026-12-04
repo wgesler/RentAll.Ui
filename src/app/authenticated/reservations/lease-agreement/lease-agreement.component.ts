@@ -1,6 +1,7 @@
 import { Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { finalize, take } from 'rxjs';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
 import { MaterialModule } from '../../../material.module';
 import { PdfThumbnailService } from '../../../services/pdf-thumbnail.service';
 import { UtilityService } from '../../../services/utility.service';
@@ -49,7 +50,7 @@ export class LeaseAgreementComponent implements OnChanges {
     this.isLoading = true;
     this.leaseAgreementService.getLeaseAgreement(this.reservationId).pipe(take(1), finalize(() => { this.isLoading = false; })).subscribe({
       next: response => this.populate(response),
-      error: () => this.toastr.error('Unable to load the lease agreement.')
+      error: () => this.toastr.error('Unable to load the lease agreement.', CommonMessage.Error)
     });
   }
 
@@ -113,9 +114,9 @@ export class LeaseAgreementComponent implements OnChanges {
       .subscribe({
         next: response => {
           this.populate(response);
-          this.toastr.success('Lease agreement uploaded.');
+          this.toastr.success('Lease agreement uploaded.', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
         },
-        error: () => this.toastr.error('Unable to upload the lease agreement.')
+        error: () => this.toastr.error('Unable to upload the lease agreement.', CommonMessage.Error)
       });
   }
 
@@ -129,15 +130,15 @@ export class LeaseAgreementComponent implements OnChanges {
       .subscribe({
         next: () => {
           this.clearUi();
-          this.toastr.success('Lease agreement deleted.');
+          this.toastr.success('Lease agreement deleted.', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
         },
-        error: () => this.toastr.error('Unable to delete the lease agreement.')
+        error: () => this.toastr.error('Unable to delete the lease agreement.', CommonMessage.Error)
       });
   }
 
   openLeaseAgreement(): void {
     if (!this.fileDataUrl?.startsWith('data:')) {
-      this.toastr.warning('Unable to open this file because file bytes are unavailable.');
+      this.toastr.warning('Unable to open this file because file bytes are unavailable.', 'Lease Agreement');
       return;
     }
     const [header, base64] = this.fileDataUrl.split(',');

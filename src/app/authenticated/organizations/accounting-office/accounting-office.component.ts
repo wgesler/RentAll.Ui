@@ -333,6 +333,7 @@ parseOfficeId(id: string | number | null): number | null {
   }
 
   saveOffice(): void {
+    this.form.get('merchId')?.updateValueAndValidity();
     if (!this.form.valid) {
       this.form.markAllAsTouched();
       return;
@@ -554,6 +555,7 @@ parseOfficeId(id: string | number | null): number | null {
       hardClosedYear: new FormControl<number>(this.accountingYearMax, this.accountingYearValidators()),
       workOrderNo: new FormControl(0, [Validators.required, Validators.min(0)]),
       paymentIntegrationTypeId: new FormControl<number>(PaymentIntegrationType.None, [Validators.required]),
+      merchId: new FormControl<string>('', [this.merchIdRequiredForNumberValidator()]),
       visaFeePercentage: new FormControl<string>('0.00%'),
       mcFeePercentage: new FormControl<string>('0.00%'),
       amexFeePercentage: new FormControl<string>('0.00%'),
@@ -826,6 +828,7 @@ parseOfficeId(id: string | number | null): number | null {
         hardClosedYear: this.accountingOffice.hardClosedYear ?? 2020,
         workOrderNo: this.accountingOffice.workOrderNo ?? 0,
         paymentIntegrationTypeId: this.accountingOffice.paymentIntegrationTypeId ?? PaymentIntegrationType.None,
+        merchId: this.accountingOffice.merchId != null ? String(this.accountingOffice.merchId) : '',
         visaFeePercentage: this.formatCreditCardCharge(this.accountingOffice.visaFeePercentage),
         mcFeePercentage: this.formatCreditCardCharge(this.accountingOffice.mcFeePercentage),
         amexFeePercentage: this.formatCreditCardCharge(this.accountingOffice.amexFeePercentage),
@@ -896,6 +899,7 @@ parseOfficeId(id: string | number | null): number | null {
       hardClosedYear: o.hardClosedYear ?? 2020,
       workOrderNo: o.workOrderNo ?? 0,
       paymentIntegrationTypeId: o.paymentIntegrationTypeId ?? PaymentIntegrationType.None,
+      merchId: o.merchId != null ? String(o.merchId) : '',
       visaFeePercentage: this.formatCreditCardCharge(o.visaFeePercentage),
       mcFeePercentage: this.formatCreditCardCharge(o.mcFeePercentage),
       amexFeePercentage: this.formatCreditCardCharge(o.amexFeePercentage),
@@ -2196,6 +2200,10 @@ clearCheckStockLocal(): void {
     }
   }
 
+  get isNumberPaymentIntegration(): boolean {
+    return Number(this.form?.get('paymentIntegrationTypeId')?.value) === PaymentIntegrationType.Number;
+  }
+
   get canResyncPostingStatus(): boolean {
     return !this.isAddMode && !!this.accountingOffice && this.areClosedPeriodResyncFieldsValid();
   }
@@ -2269,6 +2277,7 @@ clearCheckStockLocal(): void {
       hardClosedYear: Number(formValue['hardClosedYear']),
       workOrderNo: Number(formValue['workOrderNo']) || 0,
       paymentIntegrationTypeId: Number(formValue['paymentIntegrationTypeId'] ?? PaymentIntegrationType.None),
+      merchId: Number(formValue['merchId']) > 0 ? Number(formValue['merchId']) : null,
       visaFeePercentage: this.parseCreditCardCharge(formValue['visaFeePercentage']),
       mcFeePercentage: this.parseCreditCardCharge(formValue['mcFeePercentage']),
       amexFeePercentage: this.parseCreditCardCharge(formValue['amexFeePercentage']),
@@ -2940,6 +2949,14 @@ clearCheckStockLocal(): void {
       }
 
       return null;
+    };
+  }
+
+  /** Merchant ID (Number's MerchID) is required when the office uses Number payments. */
+  merchIdRequiredForNumberValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const isNumber = Number(control.parent?.get('paymentIntegrationTypeId')?.value) === PaymentIntegrationType.Number;
+      return isNumber && !(Number(control.value) > 0) ? { required: true } : null;
     };
   }
 

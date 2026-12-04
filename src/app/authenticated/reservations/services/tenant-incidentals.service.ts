@@ -18,6 +18,11 @@ export class TenantIncidentalsService {
     return this.http.get<TenantIncidentalsResponse | null>(this.controller + reservationId).pipe(map(response => response ?? null));
   }
 
+  // GET: The reservations where the contact is the Tenant Incidentals tenant
+  getReservationIdsByTenantContact(contactId: string): Observable<string[]> {
+    return this.http.get<string[]>(this.controller + 'by-contact/' + contactId).pipe(map(ids => ids ?? []));
+  }
+
   // PUT: Add or update the reservation's tenant incidentals
   saveTenantIncidentals(reservationId: string, request: TenantIncidentalsRequest): Observable<TenantIncidentalsResponse> {
     return this.http.put<TenantIncidentalsResponse>(this.controller + reservationId, request);

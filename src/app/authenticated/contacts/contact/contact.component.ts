@@ -2557,8 +2557,9 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
   isSendingPaymentEmail = false;
 
   /**
-   * Cards and bank accounts are added by the contact through the payment email. It goes out for the contact's
-   * current reservation (not yet departed, latest arrival), or their latest one.
+   * Cards and bank accounts are added by the contact through the payment email. The link is the contact's: their
+   * current (or next) reservation is included when they have one, as a reservation contact or Tenant Incidentals
+   * tenant; otherwise the card or bank account is kept on file for the contact only.
    */
   sendPaymentEmail(): void {
     const contactId = String(this.contactId || '').trim();
@@ -2567,35 +2568,15 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     }
     this.isSendingPaymentEmail = true;
     this.markViewForCheck();
-    this.reservationService.getReservationList().pipe(take(1)).subscribe({
-      next: reservations => {
-        const today = new Date().toISOString().slice(0, 10);
-        const byArrival = (reservations ?? [])
-          .filter(reservation => reservation.contactId === contactId)
-          .sort((a, b) => String(b.arrivalDate).localeCompare(String(a.arrivalDate)));
-        const reservation = byArrival.find(item => String(item.departureDate) >= today) ?? byArrival[0];
-        if (!reservation) {
-          this.isSendingPaymentEmail = false;
-          this.toastr.warning('This contact has no reservation to send a payment email for.', CommonMessage.Error);
-          this.markViewForCheck();
-          return;
-        }
-        this.reservationService.sendPaymentRequestEmail(reservation.reservationId).pipe(take(1), finalize(() => {
-          this.isSendingPaymentEmail = false;
-          this.markViewForCheck();
-        })).subscribe({
-          next: () => this.toastr.success(`Payment email sent for reservation ${reservation.reservationCode}.`, CommonMessage.Success),
-          error: (err: HttpErrorResponse) => {
-            const body = err?.error as { message?: string; Message?: string } | string | null;
-            const message = typeof body === 'string' ? body : String(body?.message || body?.Message || 'Payment email could not be sent.');
-            this.toastr.error(message, CommonMessage.Error);
-          }
-        });
-      },
-      error: () => {
-        this.isSendingPaymentEmail = false;
-        this.toastr.error('Could not load the contact\'s reservations.', CommonMessage.Error);
-        this.markViewForCheck();
+    this.reservationService.sendContactPaymentRequestEmail(contactId).pipe(take(1), finalize(() => {
+      this.isSendingPaymentEmail = false;
+      this.markViewForCheck();
+    })).subscribe({
+      next: () => this.toastr.success('Payment email sent.', CommonMessage.Success, { timeOut: CommonTimeouts.Success }),
+      error: (err: HttpErrorResponse) => {
+        const body = err?.error as { message?: string; Message?: string } | string | null;
+        const message = typeof body === 'string' ? body : String(body?.message || body?.Message || 'Payment email could not be sent.');
+        this.toastr.error(message, CommonMessage.Error);
       }
     });
   }

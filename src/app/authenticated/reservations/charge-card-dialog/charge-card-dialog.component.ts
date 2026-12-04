@@ -14,6 +14,8 @@ export interface ChargeCardDialogData {
   suggestedAmount: number;
   invoiceId?: string | null;
   isAch?: boolean;
+  /** Tenant Incidentals tenant paying their own invoices (their cards, their invoices' balance). */
+  contactId?: string | null;
 }
 
 export interface ChargeCardDialogResult {
@@ -53,7 +55,7 @@ export class ChargeCardDialogComponent implements OnInit {
       return;
     }
 
-    this.reservationService.getChargeCardOnFileOptions(this.data.reservationId).pipe(take(1)).subscribe({
+    this.reservationService.getChargeCardOnFileOptions(this.data.reservationId, this.data.contactId).pipe(take(1)).subscribe({
       next: options => {
         this.cards = options?.cards ?? [];
         // The default card comes first and starts selected; staff can pick another.

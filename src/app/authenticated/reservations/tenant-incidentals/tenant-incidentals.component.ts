@@ -3,7 +3,9 @@ import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, injec
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { finalize, take } from 'rxjs';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
 import { MaterialModule } from '../../../material.module';
+import { UtilityService } from '../../../services/utility.service';
 import { FormatterService } from '../../../services/formatter-service';
 import { getInvoiceMethods } from '../../accounting/models/accounting-enum';
 import { EntityType } from '../../contacts/models/contact-enum';
@@ -12,7 +14,7 @@ import { ContactService } from '../../contacts/services/contact.service';
 import { NewContactDialogService } from '../../shared/contacts/new-contact-dialog.service';
 import { SearchableSelectOption } from '../../shared/models/searchable-select.model';
 import { SearchableSelectComponent } from '../../shared/searchable-select/searchable-select.component';
-import { getBillingMethods, getBillingTypes } from '../models/reservation-enum';
+import { BillingMethod, getBillingMethods, getBillingTypes, isClientPaymentBillingMethod } from '../models/reservation-enum';
 import { TenantIncidentalsRequest, TenantIncidentalsResponse } from '../models/tenant-incidentals.model';
 import { TenantIncidentalsService } from '../services/tenant-incidentals.service';
 
@@ -35,9 +37,18 @@ export class TenantIncidentalsComponent implements OnChanges {
   @Input() defaultBillingMethodId: number | null = null;
   /** Tells the reservation whether Tenant Incidentals exists (it shows the Tenant Pays checkboxes). */
   @Output() existsChange = new EventEmitter<boolean>();
+  /** The reservation's office takes card / bank payments through Number. */
+  @Input() numberPaymentsEnabled = false;
+  /** Send Payment Email to the tenant (contact id), for this reservation. */
+  @Output() sendPaymentEmail = new EventEmitter<string>();
+  /** Charge the tenant's card (isAch: debit their bank account) for the tenant's invoices. */
+  @Output() chargeOnFile = new EventEmitter<{ contactId: string; isAch: boolean }>();
+  /** Tenant Incidentals was removed (the API also turned the reservation's Tenant Pays flags off). */
+  @Output() removed = new EventEmitter<void>();
 
   private tenantIncidentalsService = inject(TenantIncidentalsService);
   private contactService = inject(ContactService);
+  private utilityService = inject(UtilityService);
   private newContactDialogService = inject(NewContactDialogService);
   private formatterService = inject(FormatterService);
   private toastr = inject(ToastrService);
@@ -48,6 +59,8 @@ export class TenantIncidentalsComponent implements OnChanges {
 
   isLoading = false;
   isSaving = false;
+  /** The last saved record (null: none saved), for discarding unsaved changes. */
+  private lastSaved: TenantIncidentalsResponse | null = null;
   exists = false;
   showForm = false;
   form: FormGroup = this.buildForm();
@@ -58,6 +71,8 @@ export class TenantIncidentalsComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['reservationId']) {
       this.load();
+    } else if (changes['officeId']) {
+      this.loadTenantContacts();
     }
   }
   //#endregion
@@ -106,11 +121,12 @@ export class TenantIncidentalsComponent implements OnChanges {
           this.populate(response);
         }
       },
-      error: () => this.toastr.error('Unable to load the tenant incidentals.')
+      error: () => this.toastr.error('Unable to load the tenant incidentals.', CommonMessage.Error)
     });
   }
 
   populate(response: TenantIncidentalsResponse): void {
+    this.lastSaved = response;
     this.form = this.buildForm();
     this.form.patchValue({
       tenantContactId: response.tenantContactId,
@@ -123,20 +139,20 @@ export class TenantIncidentalsComponent implements OnChanges {
     this.setExists(true);
   }
 
+  /** Reports only real changes: a reload starts at "none" without telling the reservation it was removed. */
   setExists(exists: boolean): void {
     if (this.exists !== exists) {
       this.exists = exists;
       this.existsChange.emit(exists);
-    } else if (!exists) {
-      this.existsChange.emit(false);
     }
   }
 
-  /** Same list as the reservation's Contact Name: "New Tenant" at the top, then the Tenant contacts. */
+  /** Like the reservation's Contact Name: "New Tenant" at the top, then the Tenant contacts for the reservation's office only. */
   loadTenantContacts(selectContactId: string | null = null): void {
     this.contactService.getAllContacts().pipe(take(1)).subscribe({
       next: contacts => {
-        this.tenantContacts = (contacts || []).filter(c => c.entityTypeId === EntityType.Tenant);
+        this.tenantContacts = (contacts || []).filter(c =>
+          c.entityTypeId === EntityType.Tenant && this.utilityService.contactHasOfficeAccess(c, this.officeId));
         this.tenantContactOptions = [
           this.newContactDialogService.buildSearchableSelectOption(EntityType.Tenant),
           ...this.tenantContacts
@@ -161,6 +177,65 @@ export class TenantIncidentalsComponent implements OnChanges {
   //#endregion
 
   //#region Add / Remove
+  //#region Payments (like the reservation's: Send Payment Email, Charge Card on File / ACH Debit)
+  get savedTenantContactId(): string | null {
+    return this.exists ? (this.lastSaved?.tenantContactId ?? null) : null;
+  }
+
+  /** The saved tenant billing method is Credit Card or ACH Debit, in a Number office. */
+  showTenantSendPaymentEmail(): boolean {
+    return this.numberPaymentsEnabled && !!this.savedTenantContactId && isClientPaymentBillingMethod(this.lastSaved?.billingMethodId ?? null);
+  }
+
+  isTenantAchBilling(): boolean {
+    return Number(this.lastSaved?.billingMethodId) === BillingMethod.AchDebit;
+  }
+
+  showTenantChargeCardOnFile(): boolean {
+    return this.showTenantSendPaymentEmail() && !this.isTenantAchBilling() && !!this.lastSaved?.hasNumberCardOnFile;
+  }
+
+  showTenantChargeBankOnFile(): boolean {
+    return this.showTenantSendPaymentEmail() && this.isTenantAchBilling() && !!this.lastSaved?.hasNumberBankOnFile;
+  }
+
+  onSendTenantPaymentEmail(): void {
+    if (this.savedTenantContactId) {
+      this.sendPaymentEmail.emit(this.savedTenantContactId);
+    }
+  }
+
+  onChargeTenantOnFile(isAch: boolean): void {
+    if (this.savedTenantContactId) {
+      this.chargeOnFile.emit({ contactId: this.savedTenantContactId, isAch });
+    }
+  }
+  //#endregion
+
+  //#region Unsaved changes
+  /** Unsaved: a new record not saved yet, or edits since the last save. */
+  hasUnsavedChanges(): boolean {
+    return this.showForm && !this.isSaving && (!this.exists || this.form.dirty);
+  }
+
+  /** Saves when there are unsaved changes; resolves true when nothing needed saving or the save worked. */
+  saveIfChanged(): Promise<boolean> {
+    if (!this.hasUnsavedChanges()) {
+      return Promise.resolve(true);
+    }
+    return new Promise(resolve => this.save(resolve));
+  }
+
+  /** Puts the section back to the last saved record (or closes a new, unsaved one). */
+  discardChanges(): void {
+    if (this.lastSaved) {
+      this.populate(this.lastSaved);
+    } else {
+      this.showForm = false;
+    }
+  }
+  //#endregion
+
   /** Starts a new Tenant Incidentals record (saved with Save). */
   addTenantIncidentals(): void {
     this.form = this.buildForm();
@@ -183,10 +258,12 @@ export class TenantIncidentalsComponent implements OnChanges {
     this.tenantIncidentalsService.deleteTenantIncidentals(this.reservationId).pipe(take(1), finalize(() => { this.isSaving = false; })).subscribe({
       next: () => {
         this.showForm = false;
+        this.lastSaved = null;
         this.setExists(false);
-        this.toastr.success('Tenant incidentals removed.');
+        this.removed.emit();
+        this.toastr.success('Tenant incidentals removed.', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
       },
-      error: () => this.toastr.error('Unable to remove the tenant incidentals.')
+      error: () => this.toastr.error('Unable to remove the tenant incidentals.', CommonMessage.Error)
     });
   }
 
@@ -211,6 +288,7 @@ export class TenantIncidentalsComponent implements OnChanges {
     const contactId = value == null || value === '' ? null : String(value);
     this.form.get('tenantContactId')?.setValue(contactId);
     this.form.get('tenantContactId')?.markAsTouched();
+    this.form.markAsDirty();
     // New record: the tenant's Preferences set the invoice method default.
     const contact = this.tenantContacts.find(c => c.contactId === contactId);
     if (contact && !this.exists) {
@@ -222,17 +300,21 @@ export class TenantIncidentalsComponent implements OnChanges {
   //#endregion
 
   //#region Save
-  save(): void {
+  /** Saves the section; onDone (used when leaving the page) gets whether the save worked. */
+  save(onDone?: (saved: boolean) => void): void {
     if (!this.reservationId) {
+      onDone?.(false);
       return;
     }
     this.form.markAllAsTouched();
     if (!this.form.get('tenantContactId')?.value) {
-      this.toastr.error('A tenant contact is required. Create one with "New Tenant" if needed.');
+      this.toastr.error('Tenant Incidentals: a tenant contact is required.', CommonMessage.Error);
+      onDone?.(false);
       return;
     }
     if (this.form.invalid) {
-      this.toastr.error('Please correct the highlighted fields before saving.');
+      this.toastr.error('Tenant Incidentals: please correct the highlighted fields before saving.', CommonMessage.Error);
+      onDone?.(false);
       return;
     }
     const v = this.form.getRawValue();
@@ -248,9 +330,13 @@ export class TenantIncidentalsComponent implements OnChanges {
     this.tenantIncidentalsService.saveTenantIncidentals(this.reservationId, request).pipe(take(1), finalize(() => { this.isSaving = false; })).subscribe({
       next: response => {
         this.populate(response);
-        this.toastr.success('Tenant incidentals saved.');
+        this.toastr.success('Tenant incidentals saved.', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
+        onDone?.(true);
       },
-      error: (err) => this.toastr.error(typeof err?.error === 'string' ? err.error : 'Unable to save the tenant incidentals.')
+      error: (err) => {
+        this.toastr.error(typeof err?.error === 'string' ? err.error : 'Unable to save the tenant incidentals.', CommonMessage.Error);
+        onDone?.(false);
+      }
     });
   }
   //#endregion

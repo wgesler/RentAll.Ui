@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChild, ViewChildren, inject, ChangeDetectorRef } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ChargeCardDialogComponent, ChargeCardDialogData, ChargeCardDialogResult } from '../charge-card-dialog/charge-card-dialog.component';
@@ -83,6 +83,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   @Output() addModeScopeResolved = new EventEmitter<{ officeId: number | null; propertyId: string | null }>();
   @Output() reservationLoaded = new EventEmitter<ReservationLoadedContext>();
   @ViewChildren('extraFeeDescriptionInput') extraFeeDescriptionInputs?: QueryList<ElementRef<HTMLInputElement>>;
+  /** Tenant Incidentals has its own Save: leaving the page checks and saves it along with the reservation. */
+  @ViewChild(TenantIncidentalsComponent) tenantIncidentalsSection?: TenantIncidentalsComponent;
 
   private cdr = inject(ChangeDetectorRef);
   private reservationService = inject(ReservationService);
@@ -135,21 +137,51 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
 
   onTenantIncidentalsExistsChange(exists: boolean): void {
     this.hasTenantIncidentals = exists;
-    if (!exists) {
-      // Removed: the API turns Tenant Pays off; match it here so a later save sends the same.
-      this.form?.patchValue({ tenantPaysPets: false, tenantPaysMaid: false }, { emitEvent: false });
-      this.extraFeeLines.forEach(line => line.tenantPays = false);
+    this.cdr.markForCheck();
+  }
+
+  /** Tenant Incidentals removed: the API turned Tenant Pays off; match it here so a later save sends the same. */
+  onTenantIncidentalsRemoved(): void {
+    this.form?.patchValue({ tenantPaysPets: false, tenantPaysMaid: false }, { emitEvent: false });
+    this.extraFeeLines.forEach(line => line.tenantPays = false);
+    if (this.savedFormState) {
+      this.savedFormState = { ...this.savedFormState, tenantPaysPets: false, tenantPaysMaid: false };
     }
     this.cdr.markForCheck();
   }
 
   /** Extra fee Start Date (yyyy-MM-dd from the date input; empty clears it). */
-  updateExtraFeeLineStartDate(index: number, value: string): void {
+  updateExtraFeeLineStartDate(index: number, value: Date | null): void {
     const line = this.extraFeeLines[index];
     if (line) {
-      line.startDate = (value || '').trim() || null;
+      line.startDate = value;
       this.form?.markAsDirty();
     }
+  }
+
+  /** Tenant Incidentals: Send Payment Email to the tenant, for this reservation. */
+  onTenantSendPaymentEmail(tenantContactId: string): void {
+    const reservationId = String(this.reservation?.reservationId || this.reservationId || '').trim();
+    if (!reservationId || reservationId === 'new' || !tenantContactId) {
+      return;
+    }
+    this.reservationService.sendPaymentRequestEmail(reservationId, tenantContactId).pipe(take(1)).subscribe({
+      next: () => this.toastr.success('Payment request email sent to the tenant.', CommonMessage.Success, { timeOut: CommonTimeouts.Success }),
+      error: (err: HttpErrorResponse) => {
+        const body = err?.error as { message?: string; Message?: string } | string | null;
+        const message = typeof body === 'string' ? body : String(body?.message || body?.Message || 'Payment request email could not be sent.');
+        this.toastr.error(message, CommonMessage.Error);
+      }
+    });
+  }
+
+  /** Tenant Incidentals: charge the tenant's card (or debit their bank account) for the tenant's invoices. */
+  onTenantChargeOnFile(event: { contactId: string; isAch: boolean }): void {
+    const reservationId = String(this.reservation?.reservationId || this.reservationId || '').trim();
+    if (!reservationId || reservationId === 'new' || this.isChargingCard || !event.contactId) {
+      return;
+    }
+    this.openChargeCardDialog(reservationId, 0, event.isAch, event.contactId);
   }
 
   toggleExtraFeeLineTenantPays(index: number, checked: boolean): void {
@@ -1011,6 +1043,11 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     if (!isClientPaymentBillingMethod(billingMethodId)) {
       return false;
     }
+    return this.isNumberPaymentOffice();
+  }
+
+  /** The reservation's office takes card / bank payments through Number. */
+  isNumberPaymentOffice(): boolean {
     const officeId = this.selectedOffice?.officeId ?? this.form?.get('officeId')?.value;
     if (!officeId) {
       return false;
@@ -1081,9 +1118,10 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     });
   }
 
-  openChargeCardDialog(reservationId: string, suggestedAmount: number, isAch = false): void {
+  /** contactId: a Tenant Incidentals tenant paying their own invoices (their card / bank account, their invoices). */
+  openChargeCardDialog(reservationId: string, suggestedAmount: number, isAch = false, contactId: string | null = null): void {
     const dialogRef = this.dialog.open<ChargeCardDialogComponent, ChargeCardDialogData, ChargeCardDialogResult | undefined>(ChargeCardDialogComponent, {
-      data: { reservationId, reservationCode: this.reservation?.reservationCode || '', suggestedAmount, isAch },
+      data: { reservationId, reservationCode: this.reservation?.reservationCode || '', suggestedAmount, isAch, contactId },
       autoFocus: 'first-tabbable'
     });
 
@@ -1094,8 +1132,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       this.isChargingCard = true;
       this.markViewForCheck();
       const charge$ = isAch
-        ? this.reservationService.chargeBankOnFile(reservationId, result.amount)
-        : this.reservationService.chargeCardOnFile(reservationId, result.amount, result.contactCardId);
+        ? this.reservationService.chargeBankOnFile(reservationId, result.amount, contactId)
+        : this.reservationService.chargeCardOnFile(reservationId, result.amount, result.contactCardId, contactId);
       charge$.pipe(take(1), finalize(() => {
         this.isChargingCard = false;
         this.markViewForCheck();
@@ -1259,7 +1297,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       feeFrequencyId: line.feeFrequencyId !== null && line.feeFrequencyId !== undefined ? Number(line.feeFrequencyId) : undefined,
       costCodeId: line.costCodeId !== null && line.costCodeId !== undefined ? Number(line.costCodeId) : undefined,
       tenantPays: line.tenantPays === true,
-      startDate: line.startDate ? String(line.startDate).substring(0, 10) : null,
+      startDate: this.parseDateOnly(line.startDate),
       isNew: false
     }));
   }
@@ -3412,8 +3450,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       feeAmount: line.feeAmount || 0,
       feeFrequencyId: line.feeFrequencyId !== undefined && line.feeFrequencyId !== null ? Number(line.feeFrequencyId) : Frequency.OneTime,
       costCodeId: line.costCodeId !== undefined && line.costCodeId !== null ? Number(line.costCodeId) : 0,
-      tenantPays: this.showTenantPays && line.tenantPays === true,
-      startDate: line.startDate || null
+      tenantPays: line.tenantPays === true,
+      startDate: this.utilityService.formatDateOnlyForApi(line.startDate ?? null)
     }));
   }
 
@@ -4594,25 +4632,46 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   }
 
   hasUnsavedChanges(): boolean {
+    return this.hasUnsavedReservationChanges() || this.hasUnsavedTenantIncidentalsChanges();
+  }
+
+  hasUnsavedReservationChanges(): boolean {
     if (!this.form || this.isSubmitting) {
       return false;
     }
     return this.form.dirty;
   }
 
+  hasUnsavedTenantIncidentalsChanges(): boolean {
+    return this.tenantIncidentalsSection?.hasUnsavedChanges() ?? false;
+  }
+
+  /** Leaving with unsaved changes: Save saves every section that has changes (reservation and Tenant Incidentals). */
   async confirmNavigationWithUnsavedChanges(): Promise<boolean> {
     if (!this.hasUnsavedChanges()) {
       return true;
     }
     const action = await this.unsavedChangesDialogService.confirmLeaveOrSave();
     if (action === 'save') {
-      this.captureSavedStateSignature();
-      this.saveReservation();
+      if (this.hasUnsavedTenantIncidentalsChanges()) {
+        // Tenant Incidentals first: when it cannot save (e.g. no tenant contact), stay on the page.
+        const tenantSaved = await (this.tenantIncidentalsSection?.saveIfChanged() ?? Promise.resolve(true));
+        if (!tenantSaved) {
+          return false;
+        }
+      }
+      if (this.hasUnsavedReservationChanges()) {
+        this.captureSavedStateSignature();
+        this.saveReservation();
+      }
       return true;
     }
 
     if (action === 'discard') {
-      this.discardUnsavedChanges();
+      if (this.hasUnsavedReservationChanges()) {
+        this.discardUnsavedChanges();
+      }
+      this.tenantIncidentalsSection?.discardChanges();
     }
     return true;
   }

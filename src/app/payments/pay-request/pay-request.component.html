@@ -22,7 +22,9 @@
         @if (request.tenantName) {
           <tr><th>Name:</th><td>{{ request.tenantName }}</td></tr>
         }
-        <tr><th>Reservation:</th><td>{{ request.reservationCode }}</td></tr>
+        @if (request.reservationCode) {
+          <tr><th>Reservation:</th><td>{{ request.reservationCode }}</td></tr>
+        }
       </table>
 
       @if (allSaved) {
@@ -49,8 +51,13 @@
       } @else {
       <div class="body">
         <p class="intro">
-          Please add a payment method to keep on file for your reservation. It will be charged monthly per the terms of
-          your rental agreement.
+          @if (request.reservationCode) {
+            Please add a payment method to keep on file for your reservation. It will be charged monthly per the terms of
+            your rental agreement.
+          } @else {
+            {{ request.displayName || request.organizationName }} would like to keep a payment method on file for charges
+            you have agreed to. Nothing is charged today.
+          }
         </p>
 
         <section class="section">
@@ -97,8 +104,13 @@
                   <label class="ach-authorize card-authorize-label">
                     <input type="checkbox" name="cardAuthorized" [(ngModel)]="cardAuthorized" />
                     <span>
-                      I authorize {{ request.displayName || request.organizationName }} to charge the card I enter below for
-                      payments due under my rental agreement associated with reservation {{ request.reservationCode }}.
+                      @if (request.reservationCode) {
+                        I authorize {{ request.displayName || request.organizationName }} to charge the card I enter below for
+                        payments due under my rental agreement associated with reservation {{ request.reservationCode }}.
+                      } @else {
+                        I authorize {{ request.displayName || request.organizationName }} to charge the card I enter below for
+                        payments due under my agreement with {{ request.displayName || request.organizationName }}.
+                      }
                     </span>
                   </label>
                   <div class="frame-wrap" [class.frame-locked]="!isCardFormUnlocked">
@@ -192,10 +204,17 @@
                 <label class="ach-authorize">
                   <input type="checkbox" name="authorized" [(ngModel)]="ach.authorized" />
                   <span>
-                    I authorize {{ request.displayName || request.organizationName }} to electronically debit the bank account
-                    specified above for payments due under my rental agreement associated with reservation {{ request.reservationCode }}.
-                    This authorization will remain in effect until the rental agreement ends or I revoke it by providing written
-                    notice to {{ request.displayName || request.organizationName }}.
+                    @if (request.reservationCode) {
+                      I authorize {{ request.displayName || request.organizationName }} to electronically debit the bank account
+                      specified above for payments due under my rental agreement associated with reservation {{ request.reservationCode }}.
+                      This authorization will remain in effect until the rental agreement ends or I revoke it by providing written
+                      notice to {{ request.displayName || request.organizationName }}.
+                    } @else {
+                      I authorize {{ request.displayName || request.organizationName }} to electronically debit the bank account
+                      specified above for payments due under my agreement with {{ request.displayName || request.organizationName }}.
+                      This authorization will remain in effect until I revoke it by providing written notice to
+                      {{ request.displayName || request.organizationName }}.
+                    }
                   </span>
                 </label>
 

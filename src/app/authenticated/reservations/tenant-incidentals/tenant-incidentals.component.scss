@@ -192,6 +192,12 @@
   justify-content: flex-start;
 }
 
+// Send Payment Email / Charge Card on File / ACH Debit, right after Invoice Method.
+.tenant-incidentals-payment-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .tenant-incidentals-actions {
   display: flex;
   gap: 0.5rem;

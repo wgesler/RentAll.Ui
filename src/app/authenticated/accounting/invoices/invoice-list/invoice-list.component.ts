@@ -104,9 +104,6 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   showInactive: boolean = false;
   showPaid: boolean = true;
   allInvoices: InvoiceResponse[] = [];
-  /** Reservation list: Tenant Incidentals invoices are listed apart from the company's. */
-  showTenantInvoices = false;
-  hasTenantInvoices = false;
   invoicesDisplay: InvoiceListDisplayRow[] = [];
 
   expandedInvoices: Set<string> = new Set(); // Track which invoices are expanded
@@ -949,19 +946,6 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     this.cdr.markForCheck();
   }
 
-  /** Tenant Incidentals: on a Corporate reservation, an invoice addressed to anyone but the company is the tenant's. */
-  isTenantInvoice(invoice: InvoiceResponse): boolean {
-    const contactId = (invoice.contactId || '').trim();
-    const companyId = (invoice.companyId || '').trim();
-    return !!contactId && !!companyId && contactId.toLowerCase() !== companyId.toLowerCase();
-  }
-
-  onTenantInvoicesToggleChange(event: MatSlideToggleChange): void {
-    this.showTenantInvoices = event.checked;
-    this.applyFilters();
-    this.cdr.markForCheck();
-  }
-
   onShowPaidToggleChange(event: MatSlideToggleChange): void {
     this.showPaid = event.checked;
     this.applyFilters();
@@ -996,13 +980,6 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       filtered = filtered.filter(invoice => invoice.reservationId === this.selectedReservation!.reservationId);
     }
 
-    if (this.source === 'reservation') {
-      this.hasTenantInvoices = filtered.some(invoice => this.isTenantInvoice(invoice));
-      if (!this.hasTenantInvoices) {
-        this.showTenantInvoices = false;
-      }
-      filtered = filtered.filter(invoice => this.isTenantInvoice(invoice) === this.showTenantInvoices);
-    }
 
     if (this.billingMethodId !== null && this.billingMethodId !== undefined) {
       const billingMethodByReservationId = new Map(this.reservations.map(r => [r.reservationId, Number(r.billingMethodId)]));
