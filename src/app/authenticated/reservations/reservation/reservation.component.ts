@@ -159,6 +159,18 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     }
   }
 
+  /** Lease Agreement section: a rental agreement was uploaded; tell the office's reservation email list. */
+  onLeaseAgreementUploaded(): void {
+    this.sendReservationChangeNotification(this.reservation, {
+      shouldNotify: true,
+      isNewReservation: false,
+      isCancellation: false,
+      arrivalDateChanged: false,
+      departureDateChanged: false,
+      leaseAgreementUploaded: true
+    });
+  }
+
   /** Tenant Incidentals: Send Payment Email to the tenant, for this reservation. */
   onTenantSendPaymentEmail(tenantContactId: string): void {
     const reservationId = String(this.reservation?.reservationId || this.reservationId || '').trim();
@@ -928,7 +940,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
             isNewReservation: false,
             isCancellation: true,
             arrivalDateChanged: false,
-            departureDateChanged: false
+            departureDateChanged: false,
+            leaseAgreementUploaded: false
           });
           this.reservationService.notifyReservationCodesChanged();
           this.toastr.success('Reservation deleted successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
@@ -3972,7 +3985,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
         isNewReservation: true,
         isCancellation: false,
         arrivalDateChanged: false,
-        departureDateChanged: false
+        departureDateChanged: false,
+        leaseAgreementUploaded: false
       };
     }
 
@@ -3982,7 +3996,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
         isNewReservation: false,
         isCancellation: false,
         arrivalDateChanged: false,
-        departureDateChanged: false
+        departureDateChanged: false,
+        leaseAgreementUploaded: false
       };
     }
 
@@ -3995,7 +4010,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       isNewReservation: false,
       isCancellation: false,
       arrivalDateChanged,
-      departureDateChanged
+      departureDateChanged,
+      leaseAgreementUploaded: false
     };
   }
 
@@ -4017,6 +4033,9 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   }
 
   getReservationNotificationReason(context: ReservationNotificationContext): string {
+    if (context.leaseAgreementUploaded) {
+      return 'A rental agreement was uploaded.';
+    }
     if (context.isNewReservation) {
       return 'A new reservation was created.';
     }

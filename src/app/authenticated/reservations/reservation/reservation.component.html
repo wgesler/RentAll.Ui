@@ -1137,7 +1137,7 @@
                   <mat-panel-title>Lease Agreement</mat-panel-title>
                 </mat-expansion-panel-header>
                 @if (!isAddMode && reservationId) {
-                  <app-lease-agreement [reservationId]="reservationId"></app-lease-agreement>
+                  <app-lease-agreement [reservationId]="reservationId" (uploaded)="onLeaseAgreementUploaded()"></app-lease-agreement>
                 } @else {
                   <p class="text-gray-500 italic">Save the reservation first to upload a lease agreement.</p>
                 }

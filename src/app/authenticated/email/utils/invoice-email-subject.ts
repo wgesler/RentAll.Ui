@@ -23,7 +23,8 @@ export function buildInvoiceEmailSubject(
   return monthYear ? `${invoice} – ${monthYear}` : invoice;
 }
 
-function formatInvoiceSubjectMonthYear(period: string | null | undefined): string {
+/** The invoice's month for emails, e.g. "December 2026" (the subject's month and the {{month}} placeholder). */
+export function formatInvoiceSubjectMonthYear(period: string | null | undefined): string {
   const match = /^(\d{4})-(\d{2})/.exec((period || '').trim());
   if (!match) {
     return '';

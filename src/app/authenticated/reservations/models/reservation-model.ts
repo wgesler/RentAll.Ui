@@ -489,6 +489,7 @@ export interface ReservationNotificationContext {
   isCancellation: boolean;
   arrivalDateChanged: boolean;
   departureDateChanged: boolean;
+  leaseAgreementUploaded: boolean;
 }
 
 export interface ReservationDepartureResponse {

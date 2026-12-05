@@ -20,7 +20,7 @@ import { DocumentService } from '../../documents/services/document.service';
 import { EmailType } from '../../email/models/email.enum';
 import { EmailHtmlService } from '../../email/services/email-html.service';
 import { EmailCreateDraftService } from '../../email/services/email-create-draft.service';
-import { buildInvoiceEmailSubject } from '../../email/utils/invoice-email-subject';
+import { buildInvoiceEmailSubject, formatInvoiceSubjectMonthYear } from '../../email/utils/invoice-email-subject';
 import { getTenantInvoiceContactId } from '../../email/utils/tenant-invoice-recipient';
 import { DocumentConfig, EmailConfig } from '../../shared/models/base-document.model';
 import { AccountingOfficeResponse } from '../../organizations/models/accounting-office.model';
@@ -239,7 +239,7 @@ export class InvoiceDocumentService {
         const emailBodyHtml = emailTemplateHtml
           .replace(/\{\{salutationName\}\}/g, salutationName)
           .replace(/\{\{tenantName\}\}/g, tenantName)
-          .replace(/\{\{clientCompanyName\}\}/g, `${data.reservation.companyName || ''}`.trim())
+          .replace(/\{\{month\}\}/g, formatInvoiceSubjectMonthYear(data.invoice.accountingPeriod || data.invoice.invoiceDate))
           .replace(/\{\{fromName\}\}/g, fromName)
           .replace(/\{\{companyName\}\}/g, data.organization?.name || '')
           .replace(/\{\{accountingName\}\}/g, accountingName)

@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { finalize, take } from 'rxjs';
 import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
@@ -18,6 +18,7 @@ import { LeaseAgreementService } from '../services/lease-agreement.service';
 })
 export class LeaseAgreementComponent implements OnChanges {
   @Input() reservationId: string | null = null;
+  @Output() uploaded = new EventEmitter<void>();
   @ViewChild('leaseAgreementFileInput') leaseAgreementFileInputRef: ElementRef<HTMLInputElement> | null = null;
 
   private leaseAgreementService = inject(LeaseAgreementService);
@@ -115,6 +116,7 @@ export class LeaseAgreementComponent implements OnChanges {
         next: response => {
           this.populate(response);
           this.toastr.success('Lease agreement uploaded.', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
+          this.uploaded.emit();
         },
         error: () => this.toastr.error('Unable to upload the lease agreement.', CommonMessage.Error)
       });

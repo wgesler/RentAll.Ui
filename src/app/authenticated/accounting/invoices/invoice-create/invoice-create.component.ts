@@ -22,7 +22,7 @@ import { EmailHtmlResponse } from '../../../email/models/email-html.model';
 import { EmailType } from '../../../email/models/email.enum';
 import { EmailHtmlService } from '../../../email/services/email-html.service';
 import { EmailCreateDraftService } from '../../../email/services/email-create-draft.service';
-import { buildInvoiceEmailSubject } from '../../../email/utils/invoice-email-subject';
+import { buildInvoiceEmailSubject, formatInvoiceSubjectMonthYear } from '../../../email/utils/invoice-email-subject';
 import { getTenantInvoiceContactId } from '../../../email/utils/tenant-invoice-recipient';
 import { DocumentReloadService } from '../../../documents/services/document-reload.service';
 import { AccountingOfficeResponse } from '../../../organizations/models/accounting-office.model';
@@ -907,7 +907,7 @@ initializeInvoicePreview(): void {
     const emailBodyHtml = emailTemplateHtml
       .replace(/\{\{salutationName\}\}/g, salutationName)
       .replace(/\{\{tenantName\}\}/g, tenantName)
-      .replace(/\{\{clientCompanyName\}\}/g, `${this.selectedReservation?.companyName || ''}`.trim())
+      .replace(/\{\{month\}\}/g, formatInvoiceSubjectMonthYear(this.selectedInvoice?.accountingPeriod || this.selectedInvoice?.invoiceDate))
       .replace(/\{\{fromName\}\}/g, fromName)
       .replace(/\{\{companyName\}\}/g, this.organization?.name || '')
       .replace(/\{\{accountingName\}\}/g, accountingName || '')
