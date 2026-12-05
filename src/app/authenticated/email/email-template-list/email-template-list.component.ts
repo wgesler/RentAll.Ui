@@ -25,6 +25,7 @@ const EMAIL_TEMPLATES: Array<Pick<EmailTemplateRow, 'key' | 'name' | 'subjectFie
   { key: 'corporateLease', name: 'Corporate Lease', subjectField: 'leaseSubject', bodyField: 'corporateLease' },
   { key: 'invoice', name: 'Invoice', subjectField: 'invoiceSubject', bodyField: 'invoice' },
   { key: 'corporateInvoice', name: 'Corporate Invoice', subjectField: 'invoiceSubject', bodyField: 'corporateInvoice' },
+  { key: 'tenantInvoice', name: 'Tenant Invoice', subjectField: 'invoiceSubject', bodyField: 'tenantInvoice' },
   { key: 'ownerStatement', name: 'Owner Statement', subjectField: 'ownerStatementSubject', bodyField: 'ownerStatement' },
   { key: 'schedules', name: 'Schedules', subjectField: 'scheduleSubject', bodyField: 'schedules' },
   { key: 'missingReceipts', name: 'Missing Receipts', subjectField: 'missingReceiptsSubject', bodyField: 'missingReceipts' },

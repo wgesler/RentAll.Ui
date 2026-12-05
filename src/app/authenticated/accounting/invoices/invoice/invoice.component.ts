@@ -667,6 +667,20 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     const propertyCode = (propertyOption?.label || selectedReservation?.propertyCode || '').trim() || null;
     const reservationCode = selectedReservation?.reservationCode ?? ((this.form?.get('reservationCode')?.value || '').trim() || this.invoice?.reservationCode || null);
 
+    // Tenant Incidentals: a tenant invoice (preview or saved) keeps its own contact, the tenant, not the company.
+    const reservationCompanyId = (this.selectedReservationDetail?.companyId ?? selectedReservation?.companyId ?? '').trim();
+    const tenantInvoiceContactId = this.getTenantInvoiceContactId(reservationCompanyId);
+    if (tenantInvoiceContactId) {
+      return {
+        reservationId,
+        reservationCode,
+        propertyId,
+        propertyCode,
+        contactId: tenantInvoiceContactId,
+        contactName: this.invoice?.contactName ?? null
+      };
+    }
+
     const selectedCompanyContact = this.getSelectedCompanyContact();
     if (selectedCompanyContact) {
       return {
@@ -715,6 +729,15 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       contactId: null,
       contactName: null
     };
+  }
+
+  /** The invoice's own contact when it is a tenant invoice: a Corporate reservation's invoice whose contact isn't the company. */
+  getTenantInvoiceContactId(reservationCompanyId: string): string | null {
+    const contactId = (this.invoice?.contactId || '').trim();
+    if (!contactId || !reservationCompanyId || !this.isCorporateReservationSelected()) {
+      return null;
+    }
+    return contactId !== reservationCompanyId ? contactId : null;
   }
 
   contactHasOfficeAccess(contact: ContactResponse, officeId: number | null): boolean {

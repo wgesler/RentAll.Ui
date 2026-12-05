@@ -21,6 +21,7 @@ import { EmailType } from '../../email/models/email.enum';
 import { EmailHtmlService } from '../../email/services/email-html.service';
 import { EmailCreateDraftService } from '../../email/services/email-create-draft.service';
 import { buildInvoiceEmailSubject } from '../../email/utils/invoice-email-subject';
+import { getTenantInvoiceContactId } from '../../email/utils/tenant-invoice-recipient';
 import { DocumentConfig, EmailConfig } from '../../shared/models/base-document.model';
 import { AccountingOfficeResponse } from '../../organizations/models/accounting-office.model';
 import { OfficeResponse } from '../../organizations/models/office.model';
@@ -199,7 +200,9 @@ export class InvoiceDocumentService {
     return this.loadInvoiceDocumentData(invoice).pipe(
       switchMap(data => this.emailHtmlService.getEmailHtml(data.office?.officeId).pipe(take(1), map(emailHtml => ({ data, emailHtml })))),
       switchMap(({ data, emailHtml }) => {
-        const reservationContactId = this.getPrimaryReservationContactId(data.reservation);
+        // Tenant Incidentals: a tenant invoice goes to the tenant, with the Tenant Invoice template.
+        const tenantContactId = getTenantInvoiceContactId(data.invoice, data.reservation);
+        const reservationContactId = tenantContactId ?? this.getPrimaryReservationContactId(data.reservation);
         const contact = reservationContactId
           ? data.contacts.find(item => item.contactId === reservationContactId) ?? null
           : null;
@@ -207,7 +210,7 @@ export class InvoiceDocumentService {
           return throwError(() => new Error('No contact found for this reservation.'));
         }
 
-        const isCompany = contact.entityTypeId === EntityType.Company;
+        const isCompany = !tenantContactId && contact.entityTypeId === EntityType.Company;
         const toEmail = (isCompany ? contact.companyEmail : contact.email)?.trim() || '';
         if (!toEmail) {
           return throwError(() => new Error('Contact does not have an email address.'));
@@ -226,7 +229,7 @@ export class InvoiceDocumentService {
         const accountingPhone = this.formatterService.phoneNumber(selectedAccountingOffice?.phone) || '';
         const invoiceCode = data.invoice.invoiceCode?.replace(/[^a-zA-Z0-9-]/g, '') || data.invoice.invoiceId || 'Invoice';
         const attachmentFileName = `Invoice_${invoiceCode}_${this.utilityService.todayAsCalendarDateString()}.pdf`;
-        const emailTemplateHtml = isCompany ? (emailHtml?.corporateInvoice || '') : (emailHtml?.invoice || '');
+        const emailTemplateHtml = tenantContactId ? (emailHtml?.tenantInvoice || '') : isCompany ? (emailHtml?.corporateInvoice || '') : (emailHtml?.invoice || '');
         const emailSubject = buildInvoiceEmailSubject(
           data.organization?.name,
           data.invoice.accountingPeriod || data.invoice.invoiceDate,
@@ -236,6 +239,7 @@ export class InvoiceDocumentService {
         const emailBodyHtml = emailTemplateHtml
           .replace(/\{\{salutationName\}\}/g, salutationName)
           .replace(/\{\{tenantName\}\}/g, tenantName)
+          .replace(/\{\{clientCompanyName\}\}/g, `${data.reservation.companyName || ''}`.trim())
           .replace(/\{\{fromName\}\}/g, fromName)
           .replace(/\{\{companyName\}\}/g, data.organization?.name || '')
           .replace(/\{\{accountingName\}\}/g, accountingName)

@@ -1460,6 +1460,7 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
       corporateLease: emailHtml?.corporateLease ?? '',
       invoice: emailHtml?.invoice ?? '',
       corporateInvoice: emailHtml?.corporateInvoice ?? '',
+      tenantInvoice: emailHtml?.tenantInvoice ?? '',
       ownerStatement: emailHtml?.ownerStatement ?? '',
       schedules: emailHtml?.schedules ?? '',
       missingReceipts: emailHtml?.missingReceipts ?? '',

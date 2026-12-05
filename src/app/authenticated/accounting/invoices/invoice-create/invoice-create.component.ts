@@ -23,6 +23,7 @@ import { EmailType } from '../../../email/models/email.enum';
 import { EmailHtmlService } from '../../../email/services/email-html.service';
 import { EmailCreateDraftService } from '../../../email/services/email-create-draft.service';
 import { buildInvoiceEmailSubject } from '../../../email/utils/invoice-email-subject';
+import { getTenantInvoiceContactId } from '../../../email/utils/tenant-invoice-recipient';
 import { DocumentReloadService } from '../../../documents/services/document-reload.service';
 import { AccountingOfficeResponse } from '../../../organizations/models/accounting-office.model';
 import { OfficeResponse } from '../../../organizations/models/office.model';
@@ -877,11 +878,15 @@ initializeInvoicePreview(): void {
   }
 
   override async onEmail(): Promise<void> {
-    const toEmail = (this.contact?.entityTypeId === EntityType.Company) ? this.contact?.companyEmail : this.contact?.email;
-    const toName =  (this.contact?.entityTypeId === EntityType.Company) ? `${this.contact?.companyName || ''}`.trim() : `${this.contact?.fullName || ''}`.trim();
-    const ccEmail = (this.contact?.entityTypeId === EntityType.Company) ? (this.contact?.email || '') : null;
+    // Tenant Incidentals: a tenant invoice goes to the tenant, with the Tenant Invoice template.
+    const tenantContactId = getTenantInvoiceContactId(this.selectedInvoice, this.selectedReservation);
+    const recipient = tenantContactId ? (this.contacts.find(c => c.contactId === tenantContactId) ?? null) : this.contact;
+    const isCompany = !tenantContactId && recipient?.entityTypeId === EntityType.Company;
+    const toEmail = isCompany ? recipient?.companyEmail : recipient?.email;
+    const toName = isCompany ? `${recipient?.companyName || ''}`.trim() : `${recipient?.fullName || ''}`.trim();
+    const ccEmail = isCompany ? (recipient?.email || '') : null;
     const ccEmails = [ccEmail];
-    const salutationName = this.utilityService.getContactSalutationName(this.contact);
+    const salutationName = this.utilityService.getContactSalutationName(recipient);
     const tenantName = `${this.selectedReservation?.tenantName || ''}`.trim();
     const currentUser = this.authService.getUser();
     const fromEmail = currentUser?.email || '';
@@ -891,7 +896,7 @@ initializeInvoicePreview(): void {
      const plainTextContent = '';
     const invoiceCode = this.selectedInvoice?.invoiceCode?.replace(/[^a-zA-Z0-9-]/g, '') || this.selectedInvoice?.invoiceId || 'Invoice';
     const attachmentFileName = `Invoice_${invoiceCode}_${this.utilityService.todayAsCalendarDateString()}.pdf`;
-    const emailTemplateHtml = (this.contact?.entityTypeId === EntityType.Company) ? (this.emailHtml?.corporateInvoice || '') : (this.emailHtml?.invoice || '');
+    const emailTemplateHtml = tenantContactId ? (this.emailHtml?.tenantInvoice || '') : isCompany ? (this.emailHtml?.corporateInvoice || '') : (this.emailHtml?.invoice || '');
 
     const emailSubject = buildInvoiceEmailSubject(
       this.organization?.name,
@@ -902,6 +907,7 @@ initializeInvoicePreview(): void {
     const emailBodyHtml = emailTemplateHtml
       .replace(/\{\{salutationName\}\}/g, salutationName)
       .replace(/\{\{tenantName\}\}/g, tenantName)
+      .replace(/\{\{clientCompanyName\}\}/g, `${this.selectedReservation?.companyName || ''}`.trim())
       .replace(/\{\{fromName\}\}/g, fromName)
       .replace(/\{\{companyName\}\}/g, this.organization?.name || '')
       .replace(/\{\{accountingName\}\}/g, accountingName || '')

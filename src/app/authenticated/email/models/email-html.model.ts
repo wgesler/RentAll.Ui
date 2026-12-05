@@ -8,6 +8,7 @@ export interface EmailHtmlResponse {
   corporateLease: string;
   invoice: string;
   corporateInvoice: string;
+  tenantInvoice: string;
   ownerStatement: string;
   schedules: string;
   missingReceipts: string;
