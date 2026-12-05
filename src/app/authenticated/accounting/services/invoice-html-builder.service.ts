@@ -132,7 +132,7 @@ export class InvoiceHtmlBuilderService {
     }
 
     result = this.applyInvoiceLedgerSectionPlaceholders(result, ctx);
-    result = this.applyAutomaticPaymentNote(result, ctx.reservation?.billingMethodId);
+    result = this.applyAutomaticPaymentNote(result, this.getAutomaticPaymentBillingMethodId(ctx));
 
     result = result.replace(/\{\{[^}]+\}\}/g, '');
 
@@ -144,6 +144,20 @@ export class InvoiceHtmlBuilderService {
       /\{\{companyName\}\}(\s*)\{\{accountingOfficeName\}\}\s*<br\s*\/?>\s*(?:\{\{accountingOfficeAddressSingleLine\}\}|\{\{accountingOfficeAddress\}\}(?:\s*<br\s*\/?>\s*\{\{accountingOfficeCityStateZip\}\})?)/gi,
       '{{companyName}}$1{{accountingOfficeName}} {{accountingOfficeAddressSingleLine}}'
     );
+  }
+
+  /**
+   * The billing method behind the "automatically processed" note. Company invoices: the reservation's. Tenant invoices: the
+   * Tenant Billing Method, and only once nothing is due (the tenant's card / bank account was charged).
+   */
+  getAutomaticPaymentBillingMethodId(ctx: InvoicePrintContext): number | null | undefined {
+    if (!this.isTenantInvoice(ctx)) {
+      return ctx.reservation?.billingMethodId;
+    }
+    if (!ctx.invoice || this.getInvoiceDisplayTotals(ctx.invoice, ctx).totalDue > 0.005) {
+      return null;
+    }
+    return ctx.tenantBillingMethodId ?? null;
   }
 
   applyAutomaticPaymentNote(html: string, billingMethodId: number | null | undefined): string {

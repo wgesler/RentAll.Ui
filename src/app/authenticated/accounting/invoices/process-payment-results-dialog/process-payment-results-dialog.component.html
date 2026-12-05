@@ -11,30 +11,11 @@
       {{ paidCount }} paid &middot; {{ failedCount }} not paid &middot; {{ approvedTotal | currency }} collected
     </div>
 
-    <table class="process-payment-table">
-      <thead>
-        <tr>
-          <th>Reservation</th>
-          <th>Method</th>
-          <th class="amount">Requested</th>
-          <th class="amount">Approved</th>
-          <th>Status</th>
-          <th>Message</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (result of data.results; track $index) {
-          <tr>
-            <td class="nowrap">{{ result.reservationCode }}</td>
-            <td class="nowrap">{{ result.billingMethodLabel }}</td>
-            <td class="amount">{{ result.requestedAmount | currency }}</td>
-            <td class="amount">{{ result.approvedAmount | currency }}</td>
-            <td class="nowrap status {{ result.status }}">{{ statusLabel[result.status] }}</td>
-            <td>{{ result.message }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
+    <div class="process-payment-receipts">
+      @for (result of data.results; track $index) {
+        <app-charge-receipt class="process-payment-receipt" [data]="result.receipt" [compact]="true"></app-charge-receipt>
+      }
+    </div>
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">

@@ -6,6 +6,7 @@ import { MappingService } from '../../../services/mapping.service';
 import { OwnerAccrualReportResponse, OwnerAccrualReportSearchRequest, OwnerCashReportResponse, OwnerCashReportSearchRequest, OwnerReportJournalEntryLineResponse, OwnerReportJournalEntryLineSearchRequest, OwnerReportsBundleResponse } from '../models/owner-report.model';
 import { CloseOwnerStatementMonthRequest, CloseOwnerStatementMonthResult } from '../models/owner-statement.model';
 import { EscrowReportResult, EscrowReportSearchRequest, EscrowReportJournalEntryLineSearchRequest } from '../models/escrow-report.model';
+import { NumberReportRequest, NumberSettlementReportRowResponse, NumberTransactionReportRowResponse } from '../models/number-report.model';
 
 @Injectable({
   providedIn: 'root'
@@ -165,5 +166,18 @@ export class ReportService {
     }).pipe(
       map(rows => rows ?? [])
     );
+  }
+
+  // Number reports: read live from Number for one office (Accounting > Reports > Number).
+  getNumberTransactions(request: NumberReportRequest): Observable<NumberTransactionReportRowResponse[]> {
+    return this.http.post<NumberTransactionReportRowResponse[]>(`${this.controller}number/transactions`, request);
+  }
+
+  getNumberAchReturns(request: NumberReportRequest): Observable<NumberTransactionReportRowResponse[]> {
+    return this.http.post<NumberTransactionReportRowResponse[]>(`${this.controller}number/ach-returns`, request);
+  }
+
+  getNumberSettlements(request: NumberReportRequest): Observable<NumberSettlementReportRowResponse[]> {
+    return this.http.post<NumberSettlementReportRowResponse[]>(`${this.controller}number/settlements`, request);
   }
 }

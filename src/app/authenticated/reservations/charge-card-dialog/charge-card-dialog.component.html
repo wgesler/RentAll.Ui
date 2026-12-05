@@ -31,11 +31,25 @@
           </mat-form-field>
         }
       }
+      @if (invoices.length > 0) {
+        <mat-form-field appearance="outline" class="charge-card-dialog__field">
+          <mat-label>Invoices</mat-label>
+          <mat-select formControlName="invoiceIds" multiple>
+            @for (invoice of invoices; track invoice.invoiceId) {
+              <mat-option [value]="invoice.invoiceId">{{ invoice.invoiceCode }} &mdash; {{ invoice.balanceDue | currency }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      } @else if (data.isAch && isLoadingCards) {
+        <p class="charge-card-dialog__range">Loading invoices...</p>
+      }
       <mat-form-field appearance="outline" class="charge-card-dialog__field">
         <mat-label>Amount</mat-label>
         <span matTextPrefix>$&nbsp;</span>
         <input matInput type="text" formControlName="amount" inputmode="decimal" autocomplete="off" (blur)="formatAmount()">
-        @if (form.get('amount')?.invalid && form.get('amount')?.touched) {
+        @if (form.get('amount')?.hasError('max')) {
+          <mat-error>Pick at least one invoice; the amount can't be more than {{ selectedInvoicesTotal | currency }}</mat-error>
+        } @else if (form.get('amount')?.invalid && form.get('amount')?.touched) {
           <mat-error>Enter an amount greater than zero, like 1250.00</mat-error>
         }
       </mat-form-field>
@@ -54,7 +68,7 @@
       <span></span>
       <div class="charge-card-dialog-actions-right">
         <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0" (click)="onCancel()">Cancel</button>
-        <button mat-raised-button type="button" color="primary" class="text-nowrap flex-shrink-0" [disabled]="!data.isAch && (isLoadingCards || !selectedCard)" (click)="onConfirm()">{{ data.isAch ? 'Debit' : 'Charge' }}</button>
+        <button mat-raised-button type="button" color="primary" class="text-nowrap flex-shrink-0" [disabled]="isLoadingCards || (!data.isAch && !selectedCard)" (click)="onConfirm()">{{ data.isAch ? 'Debit' : 'Charge' }}</button>
       </div>
     </div>
   </mat-dialog-content>

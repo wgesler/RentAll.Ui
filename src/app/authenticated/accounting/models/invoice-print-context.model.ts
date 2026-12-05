@@ -19,4 +19,6 @@ export interface InvoicePrintContext {
   orgLogo: string;
   paymentCostCodeIds: Set<number>;
   clearBankAccountNo?: string;
+  /** Tenant invoices: the Tenant Billing Method of the invoice's tenant (null when not the reservation's Tenant Incidentals tenant). */
+  tenantBillingMethodId?: number | null;
 }

@@ -140,7 +140,8 @@
           [hasButtonTop]="!showGeneralLedgerRowActions && showGeneralLedgerAddButton"
           [buttonTextTop]="'Post'"
           [buttonColorTop]="'accent'"
-          [buttonIconTop]="isPostingJournalEntries ? 'spinner' : 'publish'"
+          [buttonIconTop]="'publish'"
+          [buttonDisabledTop]="isPostingJournalEntries"
           [hasButtonTopSecondary]="!showGeneralLedgerRowActions && showGeneralLedgerAddButton"
           [buttonTextTopSecondary]="'Add'"
           [buttonColorTopSecondary]="'primary'"
@@ -200,11 +201,7 @@
                   class="text-nowrap flex-shrink-0 whitespace-nowrap items-center flex gap-1"
                   (click)="postSelectedJournalEntries()"
                   [disabled]="isPostingJournalEntries">
-                  @if (isPostingJournalEntries) {
-                    <mat-spinner diameter="15" />
-                  } @else {
-                    <mat-icon class="text-base">publish</mat-icon>
-                  }
+                  <mat-icon class="text-base">publish</mat-icon>
                   <span>Post</span>
                 </button>
                 <button

@@ -5,7 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { take } from 'rxjs';
 import { MaterialModule } from '../../../material.module';
-import { ChargeCardOption } from '../models/reservation-model';
+import { ChargeCardInvoiceDue, ChargeCardOption } from '../models/reservation-model';
 import { ReservationService } from '../services/reservation.service';
 
 export interface ChargeCardDialogData {
@@ -21,6 +21,8 @@ export interface ChargeCardDialogData {
 export interface ChargeCardDialogResult {
   amount: number;
   contactCardId?: number | null;
+  /** The invoices picked to pay. */
+  invoiceIds: string[];
 }
 
 @Component({
@@ -40,37 +42,40 @@ export class ChargeCardDialogComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
 
   cards: ChargeCardOption[] = [];
-  isLoadingCards = !this.data.isAch;
+  /** The payer's unpaid invoices; staff pick which ones this charge pays. */
+  invoices: ChargeCardInvoiceDue[] = [];
+  isLoadingCards = true;
   cardsError: string | null = null;
 
   form = this.fb.group({
     // Text, not a number input (no up/down arrows). Starts at the outstanding amount (before surcharge for cards).
     amount: [this.data.suggestedAmount > 0 ? this.data.suggestedAmount.toFixed(2) : '', [Validators.required, Validators.pattern(/^\s*\$?\s*[0-9,]*\.?[0-9]{0,2}\s*$/)]],
-    contactCardId: [null as number | null]
+    contactCardId: [null as number | null],
+    invoiceIds: [[] as string[]]
   });
 
   ngOnInit(): void {
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.cdr.markForCheck());
-    if (this.data.isAch) {
-      return;
-    }
+    // The amount follows the invoices picked (what they owe before surcharge).
+    this.form.get('invoiceIds')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.setAmountFromSelectedInvoices());
 
+    // Cards and invoices both come from the options call; ACH uses only the invoices.
     this.reservationService.getChargeCardOnFileOptions(this.data.reservationId, this.data.contactId).pipe(take(1)).subscribe({
       next: options => {
-        this.cards = options?.cards ?? [];
-        // The default card comes first and starts selected; staff can pick another.
-        this.form.get('contactCardId')?.setValue(this.cards[0]?.contactCardId ?? null);
-        if (this.cards.length === 0) {
-          this.cardsError = 'This tenant has no card on file from Number.';
+        if (!this.data.isAch) {
+          this.cards = options?.cards ?? [];
+          // The default card comes first and starts selected; staff can pick another.
+          this.form.get('contactCardId')?.setValue(this.cards[0]?.contactCardId ?? null);
+          if (this.cards.length === 0) {
+            this.cardsError = 'This tenant has no card on file from Number.';
+          }
         }
 
-        // Invoice surcharges are replaced at charge time, so start from what's owed before surcharge.
-        const due = this.data.invoiceId
-          ? options?.invoices?.find(invoice => invoice.invoiceId === this.data.invoiceId)?.balanceDue
-          : options?.balanceDue;
-        if (due !== undefined && due !== null && due > 0) {
-          this.form.get('amount')?.setValue((Math.round(due * 100) / 100).toFixed(2));
-        }
+        // Opened from one invoice: that invoice is picked. Otherwise every unpaid invoice is.
+        this.invoices = options?.invoices ?? [];
+        const startingInvoice = this.invoices.find(invoice => invoice.invoiceId === this.data.invoiceId);
+        const startingIds = startingInvoice ? [startingInvoice.invoiceId] : this.invoices.map(invoice => invoice.invoiceId);
+        this.form.get('invoiceIds')?.setValue(startingIds);
         this.isLoadingCards = false;
         this.cdr.markForCheck();
       },
@@ -80,6 +85,20 @@ export class ChargeCardDialogComponent implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  /** What the picked invoices owe before surcharge: the most this charge can be. */
+  get selectedInvoicesTotal(): number {
+    const ids = this.form.get('invoiceIds')?.value ?? [];
+    return Math.round(this.invoices.filter(invoice => ids.includes(invoice.invoiceId)).reduce((sum, invoice) => sum + (Number(invoice.balanceDue) || 0), 0) * 100) / 100;
+  }
+
+  setAmountFromSelectedInvoices(): void {
+    if (this.invoices.length === 0) {
+      return;
+    }
+    const total = this.selectedInvoicesTotal;
+    this.form.get('amount')?.setValue(total > 0 ? total.toFixed(2) : '');
   }
 
   get selectedCard(): ChargeCardOption | undefined {
@@ -124,13 +143,22 @@ export class ChargeCardDialogComponent implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
+    const invoiceIds = this.form.get('invoiceIds')?.value ?? [];
+    if (this.invoices.length > 0 && (invoiceIds.length === 0 || amount > this.selectedInvoicesTotal)) {
+      this.form.get('amount')?.setErrors({ max: true });
+      this.form.markAllAsTouched();
+      return;
+    }
+    if (this.isLoadingCards) {
+      return;
+    }
     if (this.data.isAch) {
-      this.dialogRef.close({ amount });
+      this.dialogRef.close({ amount, invoiceIds });
       return;
     }
-    if (this.isLoadingCards || !this.selectedCard) {
+    if (!this.selectedCard) {
       return;
     }
-    this.dialogRef.close({ amount, contactCardId: this.selectedCard.contactCardId });
+    this.dialogRef.close({ amount, contactCardId: this.selectedCard.contactCardId, invoiceIds });
   }
 }

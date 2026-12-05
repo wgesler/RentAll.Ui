@@ -5,7 +5,8 @@ import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule }
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { BehaviorSubject, Subject, filter, finalize, firstValueFrom, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, catchError, filter, finalize, firstValueFrom, forkJoin, map, of, take, takeUntil } from 'rxjs';
+import { TenantIncidentalsService } from '../../../reservations/services/tenant-incidentals.service';
 import { RouterUrl } from '../../../../app.routes';
 import { MaterialModule } from '../../../../material.module';
 import { CommonService } from '../../../../services/common.service';
@@ -81,6 +82,7 @@ export class InvoiceCreateComponent extends BaseDocumentComponent implements OnI
   private documentReloadService = inject(DocumentReloadService);
   private sanitizer = inject(DomSanitizer);
   private accountingOfficeService = inject(AccountingOfficeService);
+  private tenantIncidentalsService = inject(TenantIncidentalsService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private emailCreateDraftService = inject(EmailCreateDraftService);
@@ -107,6 +109,8 @@ export class InvoiceCreateComponent extends BaseDocumentComponent implements OnI
   accountingOffices: AccountingOfficeResponse[] = [];
   selectedAccountingOffice: AccountingOfficeResponse | null = null;
   clearBankAccountNo = '';
+  /** Tenant invoices: the tenant's billing method, for the "automatically processed" note. */
+  tenantBillingMethodId: number | null = null;
   
   accountingOfficeLogo: string = '';
   officeLogo: string = '';
@@ -556,10 +560,27 @@ initializeInvoicePreview(): void {
     }
 
     this.loadContact();
-    this.accountingOfficeService.resolveClearBankAccountNo(this.selectedAccountingOffice).pipe(take(1), takeUntil(this.destroy$)).subscribe(accountNo => {
+    forkJoin({
+      accountNo: this.accountingOfficeService.resolveClearBankAccountNo(this.selectedAccountingOffice).pipe(take(1)),
+      tenantBillingMethodId: this.loadTenantBillingMethodId()
+    }).pipe(takeUntil(this.destroy$)).subscribe(({ accountNo, tenantBillingMethodId }) => {
       this.clearBankAccountNo = accountNo;
+      this.tenantBillingMethodId = tenantBillingMethodId;
       this.renderInvoicePreview();
     });
+  }
+
+  /** Tenant invoices: the Tenant Billing Method, when the invoice's contact is the reservation's Tenant Incidentals tenant. */
+  loadTenantBillingMethodId(): Observable<number | null> {
+    const tenantContactId = getTenantInvoiceContactId(this.selectedInvoice, this.selectedReservation);
+    if (!tenantContactId || !this.selectedReservation?.reservationId) {
+      return of(null);
+    }
+    return this.tenantIncidentalsService.getTenantIncidentals(this.selectedReservation.reservationId).pipe(
+      take(1),
+      map(tenantIncidentals => tenantIncidentals?.tenantContactId === tenantContactId ? Number(tenantIncidentals.billingMethodId) : null),
+      catchError(() => of(null))
+    );
   }
 
   renderInvoicePreview(): void {
@@ -829,7 +850,8 @@ initializeInvoicePreview(): void {
       accountingOfficeLogo: this.accountingOfficeLogo,
       orgLogo: this.orgLogo,
       paymentCostCodeIds: this.paymentCostCodeIds,
-      clearBankAccountNo: this.clearBankAccountNo
+      clearBankAccountNo: this.clearBankAccountNo,
+      tenantBillingMethodId: this.tenantBillingMethodId
     };
   }
   //#endregion

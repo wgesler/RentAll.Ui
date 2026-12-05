@@ -33,34 +33,11 @@
   margin-bottom: 0.75rem;
 }
 
-.process-payment-table {
-  width: 100%;
-  border-collapse: collapse;
+.process-payment-receipts {
+  border-top: 1px solid #e2e8f0;
+}
 
-  th,
-  td {
-    text-align: left;
-    padding: 0.35rem 0.5rem;
-    border-bottom: 1px solid #e2e8f0;
-    vertical-align: top;
-  }
-
-  th {
-    font-weight: 600;
-    background: #f1f5f9;
-  }
-
-  .amount {
-    text-align: right;
-    white-space: nowrap;
-  }
-
-  .nowrap {
-    white-space: nowrap;
-  }
-
-  .status.approved { color: #15803d; }
-  .status.partial { color: #b45309; }
-  .status.declined,
-  .status.error { color: #b91c1c; }
+.process-payment-receipt {
+  display: block;
+  border-bottom: 1px solid #e2e8f0;
 }

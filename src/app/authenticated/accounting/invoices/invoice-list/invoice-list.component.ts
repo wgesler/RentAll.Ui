@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import {BehaviorSubject, Observable, Subject, EMPTY, catchError, concatMap, finalize, from, map, of, switchMap, take, takeUntil, toArray} from 'rxjs';
+import {BehaviorSubject, Observable, Subject, EMPTY, catchError, concatMap, finalize, forkJoin, from, map, of, switchMap, take, takeUntil, toArray} from 'rxjs';
 import { RouterUrl } from '../../../../app.routes';
 import { CommonMessage } from '../../../../enums/common-message.enum';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
@@ -19,7 +19,7 @@ import { OfficeResponse } from '../../../organizations/models/office.model';
 import { OfficeService } from '../../../organizations/services/office.service';
 import { TerminologyService } from '../../../organizations/services/terminology.service';
 import { ChargeCardOnFileResponse, ReservationListResponse, ReservationResponse } from '../../../reservations/models/reservation-model';
-import { BillingMethod, getBillingMethod, isCreditCardBillingMethod, ReservationStatus, ReservationType } from '../../../reservations/models/reservation-enum';
+import { BillingMethod, isCreditCardBillingMethod, ReservationStatus, ReservationType } from '../../../reservations/models/reservation-enum';
 import { ProcessPaymentResult, ProcessPaymentResultsDialogComponent, ProcessPaymentResultsDialogData } from '../process-payment-results-dialog/process-payment-results-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { ChargeCardDialogComponent, ChargeCardDialogData, ChargeCardDialogResult } from '../../../reservations/charge-card-dialog/charge-card-dialog.component';
@@ -30,7 +30,7 @@ import { DataTableComponent } from '../../../shared/data-table/data-table.compon
 import { DataTableFilterActionsDirective } from '../../../shared/data-table/data-table-filter-actions.directive';
 import { ColumnSet, postingStatusColumn } from '../../../shared/data-table/models/column-data';
 import { UserGroups } from '../../../users/models/user-enums';
-import { PaymentType, TransactionType, TransactionTypeLabels } from '../../models/accounting-enum';
+import { ChargeGrouping, PaymentType, TransactionType, TransactionTypeLabels } from '../../models/accounting-enum';
 import { ChartOfAccountResponse } from '../../models/chart-of-accounts.model';
 import { CostCodesResponse } from '../../models/cost-codes.model';
 import { InvoiceGetRequest, InvoiceLedgerLineLike, InvoiceListDisplayRow, InvoicePreviewSelection, InvoiceResponse, InvoiceSelection, LedgerLineDisplayRow } from '../../models/invoice.model';
@@ -43,6 +43,9 @@ import { InvoiceDocumentService } from '../../services/invoice-document.service'
 import { InvoiceIifExportService } from '../../services/invoice-iif-export.service';
 import { JournalEntryService } from '../../services/journal-entry.service';
 import { QbClassType, QbNameType } from '../../../organizations/models/qb-type-enum';
+import { getTenantInvoiceContactId } from '../../../email/utils/tenant-invoice-recipient';
+import { TenantIncidentalsResponse } from '../../../reservations/models/tenant-incidentals.model';
+import { TenantIncidentalsService } from '../../../reservations/services/tenant-incidentals.service';
 
 @Component({
     selector: 'app-invoice-list',
@@ -89,6 +92,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   private officeService = inject(OfficeService);
   private terminologyService = inject(TerminologyService);
   private reservationService = inject(ReservationService);
+  private tenantIncidentalsService = inject(TenantIncidentalsService);
   private propertyService = inject(PropertyService);
   private contactService = inject(ContactService);
   private authService = inject(AuthService);
@@ -122,6 +126,8 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   officeScopeResolved: boolean = false;
 
   reservations: ReservationListResponse[] = [];
+  /** Tenant Incidentals of reservations with tenant invoices (null: none); their billing method sets the tenant invoices' badge. */
+  tenantIncidentalsByReservationId = new Map<string, TenantIncidentalsResponse | null>();
   availableReservations: { value: ReservationListResponse, label: string }[] = [];
   selectedReservation: ReservationListResponse | null = null;
 
@@ -722,15 +728,51 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     return isCreditCardBillingMethod(billingMethodId);
   }
 
-  /** EP action: charge the reservation's card on file, starting from this invoice's balance due. */
+  /** Number payment badge: CC (card on file) or ACH (bank on file). A tenant invoice uses the Tenant Billing Method, otherwise the reservation's. */
+  getChargeBadge(invoice: InvoiceResponse): 'CC' | 'ACH' | null {
+    const reservation = this.reservations.find(r => r.reservationId === invoice.reservationId);
+    const tenantContactId = getTenantInvoiceContactId(invoice, reservation);
+    if (!tenantContactId) {
+      return this.isCardBillingReservation(invoice.reservationId) ? 'CC' : null;
+    }
+    // Only the reservation's current Tenant Incidentals tenant can be charged for a tenant invoice.
+    const tenantIncidentals = this.tenantIncidentalsByReservationId.get(invoice.reservationId || '');
+    if (!tenantIncidentals || tenantIncidentals.tenantContactId !== tenantContactId) {
+      return null;
+    }
+    const billingMethodId = Number(tenantIncidentals.billingMethodId);
+    return isCreditCardBillingMethod(billingMethodId) ? 'CC' : billingMethodId === BillingMethod.AchDebit ? 'ACH' : null;
+  }
+
+  /** Loads the Tenant Incidentals of reservations that have tenant invoices, once each, then refreshes the badges. */
+  loadTenantIncidentalsForInvoices(): void {
+    const reservationIds = [...new Set(this.allInvoices
+      .filter(invoice => !!invoice.reservationId && !this.tenantIncidentalsByReservationId.has(invoice.reservationId)
+        && !!getTenantInvoiceContactId(invoice, this.reservations.find(r => r.reservationId === invoice.reservationId)))
+      .map(invoice => invoice.reservationId as string))];
+    if (reservationIds.length === 0) {
+      return;
+    }
+    reservationIds.forEach(id => this.tenantIncidentalsByReservationId.set(id, null));
+    forkJoin(reservationIds.map(id => this.tenantIncidentalsService.getTenantIncidentals(id).pipe(catchError(() => of(null))))).pipe(take(1)).subscribe(results => {
+      reservationIds.forEach((id, index) => this.tenantIncidentalsByReservationId.set(id, results[index]));
+      this.applyFilters();
+      this.markViewForCheck();
+    });
+  }
+
+  /** CC / ACH action: charge the payer's card or bank account on file, starting from this invoice's balance due. */
   chargeInvoiceCardOnFile(row: InvoiceListDisplayRow): void {
     const reservationId = String(row?.reservationId || '').trim();
     if (!reservationId) {
       return;
     }
+    const isAch = row.chargeBadge === 'ACH';
     const reservation = this.reservations.find(r => r.reservationId === reservationId);
+    // Tenant Incidentals: a tenant invoice is charged to the tenant (their card, their invoices), not the company.
+    const contactId = getTenantInvoiceContactId(row, reservation);
     const dialogRef = this.dialog.open<ChargeCardDialogComponent, ChargeCardDialogData, ChargeCardDialogResult | undefined>(ChargeCardDialogComponent, {
-      data: { reservationId, reservationCode: reservation?.reservationCode || '', suggestedAmount: Math.max(0, Number(row.dueAmountValue) || 0), invoiceId: row.invoiceId },
+      data: { reservationId, reservationCode: reservation?.reservationCode || '', suggestedAmount: Math.max(0, Number(row.dueAmountValue) || 0), invoiceId: row.invoiceId, isAch, contactId },
       autoFocus: 'first-tabbable'
     });
 
@@ -738,14 +780,17 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       if (!result || !(result.amount > 0)) {
         return;
       }
-      this.reservationService.chargeCardOnFile(reservationId, result.amount, result.contactCardId).pipe(take(1)).subscribe({
+      const charge$ = isAch
+        ? this.reservationService.chargeBankOnFile(reservationId, result.amount, contactId, result.invoiceIds)
+        : this.reservationService.chargeCardOnFile(reservationId, result.amount, result.contactCardId, contactId, result.invoiceIds);
+      charge$.pipe(take(1)).subscribe({
         next: (response) => {
-          this.openChargeCardResultDialog({ reservationCode: reservation?.reservationCode || '', response });
+          this.openChargeCardResultDialog({ reservationCode: reservation?.reservationCode || '', response, isAch });
           if (response?.approved) {
             this.loadInvoicesForCurrentSearchCriteria(true);
           }
         },
-        error: (err: HttpErrorResponse) => this.openChargeCardResultDialog(ChargeCardResultDialogComponent.fromHttpError(reservation?.reservationCode || '', err))
+        error: (err: HttpErrorResponse) => this.openChargeCardResultDialog(ChargeCardResultDialogComponent.fromHttpError(reservation?.reservationCode || '', err, isAch))
       });
     });
   }
@@ -753,10 +798,9 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   isProcessingPayments = false;
 
   /** Process Payment replaces Apply Payment when the list is filtered to a billing method that is charged through Number. */
+  /** Shown next to Apply Payment once at least one checked invoice can be charged (CC / ACH). */
   get showProcessPaymentButton(): boolean {
-    return this.billingMethodId === BillingMethod.CreditCard
-      || this.billingMethodId === BillingMethod.AchDebit
-      || this.billingMethodId === BillingMethod.Realtime;
+    return this.showInvoiceTableSelections && this.invoicesDisplay.some(row => !!row.chargeBadge && this.selectedInvoiceIds.has(String(row.invoiceId)));
   }
 
   /**
@@ -768,19 +812,24 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     if (this.isProcessingPayments) {
       return;
     }
-    // Same as the EP action on each listed invoice: one charge per invoice for its balance due.
+    // Only the checked invoices, grouped into charges by each payer's Charge Grouping.
+    if (!this.showProcessPaymentButton) {
+      this.toastr.warning('Check the CC or ACH invoices to process.');
+      return;
+    }
     const charges = this.invoicesDisplay
-      .map(row => ({ reservationId: String(row?.reservationId || '').trim(), amount: this.roundCurrencyValue(Number(row?.dueAmountValue) || 0) }))
-      .filter(charge => charge.reservationId && charge.amount > 0.005);
+      .filter(row => this.selectedInvoiceIds.has(String(row.invoiceId)))
+      .filter(row => String(row?.reservationId || '').trim() && this.roundCurrencyValue(Number(row?.dueAmountValue) || 0) > 0.005);
     if (charges.length === 0) {
-      this.toastr.info('No listed invoices have a balance due.');
+      this.toastr.warning('None of the checked invoices have a balance due.');
       return;
     }
 
     this.isProcessingPayments = true;
     this.cdr.markForCheck();
-    from(charges).pipe(
-      concatMap(charge => this.processReservationPayment(charge.reservationId, charge.amount)),
+    this.groupChargesByPayerPreference(charges).pipe(
+      switchMap(groups => from(groups)),
+      concatMap(group => this.processInvoicePayment(group)),
       toArray(),
       take(1),
       finalize(() => {
@@ -788,59 +837,82 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
         this.cdr.markForCheck();
       })
     ).subscribe(results => {
-      // All paid: just confirm. Anything declined or failed: show every result so staff can see which ones.
-      if (results.every(result => result.status === 'approved')) {
-        this.toastr.success(`${results.length} payment${results.length === 1 ? '' : 's'} processed.`);
-      } else {
-        this.dialog.open<ProcessPaymentResultsDialogComponent, ProcessPaymentResultsDialogData>(ProcessPaymentResultsDialogComponent, {
-          data: { results },
-          maxWidth: '95vw'
-        });
-      }
+      // Always show the summary: one receipt per charge with what Number answered.
+      this.dialog.open<ProcessPaymentResultsDialogComponent, ProcessPaymentResultsDialogData>(ProcessPaymentResultsDialogComponent, {
+        data: { results },
+        // Two lines per charge; the list scrolls when there are many.
+        width: '52rem',
+        maxWidth: '95vw'
+      });
       if (results.some(result => result.approvedAmount > 0)) {
         this.loadInvoicesForCurrentSearchCriteria(true);
       }
     });
   }
 
-  private processReservationPayment(reservationId: string, amount: number): Observable<ProcessPaymentResult> {
+  /** Who pays an invoice: the Tenant Incidentals tenant for a tenant invoice, otherwise the invoice's contact (the company). */
+  getInvoicePayerContactId(row: InvoiceListDisplayRow): string | null {
+    const reservation = this.reservations.find(r => r.reservationId === row.reservationId);
+    return getTenantInvoiceContactId(row, reservation) || (row.contactId || '').trim() || (reservation?.companyId || '').trim() || null;
+  }
+
+  /**
+   * Splits the invoices into charges by each payer's Charge Grouping: Invoice = one charge per invoice; Reservation = one charge
+   * per payer per reservation. Client also groups per reservation for now (a charge is made on one reservation).
+   * Card and ACH are never combined, and invoices without a CC / ACH badge stay on their own (not charged).
+   */
+  groupChargesByPayerPreference(rows: InvoiceListDisplayRow[]): Observable<InvoiceListDisplayRow[][]> {
+    const payerIds = [...new Set(rows.filter(row => !!row.chargeBadge).map(row => this.getInvoicePayerContactId(row)).filter((id): id is string => !!id))];
+    const groupings$ = payerIds.length === 0
+      ? of([] as (number | null)[])
+      : forkJoin(payerIds.map(id => this.contactService.getContactByGuid(id).pipe(map(contact => contact?.chargeGroupingId ?? null), catchError(() => of(null)))));
+    return groupings$.pipe(map(groupings => {
+      const groupingByPayerId = new Map(payerIds.map((id, index) => [id, Number(groupings[index] ?? ChargeGrouping.Invoice)]));
+      const groups = new Map<string, InvoiceListDisplayRow[]>();
+      rows.forEach(row => {
+        const payerId = this.getInvoicePayerContactId(row) || '';
+        const grouping = groupingByPayerId.get(payerId) ?? ChargeGrouping.Invoice;
+        const key = !row.chargeBadge || grouping === ChargeGrouping.Invoice
+          ? `invoice|${row.invoiceId}`
+          : `reservation|${payerId}|${row.reservationId}|${row.chargeBadge}`;
+        groups.set(key, [...(groups.get(key) ?? []), row]);
+      });
+      return [...groups.values()];
+    }));
+  }
+
+  /** Makes one charge for a group of invoices (same payer, reservation and CC / ACH), the same way as the row's CC / ACH action. */
+  private processInvoicePayment(rows: InvoiceListDisplayRow[]): Observable<ProcessPaymentResult> {
+    const row = rows[0];
+    const reservationId = String(row.reservationId || '').trim();
+    const amount = this.roundCurrencyValue(rows.reduce((sum, item) => sum + (Number(item.dueAmountValue) || 0), 0));
     const reservation = this.reservations.find(r => r.reservationId === reservationId);
     const reservationCode = reservation?.reservationCode || '';
-    const billingMethodId = Number(reservation?.billingMethodId);
-    const billingMethodLabel = getBillingMethod(billingMethodId);
-    const notCharged = (message: string): ProcessPaymentResult =>
-      ({ reservationCode, billingMethodLabel, requestedAmount: amount, approvedAmount: 0, status: 'error', message });
+    const invoiceCode = rows.map(item => item.invoiceCode || '').filter(code => !!code).join(', ');
+    const invoiceIds = rows.map(item => item.invoiceId);
+    const contactId = getTenantInvoiceContactId(row, reservation);
+    const isAch = row.chargeBadge === 'ACH';
+    // Each result carries the same receipt the row's CC / ACH action shows.
+    const toResult = (receipt: ChargeCardResultDialogData): ProcessPaymentResult => {
+      const status = receipt.response?.status;
+      return {
+        receipt: { ...receipt, invoiceCode },
+        status: status === 'Approved' ? 'approved' : status === 'PartiallyApproved' ? 'partial' : status === 'Declined' ? 'declined' : 'error',
+        requestedAmount: receipt.response?.requestedAmount ?? amount,
+        approvedAmount: receipt.response?.approvedAmount ?? 0
+      };
+    };
 
-    let charge$: Observable<ChargeCardOnFileResponse>;
-    if (isCreditCardBillingMethod(billingMethodId)) {
-      charge$ = this.reservationService.chargeCardOnFile(reservationId, amount, null);
-    } else if (billingMethodId === BillingMethod.AchDebit) {
-      charge$ = this.reservationService.chargeBankOnFile(reservationId, amount);
-    } else {
-      return of(notCharged(`${billingMethodLabel || 'This billing method'} can't be charged from here.`));
+    if (!row.chargeBadge) {
+      return of(toResult({ reservationCode, isAch, errorMessage: `${contactId ? 'The tenant' : 'This reservation'} isn't billed by credit card or ACH. Use Apply Payment.` }));
     }
+    const charge$: Observable<ChargeCardOnFileResponse> = isAch
+      ? this.reservationService.chargeBankOnFile(reservationId, amount, contactId, invoiceIds)
+      : this.reservationService.chargeCardOnFile(reservationId, amount, null, contactId, invoiceIds);
 
     return charge$.pipe(
-      map(response => {
-        const status = response.status === 'Approved' ? 'approved'
-          : response.status === 'PartiallyApproved' ? 'partial'
-          : response.status === 'Declined' ? 'declined'
-          : 'error';
-        const message = response.message
-          || (status === 'approved' ? (response.paymentCode ? `Payment ${response.paymentCode}` : '') : '')
-          || response.codeMeaning || response.numberResponse || response.numberError || '';
-        return {
-          reservationCode,
-          billingMethodLabel,
-          requestedAmount: response.requestedAmount ?? amount,
-          approvedAmount: response.approvedAmount ?? 0,
-          status,
-          message
-        } as ProcessPaymentResult;
-      }),
-      catchError((err: HttpErrorResponse) => of(notCharged(
-        ChargeCardResultDialogComponent.fromHttpError(reservationCode, err, billingMethodId === BillingMethod.AchDebit).errorMessage
-          || 'The payment could not be processed.')))
+      map(response => toResult({ reservationCode, response, isAch })),
+      catchError((err: HttpErrorResponse) => of(toResult(ChargeCardResultDialogComponent.fromHttpError(reservationCode, err, isAch))))
     );
   }
 
@@ -853,10 +925,6 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   onPayable(event: InvoiceListDisplayRow): void {
-    if (event?.payableBadge === 'EP') {
-      this.chargeInvoiceCardOnFile(event);
-      return;
-    }
     // Keep top-bar filters unchanged. Open manual apply mode and focus clicked row amount.
     const invoiceOfficeId = Number(event?.officeId ?? 0);
     this.paymentOfficeId = Number.isFinite(invoiceOfficeId) && invoiceOfficeId > 0 ? invoiceOfficeId : null;
@@ -1049,7 +1117,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       applyAmountValue: applyAmountValue, // Store raw value for calculations
       applyAmountDisplay: this.isManualApplyMode ? (applyAmountValue < 0 ? '-$' + this.formatter.currency(-applyAmountValue) : '$' + this.formatter.currency(applyAmountValue)) : '',
       applyAmountEditable: applyAmountEditable,
-      payableBadge: this.isCardBillingReservation(invoice.reservationId) ? 'EP' : null,
+      chargeBadge: this.getChargeBadge(invoice),
       startDate: this.formatter.formatDateString(invoice.startDate),
       endDate: this.formatter.formatDateString(invoice.endDate),
       period: this.formatter.formatInvoiceListAccountingPeriod(invoice.accountingPeriod),
@@ -1576,9 +1644,10 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
         }
         this.refreshReservationContext();
 
-        // Re-apply filters once reservations load: company matching and the EP (card billing) badge
+        // Re-apply filters once reservations load: company matching and the CC / ACH badge
         // both read reservation fields.
         this.applyFilters();
+        this.loadTenantIncidentalsForInvoices();
         this.markViewForCheck();
       },
       error: () => {
@@ -1686,7 +1755,10 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       next: (invoices) => {
         this.lastInvoiceSearchKey = searchKey;
         this.allInvoices = invoices || [];
+        // Fresh Tenant Billing Methods on every load (it can change on the reservation).
+        this.tenantIncidentalsByReservationId.clear();
         this.applyFilters();
+        this.loadTenantIncidentalsForInvoices();
         this.markViewForCheck();
       },
       error: () => {

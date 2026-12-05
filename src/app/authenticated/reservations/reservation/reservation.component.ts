@@ -1145,8 +1145,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       this.isChargingCard = true;
       this.markViewForCheck();
       const charge$ = isAch
-        ? this.reservationService.chargeBankOnFile(reservationId, result.amount, contactId)
-        : this.reservationService.chargeCardOnFile(reservationId, result.amount, result.contactCardId, contactId);
+        ? this.reservationService.chargeBankOnFile(reservationId, result.amount, contactId, result.invoiceIds)
+        : this.reservationService.chargeCardOnFile(reservationId, result.amount, result.contactCardId, contactId, result.invoiceIds);
       charge$.pipe(take(1), finalize(() => {
         this.isChargingCard = false;
         this.markViewForCheck();

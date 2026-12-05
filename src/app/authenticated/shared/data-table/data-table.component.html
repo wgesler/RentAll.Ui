@@ -55,16 +55,14 @@
       @if (hasButtonTop) {
         <button mat-raised-button id="datatable-add-btn-{{templateTableId}}" [color]="buttonColorTop" (click)="emitAddEvent()"
           class="mobile-view-full datatable-add-btn whitespace-nowrap items-center flex gap-1" [disabled]="buttonDisabledTop || !hasActionsTopEnabled">
-          @if (buttonIconTop === 'spinner') { <mat-spinner diameter="15"/> }
-            @else {<mat-icon class="text-base">{{buttonIconTop}}</mat-icon>}
+          <mat-icon class="text-base">{{buttonIconTop}}</mat-icon>
             <span>{{ buttonTextTop }}</span>
           </button>
         }
       @if (hasButtonTopSecondary) {
         <button mat-raised-button id="datatable-add-secondary-btn-{{templateTableId}}" [color]="buttonColorTopSecondary" (click)="emitSecondaryAddEvent()"
           class="mobile-view-full datatable-add-btn whitespace-nowrap items-center flex gap-1" [disabled]="buttonDisabledTopSecondary || !hasActionsTopEnabled">
-          @if (buttonIconTopSecondary === 'spinner') { <mat-spinner diameter="15"/> }
-            @else {<mat-icon class="text-base">{{buttonIconTopSecondary}}</mat-icon>}
+          <mat-icon class="text-base">{{buttonIconTopSecondary}}</mat-icon>
             <span>{{ buttonTextTopSecondary }}</span>
           </button>
         }
@@ -200,36 +198,28 @@
                     @for (button of buttons; track button.name) {
                       @if (button.name === 'fix' && item?.fixHidden !== true) {
                         <button mat-raised-button type="button" color="accent" (click)="button.callback($event, item)" [disabled]="!hasActionsEnabled || item?.updating">
-                          @if (item?.updating) {
-                            <mat-spinner diameter="16" />
-                          } @else {
-                            Fix
-                          }
+                          Fix
                         </button>
                       } @else if (!(button.name === 'info' && item?.infoHidden === true) && !(button.name === 'copy' && item?.copyHidden === true) && !(button.name === 'view' && item?.viewHidden === true) && button.name !== 'fix') {
                         <span [matTooltip]="getButtonTooltip(button.name, button.tooltip, item)"
                           [matTooltipClass]="button.name === 'info' ? infoTooltipClass : ''"
                           [matTooltipPosition]="button.tooltipPosition || 'above'"
-                          [matTooltipDisabled]="false"
+                          [matTooltipDisabled]="button.name === 'charge' && !item?.chargeBadge"
+                          [style.visibility]="button.name === 'charge' && !item?.chargeBadge ? 'hidden' : null"
                           style="display: inline-flex;">
                           <button mat-icon-button type="button"
                             id="row-{{button.name}}-btn-{{templateTableId}}-{{i}}"
                             (click)="button.callback($event, item)"
-                            [disabled]="!hasActionsEnabled || (button.name === 'view' && item?.canView === false) || (button.name === 'camera' && !item?.documentPath) || (button.name === 'invoice' && item?.invoiceDisabled === true) || (button.name === 'payable' && item?.payableDisabled === true) || (button.name === 'transfer' && item?.transferDisabled === true) || (button.name === 'undo' && item?.undoDisabled === true) || (button.name === 'skip' && item?.skipDisabled === true) || (button.name === 'delete' && item?.deleteDisabled === true) || (button.name === 'edit' && item?.editDisabled === true)"
+                            [disabled]="!hasActionsEnabled || (button.suspendOnUpdate && item?.updating) || (button.name === 'view' && item?.canView === false) || (button.name === 'camera' && !item?.documentPath) || (button.name === 'invoice' && item?.invoiceDisabled === true) || (button.name === 'payable' && item?.payableDisabled === true) || (button.name === 'charge' && !item?.chargeBadge) || (button.name === 'transfer' && item?.transferDisabled === true) || (button.name === 'undo' && item?.undoDisabled === true) || (button.name === 'skip' && item?.skipDisabled === true) || (button.name === 'delete' && item?.deleteDisabled === true) || (button.name === 'edit' && item?.editDisabled === true)"
                             [style.color]="hasActionsEnabled && button.name !== 'transfer' && !(button.name === 'view' && item?.canView === false) && !(button.name === 'camera' && !item?.documentPath) && !(button.name === 'invoice' && item?.invoiceDisabled === true) && !(button.name === 'payable' && item?.payableDisabled === true) && !(button.name === 'transfer' && item?.transferDisabled === true) && !(button.name === 'undo' && item?.undoDisabled === true) && !(button.name === 'skip' && item?.skipDisabled === true) && !(button.name === 'delete' && item?.deleteDisabled === true) && !(button.name === 'edit' && item?.editDisabled === true) ? button.color : ''"
                             [class.datatable-transfer-action-btn]="button.name === 'transfer'"
                             [color]="button.name === 'transfer' ? undefined : button.color">
-                            @if (button.suspendOnUpdate && item?.updating) {
-                              <div class="datatable-{{button.name}}-loader-wrap">
-                                <mat-spinner diameter="15" [style.color]="button.color" [color]="button.color"/>
-                              </div>
-                            } @else {
                               @if (button.name === 'quote') {
                                 <span class="datatable-quote-letter-icon" id="row-{{button.name}}-btn-icon-{{templateTableId}}-{{i}}">
                                   Q
                                 </span>
-                              } @else if (button.name === 'payable' && item?.payableBadge) {
-                                <span class="datatable-badge-icon" id="row-{{button.name}}-btn-icon-{{templateTableId}}-{{i}}">{{ item.payableBadge }}</span>
+                              } @else if (button.name === 'charge' && item?.chargeBadge) {
+                                <span class="datatable-badge-icon" id="row-{{button.name}}-btn-icon-{{templateTableId}}-{{i}}">{{ item.chargeBadge }}</span>
                               } @else if (button.name === 'transfer') {
                                 <span class="datatable-transfer-icon-btn" id="row-{{button.name}}-btn-icon-{{templateTableId}}-{{i}}">
                                   <mat-icon class="datatable-transfer-icon-btn__icon">sync_alt</mat-icon>
@@ -246,7 +236,6 @@
                                   {{button.icon}}
                                 </mat-icon>
                               }
-                            }
                           </button>
                         </span>
                       }

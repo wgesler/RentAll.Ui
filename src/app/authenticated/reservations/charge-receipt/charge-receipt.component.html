@@ -1,0 +1,116 @@
+<div class="charge-receipt">
+  @if (compact) {
+    <!-- Compact: two lines per charge. Line 1: outcome, what was charged and the amounts. Line 2 (indented): Number's details. -->
+    <div class="receipt-row {{ kind }}">
+      <div class="receipt-row-main">
+        <mat-icon class="receipt-row-icon">{{ icon }}</mat-icon>
+        <span class="receipt-row-title">{{ title }}</span>
+        <span class="receipt-row-sub">
+          <span class="nowrap">{{ data.reservationCode }}</span>
+          @if (data.invoiceCode) { &middot; <span class="nowrap">{{ data.invoiceCode }}</span> }
+          @if (response?.cardLabel) { &middot; <span class="nowrap">{{ response?.cardLabel }}</span> }
+        </span>
+        @if (response) {
+          <span class="receipt-row-amount nowrap">
+            {{ response.approvedAmount | currency }}
+            @if (response.approvedAmount !== response.requestedAmount) { <span class="muted">of {{ response.requestedAmount | currency }}</span> }
+          </span>
+        }
+      </div>
+      <div class="receipt-row-detail">
+        @if (response) {
+          @if (!data.isAch && response.surchargeAmount) {
+            <span>Charges {{ response.chargeAmount | currency }} + surcharge {{ response.surchargeAmount | currency }} ({{ response.surchargePercent | number: '1.0-2' }}%)</span>
+          }
+          @if (kind === 'partial') { <span class="warn">Still owed {{ remaining | currency }}</span> }
+          @if (response.paymentCode) { <span>Payment <strong>{{ response.paymentCode }}</strong></span> }
+          @if (response.transactionId) { <span>Number tx <strong>{{ response.transactionId }}</strong></span> }
+          <span>Code {{ response.numberCode }}</span>
+          @if (response.numberResponse) { <span>{{ response.numberResponse }}</span> }
+          @if (response.numberError) { <span class="warn">{{ response.numberError }}</span> }
+          @if (response.txnCode) { <span>Approval {{ response.txnCode }}</span> }
+          @if (response.avsResult) { <span>AVS {{ response.avsResult }}</span> }
+          @if (response.cvvResult) { <span>CVV {{ response.cvvResult }}</span> }
+          @if (response.codeMeaning) { <span class="note">{{ response.codeMeaning }}</span> }
+          @if (response.suggestedAction) { <span class="note">{{ response.suggestedAction }}</span> }
+          @if (response.message) { <span class="warn">{{ response.message }}</span> }
+        } @else {
+          <span class="warn">{{ data.errorMessage }}</span>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="status {{ kind }}">
+      <mat-icon class="status-icon">{{ icon }}</mat-icon>
+      <div>
+        <div class="status-title">{{ title }}</div>
+        <div class="status-sub">Reservation <span class="nowrap">{{ data.reservationCode }}</span>
+          @if (data.invoiceCode) { &middot; Invoice <span class="nowrap">{{ data.invoiceCode }}</span> }
+          @if (response?.cardLabel) { &middot; {{ response?.cardLabel }} }
+        </div>
+      </div>
+    </div>
+
+    @if (response) {
+      <table class="details">
+        @if (!data.isAch && response.surchargeAmount) {
+          <tr><th>Charges</th><td>{{ response.chargeAmount | currency }}</td></tr>
+          <tr><th>Surcharge ({{ response.surchargePercent | number: '1.0-2' }}%)</th><td>{{ response.surchargeAmount | currency }}</td></tr>
+        }
+        <tr><th>Requested</th><td>{{ response.requestedAmount | currency }}</td></tr>
+        <tr><th>{{ data.isAch ? 'Accepted' : 'Approved' }}</th><td>{{ response.approvedAmount | currency }}</td></tr>
+        @if (kind === 'partial') {
+          <tr><th>Still owed</th><td class="warn">{{ remaining | currency }}</td></tr>
+        }
+        @if (response.paymentCode) {
+          <tr><th>Payment recorded</th><td>{{ response.paymentCode }}</td></tr>
+        }
+        @if (response.transactionId) {
+          <tr><th>Number transaction</th><td>{{ response.transactionId }}</td></tr>
+        }
+      </table>
+
+      @if (response.codeMeaning || response.suggestedAction) {
+        <div class="explain {{ kind }}">
+          @if (response.codeMeaning) {
+            <div><strong>What this means:</strong> {{ response.codeMeaning }}</div>
+          }
+          @if (response.suggestedAction) {
+            <div><strong>What to do:</strong> {{ response.suggestedAction }}</div>
+          }
+        </div>
+      }
+
+      @if (response.message) {
+        <div class="explain warn">{{ response.message }}</div>
+      }
+      @if (data.isAch && kind === 'approved') {
+        <div class="explain">Number accepted the debit. The bank can still return it within a few days (for example, insufficient funds).</div>
+      }
+
+      <div class="number-result">
+        <div class="number-result-heading">Number response</div>
+        <table class="details small">
+          <tr><th>Code</th><td>{{ response.numberCode }}</td></tr>
+          @if (response.numberError) {
+            <tr><th>Error</th><td>{{ response.numberError }}</td></tr>
+          }
+          @if (response.numberResponse) {
+            <tr><th>Message</th><td>{{ response.numberResponse }}</td></tr>
+          }
+          @if (response.txnCode) {
+            <tr><th>Approval code</th><td>{{ response.txnCode }}</td></tr>
+          }
+          @if (response.avsResult) {
+            <tr><th>Address check (AVS)</th><td>{{ response.avsResult }}</td></tr>
+          }
+          @if (response.cvvResult) {
+            <tr><th>CVV check</th><td>{{ response.cvvResult }}</td></tr>
+          }
+        </table>
+      </div>
+    } @else {
+      <div class="explain error">{{ data.errorMessage }}</div>
+    }
+  }
+</div>

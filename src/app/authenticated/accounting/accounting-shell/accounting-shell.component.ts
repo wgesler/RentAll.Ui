@@ -43,7 +43,7 @@ import { DepositComponent } from '../bank/deposit/deposit.component';
 import { DepositResponse, DepositSelection } from '../models/deposit.model';
 import { PaymentListComponent } from '../invoices/payment-list/payment-list.component';
 import { PaymentComponent } from '../invoices/payment/payment.component';
-import { PaymentKind } from '../models/accounting-enum';
+import { PaymentIntegrationType, PaymentKind } from '../models/accounting-enum';
 import { PaymentResponse, PaymentSearchRequest, PaymentSelection } from '../models/payment.model';
 import { TransfersListComponent } from '../bank/transfers-list/transfers-list.component';
 import { TransferComponent } from '../bank/transfer/transfer.component';
@@ -69,6 +69,8 @@ import { FinancialReportComponent } from '../reports/financial-report/financial-
 import { ArAgingReportComponent } from '../reports/ar-aging-report/ar-aging-report.component';
 import { ApAgingReportComponent } from '../reports/ap-aging-report/ap-aging-report.component';
 import { EscrowReportComponent } from '../reports/escrow-report/escrow-report.component';
+import { NumberReportComponent } from '../reports/number-report/number-report.component';
+import { NumberReportKinds, NumberTransactionKindFilter, NumberTransactionKindOptions, NumberTransactionStatusOptions, isNumberReportKind } from '../models/number-report.model';
 import { AR_AGING_DATE_PRESET_OPTIONS, AR_AGING_INTERVAL_OPTIONS, AR_AGING_SORT_BY_OPTIONS, AR_AGING_THROUGH_OPTIONS, ArAgingDatePreset, ArAgingReportFilters, ArAgingSortBy, normalizeArAgingThroughDays, resolveArAgingAsOfDate } from '../models/ar-aging-report.model';
 import { AP_AGING_SORT_BY_OPTIONS, ApAgingReportFilters, ApAgingSortBy, normalizeApAgingThroughDays, resolveApAgingAsOfDate } from '../models/ap-aging-report.model';
 import { RentRollComponent } from '../vendors/rent-roll/rent-roll.component';
@@ -138,6 +140,7 @@ import { getBillingMethods } from '../../reservations/models/reservation-enum';
     ArAgingReportComponent,
     ApAgingReportComponent,
     EscrowReportComponent,
+    NumberReportComponent,
     SecurityDepositsListComponent,
     SecurityDepositReportComponent,
     ReconcileAccountReportComponent,
@@ -250,6 +253,12 @@ export class AccountingShellComponent implements OnInit, OnDestroy {
     { kind: 'apAging', label: 'AP Aging' },
     { kind: 'reconcileAccountSummary', label: 'Reconcile' }
   ];
+  // Reports > Number (sub-menu): only for offices that use Number.
+  readonly shellNumberReportMenuOptions = NumberReportKinds;
+  readonly shellNumberReportStatusOptions = NumberTransactionStatusOptions;
+  readonly shellNumberReportKindOptions = NumberTransactionKindOptions;
+  numberReportStatus = -1;
+  numberReportKindFilter: NumberTransactionKindFilter = 'All';
   selectedInvoiceKind: AccountingShellInvoiceKind = 'invoices';
   paymentsListEngaged = false;
   selectedBillsReceiptKind: AccountingShellBillsReceiptKind = 'bills';
@@ -3161,6 +3170,12 @@ activateBankActivity(kind: AccountingShellBankActivityKind): void {
         this.bootstrapReconcileReportFromAccountDefaults();
         queueMicrotask(() => this.loadReconcileHistoryForSelectedAccount());
       }
+    } else if (isNumberReportKind(kind)) {
+      // Number reports load themselves from their inputs (office, dates, filters).
+      this.isFinancialReportDrillDownActive = false;
+      this.isFinancialReportJournalEntryDetailActive = false;
+      this.isArAgingDrillDownActive = false;
+      this.isApAgingDrillDownActive = false;
     } else if (kindChanged) {
       this.financialReportsRefreshTrigger++;
       queueMicrotask(() => this.syncFinancialReportDrillDownActiveState());
@@ -5316,7 +5331,32 @@ captureOwnerStatementReturnContext(): void {
     return this.selectedTabIndex === this.tabReports
       && this.selectedReportKind !== 'arAging'
       && !this.isApAgingReportKind(this.selectedReportKind)
-      && !this.isReconcileAccountReportActive();
+      && !this.isReconcileAccountReportActive()
+      && !isNumberReportKind(this.selectedReportKind);
+  }
+
+  /** Reports > Number: office, dates and (Transactions) status and card / ACH filters. */
+  usesNumberReportTitleBarFilters(): boolean {
+    return this.selectedTabIndex === this.tabReports && isNumberReportKind(this.selectedReportKind);
+  }
+
+  isNumberReportActive(): boolean {
+    return this.usesNumberReportTitleBarFilters();
+  }
+
+  /** Reports > Number shows when the selected office (or, for All Offices, any office) uses Number. */
+  get showNumberReportsMenu(): boolean {
+    return this.accountingOfficeService.getAllAccountingOfficesValue().some(office =>
+      office.paymentIntegrationTypeId === PaymentIntegrationType.Number
+      && (this.selectedOfficeId == null || office.officeId === this.selectedOfficeId));
+  }
+
+  onShellNumberReportStatusChange(value: number | string | null): void {
+    this.numberReportStatus = Number(value ?? -1);
+  }
+
+  onShellNumberReportKindChange(value: number | string | null): void {
+    this.numberReportKindFilter = (value as NumberTransactionKindFilter) || 'All';
   }
 
   isReconcileAccountReportActive(): boolean {
@@ -5673,6 +5713,7 @@ captureOwnerStatementReturnContext(): void {
         || report === 'apAging'
         || report === 'reconcileAccountSummary'
         || report === 'reconcileAccountDetail'
+        || isNumberReportKind(report)
       ) {
         const reportChanged = this.selectedReportKind !== report;
         this.selectedReportKind = report;

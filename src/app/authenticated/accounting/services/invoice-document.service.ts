@@ -22,6 +22,7 @@ import { EmailHtmlService } from '../../email/services/email-html.service';
 import { EmailCreateDraftService } from '../../email/services/email-create-draft.service';
 import { buildInvoiceEmailSubject, formatInvoiceSubjectMonthYear } from '../../email/utils/invoice-email-subject';
 import { getTenantInvoiceContactId } from '../../email/utils/tenant-invoice-recipient';
+import { TenantIncidentalsService } from '../../reservations/services/tenant-incidentals.service';
 import { DocumentConfig, EmailConfig } from '../../shared/models/base-document.model';
 import { AccountingOfficeResponse } from '../../organizations/models/accounting-office.model';
 import { OfficeResponse } from '../../organizations/models/office.model';
@@ -58,6 +59,7 @@ interface InvoiceDownloadData extends InvoiceDownloadBaseData {
   propertyHtml: PropertyHtmlResponse;
   canonicalInvoiceTemplate: string;
   clearBankAccountNo: string;
+  tenantBillingMethodId: number | null;
 }
 
 @Injectable({
@@ -85,6 +87,7 @@ export class InvoiceDocumentService {
   private emailHtmlService = inject(EmailHtmlService);
   private emailCreateDraftService = inject(EmailCreateDraftService);
   private router = inject(Router);
+  private tenantIncidentalsService = inject(TenantIncidentalsService);
 
 
   downloadInvoicePdf(invoiceSummary: InvoiceResponse): Observable<void> {
@@ -337,7 +340,8 @@ loadInvoiceDocumentData(invoiceSummary: InvoiceResponse): Observable<InvoiceDown
           ),
           clearBankAccountNo: this.accountingOfficeService.resolveClearBankAccountNo(
             base.accountingOffices.find(item => item.officeId === office.officeId) ?? null
-          ).pipe(take(1))
+          ).pipe(take(1)),
+          tenantBillingMethodId: this.loadTenantBillingMethodId(base.invoice, base.reservation)
         });
       }),
       switchMap((data: InvoiceDownloadData) => {
@@ -363,7 +367,8 @@ buildPrintableHtml(data: InvoiceDownloadData): { processedHtml: string; extracte
       data.organization,
       data.contacts,
       data.costCodes,
-      data.clearBankAccountNo
+      data.clearBankAccountNo,
+      data.tenantBillingMethodId
     );
 
     const templateHtml = this.invoiceHtmlBuilder.resolveInvoiceTemplateHtml(
@@ -392,7 +397,8 @@ buildPrintContext(
     organization: OrganizationResponse | null,
     contacts: ContactResponse[],
     costCodes: CostCodesResponse[],
-    clearBankAccountNo = ''
+    clearBankAccountNo = '',
+    tenantBillingMethodId: number | null = null
   ): InvoicePrintContext {
     const selectedAccountingOffice = accountingOffices.find(ao => ao.officeId === office.officeId) ?? null;
     const officeCostCodes = costCodes.filter(c => c.officeId === office.officeId);
@@ -420,8 +426,22 @@ buildPrintContext(
       accountingOfficeLogo: this.resolveLogoDataUrl(selectedAccountingOffice?.fileDetails),
       orgLogo: this.resolveLogoDataUrl(organization?.fileDetails),
       paymentCostCodeIds,
-      clearBankAccountNo
+      clearBankAccountNo,
+      tenantBillingMethodId
     };
+  }
+
+/** Tenant invoices: the Tenant Billing Method, when the invoice's contact is the reservation's Tenant Incidentals tenant. */
+loadTenantBillingMethodId(invoice: InvoiceResponse, reservation: ReservationResponse): Observable<number | null> {
+    const tenantContactId = getTenantInvoiceContactId(invoice, reservation);
+    if (!tenantContactId || !reservation?.reservationId) {
+      return of(null);
+    }
+    return this.tenantIncidentalsService.getTenantIncidentals(reservation.reservationId).pipe(
+      take(1),
+      map(tenantIncidentals => tenantIncidentals?.tenantContactId === tenantContactId ? Number(tenantIncidentals.billingMethodId) : null),
+      catchError(() => of(null))
+    );
   }
 
 getPrimaryReservationContactId(reservation: ReservationResponse): string | null {

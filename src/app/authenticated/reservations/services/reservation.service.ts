@@ -303,14 +303,14 @@ export class ReservationService {
     return this.http.get<ChargeCardOnFileOptions>(this.controller + reservationId + '/charge-card-on-file/options' + this.payerQuery(contactId));
   }
 
-  chargeCardOnFile(reservationId: string, amount: number, contactCardId?: number | null, contactId?: string | null): Observable<ChargeCardOnFileResponse> {
-    const request: ChargeCardOnFileRequest = { amount, contactCardId: contactCardId ?? null };
+  chargeCardOnFile(reservationId: string, amount: number, contactCardId?: number | null, contactId?: string | null, invoiceIds?: string[] | null): Observable<ChargeCardOnFileResponse> {
+    const request: ChargeCardOnFileRequest = { amount, contactCardId: contactCardId ?? null, invoiceIds: invoiceIds ?? null };
     return this.http.post<ChargeCardOnFileResponse>(this.controller + reservationId + '/charge-card-on-file' + this.payerQuery(contactId), request);
   }
 
   /** ACH Debit: debits the tenant's bank account saved with Number. Same request and response as the card charge. */
-  chargeBankOnFile(reservationId: string, amount: number, contactId?: string | null): Observable<ChargeCardOnFileResponse> {
-    const request: ChargeCardOnFileRequest = { amount };
+  chargeBankOnFile(reservationId: string, amount: number, contactId?: string | null, invoiceIds?: string[] | null): Observable<ChargeCardOnFileResponse> {
+    const request: ChargeCardOnFileRequest = { amount, invoiceIds: invoiceIds ?? null };
     return this.http.post<ChargeCardOnFileResponse>(this.controller + reservationId + '/charge-bank-on-file' + this.payerQuery(contactId), request);
   }
 

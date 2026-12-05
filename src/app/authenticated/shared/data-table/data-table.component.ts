@@ -86,6 +86,8 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
   @Input() hasActionsEdit: boolean = false;
   @Input() hasActionsLock: boolean = false;
   @Input() hasActionsPayable: boolean = false;
+  /** Number payment action: shown on rows with a chargeBadge (CC / ACH), kept as a blank slot on the others so the actions line up. */
+  @Input() hasActionsCharge: boolean = false;
   @Input() hasActionsTransfer: boolean = false;
   @Input() hasActionsUndo: boolean = false;
   @Input() hasActionsInvoice: boolean = false;
@@ -203,6 +205,7 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
   @Output() editEvent = new EventEmitter<PurposefulAny>();
   @Output() lockEvent = new EventEmitter<PurposefulAny>();
   @Output() payableEvent = new EventEmitter<PurposefulAny>();
+  @Output() chargeEvent = new EventEmitter<PurposefulAny>();
   @Output() transferEvent = new EventEmitter<PurposefulAny>();
   @Output() undoEvent = new EventEmitter<PurposefulAny>();
   @Output() invoiceEvent = new EventEmitter<PurposefulAny>();
@@ -655,6 +658,11 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
     this.payableEvent.emit(rowItem);
   }
 
+  emitChargeEvent(event: Event, rowItem: PurposefulAny): void {
+    event.stopPropagation();
+    this.chargeEvent.emit(rowItem);
+  }
+
   emitTransferEvent(event: Event, rowItem: PurposefulAny): void {
     event.stopPropagation();
     this.transferEvent.emit(rowItem);
@@ -684,8 +692,11 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
     if (buttonName === 'copy' && item?.copyTooltip) {
       return String(item.copyTooltip);
     }
-    if (buttonName === 'payable' && item?.payableBadge === 'EP') {
-      return 'Charge card on file (Number)';
+    if (buttonName === 'charge' && item?.chargeBadge === 'CC') {
+      return 'Process Payment: charge card on file (Number)';
+    }
+    if (buttonName === 'charge' && item?.chargeBadge === 'ACH') {
+      return 'Process Payment: ACH debit on file (Number)';
     }
     if (buttonName === 'view' && item?.canView === false) {
       return 'This document type cannot be previewed';
@@ -1554,7 +1565,7 @@ normalizeFilterValue(value: unknown): string {
     }
     columns = { ...columns, ...rest };
     
-    if (this.hasActionsEdit || this.hasActionsDelete || this.hasActionsSave || this.hasActionsFix || this.hasActionsRestore || this.hasActionsDownload || this.hasActionsView || this.hasActionsEmail || this.hasActionsInspect || this.hasActionsCamera || this.hasActionsPayable || this.hasActionsTransfer || this.hasActionsUndo || this.hasActionsInvoice || this.hasActionsSkip || this.hasActionsInfo || this.hasActionsCopy || this.hasActionsLink || this.hasActionsUser || this.hasActionsRental || this.hasActionsOwner || this.hasActionsPartner || this.hasActionsCalendar || this.hasActionsQuote || this.hasActionsClearTracking || this.hasActionsCheckAll || this.hasActionsPrint || this.hasActionsCancel || this.hasActionsLock || this.hasColumnDynamicAction)
+    if (this.hasActionsEdit || this.hasActionsDelete || this.hasActionsSave || this.hasActionsFix || this.hasActionsRestore || this.hasActionsDownload || this.hasActionsView || this.hasActionsEmail || this.hasActionsInspect || this.hasActionsCamera || this.hasActionsPayable || this.hasActionsCharge || this.hasActionsTransfer || this.hasActionsUndo || this.hasActionsInvoice || this.hasActionsSkip || this.hasActionsInfo || this.hasActionsCopy || this.hasActionsLink || this.hasActionsUser || this.hasActionsRental || this.hasActionsOwner || this.hasActionsPartner || this.hasActionsCalendar || this.hasActionsQuote || this.hasActionsClearTracking || this.hasActionsCheckAll || this.hasActionsPrint || this.hasActionsCancel || this.hasActionsLock || this.hasColumnDynamicAction)
       columns['actions'] = { displayAs: 'Actions', sort: false, wrap: false };
     
     this.tableColumns = [];
@@ -1599,6 +1610,7 @@ normalizeFilterValue(value: unknown): string {
     if (this.hasActionsOwner)    this.buttons.push({name: 'owner', callback: (event, rowItem) => this.emitOwnerEvent(event, rowItem), color: '#7B1FA2', tooltip: 'Convert Lead to Owner', tooltipPosition: 'before', icon: 'person', suspendOnUpdate: false});
     if (this.hasActionsPartner)  this.buttons.push({name: 'partner', callback: (event, rowItem) => this.emitPartnerEvent(event, rowItem), color: '#00897B', tooltip: 'Convert Lead to Partner', tooltipPosition: 'before', icon: 'handshake', suspendOnUpdate: false});
     if (this.hasActionsPayable)  this.buttons.push({name: 'payable', callback: (event, rowItem) => this.emitPayableEvent(event, rowItem), color: this.payableActionColor, tooltip: this.payableActionTooltip, tooltipPosition: 'before', icon: 'attach_money', suspendOnUpdate: false});
+    if (this.hasActionsCharge)   this.buttons.push({name: 'charge', callback: (event, rowItem) => this.emitChargeEvent(event, rowItem), color: '#0F6E56', tooltip: 'Process Payment', tooltipPosition: 'before', icon: 'credit_card', suspendOnUpdate: false});
     if (this.hasActionsTransfer) this.buttons.push({name: 'transfer', callback: (event, rowItem) => this.emitTransferEvent(event, rowItem), color: '#1565C0', tooltip: this.transferActionTooltip, tooltipPosition: 'before', icon: 'sync_alt', suspendOnUpdate: false});
     if (this.hasActionsUndo)    this.buttons.push({name: 'undo', callback: (event, rowItem) => this.emitUndoEvent(event, rowItem), color: '#E65100', tooltip: 'Undo', tooltipPosition: 'before', icon: 'replay_circle_filled', suspendOnUpdate: false});
     if (this.hasActionsInvoice)  this.buttons.push({name: 'invoice', callback: (event, rowItem) => this.emitInvoiceEvent(event, rowItem), color: this.invoiceActionColor, tooltip: this.invoiceActionTooltip, tooltipPosition: 'before', icon: 'receipt_long', suspendOnUpdate: false});

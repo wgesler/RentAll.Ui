@@ -550,6 +550,49 @@
             </app-title-bar-select>
             </div>
           </div>
+        } @else if (hasAccountingFullAccess && usesNumberReportTitleBarFilters()) {
+          <div class="header-title form-titlebar-fields-wrap accounting-shell-titlebar-fields">
+            <div class="accounting-shell-titlebar-filters">
+            @if (showShellOfficeDropdown) {
+              <app-title-bar-select
+                [label]="'Office'"
+                [formFieldClass]="'titlebar-field-office'"
+                [value]="selectedOfficeId"
+                [options]="shellOfficeTitleBarOptions"
+                [nullOptionLabel]="'All Offices'"
+                [noResultsText]="'No offices match your search'"
+                (valueChange)="onShellOfficeDropdownChange($event)">
+              </app-title-bar-select>
+            }
+            @if (selectedReportKind === 'numberTransactions') {
+              <app-title-bar-select
+                [label]="'Status'"
+                [formFieldClass]="'titlebar-field-ar-aging-interval'"
+                [value]="numberReportStatus"
+                [options]="shellNumberReportStatusOptions"
+                [showSearchInput]="false"
+                [showInstructionOption]="false"
+                [noResultsText]="'No statuses match your search'"
+                (valueChange)="onShellNumberReportStatusChange($event)">
+              </app-title-bar-select>
+              <app-title-bar-select
+                [label]="'Card / ACH'"
+                [formFieldClass]="'titlebar-field-ar-aging-interval'"
+                [value]="numberReportKindFilter"
+                [options]="shellNumberReportKindOptions"
+                [showSearchInput]="false"
+                [showInstructionOption]="false"
+                [noResultsText]="'No types match your search'"
+                (valueChange)="onShellNumberReportKindChange($event)">
+              </app-title-bar-select>
+            }
+            @if (showShellDateRange) {
+              <div class="accounting-shell-titlebar-dates">
+                <ng-container [ngTemplateOutlet]="accountingShellDateFields" />
+              </div>
+            }
+            </div>
+          </div>
         } @else if (hasAccountingFullAccess && usesFinancialReportTitleBarFilters()) {
           <div class="header-title form-titlebar-fields-wrap accounting-shell-titlebar-fields">
             <div class="accounting-shell-titlebar-filters">
@@ -692,14 +735,10 @@
                   [disabled]="isOwnerReportsLoading"
                   aria-label="Run reports"
                   matTooltip="Run reports">
-                  @if (isOwnerReportsLoading) {
-                    <mat-spinner class="accounting-shell-owner-report-go-spinner" [diameter]="20"></mat-spinner>
-                  } @else {
-                    <span class="accounting-shell-owner-report-go-content">
-                      <span class="accounting-shell-owner-report-go-label">Go</span>
-                      <mat-icon class="accounting-shell-owner-report-go-arrow">arrow_forward</mat-icon>
-                    </span>
-                  }
+                  <span class="accounting-shell-owner-report-go-content">
+                    <span class="accounting-shell-owner-report-go-label">Go</span>
+                    <mat-icon class="accounting-shell-owner-report-go-arrow">arrow_forward</mat-icon>
+                  </span>
                 </button>
               }
             </div>
@@ -1710,10 +1749,38 @@
                     }
                   </button>
                 }
+                @if (showNumberReportsMenu) {
+                  <button mat-menu-item type="button" class="office-menu-item accounting-reports-menu-item" [matMenuTriggerFor]="numberReportsMenu">
+                    <span class="office-menu-label accounting-reports-menu-label">Number</span>
+                    @if (isNumberReportActive()) {
+                      <mat-icon class="office-selected-check accounting-reports-menu-check">check</mat-icon>
+                    }
+                  </button>
+                }
+              </mat-menu>
+              <mat-menu #numberReportsMenu="matMenu" panelClass="accounting-reports-tab-menu">
+                @for (numberOption of shellNumberReportMenuOptions; track numberOption.kind) {
+                  <button mat-menu-item type="button" class="office-menu-item accounting-reports-menu-item" (click)="selectReport(numberOption.kind)">
+                    <span class="office-menu-label accounting-reports-menu-label">{{ numberOption.label }}</span>
+                    @if (selectedTabIndex === tabReports && selectedReportKind === numberOption.kind) {
+                      <mat-icon class="office-selected-check accounting-reports-menu-check">check</mat-icon>
+                    }
+                  </button>
+                }
               </mat-menu>
             </ng-template>
             @if (selectedTabIndex === tabReports) {
-              @if (selectedReportKind === 'arAging') {
+              @if (isNumberReportActive()) {
+                <app-number-report
+                  [reportKind]="$any(selectedReportKind)"
+                  [officeId]="selectedOfficeId"
+                  [startDate]="invoiceSearchDateRange.startDate"
+                  [endDate]="invoiceSearchDateRange.endDate"
+                  [status]="numberReportStatus"
+                  [kindFilter]="numberReportKindFilter"
+                  [refreshTrigger]="financialReportsRefreshTrigger">
+                </app-number-report>
+              } @else if (selectedReportKind === 'arAging') {
                 <app-ar-aging-report
                   #arAgingReport
                   [officeId]="selectedOfficeId"

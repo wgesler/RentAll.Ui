@@ -73,6 +73,7 @@ import { MobileListField, MobileListFieldOption, MobileListRow, MobileTicketNote
 import { MaintenanceListDisplay, PropertyMaintenance } from '../authenticated/shared/models/mixed-models';
 import { WorkOrderAmountService } from '../authenticated/maintenance/services/work-order-amount.service';
 import { TerminologyService } from '../authenticated/organizations/services/terminology.service';
+import { NumberSettlementReportDisplayRow, NumberSettlementReportRowResponse, NumberTransactionReportDisplayRow, NumberTransactionReportRowResponse } from '../authenticated/accounting/models/number-report.model';
 import { FormatterService } from './formatter-service';
 import { UtilityService } from './utility.service';
 
@@ -11851,6 +11852,61 @@ formatArAgingPrintableBucketAmount(value: number | null | undefined): string {
 
   toBooleanFlag(value: unknown): boolean {
     return value === true || value === 1 || value === '1' || value === 'true';
+  }
+  //#endregion
+
+  //#region Number Reports
+  /** Number transaction (card or ACH) to its report row, with the RentAll payment recorded for it. */
+  mapNumberTransactionReportRow(raw: NumberTransactionReportRowResponse): NumberTransactionReportDisplayRow {
+    const amountValue = Number(raw.amount) || 0;
+    const surchargeValue = Number(raw.surcharge) || 0;
+    const accountType = this.mapNumberAccountType(raw.cardType);
+    const last4 = (raw.accountLast4 || '').trim();
+    const hasPayment = !!raw.paymentId;
+    const paymentDeleted = hasPayment && raw.paymentIsActive === false;
+    return {
+      txId: String(raw.txId ?? ''),
+      kind: raw.kind || '',
+      txType: raw.txType || '',
+      status: raw.status || '',
+      createdOn: this.formatter.formatDateTimeOffsetAsDateTime(raw.createdOn),
+      settledOn: this.formatter.formatDateTimeOffsetAsDateOnly(raw.settledOn),
+      amount: '$' + this.formatter.currency(amountValue),
+      amountValue,
+      surcharge: surchargeValue ? '$' + this.formatter.currency(surchargeValue) : '',
+      surchargeValue,
+      accountHolder: raw.accountHolder || '',
+      account: [accountType, last4 ? `\u2022${last4}` : ''].filter(part => !!part).join(' '),
+      approvalCode: raw.approvalCode || '',
+      batchNo: raw.batchNo ? String(raw.batchNo) : '',
+      returnReason: raw.returnReason || '',
+      paymentCode: !hasPayment ? 'Not in RentAll' : paymentDeleted ? `${raw.paymentCode} (deleted)` : (raw.paymentCode || ''),
+      paymentDate: raw.paymentDate ? this.formatter.formatDateString(raw.paymentDate) : '',
+      invoiceCodes: raw.invoiceCodes || '',
+      needsAttention: !hasPayment || paymentDeleted
+    };
+  }
+
+  /** Number settlement batch to its report row. */
+  mapNumberSettlementReportRow(raw: NumberSettlementReportRowResponse): NumberSettlementReportDisplayRow {
+    const amountValue = Number(raw.amount) || 0;
+    return {
+      batchNo: String(raw.batchNo ?? ''),
+      createdOn: this.formatter.formatDateTimeOffsetAsDateTime(raw.createdOn),
+      finishedOn: this.formatter.formatDateTimeOffsetAsDateTime(raw.finishedOn),
+      records: String(raw.records ?? 0),
+      amount: '$' + this.formatter.currency(amountValue),
+      amountValue,
+      code: raw.code || '',
+      settleResponse: raw.settleResponse || ''
+    };
+  }
+
+  /** Number's card type codes (VI, MC...) and ACH account types (PersonalChecking...) as staff read them. */
+  mapNumberAccountType(value: string | null | undefined): string {
+    const code = (value || '').trim();
+    const cards: Record<string, string> = { VI: 'Visa', MC: 'Mastercard', AX: 'Amex', AM: 'Amex', DS: 'Discover', DI: 'Discover' };
+    return cards[code.toUpperCase()] ?? code.replace(/([a-z])([A-Z])/g, '$1 $2');
   }
   //#endregion
 }

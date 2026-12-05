@@ -311,8 +311,8 @@ export interface InvoiceListDisplayRow extends Omit<InvoiceResponse, 'totalAmoun
   paidAmountDisplay: string;
   dueAmount: string;
   dueAmountValue: number;
-  // "EP" when the reservation is billed by credit card: the pay action charges the card through Number.
-  payableBadge?: string | null;
+  // "CC" / "ACH" when the payer (company or Tenant Incidentals tenant) pays through Number: the Process Payment action charges it.
+  chargeBadge?: 'CC' | 'ACH' | null;
   originalDueAmountValue?: number;
   applyAmount: string;
   applyAmountValue: number;

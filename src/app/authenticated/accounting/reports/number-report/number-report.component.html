@@ -1,0 +1,46 @@
+<div class="mat list-layout-standard financial-report-layout number-report-layout">
+  <div class="financial-report-context-band property-tab-actions-band dbg-band-actions">
+    <div class="property-tab-actions-band__row financial-report-context-band__row">
+      <div class="financial-report-context-band__titles">
+        <p class="financial-report-report-title">{{ reportTitle }}</p>
+        @if (periodLabel) {
+          <span class="number-report-period">{{ periodLabel }}</span>
+        }
+      </div>
+      @if (!isSettlements && !isLoading && !message && attentionCount > 0) {
+        <span class="number-report-attention">{{ attentionCount }} not matched to a RentAll payment</span>
+      }
+    </div>
+  </div>
+
+  @if (isLoading) {
+    <div class="loading-container">
+      <mat-spinner [diameter]="40"></mat-spinner>
+      <p>Reading Number...</p>
+    </div>
+  } @else if (message) {
+    <div class="number-report-message">{{ message }}</div>
+  } @else {
+    <div class="tableDiv">
+      @if (isSettlements) {
+        <app-data-table
+          tableName="number-settlements"
+          [data]="settlementRows"
+          [columns]="settlementColumns"
+          [hasFilter]="true"
+          [totalsRow]="settlementRows.length ? totalsRow : undefined"
+          [noDataMessage]="noDataMessage">
+        </app-data-table>
+      } @else {
+        <app-data-table
+          [tableName]="reportKind === 'numberAchReturns' ? 'number-ach-returns' : 'number-transactions'"
+          [data]="transactionRows"
+          [columns]="reportKind === 'numberAchReturns' ? achReturnColumns : transactionColumns"
+          [hasFilter]="true"
+          [totalsRow]="transactionRows.length ? totalsRow : undefined"
+          [noDataMessage]="noDataMessage">
+        </app-data-table>
+      }
+    </div>
+  }
+</div>

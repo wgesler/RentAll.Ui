@@ -190,13 +190,22 @@ export interface ReservationPaymentLinkResponse {
 export interface ChargeCardOnFileRequest {
   amount: number;
   contactCardId?: number | null;
+  /** The invoices staff picked to pay (oldest first). Empty: all of the payer's unpaid invoices. */
+  invoiceIds?: string[] | null;
 }
 
 /** ChargeCardOnFileOptionsResponseDto: the tenant's cards (default first) and what's owed before surcharge. */
 export interface ChargeCardOnFileOptions {
   cards: ChargeCardOption[];
   balanceDue: number;
-  invoices: { invoiceId: string; invoiceCode: string; balanceDue: number }[];
+  invoices: ChargeCardInvoiceDue[];
+}
+
+/** One of the payer's unpaid invoices and what it owes before surcharge. */
+export interface ChargeCardInvoiceDue {
+  invoiceId: string;
+  invoiceCode: string;
+  balanceDue: number;
 }
 
 export interface ChargeCardOption {
