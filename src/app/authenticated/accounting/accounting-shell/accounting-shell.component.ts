@@ -70,7 +70,7 @@ import { ArAgingReportComponent } from '../reports/ar-aging-report/ar-aging-repo
 import { ApAgingReportComponent } from '../reports/ap-aging-report/ap-aging-report.component';
 import { EscrowReportComponent } from '../reports/escrow-report/escrow-report.component';
 import { NumberReportComponent } from '../reports/number-report/number-report.component';
-import { NumberReportKinds, NumberTransactionKindFilter, NumberTransactionKindOptions, NumberTransactionStatusOptions, isNumberReportKind } from '../models/number-report.model';
+import { NumberReportKinds, NumberSettlementStatusOptions, NumberTransactionKindFilter, NumberTransactionKindOptions, NumberTransactionStatusOptions, isNumberReportKind } from '../models/number-report.model';
 import { AR_AGING_DATE_PRESET_OPTIONS, AR_AGING_INTERVAL_OPTIONS, AR_AGING_SORT_BY_OPTIONS, AR_AGING_THROUGH_OPTIONS, ArAgingDatePreset, ArAgingReportFilters, ArAgingSortBy, normalizeArAgingThroughDays, resolveArAgingAsOfDate } from '../models/ar-aging-report.model';
 import { AP_AGING_SORT_BY_OPTIONS, ApAgingReportFilters, ApAgingSortBy, normalizeApAgingThroughDays, resolveApAgingAsOfDate } from '../models/ap-aging-report.model';
 import { RentRollComponent } from '../vendors/rent-roll/rent-roll.component';
@@ -257,8 +257,11 @@ export class AccountingShellComponent implements OnInit, OnDestroy {
   readonly shellNumberReportMenuOptions = NumberReportKinds;
   readonly shellNumberReportStatusOptions = NumberTransactionStatusOptions;
   readonly shellNumberReportKindOptions = NumberTransactionKindOptions;
+  readonly shellNumberSettlementStatusOptions = NumberSettlementStatusOptions;
+  numberSettlementStatus = -1;
   numberReportStatus = -1;
   numberReportKindFilter: NumberTransactionKindFilter = 'All';
+  numberReportAttentionCount = 0;
   selectedInvoiceKind: AccountingShellInvoiceKind = 'invoices';
   paymentsListEngaged = false;
   selectedBillsReceiptKind: AccountingShellBillsReceiptKind = 'bills';
@@ -5344,6 +5347,17 @@ captureOwnerStatementReturnContext(): void {
     return this.usesNumberReportTitleBarFilters();
   }
 
+  /** Page title for Reports > Number, e.g. "Number Transactions". */
+  get numberReportTitle(): string {
+    return 'Number ' + (this.shellNumberReportMenuOptions.find(option => option.kind === this.selectedReportKind)?.label ?? '');
+  }
+
+  /** Sub-title under the Number report title: the date range. */
+  get numberReportSubtitle(): string {
+    const { startDate, endDate } = this.invoiceSearchDateRange;
+    return startDate && endDate ? `${this.formatterService.formatDateString(startDate)} - ${this.formatterService.formatDateString(endDate)}` : '';
+  }
+
   /** Reports > Number shows when the selected office (or, for All Offices, any office) uses Number. */
   get showNumberReportsMenu(): boolean {
     return this.accountingOfficeService.getAllAccountingOfficesValue().some(office =>
@@ -5353,6 +5367,10 @@ captureOwnerStatementReturnContext(): void {
 
   onShellNumberReportStatusChange(value: number | string | null): void {
     this.numberReportStatus = Number(value ?? -1);
+  }
+
+  onShellNumberSettlementStatusChange(value: number | string | null): void {
+    this.numberSettlementStatus = Number(value ?? -1);
   }
 
   onShellNumberReportKindChange(value: number | string | null): void {

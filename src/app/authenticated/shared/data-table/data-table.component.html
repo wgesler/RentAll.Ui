@@ -75,6 +75,8 @@
   }
 
   <div class="datatable-main-block" [class.dbg-band-main]="dbgBandMainBelowFilter">
+  <!-- Optional content between the filter row and the table (e.g. a report's legend). -->
+  <ng-content select="[dataTableAboveTable]"></ng-content>
   @if (subheaderLabel) {
     <div
       class="datatable-subheader-label"
@@ -161,6 +163,7 @@
             [class.datatable-date-column-fixed]="column.editableType === 'date' && !!column.fixedWidth"
             [style.padding-left]="column.name === 'actions' ? getActionsColumnPaddingLeft() : null"
             [style.text-align]="getColumnAlignment(column) === 'center' ? 'center' : (getColumnAlignment(column) === 'right' ? 'right' : 'left')"
+            [style.color]="item?.[(column.name ?? '') + 'TextColor'] || null"
             (click)="onTableCellClick($event, item, column)"
             (mousedown)="onTableCellMouseDown($event, item, column)"
                 [ngClass]="{

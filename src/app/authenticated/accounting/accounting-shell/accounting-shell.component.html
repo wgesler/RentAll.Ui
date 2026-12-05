@@ -585,6 +585,17 @@
                 [noResultsText]="'No types match your search'"
                 (valueChange)="onShellNumberReportKindChange($event)">
               </app-title-bar-select>
+            } @else if (selectedReportKind === 'numberSettlements') {
+              <app-title-bar-select
+                [label]="'Status'"
+                [formFieldClass]="'titlebar-field-ar-aging-interval'"
+                [value]="numberSettlementStatus"
+                [options]="shellNumberSettlementStatusOptions"
+                [showSearchInput]="false"
+                [showInstructionOption]="false"
+                [noResultsText]="'No statuses match your search'"
+                (valueChange)="onShellNumberSettlementStatusChange($event)">
+              </app-title-bar-select>
             }
             @if (showShellDateRange) {
               <div class="accounting-shell-titlebar-dates">
@@ -1752,9 +1763,6 @@
                 @if (showNumberReportsMenu) {
                   <button mat-menu-item type="button" class="office-menu-item accounting-reports-menu-item" [matMenuTriggerFor]="numberReportsMenu">
                     <span class="office-menu-label accounting-reports-menu-label">Number</span>
-                    @if (isNumberReportActive()) {
-                      <mat-icon class="office-selected-check accounting-reports-menu-check">check</mat-icon>
-                    }
                   </button>
                 }
               </mat-menu>
@@ -1771,14 +1779,24 @@
             </ng-template>
             @if (selectedTabIndex === tabReports) {
               @if (isNumberReportActive()) {
+                <div class="accounting-shell-subview-title accounting-shell-subview-title--stacked">
+                  <span>{{ numberReportTitle }}</span>
+                  @if (numberReportSubtitle) {
+                    <span class="accounting-shell-subview-subtitle">{{ numberReportSubtitle }}</span>
+                  }
+                  @if (numberReportAttentionCount > 0) {
+                    <span class="accounting-shell-subview-subtitle accounting-shell-subview-subtitle--warning">{{ numberReportAttentionCount }} not matched to a RentAll payment</span>
+                  }
+                </div>
                 <app-number-report
                   [reportKind]="$any(selectedReportKind)"
                   [officeId]="selectedOfficeId"
                   [startDate]="invoiceSearchDateRange.startDate"
                   [endDate]="invoiceSearchDateRange.endDate"
-                  [status]="numberReportStatus"
+                  [status]="selectedReportKind === 'numberSettlements' ? numberSettlementStatus : numberReportStatus"
                   [kindFilter]="numberReportKindFilter"
-                  [refreshTrigger]="financialReportsRefreshTrigger">
+                  [refreshTrigger]="financialReportsRefreshTrigger"
+                  (attentionCountChange)="numberReportAttentionCount = $event">
                 </app-number-report>
               } @else if (selectedReportKind === 'arAging') {
                 <app-ar-aging-report

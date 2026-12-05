@@ -1,13 +1,38 @@
-.number-report-period {
-  font-size: 13px;
-  color: #555;
+.number-report-legend-above {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 16px 6px 16px;
 }
 
-.number-report-attention {
-  margin-left: auto;
-  font-size: 13px;
+// Same look as the reservation board's legend: a colored dot, then the label.
+.number-report-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 14px;
+  font-size: 12px;
   font-weight: 500;
-  color: #b26a00;
+  color: rgba(0, 0, 0, 0.78);
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  &__dot {
+    flex-shrink: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, 0.28);
+  }
+
+  &__code {
+    font-weight: 600;
+  }
 }
 
 .number-report-message {

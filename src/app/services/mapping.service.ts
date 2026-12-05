@@ -73,7 +73,7 @@ import { MobileListField, MobileListFieldOption, MobileListRow, MobileTicketNote
 import { MaintenanceListDisplay, PropertyMaintenance } from '../authenticated/shared/models/mixed-models';
 import { WorkOrderAmountService } from '../authenticated/maintenance/services/work-order-amount.service';
 import { TerminologyService } from '../authenticated/organizations/services/terminology.service';
-import { NumberSettlementReportDisplayRow, NumberSettlementReportRowResponse, NumberTransactionReportDisplayRow, NumberTransactionReportRowResponse } from '../authenticated/accounting/models/number-report.model';
+import { NumberAchReturnStatusLegend, NumberSettlementStatusLegend, NumberSettlementReportDisplayRow, NumberSettlementReportRowResponse, NumberTransactionReportDisplayRow, NumberTransactionReportRowResponse, getNumberTransactionStatusColor } from '../authenticated/accounting/models/number-report.model';
 import { FormatterService } from './formatter-service';
 import { UtilityService } from './utility.service';
 
@@ -11868,7 +11868,8 @@ formatArAgingPrintableBucketAmount(value: number | null | undefined): string {
       txId: String(raw.txId ?? ''),
       kind: raw.kind || '',
       txType: raw.txType || '',
-      status: raw.status || '',
+      txStatus: raw.status || '',
+      txStatusTextColor: getNumberTransactionStatusColor(raw.status),
       createdOn: this.formatter.formatDateTimeOffsetAsDateTime(raw.createdOn),
       settledOn: this.formatter.formatDateTimeOffsetAsDateOnly(raw.settledOn),
       amount: '$' + this.formatter.currency(amountValue),
@@ -11878,8 +11879,11 @@ formatArAgingPrintableBucketAmount(value: number | null | undefined): string {
       accountHolder: raw.accountHolder || '',
       account: [accountType, last4 ? `\u2022${last4}` : ''].filter(part => !!part).join(' '),
       approvalCode: raw.approvalCode || '',
-      batchNo: raw.batchNo ? String(raw.batchNo) : '',
+      batchNo: raw.batchNo > 0 ? String(raw.batchNo) : '',
       returnReason: raw.returnReason || '',
+      returnStatus: raw.resolvedOn ? 'Resolved' : 'Unresolved',
+      returnStatusTextColor: NumberAchReturnStatusLegend[raw.resolvedOn ? 1 : 0].color,
+      resolvedOn: this.formatter.formatDateTimeOffsetAsDateOnly(raw.resolvedOn),
       paymentCode: !hasPayment ? 'Not in RentAll' : paymentDeleted ? `${raw.paymentCode} (deleted)` : (raw.paymentCode || ''),
       paymentDate: raw.paymentDate ? this.formatter.formatDateString(raw.paymentDate) : '',
       invoiceCodes: raw.invoiceCodes || '',
@@ -11890,6 +11894,8 @@ formatArAgingPrintableBucketAmount(value: number | null | undefined): string {
   /** Number settlement batch to its report row. */
   mapNumberSettlementReportRow(raw: NumberSettlementReportRowResponse): NumberSettlementReportDisplayRow {
     const amountValue = Number(raw.amount) || 0;
+    // Number's batch code: "A" is approved (settled); anything else did not settle.
+    const approved = (raw.code || '').trim().toUpperCase() === 'A';
     return {
       batchNo: String(raw.batchNo ?? ''),
       createdOn: this.formatter.formatDateTimeOffsetAsDateTime(raw.createdOn),
@@ -11897,7 +11903,8 @@ formatArAgingPrintableBucketAmount(value: number | null | undefined): string {
       records: String(raw.records ?? 0),
       amount: '$' + this.formatter.currency(amountValue),
       amountValue,
-      code: raw.code || '',
+      batchStatus: approved ? 'Approved' : 'Failed',
+      batchStatusTextColor: NumberSettlementStatusLegend[approved ? 0 : 1].color,
       settleResponse: raw.settleResponse || ''
     };
   }

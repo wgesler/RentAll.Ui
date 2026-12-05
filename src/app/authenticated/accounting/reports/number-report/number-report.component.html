@@ -1,46 +1,64 @@
-<div class="mat list-layout-standard financial-report-layout number-report-layout">
-  <div class="financial-report-context-band property-tab-actions-band dbg-band-actions">
-    <div class="property-tab-actions-band__row financial-report-context-band__row">
-      <div class="financial-report-context-band__titles">
-        <p class="financial-report-report-title">{{ reportTitle }}</p>
-        @if (periodLabel) {
-          <span class="number-report-period">{{ periodLabel }}</span>
-        }
-      </div>
-      @if (!isSettlements && !isLoading && !message && attentionCount > 0) {
-        <span class="number-report-attention">{{ attentionCount }} not matched to a RentAll payment</span>
+<ng-template #reportContext>
+  @if (statusLegend.length) {
+    <div class="number-report-legend" aria-label="Number status color legend">
+      @for (entry of statusLegend; track entry.label) {
+        <span class="number-report-legend__item">
+          <span class="number-report-legend__dot" [style.backgroundColor]="entry.color" aria-hidden="true"></span>
+          <span class="number-report-legend__code" [style.color]="entry.color">{{ entry.statuses.join(' / ') }}</span>
+          <span>{{ entry.label }}</span>
+        </span>
       }
     </div>
-  </div>
+  }
+</ng-template>
 
-  @if (isLoading) {
-    <div class="loading-container">
-      <mat-spinner [diameter]="40"></mat-spinner>
-      <p>Reading Number...</p>
-    </div>
-  } @else if (message) {
+@if (isLoading) {
+  <div class="loading-container">
+    <mat-spinner [diameter]="40"></mat-spinner>
+    <p>Reading Number...</p>
+  </div>
+} @else if (message) {
+  <div class="mat list-layout-standard dbg-band-main">
     <div class="number-report-message">{{ message }}</div>
-  } @else {
+  </div>
+} @else {
+  <div class="mat list-layout-standard dbg-band-main">
     <div class="tableDiv">
       @if (isSettlements) {
         <app-data-table
           tableName="number-settlements"
           [data]="settlementRows"
           [columns]="settlementColumns"
+          [hasColumnIndex]="true"
           [hasFilter]="true"
+          [hasToggleTop]="false"
+          [hasButtonTop]="false"
+          [hasActionsRowClick]="false"
+          [itemsPerPage]="100"
           [totalsRow]="settlementRows.length ? totalsRow : undefined"
           [noDataMessage]="noDataMessage">
+          <div dataTableAboveTable class="number-report-legend-above">
+            <ng-container [ngTemplateOutlet]="reportContext" />
+          </div>
         </app-data-table>
       } @else {
         <app-data-table
           [tableName]="reportKind === 'numberAchReturns' ? 'number-ach-returns' : 'number-transactions'"
           [data]="transactionRows"
           [columns]="reportKind === 'numberAchReturns' ? achReturnColumns : transactionColumns"
+          [hasColumnIndex]="true"
           [hasFilter]="true"
+          [hasToggleTop]="false"
+          [hasButtonTop]="false"
+          [hasActionsRowClick]="false"
+          [itemsPerPage]="100"
           [totalsRow]="transactionRows.length ? totalsRow : undefined"
           [noDataMessage]="noDataMessage">
+          <div dataTableAboveTable class="number-report-legend-above">
+            <ng-container [ngTemplateOutlet]="reportContext" />
+          </div>
         </app-data-table>
       }
     </div>
-  }
-</div>
+  </div>
+}
