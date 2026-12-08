@@ -2767,15 +2767,26 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   get formattedTotalAmount(): string {
-    return '$' + this.formatter.currency(this.totalAmountSum);
+    return this.formatTotalAmount(this.totalAmountSum);
   }
 
   get formattedTotalPaidAmount(): string {
-    return '$' + this.formatter.currency(this.totalPaidAmountSum);
+    return this.formatTotalAmount(this.totalPaidAmountSum);
   }
 
   get formattedTotalDueAmount(): string {
-    return '$' + this.formatter.currency(this.totalDueAmountSum);
+    return this.formatTotalAmount(this.totalDueAmountSum);
+  }
+
+  /** The one currency of the listed invoices, or null when they mix currencies (totals then show no symbol). */
+  get totalsCurrencyId(): number | null {
+    const currencyIds = new Set(this.invoicesDisplay.map(row => this.getInvoiceCurrencyId(row)));
+    return currencyIds.size === 1 ? [...currencyIds][0] : null;
+  }
+
+  formatTotalAmount(amount: number): string {
+    const currencyId = this.totalsCurrencyId;
+    return currencyId === null ? this.formatter.currency(amount) : this.formatter.currencyWithSymbol(amount, currencyId);
   }
 
   get totalsRow(): { [key: string]: string } | undefined {

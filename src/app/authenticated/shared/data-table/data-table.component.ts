@@ -88,6 +88,8 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
   @Input() hasActionsPayable: boolean = false;
   /** Number payment action: shown on rows with a chargeBadge (CC / ACH), and as a greyed-out CC on the others so the actions line up. */
   @Input() hasActionsCharge: boolean = false;
+  /** Plain text cells and totals that start with a currency symbol ($, CA$, €, £, MX$, A$) draw the symbol darker than the amount. */
+  @Input() emphasizeCurrencySymbol: boolean = false;
   @Input() hasActionsTransfer: boolean = false;
   @Input() hasActionsUndo: boolean = false;
   @Input() hasActionsInvoice: boolean = false;
@@ -950,6 +952,14 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
       return '';
     }
     return String(value);
+  }
+
+  splitCurrencySymbol(value: unknown): { sign: string; symbol: string; amount: string } | null {
+    if (typeof value !== 'string') {
+      return null;
+    }
+    const match = /^(-?)(CA\$|MX\$|A\$|\$|€|£)(.*)$/.exec(value);
+    return match ? { sign: match[1], symbol: match[2], amount: match[3] } : null;
   }
 
   getScheduleDateCellText(cell: unknown): string {

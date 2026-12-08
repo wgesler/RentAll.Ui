@@ -620,7 +620,12 @@
                         <span class="datatable-cell-center" [style.color]="item[column.name + 'IsAlert'] ? '#d32f2f' : null">{{item[column.name] === 'NONE' ? '' : formatDisplayCode(item[column.name] ?? '')}}</span>
                       } @else {
                         @if (item[column.name] !== 'NONE') {
-                          <span [style.color]="item[column.name + 'IsAlert'] ? '#d32f2f' : null">{{formatDisplayCode(item[column.name])}}</span>
+                          @let currencyParts = emphasizeCurrencySymbol ? splitCurrencySymbol(item[column.name]) : null;
+                          @if (currencyParts) {
+                            <span [style.color]="item[column.name + 'IsAlert'] ? '#d32f2f' : null">{{ currencyParts.sign }}<span class="datatable-currency-symbol">{{ currencyParts.symbol }}</span>{{ currencyParts.amount }}</span>
+                          } @else {
+                            <span [style.color]="item[column.name + 'IsAlert'] ? '#d32f2f' : null">{{formatDisplayCode(item[column.name])}}</span>
+                          }
                         }
                       }
                     }
@@ -662,7 +667,12 @@
                     } @else if (column.name === 'officeName') {
                       {{ totalsLabel }}
                     } @else if (totalsRow[column.name]) {
-                      {{ totalsRow[column.name] }}
+                      @let totalCurrencyParts = emphasizeCurrencySymbol ? splitCurrencySymbol(totalsRow[column.name]) : null;
+                      @if (totalCurrencyParts) {
+                        {{ totalCurrencyParts.sign }}<span class="datatable-currency-symbol">{{ totalCurrencyParts.symbol }}</span>{{ totalCurrencyParts.amount }}
+                      } @else {
+                        {{ totalsRow[column.name] }}
+                      }
                     }
                   }
                 </td>

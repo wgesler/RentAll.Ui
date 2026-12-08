@@ -83,6 +83,7 @@
           [selectionRowChangedCallback]="onInvoiceApplySelectionRowChanged.bind(this)"
           [itemsPerPage]="10"
           [totalsRow]="totalsRow"
+          [emphasizeCurrencySymbol]="true"
           [totalsLabel]="'Totals:'"
           [noDataMessage]="isOwnerBlockedReservationContext ? ownerBlockedReservationMessage : 'No data found...'"
           (editEvent)="goToInvoice($event, true)"
