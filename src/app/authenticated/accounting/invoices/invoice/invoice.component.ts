@@ -1794,6 +1794,10 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
 
+    if (this.prefetchedInvoice?.invoiceCode) {
+      return;
+    }
+
     const invoiceCode = `${this.selectedReservation.reservationCode}-${((this.selectedReservationDetail.currentInvoiceNo ?? 0) + 1).toString().padStart(3, '0')}`;
     this.form.get('invoiceCode')?.setValue(invoiceCode, { emitEvent: false });
   }
