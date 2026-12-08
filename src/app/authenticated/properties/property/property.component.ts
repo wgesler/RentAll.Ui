@@ -784,9 +784,10 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
       maxStay: formValue['maxStay'] != null ? Number(formValue['maxStay']) : 0,
       trashPickupId: formValue['trashPickupId'] != null ? Number(formValue['trashPickupId']) : 0,
       address1: String(formValue['address1'] ?? ''),
-      city: String(formValue['city'] ?? ''),
-      state: String(formValue['state'] ?? ''),
-      zip: String(formValue['zip'] ?? ''),
+      isInternational: (formValue['isInternational'] as boolean) ?? false,
+      city: formValue['isInternational'] ? '' : String(formValue['city'] ?? ''),
+      state: formValue['isInternational'] ? '' : String(formValue['state'] ?? ''),
+      zip: formValue['isInternational'] ? '' : String(formValue['zip'] ?? ''),
       unfurnished: (formValue['unfurnished'] as boolean) ?? false,
       heating: (formValue['heating'] as boolean) ?? false,
       ac: (formValue['ac'] as boolean) ?? false,
@@ -932,6 +933,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
       city: new FormControl('', [Validators.required]),
       state: new FormControl('', [Validators.required]),
       zip: new FormControl('', [Validators.required]),
+      isInternational: new FormControl(false),
       neighborhood: new FormControl(''),
       crossStreet: new FormControl(''),
       bedrooms: new FormControl(0, [Validators.required, Validators.min(0)]),
@@ -1996,6 +1998,10 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
       this.syncConditionalFieldState();
     });
 
+    this.form.get('isInternational')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      this.syncConditionalFieldState();
+    });
+
     // Set initial state based on current values
     this.syncConditionalFieldState();
   }
@@ -2028,6 +2034,17 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
       this.form.get('poundLimit')?.disable({ emitEvent: false });
       this.form.get('poundLimit')?.setValue('', { emitEvent: false });
     }
+
+    const isInternational = !!this.form.get('isInternational')?.value;
+    ['city', 'state', 'zip'].forEach(field => {
+      const control = this.form.get(field);
+      if (isInternational) {
+        control?.clearValidators();
+      } else {
+        control?.setValidators([Validators.required]);
+      }
+      control?.updateValueAndValidity({ emitEvent: false });
+    });
 
     const availableUntilControl = this.form.get('availableUntil');
     if (availableUntilControl) {

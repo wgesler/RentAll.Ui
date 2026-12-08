@@ -53,6 +53,7 @@ export interface PropertyRequest {
   city: string;
   state: string;
   zip: string;
+  isInternational: boolean;
   phone?: string | null;
   communityAddress?: string | null;
   neighborhood?: string | null;
@@ -203,6 +204,7 @@ export interface PropertyResponse {
   city: string;
   state: string;
   zip: string;
+  isInternational: boolean;
   phone?: string | null;
   communityAddress?: string | null;
   neighborhood?: string | null;
