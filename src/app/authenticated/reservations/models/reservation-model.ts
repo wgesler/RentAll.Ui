@@ -65,6 +65,7 @@ export interface ReservationRequest {
   billedToEmployer: boolean;
   collapseCharges: boolean;
   invoiceMethodId: number;
+  currencyId: number;
   overrideOwnerPayout: boolean;
   managementFeeTypeId?: number | null;
   flatRateAmount?: number | null;
@@ -155,6 +156,7 @@ export interface ReservationResponse {
   billedToEmployer: boolean;
   collapseCharges: boolean;
   invoiceMethodId: number;
+  currencyId: number;
   overrideOwnerPayout: boolean;
   managementFeeTypeId?: number | null;
   flatRateAmount?: number | null;
@@ -269,6 +271,7 @@ export interface ReservationListResponse {
   billingRate: number;
   billingTypeId: number;
   billingMethodId: number;
+  currencyId: number;
   arrivalDate: CalendarDateString;
   departureDate: CalendarDateString;
   reservationTypeId: number;

@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
+import { getCurrencySymbol } from '../authenticated/accounting/models/accounting-enum';
 
 type CalendarDateSegment = 'all' | 'month' | 'day' | 'year';
 
@@ -41,6 +42,17 @@ export class FormatterService {
         }
         const absoluteDisplay = this.currency(Math.abs(numeric));
         return numeric < 0 ? `-$${absoluteDisplay}` : `$${absoluteDisplay}`;
+    }
+
+    /** An amount with its currency's symbol (Currency enum id), e.g. CA$2,500.00 or -€15.00. */
+    currencyWithSymbol(value: number, currencyId: number | null | undefined): string {
+        let numeric = Number(value) || 0;
+        if (Object.is(numeric, -0)) {
+            numeric = 0;
+        }
+        const symbol = getCurrencySymbol(currencyId);
+        const absoluteDisplay = this.currency(Math.abs(numeric));
+        return numeric < 0 ? `-${symbol}${absoluteDisplay}` : `${symbol}${absoluteDisplay}`;
     }
 
     formatPropertyListRate(monthlyRate: number | null | undefined, dailyRate: number | null | undefined): string {

@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { MaintenanceListResponse, MaintenanceListStatusDropdownCell, MaintenanceListUserDropdownCell } from '../authenticated/maintenance/models/maintenance.model';
 import { PropertyListDisplay, PropertyListResponse, PropertyRequest, PropertyResponse } from '../authenticated/properties/models/property.model';
 import { getReservationStatus } from '../authenticated/reservations/models/reservation-enum';
-import { normalizeInvoiceMethodId } from '../authenticated/accounting/models/accounting-enum';
+import { Currency, normalizeInvoiceMethodId } from '../authenticated/accounting/models/accounting-enum';
 import { ReservationListDisplay, ReservationListResponse, ReservationRequest, ReservationResponse } from '../authenticated/reservations/models/reservation-model';
 import {
   DashboardPropertyTurnoverRow,
@@ -897,6 +897,7 @@ export class MixedMappingService {
       billedToEmployer: reservation.billedToEmployer ?? false,
       collapseCharges: reservation.collapseCharges ?? false,
       invoiceMethodId: normalizeInvoiceMethodId(reservation.invoiceMethodId),
+      currencyId: reservation.currencyId ?? Currency.Usd,
       overrideOwnerPayout: reservation.overrideOwnerPayout === true,
       managementFeeTypeId: reservation.overrideOwnerPayout === true ? (reservation.managementFeeTypeId ?? null) : null,
       flatRateAmount: reservation.overrideOwnerPayout === true ? (reservation.flatRateAmount ?? null) : null,

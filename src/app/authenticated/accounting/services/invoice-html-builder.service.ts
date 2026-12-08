@@ -78,9 +78,9 @@ export class InvoiceHtmlBuilderService {
       result = result.replace(/\{\{invoiceDate\}\}/g, this.formatterService.formatDateString(ctx.invoice.invoiceDate) || '');
       result = result.replace(/\{\{startDate\}\}/g, ctx.invoice.startDate ? this.formatterService.formatDateString(ctx.invoice.startDate) : '');
       result = result.replace(/\{\{endDate\}\}/g, ctx.invoice.endDate ? this.formatterService.formatDateString(ctx.invoice.endDate) : '');
-      result = result.replace(/\{\{totalAmount\}\}/g, this.formatterService.currency(totals.totalCharges));
-      result = result.replace(/\{\{paidAmount\}\}/g, this.formatterService.currency(totals.totalPayments));
-      result = result.replace(/\{\{totalDue\}\}/g, this.formatterService.currency(totals.totalDue));
+      result = result.replace(/\{\{totalAmount\}\}/g, this.formatterService.currencyWithSymbol(totals.totalCharges, ctx.reservation?.currencyId));
+      result = result.replace(/\{\{paidAmount\}\}/g, this.formatterService.currencyWithSymbol(totals.totalPayments, ctx.reservation?.currencyId));
+      result = result.replace(/\{\{totalDue\}\}/g, this.formatterService.currencyWithSymbol(totals.totalDue, ctx.reservation?.currencyId));
     }
 
     if (ctx.reservation) {
@@ -255,7 +255,7 @@ export class InvoiceHtmlBuilderService {
     let result = html;
     const invoice = ctx.invoice;
     const emptyRows = '';
-    const zeroMoney = this.formatterService.currency(0);
+    const zeroMoney = this.formatterService.currencyWithSymbol(0, ctx.reservation?.currencyId);
 
     if (!invoice?.ledgerLines?.length) {
       result = result.replace(/\{\{chargeLedgerLineRows\}\}/g, emptyRows);
@@ -265,7 +265,7 @@ export class InvoiceHtmlBuilderService {
       const apiBalanceDue = invoice
         ? (invoice.totalAmount || 0) - (invoice.paidAmount || 0)
         : 0;
-      result = result.replace(/\{\{invoiceLedgerBalanceDue\}\}/g, this.formatterService.currency(apiBalanceDue));
+      result = result.replace(/\{\{invoiceLedgerBalanceDue\}\}/g, this.formatterService.currencyWithSymbol(apiBalanceDue, ctx.reservation?.currencyId));
       result = result.replace(/\{\{totalChargesRowStyle\}\}/g, 'display: none;');
       result = result.replace(/\{\{balanceDueAfterChargesRowStyle\}\}/g, '');
       result = result.replace(/\{\{paymentsSectionStyle\}\}/g, 'display: none;');
@@ -293,7 +293,7 @@ export class InvoiceHtmlBuilderService {
     result = result.replace(/\{\{chargeLedgerLineRows\}\}/g, chargeRows);
     // When any charge line shows its terms, the charges table's Description heading gets a "Qty / Rate" sub-heading over them.
     const anyChargeTerms = showTerms && clientWantsAllTerms && displayChargeLines.some(l =>
-      this.shouldShowLineTerms(l, ctx, true) && !!this.getLineTermsParts(l, this.getPrintedLedgerDescription(l.description)).terms);
+      this.shouldShowLineTerms(l, ctx, true) && !!this.getLineTermsParts(l, this.getPrintedLedgerDescription(l.description), ctx.reservation?.currencyId).terms);
     if (anyChargeTerms) {
       result = result.replace(
         /(<table class="charges-table">[\s\S]*?<thead>[\s\S]*?)<th>Description<\/th>/i,
@@ -301,9 +301,9 @@ export class InvoiceHtmlBuilderService {
       );
     }
     result = result.replace(/\{\{paymentLedgerLineRows\}\}/g, paymentRows);
-    result = result.replace(/\{\{totalCharges\}\}/g, this.formatterService.currency(totalChargesAmount));
-    result = result.replace(/\{\{totalPayments\}\}/g, this.formatterService.currency(totalPaymentsAmount));
-    result = result.replace(/\{\{invoiceLedgerBalanceDue\}\}/g, this.formatterService.currency(balanceDueFromLedger));
+    result = result.replace(/\{\{totalCharges\}\}/g, this.formatterService.currencyWithSymbol(totalChargesAmount, ctx.reservation?.currencyId));
+    result = result.replace(/\{\{totalPayments\}\}/g, this.formatterService.currencyWithSymbol(totalPaymentsAmount, ctx.reservation?.currencyId));
+    result = result.replace(/\{\{invoiceLedgerBalanceDue\}\}/g, this.formatterService.currencyWithSymbol(balanceDueFromLedger, ctx.reservation?.currencyId));
 
     if (hasPayments) {
       result = result.replace(/\{\{totalChargesRowStyle\}\}/g, '');
@@ -343,7 +343,7 @@ export class InvoiceHtmlBuilderService {
     const date = this.formatterService.formatDateString(line.ledgerLineDate || ctx.invoice.invoiceDate) || '';
     const printedDescription = this.getPrintedLedgerDescription(line.description);
     const parts = showTerms && this.shouldShowLineTerms(line, ctx, clientWantsAllTerms)
-      ? this.getLineTermsParts(line, printedDescription)
+      ? this.getLineTermsParts(line, printedDescription, ctx.reservation?.currencyId)
       : { description: printedDescription, terms: '' };
     const description = this.escapeHtml(parts.description);
     // With the preference: terms in a left-justified "Qty / Rate" sub-column of the description cell (no template change).
@@ -353,7 +353,7 @@ export class InvoiceHtmlBuilderService {
       : !clientWantsAllTerms
         ? `${description} ${this.escapeHtml(parts.terms)}`
         : `<span style="display: inline-block; width: ${this.termsColumnStart}; vertical-align: top;">${description}</span><span style="display: inline-block; width: ${this.termsColumnWidth}; vertical-align: top; white-space: nowrap;">${this.escapeHtml(parts.terms)}</span>`;
-    const amount = this.formatterService.currency(line.amount || 0);
+    const amount = this.formatterService.currencyWithSymbol(line.amount || 0, ctx.reservation?.currencyId);
     return `              <tr class="ledger-line-row">
                 <td>${date}</td>
                 <td>${descriptionCell}</td>
@@ -403,7 +403,7 @@ export class InvoiceHtmlBuilderService {
    * "3 nights @ $203.00/night": the line's quantity, term and rate. Nightly lines print through the checkout morning
    * (the stored description is not changed). Returns no terms when the line has no rate.
    */
-  getLineTermsParts(line: LedgerLineResponse, description: string): { description: string; terms: string } {
+  getLineTermsParts(line: LedgerLineResponse, description: string, currencyId: number | null | undefined): { description: string; terms: string } {
     const quantity = Number(line.quantity ?? 1);
     const unitId = Number(line.unitId ?? LedgerLineUnit.None);
     const rate = line.rate == null ? null : Number(line.rate);
@@ -412,7 +412,7 @@ export class InvoiceHtmlBuilderService {
     }
 
     const qty = Number.isInteger(quantity) ? String(quantity) : quantity.toFixed(2);
-    const money = this.formatterService.currency(rate);
+    const money = this.formatterService.currencyWithSymbol(rate, currencyId);
     let printedDescription = description;
     let terms: string;
     switch (unitId) {

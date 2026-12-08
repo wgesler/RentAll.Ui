@@ -706,6 +706,18 @@
               </mat-form-field>
 
               <mat-form-field appearance="outline" class="col-span-1 min-w-0">
+                <mat-label>Currency</mat-label>
+                <mat-select formControlName="currencyId" required>
+                  @for (currency of availableCurrencies; track currency.value) {
+                    <mat-option [value]="currency.value">{{ currency.label }}</mat-option>
+                  }
+                </mat-select>
+                @if (form.get('currencyId')?.invalid && form.get('currencyId')?.touched) {
+                  <mat-error>Currency is required</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="col-span-1 min-w-0">
                 <mat-label>DepositType</mat-label>
                 <mat-select formControlName="depositType" required>
                   @for (depositType of availableDepositTypes; track depositType.value) {
@@ -728,7 +740,7 @@
                 }
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="col-span-2 min-w-0">
+              <mat-form-field appearance="outline" class="col-span-1 min-w-0">
                 <mat-label>Property Protection Fee</mat-label>
                 <input matInput type="text" formControlName="propertyProtectionFee" placeholder="0.00" (blur)="formatDecimal('propertyProtectionFee')" (input)="onDecimalInput($event, 'propertyProtectionFee')" (focus)="selectAllOnFocus($event)">
               </mat-form-field>

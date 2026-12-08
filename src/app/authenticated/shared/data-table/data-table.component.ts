@@ -86,7 +86,7 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
   @Input() hasActionsEdit: boolean = false;
   @Input() hasActionsLock: boolean = false;
   @Input() hasActionsPayable: boolean = false;
-  /** Number payment action: shown on rows with a chargeBadge (CC / ACH), kept as a blank slot on the others so the actions line up. */
+  /** Number payment action: shown on rows with a chargeBadge (CC / ACH), and as a greyed-out CC on the others so the actions line up. */
   @Input() hasActionsCharge: boolean = false;
   @Input() hasActionsTransfer: boolean = false;
   @Input() hasActionsUndo: boolean = false;
@@ -694,6 +694,9 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
     }
     if (buttonName === 'charge' && item?.chargeBadge === 'CC') {
       return 'Process Payment: charge card on file (Number)';
+    }
+    if (buttonName === 'charge' && !item?.chargeBadge) {
+      return 'No card or ACH on file';
     }
     if (buttonName === 'charge' && item?.chargeBadge === 'ACH') {
       return 'Process Payment: ACH debit on file (Number)';

@@ -30,7 +30,7 @@ import { DataTableComponent } from '../../../shared/data-table/data-table.compon
 import { DataTableFilterActionsDirective } from '../../../shared/data-table/data-table-filter-actions.directive';
 import { ColumnSet, postingStatusColumn } from '../../../shared/data-table/models/column-data';
 import { UserGroups } from '../../../users/models/user-enums';
-import { ChargeGrouping, PaymentType, TransactionType, TransactionTypeLabels } from '../../models/accounting-enum';
+import { ChargeGrouping, Currency, PaymentType, TransactionType, TransactionTypeLabels } from '../../models/accounting-enum';
 import { ChartOfAccountResponse } from '../../models/chart-of-accounts.model';
 import { CostCodesResponse } from '../../models/cost-codes.model';
 import { InvoiceGetRequest, InvoiceLedgerLineLike, InvoiceListDisplayRow, InvoicePreviewSelection, InvoiceResponse, InvoiceSelection, LedgerLineDisplayRow } from '../../models/invoice.model';
@@ -744,6 +744,11 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     return isCreditCardBillingMethod(billingMethodId) ? 'CC' : billingMethodId === BillingMethod.AchDebit ? 'ACH' : null;
   }
 
+  /** The invoice's currency: its reservation's (US dollars when the reservation is not loaded). */
+  getInvoiceCurrencyId(invoice: { reservationId?: string | null }): number {
+    return this.reservations.find(r => r.reservationId === invoice.reservationId)?.currencyId ?? Currency.Usd;
+  }
+
   /** Loads the Tenant Incidentals of reservations that have tenant invoices, once each, then refreshes the badges. */
   loadTenantIncidentalsForInvoices(): void {
     const reservationIds = [...new Set(this.allInvoices
@@ -1097,6 +1102,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
         }
       }
       const applyAmountEditable = !this.manualApplyEditableInvoiceId || this.manualApplyEditableInvoiceId === invoice.invoiceId;
+      const currencyId = this.getInvoiceCurrencyId(invoice);
       
       return {
       ...invoice,
@@ -1105,12 +1111,12 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       reservationCode: this.getCompanyCodeDisplay(invoice),
       propertyCode: (invoice.propertyCode || '').trim() || '—',
       responsibleParty: this.getRecipientDisplay(invoice),
-      totalAmount: '$' + this.formatter.currency(totalAmount),
+      totalAmount: this.formatter.currencyWithSymbol(totalAmount, currencyId),
       totalAmountValue: totalAmount, // Store raw value for validation
-      paidAmount: '$' + this.formatter.currency(paidAmount), // Always display as formatted (read-only)
+      paidAmount: this.formatter.currencyWithSymbol(paidAmount, currencyId), // Always display as formatted (read-only)
       paidAmountValue: paidAmount, // Store raw value (read-only, never changes during manual entry)
-      paidAmountDisplay: '$' + this.formatter.currency(paidAmount), // Display value (read-only)
-      dueAmount: '$' + this.formatter.currency(dueAmountValue),
+      paidAmountDisplay: this.formatter.currencyWithSymbol(paidAmount, currencyId), // Display value (read-only)
+      dueAmount: this.formatter.currencyWithSymbol(dueAmountValue, currencyId),
       dueAmountValue: dueAmountValue, // Store raw value for validation (current due amount)
       originalDueAmountValue: originalDueAmountValue, // Store original due amount (for editability check)
       applyAmount: this.isManualApplyMode ? (applyAmountValue < 0 ? '-$' + this.formatter.currency(-applyAmountValue) : '$' + this.formatter.currency(applyAmountValue)) : '',
@@ -2138,8 +2144,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
         return line.description || '-';
       case 'amount': {
         const amountValue = line.amount || 0;
-        const formattedAmount = this.formatter.currency(amountValue < 0 ? -amountValue : amountValue);
-        return amountValue < 0 ? '-$' + formattedAmount : '$' + formattedAmount;
+        return this.formatter.currencyWithSymbol(amountValue, this.getInvoiceCurrencyId(invoice));
       }
       default:
         return '-';

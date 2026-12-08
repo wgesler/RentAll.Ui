@@ -332,6 +332,61 @@ export function normalizeInvoiceMethodId(invoiceMethodId: number | null | undefi
 }
 //#endregion
 
+//#region Currency
+export enum Currency {
+  Usd = 0,
+  Cad = 1,
+  Eur = 2,
+  Gbp = 3,
+  Mxn = 4,
+  Aud = 5
+}
+
+export const CurrencyLabels: { value: Currency; label: string }[] = [
+  { value: Currency.Usd, label: 'USD - US Dollar' },
+  { value: Currency.Cad, label: 'CAD - Canadian Dollar' },
+  { value: Currency.Eur, label: 'EUR - Euro' },
+  { value: Currency.Gbp, label: 'GBP - British Pound' },
+  { value: Currency.Mxn, label: 'MXN - Mexican Peso' },
+  { value: Currency.Aud, label: 'AUD - Australian Dollar' }
+];
+
+export function getCurrency(currencyId: number | undefined | null): string {
+  if (currencyId === undefined || currencyId === null) {
+    return '';
+  }
+
+  const typeMap: Record<number, string> = {
+    [Currency.Usd]: 'USD - US Dollar',
+    [Currency.Cad]: 'CAD - Canadian Dollar',
+    [Currency.Eur]: 'EUR - Euro',
+    [Currency.Gbp]: 'GBP - British Pound',
+    [Currency.Mxn]: 'MXN - Mexican Peso',
+    [Currency.Aud]: 'AUD - Australian Dollar'
+  };
+
+  return typeMap[currencyId] || '';
+}
+
+export function getCurrencies(): { value: number; label: string }[] {
+  return CurrencyLabels.map(({ value, label }) => ({ value, label }));
+}
+
+/** The symbol printed before an amount in the given currency (US dollars when unknown). */
+export function getCurrencySymbol(currencyId: number | undefined | null): string {
+  const symbolMap: Record<number, string> = {
+    [Currency.Usd]: '$',
+    [Currency.Cad]: 'CA$',
+    [Currency.Eur]: '€',
+    [Currency.Gbp]: '£',
+    [Currency.Mxn]: 'MX$',
+    [Currency.Aud]: 'A$'
+  };
+
+  return currencyId == null ? '$' : (symbolMap[currencyId] || '$');
+}
+//#endregion
+
 //#region Perspective
 /** Matches Maintenance.ReceiptType / WorkOrderType for Tenant, Owner, Company. System is internal-only. */
 export enum Perspective {

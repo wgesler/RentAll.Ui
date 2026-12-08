@@ -55,7 +55,7 @@ import { AddAlertDialogComponent } from '../../shared/modals/add-alert-dialog/ad
 import { AddAlertDialogData } from '../../shared/models/dialog.model';
 import { UnsavedChangesDialogService } from '../../shared/modals/unsaved-changes/unsaved-changes-dialog.service';
 import { BillingMethod, BillingType, DepositType, Frequency, ProrateType, ReferralMethodType, ReservationNotice, ReservationStatus, ReservationType, enabledStatusIdsFromColors, filterEnabledReservationStatuses, getBillingMethods, getBillingTypes, getDepositTypes, getFrequencies, getProrateTypes, getReferralMethodTypes, getReservationNotices, getReservationStatus, getReservationStatuses, getReservationTypes, isClientPaymentBillingMethod, resolveBillingArrivalDate, resolveBillingDepartureDate } from '../models/reservation-enum';
-import { InvoiceMethod, PaymentIntegrationType, getInvoiceMethods, normalizeInvoiceMethodId } from '../../accounting/models/accounting-enum';
+import { Currency, InvoiceMethod, PaymentIntegrationType, getCurrencies, getInvoiceMethods, normalizeInvoiceMethodId } from '../../accounting/models/accounting-enum';
 import { AdditionalContactRow, ExtraFeeLineDisplay, ExtraFeeLineRequest, ReservationListResponse, ReservationLoadedContext, ReservationNotificationContext, ReservationNotificationFormValue, ReservationRequest, ReservationResponse, ValidationProblemDetails } from '../models/reservation-model';
 import { LeaseReloadService } from '../services/lease-reload.service';
 import { ReservationService } from '../services/reservation.service';
@@ -214,6 +214,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   availableBillingTypes: { value: number, label: string }[] = [];
   availableInvoiceMethods: { value: number, label: string }[] = [];
   availableBillingMethods: { value: number, label: string }[] = [];
+  availableCurrencies: { value: number, label: string }[] = [];
   accountingOffices: AccountingOfficeResponse[] = [];
   availableProrateTypes: { value: number, label: string }[] = [];
   availableFrequencies: { value: number, label: string }[] = [];
@@ -1386,6 +1387,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       taxes: new FormControl(null),
       collapseCharges: new FormControl(false),
       invoiceMethodId: new FormControl(InvoiceMethod.Create, [Validators.required]),
+      currencyId: new FormControl(Currency.Usd, [Validators.required]),
       notes: new FormControl(''),
       currentInvoiceNo: new FormControl(0)
     });
@@ -1476,6 +1478,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       billedToEmployer: reservationTypeId === ReservationType.Corporate ? ((formValue['billedToEmployer'] as boolean | null | undefined) ?? false) : false,
       collapseCharges: (formValue['collapseCharges'] as boolean | null | undefined) ?? false,
       invoiceMethodId: normalizeInvoiceMethodId(formValue['invoiceMethodId'] as number | null | undefined),
+      currencyId: (formValue['currencyId'] as number | null | undefined) ?? Currency.Usd,
       isActive: (formValue['isActive'] as boolean | null | undefined) ?? true
     };
   }
@@ -1511,6 +1514,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       billedToEmployer: this.reservation.billedToEmployer ?? false,
       collapseCharges: this.reservation.collapseCharges ?? false,
       invoiceMethodId: normalizeInvoiceMethodId(this.reservation.invoiceMethodId),
+      currencyId: this.reservation.currencyId ?? Currency.Usd,
       reservationCode: this.reservation.reservationCode || '',
       propertyId: this.reservation.propertyId,
       propertyCode: this.propertyCodes.find(p => p.propertyId === this.reservation.propertyId)?.propertyCode || '',
@@ -1685,6 +1689,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       billedToEmployer: source.reservationTypeId === ReservationType.Corporate ? (source.billedToEmployer ?? false) : false,
       collapseCharges: source.collapseCharges ?? false,
       invoiceMethodId: normalizeInvoiceMethodId(source.invoiceMethodId),
+      currencyId: source.currencyId ?? Currency.Usd,
       reservationCode: '',
       propertyId: '',
       propertyCode: '',
@@ -2413,6 +2418,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     this.availableBillingTypes = getBillingTypes();
     this.availableInvoiceMethods = getInvoiceMethods();
     this.availableBillingMethods = getBillingMethods();
+    this.availableCurrencies = getCurrencies();
     this.availableProrateTypes = getProrateTypes();
     this.availableFrequencies = getFrequencies();
     this.availableReservationNotices = getReservationNotices();

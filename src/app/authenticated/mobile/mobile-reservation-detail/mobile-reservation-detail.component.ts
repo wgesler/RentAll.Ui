@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { Subject, finalize, map, of, switchMap, take, takeUntil } from 'rxjs';
-import { InvoiceMethod, normalizeInvoiceMethodId } from '../../accounting/models/accounting-enum';
+import { Currency, InvoiceMethod, normalizeInvoiceMethodId } from '../../accounting/models/accounting-enum';
 import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
@@ -491,6 +491,7 @@ export class MobileReservationDetailComponent implements OnInit, OnChanges, OnDe
       billedToEmployer: false,
       collapseCharges: false,
       invoiceMethodId: InvoiceMethod.Create,
+      currencyId: Currency.Usd,
       overrideOwnerPayout: false,
       managementFeeTypeId: null,
       flatRateAmount: null,

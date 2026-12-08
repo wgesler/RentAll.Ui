@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { finalize, take } from 'rxjs';
 import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
@@ -25,6 +25,7 @@ export class LeaseAgreementComponent implements OnChanges {
   private utilityService = inject(UtilityService);
   private pdfThumbnailService = inject(PdfThumbnailService);
   private toastr = inject(ToastrService);
+  private cdr = inject(ChangeDetectorRef);
 
   isLoading = false;
   isSaving = false;
@@ -49,7 +50,7 @@ export class LeaseAgreementComponent implements OnChanges {
       return;
     }
     this.isLoading = true;
-    this.leaseAgreementService.getLeaseAgreement(this.reservationId).pipe(take(1), finalize(() => { this.isLoading = false; })).subscribe({
+    this.leaseAgreementService.getLeaseAgreement(this.reservationId).pipe(take(1), finalize(() => { this.isLoading = false; this.markViewForCheck(); })).subscribe({
       next: response => this.populate(response),
       error: () => this.toastr.error('Unable to load the lease agreement.', CommonMessage.Error)
     });
@@ -85,7 +86,7 @@ export class LeaseAgreementComponent implements OnChanges {
     if (!this.fileDataUrl || !this.fileContentType?.toLowerCase().includes('pdf')) {
       return;
     }
-    this.pdfThumbnailService.getFirstPageDataUrl(this.fileDataUrl).then(url => { this.pdfThumbnailUrl = url; });
+    this.pdfThumbnailService.getFirstPageDataUrl(this.fileDataUrl).then(url => { this.pdfThumbnailUrl = url; this.markViewForCheck(); });
   }
   //#endregion
 
@@ -111,7 +112,7 @@ export class LeaseAgreementComponent implements OnChanges {
     }
     this.isSaving = true;
     this.leaseAgreementService.updateLeaseAgreement(this.reservationId, { leaseAgreementPath: null, leaseAgreementFileDetails: fileDetails })
-      .pipe(take(1), finalize(() => { this.isSaving = false; }))
+      .pipe(take(1), finalize(() => { this.isSaving = false; this.markViewForCheck(); }))
       .subscribe({
         next: response => {
           this.populate(response);
@@ -128,7 +129,7 @@ export class LeaseAgreementComponent implements OnChanges {
     }
     this.isSaving = true;
     this.leaseAgreementService.deleteLeaseAgreement(this.reservationId)
-      .pipe(take(1), finalize(() => { this.isSaving = false; }))
+      .pipe(take(1), finalize(() => { this.isSaving = false; this.markViewForCheck(); }))
       .subscribe({
         next: () => {
           this.clearUi();
@@ -148,6 +149,12 @@ export class LeaseAgreementComponent implements OnChanges {
     const bytes = Uint8Array.from(atob(base64 ?? ''), c => c.charCodeAt(0));
     const url = URL.createObjectURL(new Blob([bytes], { type: contentType }));
     window.open(url, '_blank', 'noopener');
+  }
+  //#endregion
+
+  //#region Utility Methods
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
   }
   //#endregion
 }
