@@ -20,6 +20,7 @@ export interface RentRollRow {
   dailyAmount: number;
   totalAmount: number;
   isRent: boolean;
+  receiptTypeId: number;
   notes: string;
 }
 
@@ -39,6 +40,8 @@ export interface RentRollRowDisplay {
   dailyAmountDisplay: string;
   totalAmountDisplay: string;
   isRent: boolean;
+  receiptTypeId: number;
+  receiptType: string;
   notes: string;
   depositAmountValue?: number;
   oneTimeAmountValue?: number;
@@ -91,6 +94,7 @@ export interface RentRollEditLineDialogData {
   monthlyAmount: number;
   dailyAmount: number;
   isRent: boolean;
+  receiptTypeId: number;
   notes: string;
 }
 
@@ -109,6 +113,7 @@ export interface RentRollEditLineDialogResult {
   monthly: number | null;
   daily: number | null;
   isRent: boolean;
+  receiptTypeId: number;
   notes: string | null;
 }
 

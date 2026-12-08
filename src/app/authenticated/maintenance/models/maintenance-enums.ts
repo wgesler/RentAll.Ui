@@ -72,6 +72,11 @@ export function getReceiptTypes(): { value: number; label: string }[] {
       label: getReceiptType(ReceiptType[key as keyof typeof ReceiptType])
     }));
 }
+
+/** Agreement lines: Tenant, Owner, or Company only. */
+export function getAgreementLineReceiptTypes(): { value: number; label: string }[] {
+  return getReceiptTypes().filter(option => option.value === ReceiptType.Tenant || option.value === ReceiptType.Owner || option.value === ReceiptType.Company);
+}
 //#endregion
 
 //#region InspectionType

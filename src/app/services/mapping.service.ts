@@ -11077,6 +11077,7 @@ getApAgingBillPaidAmountForDetail(receipt: ReceiptResponse, asOfDate: string): n
       dailyAmount: Number.isFinite(dailyAmount) && dailyAmount > 0 ? dailyAmount : 0,
       totalAmount: this.roundFinancialReportAmount(totalAmount),
       isRent,
+      receiptTypeId: Number(line?.receiptTypeId ?? ReceiptType.Company),
       notes: String(line?.notes || '').trim()
     };
   }

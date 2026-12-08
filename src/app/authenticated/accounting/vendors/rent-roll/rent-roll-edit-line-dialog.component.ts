@@ -18,6 +18,7 @@ import { BankCardResponse } from '../../../organizations/models/bank.model';
 import { AccountingOfficeService } from '../../../organizations/services/accounting-office.service';
 import { MappingService } from '../../../../services/mapping.service';
 import { PropertyService } from '../../../properties/services/property.service';
+import { ReceiptType, getAgreementLineReceiptTypes } from '../../../maintenance/models/maintenance-enums';
 import { PropertyCodeResponse } from '../../../properties/models/property.model';
 import { NewContactDialogService } from '../../../shared/contacts/new-contact-dialog.service';
 import { RECEIPT_COMPANY_PROPERTY_ID, isReceiptCompanyPropertyId } from '../../../maintenance/models/receipt.model';
@@ -51,6 +52,7 @@ export class RentRollEditLineDialogComponent {
   bankCardOptions: SearchableSelectOption<number>[] = [{ value: 0, label: 'Bill' }];
   propertyOptions: SearchableSelectOption<string>[] = [];
   chartOfAccountOptions: SearchableSelectOption<number>[] = [];
+  receiptTypeOptions = getAgreementLineReceiptTypes();
   defaultTerms = getTermType(TermType.DueOnReceipt) || 'Due on receipt';
   vendorById = new Map<string, ContactResponse>();
   propertyOfficeById = new Map<string, number>();
@@ -75,6 +77,7 @@ export class RentRollEditLineDialogComponent {
       monthly: [this.formatCurrencyInput(data.monthlyAmount)],
       daily: [this.formatCurrencyInput(data.dailyAmount)],
       isRent: [!!data.isRent],
+      receiptTypeId: [data.receiptTypeId ?? ReceiptType.Company, Validators.required],
       notes: [(data.notes || '').trim()]
     });
     if (data.allowPropertySelection) {
@@ -119,6 +122,7 @@ export class RentRollEditLineDialogComponent {
       monthly: this.parseNullableNumber(value.monthly),
       daily: this.parseNullableNumber(value.daily),
       isRent: !!value.isRent,
+      receiptTypeId: Number(value.receiptTypeId),
       notes: this.normalizeOptionalText(value.notes)
     });
   }

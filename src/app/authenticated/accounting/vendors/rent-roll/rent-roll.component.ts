@@ -16,6 +16,7 @@ import { ChartOfAccountResponse } from '../../models/chart-of-accounts.model';
 import { ReceiptService } from '../../../maintenance/services/receipt.service';
 import { ReceiptResponse, ReceiptSelection, ReceiptRequest, isReceiptCompanyPropertyId, RECEIPT_COMPANY_PROPERTY_ID } from '../../../maintenance/models/receipt.model';
 import { MaintenanceListSearchRequest } from '../../../maintenance/models/maintenance-search.model';
+import { ReceiptType, getReceiptType } from '../../../maintenance/models/maintenance-enums';
 import { DataTableComponent } from '../../../shared/data-table/data-table.component';
 import { ColumnSet } from '../../../shared/data-table/models/column-data';
 import { PropertyAgreementLineResponse } from '../../../properties/models/property-agreement.model';
@@ -76,6 +77,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     vendorName: { displayAs: 'Vendor', wrap: true, maxWidth: '25ch' },
     chartOfAccountDisplay: { displayAs: 'Chart of Account', wrap: true, maxWidth: '25ch' },
     isRent: { displayAs: 'Is Rent', wrap: false, maxWidth: '10ch', alignment: 'center', headerAlignment: 'center', isCheckbox: true, checkboxEditable: false },
+    receiptType: { displayAs: 'Type', wrap: false, maxWidth: '10ch' },
     billDateDisplay: { displayAs: 'Bill Date', wrap: false, maxWidth: '14ch', alignment: 'center', headerAlignment: 'center' },
     dueDateDisplay: { displayAs: 'Due Date', wrap: false, maxWidth: '14ch', alignment: 'center', headerAlignment: 'center' },
     depositAmountDisplay: { displayAs: 'Deposit', wrap: false, maxWidth: '14ch', alignment: 'right', headerAlignment: 'right' },
@@ -202,6 +204,8 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       dailyAmountValue: Number(row.dailyAmount || 0),
       totalAmountValue: Number(row.totalAmount || 0),
       isRent: !!row.isRent,
+      receiptTypeId: row.receiptTypeId,
+      receiptType: getReceiptType(row.receiptTypeId),
       notes: row.notes || '',
       hasExistingBill: this.hasExistingBillForRow(row),
       invoiceDisabled: false,
@@ -391,6 +395,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
         monthlyAmount: row.monthlyAmount,
         dailyAmount: row.dailyAmount,
         isRent: row.isRent,
+        receiptTypeId: row.receiptTypeId,
         notes: row.notes
       }
     });
@@ -412,6 +417,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
         monthly: result.monthly,
         daily: result.daily,
         isRent: result.isRent,
+        receiptTypeId: result.receiptTypeId,
         notes: result.notes,
         title: null
       }, {
@@ -524,6 +530,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
         monthlyAmount: 0,
         dailyAmount: 0,
         isRent: false,
+        receiptTypeId: ReceiptType.Company,
         notes: ''
       } as RentRollEditLineDialogData
     });
@@ -563,6 +570,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       monthly: result.monthly ?? 0,
       daily: result.daily ?? 0,
       isRent: !!result.isRent,
+      receiptTypeId: result.receiptTypeId,
       notes: (result.notes || '').trim() || null
     };
 
@@ -649,6 +657,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       monthly: row.monthlyAmount,
       daily: row.dailyAmount,
       isRent: nextIsRent,
+      receiptTypeId: row.receiptTypeId,
       notes: row.notes || null,
       title: row.title || null
     }, {
@@ -1190,6 +1199,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     line.monthly = updates.monthly ?? 0;
     line.daily = updates.daily ?? 0;
     line.isRent = updates.isRent ?? false;
+    line.receiptTypeId = updates.receiptTypeId ?? ReceiptType.Company;
     line.notes = updates.notes ?? null;
     line.title = updates.title ?? null;
     if (optimisticDisplayUpdates?.vendorName != null) {

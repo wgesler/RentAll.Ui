@@ -2565,6 +2565,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       this.disableFieldWithValidation('agentId');
       this.disableFieldWithValidation('billingTypeId');
       this.disableFieldWithValidation('billingMethodId');
+      this.disableFieldWithValidation('currencyId');
       this.disableFieldWithValidation('prorateTypeId');
       this.disableFieldWithValidation('billingRate');
       this.disableFieldWithValidation('billingStartDate');
@@ -2598,6 +2599,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       this.enableFieldWithValidation('agentId', [this.agentSelectionRequiredValidator]);
       this.enableFieldWithValidation('billingTypeId', [Validators.required]);
       this.enableFieldWithValidation('billingMethodId', [Validators.required]);
+      this.enableFieldWithValidation('currencyId', [Validators.required]);
       this.enableFieldWithValidation('prorateTypeId', [Validators.required]);
       this.enableFieldWithValidation('billingRate', [Validators.required]);
       this.enableFieldWithValidation('billingStartDate', [this.billingStartBeforeArrivalValidator, this.billingStartBeforeBillingEndValidator]);

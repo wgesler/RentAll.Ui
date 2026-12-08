@@ -16,6 +16,7 @@ import { FileDetails } from '../../documents/models/document.model';
 import { ManagementFeeType, OwnerPaymentType, PropertyLeaseType, getOwnerPaymentTypes, normalizeManagementFeeTypeId, normalizeOwnerPaymentTypeId, normalizePropertyLeaseTypeId } from '../models/property-enums';
 import { AgreementLineDisplay, PropertyAgreementLineRequest, PropertyAgreementRequest, PropertyAgreementResponse } from '../models/property-agreement.model';
 import { PropertyAgreementService } from '../services/property-agreement.service';
+import { ReceiptType, getAgreementLineReceiptTypes } from '../../maintenance/models/maintenance-enums';
 import { ContactService } from '../../contacts/services/contact.service';
 import { ContactResponse } from '../../contacts/models/contact.model';
 import { OfficeResponse } from '../../organizations/models/office.model';
@@ -82,6 +83,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
   organizationId = '';
   agreementOfficeId: number | null = null;
   agreementLines: AgreementLineDisplay[] = [];
+  agreementLineReceiptTypes = getAgreementLineReceiptTypes();
   chartOfAccountOptions: SearchableSelectOption<number>[] = [];
   chartOfAccounts: ChartOfAccountResponse[] = [];
   vendorOptions: SearchableSelectOption<string>[] = [];
@@ -758,6 +760,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
       monthly: this.formatAgreementDecimalForDisplay(line.monthly),
       daily: this.formatAgreementDecimalForDisplay(line.daily),
       isRent: !!line.isRent,
+      receiptTypeId: line.receiptTypeId ?? ReceiptType.Company,
       notes: (line.notes || '').trim()
     }));
     this.refreshVendorOptions();
@@ -779,6 +782,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
       monthly: '$0.00',
       daily: '$0.00',
       isRent: false,
+      receiptTypeId: ReceiptType.Company,
       notes: ''
     });
     this.agreementForm?.markAsDirty();
@@ -908,6 +912,14 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
     this.agreementForm?.markAsDirty();
   }
 
+  updateAgreementLineReceiptType(index: number, value: number): void {
+    if (!this.agreementLines[index]) {
+      return;
+    }
+    this.agreementLines[index].receiptTypeId = value;
+    this.agreementForm?.markAsDirty();
+  }
+
   updateAgreementLineNotes(index: number, event: Event): void {
     if (!this.agreementLines[index]) {
       return;
@@ -972,6 +984,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
         monthly: this.parseAgreementDecimalFromForm(line.monthly),
         daily: this.parseAgreementDecimalFromForm(line.daily),
         isRent: !!line.isRent,
+        receiptTypeId: line.receiptTypeId,
         notes: (line.notes || '').trim() || null
       }));
   }

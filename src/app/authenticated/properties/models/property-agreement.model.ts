@@ -17,6 +17,7 @@ export interface PropertyAgreementLineRequest {
   monthly?: number | null;
   daily?: number | null;
   isRent?: boolean | null;
+  receiptTypeId: number;
   notes?: string | null;
 }
 
@@ -38,6 +39,7 @@ export interface PropertyAgreementLineResponse {
   monthly?: number | null;
   daily?: number | null;
   isRent?: boolean | null;
+  receiptTypeId: number;
   notes?: string | null;
 }
 
@@ -56,6 +58,7 @@ export interface AgreementLineDisplay {
   monthly: string;
   daily: string;
   isRent: boolean;
+  receiptTypeId: number;
   notes: string;
 }
 
