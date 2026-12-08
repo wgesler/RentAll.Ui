@@ -634,6 +634,7 @@ export class BillingCreateComponent extends BaseDocumentComponent implements OnI
     const companyCode = this.recipientOrganization?.organizationCode || this.selectedInvoice?.reservationCode || '';
     result = result.replace(/\{\{companyName\}\}/g, companyName);
     result = result.replace(/\{\{companyCode\}\}/g, companyCode);
+    result = result.replace(/\{\{billingOrganizationName\}\}/g, this.billingOrganization?.name || '');
     result = result.replace(/\{\{contactName\}\}/g, this.recipientOrganization?.contactName || '');
     result = result.replace(/\{\{contactEmail\}\}/g, this.recipientOrganization?.contactEmail || '');
     result = result.replace(/\{\{contactPhone\}\}/g, this.formatterService.phoneNumber(this.recipientOrganization?.phone) || '');
