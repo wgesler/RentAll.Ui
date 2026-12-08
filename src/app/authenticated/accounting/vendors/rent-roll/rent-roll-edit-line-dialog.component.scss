@@ -11,13 +11,12 @@
 .rent-roll-edit-line-form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--global-form-row-gap);
   min-width: 72rem;
 }
 
 .rent-roll-edit-line-row {
   display: grid;
-  gap: 10px;
 }
 
 .rent-roll-edit-line-row--meta {
@@ -25,7 +24,7 @@
 }
 
 .rent-roll-edit-line-row--values {
-  grid-template-columns: 0.9fr 1.8fr 1fr 1fr;
+  grid-template-columns: 0.9fr 1.8fr 1fr 1fr 1fr;
 }
 
 .rent-roll-edit-line-row--amounts {
@@ -33,14 +32,13 @@
 }
 
 .rent-roll-edit-line-row--extra {
-  grid-template-columns: 1.3fr 0.7fr 4fr;
+  grid-template-columns: 0.7fr 5.3fr;
   align-items: center;
 }
 
 .rent-roll-edit-line-is-rent {
   display: flex;
   align-items: center;
-  min-height: 56px;
 }
 
 .rent-roll-edit-line-row--extra mat-form-field {

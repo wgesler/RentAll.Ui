@@ -912,11 +912,11 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
     this.agreementForm?.markAsDirty();
   }
 
-  updateAgreementLineReceiptType(index: number, value: number): void {
+  updateAgreementLineReceiptType(index: number, value: string | number | null): void {
     if (!this.agreementLines[index]) {
       return;
     }
-    this.agreementLines[index].receiptTypeId = value;
+    this.agreementLines[index].receiptTypeId = value == null ? ReceiptType.Company : Number(value);
     this.agreementForm?.markAsDirty();
   }
 

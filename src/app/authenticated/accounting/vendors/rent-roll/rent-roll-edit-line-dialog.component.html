@@ -11,7 +11,7 @@
 
   <mat-dialog-content class="rent-roll-edit-line-body p-6">
     <form [formGroup]="form" class="rent-roll-edit-line-form">
-      <div class="rent-roll-edit-line-row rent-roll-edit-line-row--meta">
+      <div class="rent-roll-edit-line-row form-standard-grid rent-roll-edit-line-row--meta">
         <div class="rent-roll-edit-line-field">
           <app-searchable-select
             [renderInFormField]="true"
@@ -54,7 +54,7 @@
               (valueChange)="onPropertyChange($event)" />
           </div>
         } @else {
-          <mat-form-field appearance="outline">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>Property</mat-label>
             <input matInput [value]="data.propertyCode" readonly [disabled]="true" />
           </mat-form-field>
@@ -79,7 +79,7 @@
 
         <div class="rent-roll-edit-line-field">
           @if (showVendorNameField) {
-            <mat-form-field appearance="outline" class="rent-roll-edit-line-form-field">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="rent-roll-edit-line-form-field">
               <mat-label>Vendor</mat-label>
               <input matInput formControlName="vendorName" />
               @if (form.get('vendorName')?.invalid && form.get('vendorName')?.touched) {
@@ -105,7 +105,7 @@
         </div>
       </div>
 
-      <div class="rent-roll-edit-line-row rent-roll-edit-line-row--values">
+      <div class="rent-roll-edit-line-row form-standard-grid rent-roll-edit-line-row--values">
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Terms</mat-label>
           <input matInput formControlName="terms" readonly class="rent-roll-edit-line-terms-readonly" />
@@ -133,6 +133,15 @@
         </div>
 
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Type</mat-label>
+          <mat-select formControlName="receiptTypeId" required>
+            @for (receiptType of receiptTypeOptions; track receiptType.value) {
+              <mat-option [value]="receiptType.value">{{ receiptType.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Start Date</mat-label>
           <input matInput [matDatepicker]="rentRollStartDatePicker" formControlName="startDate" />
           <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="rentRollStartDatePicker"></mat-datepicker-toggle>
@@ -147,39 +156,31 @@
         </mat-form-field>
       </div>
 
-      <div class="rent-roll-edit-line-row rent-roll-edit-line-row--amounts">
-        <mat-form-field appearance="outline">
+      <div class="rent-roll-edit-line-row form-standard-grid rent-roll-edit-line-row--amounts">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Deposit</mat-label>
           <input matInput type="text" formControlName="deposit" (blur)="onCurrencyBlur('deposit')" />
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>One Time</mat-label>
           <input matInput type="text" formControlName="oneTime" (blur)="onCurrencyBlur('oneTime')" />
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Monthly</mat-label>
           <input matInput type="text" formControlName="monthly" (blur)="onCurrencyBlur('monthly')" />
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Daily</mat-label>
           <input matInput type="text" formControlName="daily" (blur)="onCurrencyBlur('daily')" />
         </mat-form-field>
       </div>
 
-      <div class="rent-roll-edit-line-row rent-roll-edit-line-row--extra">
-        <mat-form-field appearance="outline">
-          <mat-label>Type</mat-label>
-          <mat-select formControlName="receiptTypeId" required>
-            @for (receiptType of receiptTypeOptions; track receiptType.value) {
-              <mat-option [value]="receiptType.value">{{ receiptType.label }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+      <div class="rent-roll-edit-line-row form-standard-grid rent-roll-edit-line-row--extra">
         <mat-checkbox class="rent-roll-edit-line-is-rent" formControlName="isRent">Is Rent</mat-checkbox>
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Notes</mat-label>
           <textarea matInput formControlName="notes" rows="2"></textarea>
         </mat-form-field>

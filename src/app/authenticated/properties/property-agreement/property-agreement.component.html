@@ -109,17 +109,20 @@
                 <tr class="border-b property-agreement-line-secondary-row">
                   <td colspan="9">
                     <div class="property-agreement-line-secondary-wrap">
-                      <mat-select class="property-agreement-line-type-select" [value]="line.receiptTypeId" placeholder="Type" matTooltip="Type" (selectionChange)="updateAgreementLineReceiptType(i, $event.value)">
-                        @for (receiptType of agreementLineReceiptTypes; track receiptType.value) {
-                          <mat-option [value]="receiptType.value">{{ receiptType.label }}</mat-option>
-                        }
-                      </mat-select>
                       <mat-checkbox
                         class="property-agreement-line-is-rent"
                         [checked]="line.isRent"
                         (change)="updateAgreementLineIsRent(i, $event.checked)">
                         Is Rent
                       </mat-checkbox>
+                      <app-searchable-select
+                        class="property-agreement-line-vendor-select property-agreement-line-type-select"
+                        [renderInFormField]="false"
+                        [value]="line.receiptTypeId"
+                        [options]="agreementLineReceiptTypes"
+                        [showInstructionOption]="false"
+                        selectClass="property-agreement-line-vendor-select-control"
+                        (valueChange)="updateAgreementLineReceiptType(i, $event)" />
                       <div class="property-agreement-line-notes-wrap">
                         <textarea
                           class="property-agreement-line-notes-input"

@@ -77,7 +77,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     vendorName: { displayAs: 'Vendor', wrap: true, maxWidth: '25ch' },
     chartOfAccountDisplay: { displayAs: 'Chart of Account', wrap: true, maxWidth: '25ch' },
     isRent: { displayAs: 'Is Rent', wrap: false, maxWidth: '10ch', alignment: 'center', headerAlignment: 'center', isCheckbox: true, checkboxEditable: false },
-    receiptType: { displayAs: 'Type', wrap: false, maxWidth: '10ch' },
+    receiptType: { displayAs: 'Type', wrap: false, maxWidth: '13ch' },
     billDateDisplay: { displayAs: 'Bill Date', wrap: false, maxWidth: '14ch', alignment: 'center', headerAlignment: 'center' },
     dueDateDisplay: { displayAs: 'Due Date', wrap: false, maxWidth: '14ch', alignment: 'center', headerAlignment: 'center' },
     depositAmountDisplay: { displayAs: 'Deposit', wrap: false, maxWidth: '14ch', alignment: 'right', headerAlignment: 'right' },
@@ -709,6 +709,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       vendorName: row.vendorName,
       bankCardId: row.bankCardId ?? null,
       chartOfAccountId: row.chartOfAccountId,
+      receiptTypeId: row.receiptTypeId,
       terms: row.terms,
       description,
       amount: Number.isFinite(amount) ? amount : Number(row.totalAmount || 0)

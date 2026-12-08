@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { ReceiptType } from '../../maintenance/models/maintenance-enums';
 import { ReceiptPrefill, ReceiptRequest, ReceiptSelection, isReceiptCompanyPropertyId, resolveFirstRealReceiptPropertyId } from '../../maintenance/models/receipt.model';
 import { ReceiptService } from '../../maintenance/services/receipt.service';
 import { PropertyResponse } from '../../properties/models/property.model';
@@ -162,8 +161,9 @@ export class RentRollBillService {
         split: {
           amount,
           description,
-          receiptTypeId: isCompanyProperty ? ReceiptType.Company : ReceiptType.Owner,
-          chartOfAccountId: request.chartOfAccountId
+          receiptTypeId: request.receiptTypeId,
+          chartOfAccountId: request.chartOfAccountId,
+          propertyId: propertyId || null
         },
         businessPrivate: isCompanyProperty
       },

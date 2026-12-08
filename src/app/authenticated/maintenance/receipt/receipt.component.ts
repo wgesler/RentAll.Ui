@@ -3567,7 +3567,8 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
         amount: Number.isFinite(splitAmount) ? splitAmount : amount,
         description: filledDescription ? description : (this.form.get('description')?.value || '').trim(),
         receiptTypeId: Number.isFinite(splitReceiptTypeId) ? splitReceiptTypeId : 1,
-        chartOfAccountId: Number.isFinite(splitChartOfAccountId) && splitChartOfAccountId > 0 ? splitChartOfAccountId : null
+        chartOfAccountId: Number.isFinite(splitChartOfAccountId) && splitChartOfAccountId > 0 ? splitChartOfAccountId : null,
+        propertyId: splitPrefill?.propertyId ?? null
       } as Split]);
     } else {
       this.applySplitPrefillToEmptyFirstLine(splitPrefill);
@@ -3613,7 +3614,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
 
-    const splitPatch: { amount?: string; description?: string; chartOfAccountId?: number } = {};
+    const splitPatch: { amount?: string; description?: string; chartOfAccountId?: number; propertyId?: string } = {};
     const splitAmount = Number(splitPrefill.amount ?? 0);
     if (this.isReceiptAmountEmpty(row.get('amount')?.value) && Number.isFinite(splitAmount) && splitAmount > 0) {
       splitPatch.amount = splitAmount.toFixed(2);
@@ -3624,6 +3625,10 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
     const splitChartOfAccountId = Number(splitPrefill.chartOfAccountId ?? 0);
     if (!(Number(row.get('chartOfAccountId')?.value ?? 0) > 0) && Number.isFinite(splitChartOfAccountId) && splitChartOfAccountId > 0) {
       splitPatch.chartOfAccountId = splitChartOfAccountId;
+    }
+    const splitPropertyId = (splitPrefill.propertyId || '').trim();
+    if (splitPropertyId && !this.normalizeSplitPropertyId(row.get('propertyId')?.value) && !isReceiptCompanyPropertyId(row.get('propertyId')?.value)) {
+      splitPatch.propertyId = splitPropertyId;
     }
     if (Object.keys(splitPatch).length > 0) {
       row.patchValue(splitPatch, { emitEvent: false });

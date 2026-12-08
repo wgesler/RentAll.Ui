@@ -279,6 +279,7 @@ export interface ReceiptPrefill {
     description?: string | null;
     receiptTypeId?: number | null;
     chartOfAccountId?: number | null;
+    propertyId?: string | null;
   } | null;
 }
 

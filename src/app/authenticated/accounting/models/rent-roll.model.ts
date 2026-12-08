@@ -71,6 +71,7 @@ export interface RentRollCreateBillRequest {
   vendorName: string;
   bankCardId: number | null;
   chartOfAccountId: number | null;
+  receiptTypeId: number;
   terms: string;
   description: string;
   amount: number;
