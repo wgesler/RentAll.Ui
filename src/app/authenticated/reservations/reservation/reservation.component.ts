@@ -3898,7 +3898,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     this.applyCompanyBillingDefaults(selectedCompanyContact);
   }
 
-  onReservationNumberDropdownChange(controlName: 'reservationTypeId' | 'reservationStatusId' | 'reservationNoticeId' | 'checkInTimeId' | 'checkOutTimeId', value: string | number | null): void {
+  onReservationNumberDropdownChange(controlName: 'reservationTypeId' | 'reservationStatusId' | 'reservationNoticeId' | 'checkInTimeId' | 'checkOutTimeId' | 'currencyId', value: string | number | null): void {
     const control = this.form.get(controlName);
     control?.setValue(value == null || value === '' ? null : Number(value));
     control?.markAsTouched();

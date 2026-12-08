@@ -705,17 +705,22 @@
                 }
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="col-span-1 min-w-0">
-                <mat-label>Currency</mat-label>
-                <mat-select formControlName="currencyId" required>
-                  @for (currency of availableCurrencies; track currency.value) {
-                    <mat-option [value]="currency.value">{{ currency.label }}</mat-option>
-                  }
-                </mat-select>
-                @if (form.get('currencyId')?.invalid && form.get('currencyId')?.touched) {
-                  <mat-error>Currency is required</mat-error>
-                }
-              </mat-form-field>
+              <app-searchable-select
+                class="col-span-1 min-w-0"
+                [renderInFormField]="true"
+                [formFieldLabel]="'Currency'"
+                [required]="true"
+                [value]="form.get('currencyId')?.value ?? null"
+                [options]="availableCurrencies"
+                [showSearchInput]="true"
+                [hideSearchHint]="true"
+                [hideSearchText]="true"
+                [showInstructionOption]="false"
+                [noResultsText]="'No currencies match your search'"
+                [showError]="!!(form.get('currencyId')?.invalid && form.get('currencyId')?.touched)"
+                [errorText]="'Currency is required'"
+                (valueChange)="onReservationNumberDropdownChange('currencyId', $event)">
+              </app-searchable-select>
 
               <mat-form-field appearance="outline" class="col-span-1 min-w-0">
                 <mat-label>DepositType</mat-label>
