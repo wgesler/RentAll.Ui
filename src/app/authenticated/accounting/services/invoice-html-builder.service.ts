@@ -5,7 +5,7 @@ import { UtilityService } from '../../../services/utility.service';
 import { ContactResponse } from '../../contacts/models/contact.model';
 import { AccountingOfficeResponse } from '../../organizations/models/accounting-office.model';
 import { BillingMethod, ReservationType, getBillingMethod, isCreditCardBillingMethod } from '../../reservations/models/reservation-enum';
-import { LedgerLineUnit, TransactionType } from '../models/accounting-enum';
+import { Currency, LedgerLineUnit, TransactionType, getCurrency } from '../models/accounting-enum';
 import { InvoiceResponse, LedgerLineResponse } from '../models/invoice.model';
 import { InvoicePrintContext } from '../models/invoice-print-context.model';
 
@@ -69,7 +69,8 @@ export class InvoiceHtmlBuilderService {
     return property || canonical;
   }
 
-  replacePlaceholders(html: string, ctx: InvoicePrintContext): string {
+  replacePlaceholders(html: string, sourceCtx: InvoicePrintContext): string {
+    const ctx = this.getForeignCurrencyDisplayContext(sourceCtx);
     let result = this.collapsePaymentRemitAddress(html);
 
     if (ctx.invoice) {
@@ -133,10 +134,59 @@ export class InvoiceHtmlBuilderService {
 
     result = this.applyInvoiceLedgerSectionPlaceholders(result, ctx);
     result = this.applyAutomaticPaymentNote(result, this.getAutomaticPaymentBillingMethodId(ctx));
+    result = this.applyCurrencyConversionTable(result, sourceCtx, ctx);
 
     result = result.replace(/\{\{[^}]+\}\}/g, '');
 
     return result;
+  }
+
+  /** Converted invoices are saved in USD with each line's original amount; they print in the reservation's currency. */
+  isForeignCurrencyInvoice(invoice: InvoiceResponse | null | undefined): boolean {
+    return !!invoice && (invoice.currencyId ?? Currency.Usd) !== Currency.Usd && Number(invoice.exchangeRate || 0) > 0;
+  }
+
+  getForeignCurrencyDisplayContext(ctx: InvoicePrintContext): InvoicePrintContext {
+    const invoice = ctx.invoice;
+    if (!this.isForeignCurrencyInvoice(invoice)) {
+      return ctx;
+    }
+    const exchangeRate = Number(invoice.exchangeRate);
+    const toForeign = (usd: number | null | undefined): number => Math.round((Number(usd || 0) / exchangeRate) * 100) / 100;
+    const ledgerLines = (invoice.ledgerLines || []).map(line => ({
+      ...line,
+      amount: line.foreignAmount ?? toForeign(line.amount),
+      rate: line.rate == null ? line.rate : (line.foreignRate ?? toForeign(line.rate))
+    }));
+    return {
+      ...ctx,
+      invoice: { ...invoice, ledgerLines, totalAmount: toForeign(invoice.totalAmount), paidAmount: toForeign(invoice.paidAmount) },
+      reservation: ctx.reservation ? { ...ctx.reservation, currencyId: invoice.currencyId ?? ctx.reservation.currencyId } : ctx.reservation
+    };
+  }
+
+  /** The conversion table floated beside the Payment Information heading: balance in the invoice currency, rate, and USD due. */
+  applyCurrencyConversionTable(html: string, sourceCtx: InvoicePrintContext, displayCtx: InvoicePrintContext): string {
+    const invoice = sourceCtx.invoice;
+    if (!this.isForeignCurrencyInvoice(invoice)) {
+      return html;
+    }
+    const currencyCode = getCurrency(invoice.currencyId).substring(0, 3);
+    const foreignDue = this.getInvoiceDisplayTotals(displayCtx.invoice, displayCtx).totalDue;
+    const usdDue = Number(invoice.totalAmount || 0) - Number(invoice.paidAmount || 0);
+    const rateDate = this.formatterService.formatDateString(invoice.exchangeRateDate || '') || '';
+    const cell = 'padding: 2px 8px;';
+    const table = `<div style="float: right; margin: 0 15px 6px 12px;"><table style="border-collapse: collapse; font-size: 11px; border: 1px solid #ccc;">`
+      + `<tr><td colspan="2" style="${cell} background: #f2f2f2; font-weight: bold;">${currencyCode} to USD conversion ${rateDate}</td></tr>`
+      + `<tr><td style="${cell}">Balance Due</td><td style="${cell} text-align: right;">${this.formatterService.currencyWithSymbol(foreignDue, invoice.currencyId)}</td></tr>`
+      + `<tr><td style="${cell}">Rate</td><td style="${cell} text-align: right;">1 ${currencyCode} = ${this.formatExchangeRate(Number(invoice.exchangeRate))} USD</td></tr>`
+      + `<tr><td style="${cell} border-top: 1px solid #ccc; font-weight: bold;">Amount Due (USD)</td><td style="${cell} border-top: 1px solid #ccc; text-align: right; font-weight: bold;">${this.formatterService.currencyWithSymbol(usdDue, Currency.Usd)}</td></tr>`
+      + `</table></div>`;
+    return html.replace(/(<h3[^>]*>\s*Payment Information\s*<\/h3>)/i, `${table}$1`);
+  }
+
+  formatExchangeRate(rate: number): string {
+    return rate >= 1 ? rate.toFixed(4) : String(Number(rate.toPrecision(4)));
   }
 
   collapsePaymentRemitAddress(html: string): string {

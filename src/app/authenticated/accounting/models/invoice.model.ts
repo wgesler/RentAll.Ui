@@ -141,6 +141,10 @@ export interface InvoiceResponse {
   postingStatusId?: number | null;
   totalAmount: number;
   paidAmount: number;
+  currencyId?: number;
+  exchangeRate?: number | null;
+  exchangeRateDate?: string | null;
+  exchangeRateRetrievedOn?: string | null;
   notes?: string | null;
   ledgerLines: LedgerLineResponse[];
   isActive: boolean;
@@ -234,10 +238,12 @@ export interface LedgerLineResponse {
   transactionTypeId: number;
   reservationId?: string | null;
   amount: number;
+  foreignAmount?: number | null;
   description: string;
   quantity?: number;
   unitId?: number;
   rate?: number | null;
+  foreignRate?: number | null;
   ledgerLineDate: CalendarDateString;
   paymentId?: string | null;
 }

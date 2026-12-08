@@ -1352,10 +1352,12 @@ normalizeLedgerLineResponse(line: unknown): LedgerLineResponse {
       costCodeId: Number.isFinite(costCodeId) ? costCodeId : 0,
       transactionTypeId: Number.isFinite(transactionTypeId) ? transactionTypeId : 0,
       amount: Number(raw['amount'] ?? raw['Amount'] ?? 0),
+      foreignAmount: (raw['foreignAmount'] ?? raw['ForeignAmount']) == null ? null : Number(raw['foreignAmount'] ?? raw['ForeignAmount']),
       description: String(raw['description'] ?? raw['Description'] ?? ''),
       quantity: Number(raw['quantity'] ?? raw['Quantity'] ?? 1) || 1,
       unitId: Number(raw['unitId'] ?? raw['UnitId'] ?? 0) || 0,
       rate: (raw['rate'] ?? raw['Rate']) == null ? null : Number(raw['rate'] ?? raw['Rate']),
+      foreignRate: (raw['foreignRate'] ?? raw['ForeignRate']) == null ? null : Number(raw['foreignRate'] ?? raw['ForeignRate']),
       ledgerLineDate: this.utility.coerceCalendarDateStringFromApi(
         raw['ledgerLineDate'] ?? raw['LedgerLineDate']
       ) ?? String(raw['ledgerLineDate'] ?? raw['LedgerLineDate'] ?? ''),
