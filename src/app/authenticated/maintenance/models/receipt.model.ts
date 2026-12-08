@@ -54,6 +54,7 @@ export interface Split {
   workOrderCode?: string | null;
   receiptTypeId: number;
   chartOfAccountId?: number | null;
+  agreementLineId?: number | null;
   chartOfAccountDisplayName?: string | null;
   bankCardId?: number | null;
   bankCardDisplayName?: string | null;
@@ -274,13 +275,18 @@ export interface ReceiptPrefill {
   agreementLineId?: number | null;
   billNumber?: string | null;
   businessPrivate?: boolean;
-  split?: {
-    amount?: number | null;
-    description?: string | null;
-    receiptTypeId?: number | null;
-    chartOfAccountId?: number | null;
-    propertyId?: string | null;
-  } | null;
+  split?: ReceiptPrefillSplit | null;
+  /** Several split lines at once (Rent Roll grouped bill); used instead of split when present. */
+  splits?: ReceiptPrefillSplit[] | null;
+}
+
+export interface ReceiptPrefillSplit {
+  amount?: number | null;
+  description?: string | null;
+  receiptTypeId?: number | null;
+  chartOfAccountId?: number | null;
+  propertyId?: string | null;
+  agreementLineId?: number | null;
 }
 
 export interface BillPaymentRequest {

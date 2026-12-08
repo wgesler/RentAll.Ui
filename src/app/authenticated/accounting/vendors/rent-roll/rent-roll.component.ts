@@ -16,6 +16,7 @@ import { ChartOfAccountResponse } from '../../models/chart-of-accounts.model';
 import { ReceiptService } from '../../../maintenance/services/receipt.service';
 import { ReceiptResponse, ReceiptSelection, ReceiptRequest, isReceiptCompanyPropertyId, RECEIPT_COMPANY_PROPERTY_ID } from '../../../maintenance/models/receipt.model';
 import { MaintenanceListSearchRequest } from '../../../maintenance/models/maintenance-search.model';
+import { DataTableFilterActionsDirective } from '../../../shared/data-table/data-table-filter-actions.directive';
 import { ReceiptType, getReceiptType } from '../../../maintenance/models/maintenance-enums';
 import { DataTableComponent } from '../../../shared/data-table/data-table.component';
 import { ColumnSet } from '../../../shared/data-table/models/column-data';
@@ -30,7 +31,7 @@ import { RentRollLinkBillDialogComponent } from './rent-roll-link-bill-dialog.co
 @Component({
   selector: 'app-rent-roll',
   standalone: true,
-  imports: [CommonModule, MaterialModule, DataTableComponent],
+  imports: [CommonModule, MaterialModule, DataTableComponent, DataTableFilterActionsDirective],
   templateUrl: './rent-roll.component.html',
   styleUrl: './rent-roll.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -64,6 +65,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
   rentRollRowsDisplayAll: RentRollRowDisplay[] = [];
   rentRollRowsDisplay: RentRollRowDisplay[] = [];
   selectedRentRollRows: RentRollRowDisplay[] = [];
+  groupItems = false;
   showCreatedBills = false;
   rentRollTotalAmount = 0;
   propertyAgreements: RentRollPropertyAgreement[] = [];
@@ -279,6 +281,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     const uniqueAgreementLines = new Set<string>();
     let skippedMissingAgreementLineCount = 0;
     const requests: RentRollCreateBillRequest[] = [];
+    const requestRows: { request: RentRollCreateBillRequest; row: RentRollRow }[] = [];
 
     selectedRows.forEach(item => {
       if (!this.hasAgreementLineIdentifier(item.row)) {
@@ -293,6 +296,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       const request = this.buildCreateBillRequest(item.row, item.rowDisplay);
       if (request) {
         requests.push(request);
+        requestRows.push({ request, row: item.row });
       }
     });
 
@@ -307,7 +311,45 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       this.toastr.info('All selected rows already have bills in the selected date range.', 'No New Bills');
       return;
     }
-    this.createBills.emit(requests);
+    this.createBills.emit(this.groupItems && this.showGroupItems ? this.buildGroupedCreateBillRequests(requestRows) : requests);
+  }
+
+  /** Group Items: one bill per vendor, bank card, office, company/property and billing month, with a split per row. */
+  buildGroupedCreateBillRequests(requestRows: { request: RentRollCreateBillRequest; row: RentRollRow }[]): RentRollCreateBillRequest[] {
+    const groups = new Map<string, { request: RentRollCreateBillRequest; row: RentRollRow }[]>();
+    requestRows.forEach(item => {
+      const key = [(item.request.vendorId || '').trim().toLowerCase(), (item.request.vendorName || '').trim().toLowerCase(), item.request.bankCardId ?? 0, item.request.officeId ?? '', isReceiptCompanyPropertyId(item.request.propertyId) ? 'company' : 'property', (item.request.billDate || '').slice(0, 7)].join('|');
+      groups.set(key, [...(groups.get(key) || []), item]);
+    });
+
+    return [...groups.values()].map(groupRows => {
+      const first = groupRows[0].request;
+      if (groupRows.length === 1) {
+        return first;
+      }
+      const amount = groupRows.reduce((sum, item) => sum + Number(item.request.amount || 0), 0);
+      return {
+        ...first,
+        agreementLineId: null,
+        notes: null,
+        billDate: this.getEarliestDate(groupRows.map(item => item.request.billDate)),
+        dueDate: this.getEarliestDate(groupRows.map(item => item.request.dueDate)),
+        amount: this.utilityService.roundCurrency(amount),
+        description: (first.vendorName || '').trim() || first.description,
+        splits: groupRows.map(item => ({
+          propertyId: item.request.propertyId,
+          agreementLineId: item.request.agreementLineId,
+          amount: Number(item.request.amount || 0),
+          description: item.row.propertyCode && !item.request.description.includes(item.row.propertyCode) ? `${item.request.description} - ${item.row.propertyCode}` : item.request.description,
+          receiptTypeId: item.request.receiptTypeId,
+          chartOfAccountId: item.request.chartOfAccountId
+        }))
+      };
+    });
+  }
+
+  getEarliestDate(dates: (string | null)[]): string | null {
+    return dates.filter((date): date is string => !!date).sort()[0] ?? null;
   }
 
   onAddAgreementLineFromTop(): void {
@@ -318,6 +360,10 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       ? this.resolveRentRollRow(this.rentRollRowsDisplay[0])
       : null;
     this.openAddAgreementLineDialog(selectedRow || fallbackRow);
+  }
+
+  get showGroupItems(): boolean {
+    return this.selectedRentRollRows.length > 1;
   }
 
   get isCreateBillsTopButtonDisabled(): boolean {
@@ -458,6 +504,10 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
         next: receipt => {
           if (!receipt) {
             this.toastr.error('Unable to load the selected bill.', 'Error');
+            return;
+          }
+          if ((receipt.splits || []).some(split => this.toAgreementLineIdNumber(split.agreementLineId) === agreementLineId)) {
+            this.toastr.info('This bill is already linked to this rent roll line.', 'Link Bill');
             return;
           }
           this.linkBillToAgreementLine(receipt, agreementLineId).pipe(take(1)).subscribe({
@@ -908,14 +958,17 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
   buildExistingBillByAgreementLinePeriodKeys(receipts: ReceiptResponse[]): Map<string, { billDate: string | null; dueDate: string | null; receiptId: string | null; officeId: number | null; propertyId: string | null }> {
     const keys = new Map<string, { billDate: string | null; dueDate: string | null; receiptId: string | null; officeId: number | null; propertyId: string | null }>();
     (receipts || []).forEach(receipt => {
-      const agreementLineId = this.toAgreementLineIdNumber(receipt.agreementLineId);
+      // The bill's own agreement line, plus each split's (Group Items bills link every row through its split).
+      const agreementLineIds = [...new Set([receipt.agreementLineId, ...(receipt.splits || []).map(split => split.agreementLineId)]
+        .map(id => this.toAgreementLineIdNumber(id))
+        .filter((id): id is number => !!id))];
       const billPeriod = this.resolveBillMatchPeriod(receipt.receiptDate);
       const propertyIds = (receipt.propertyIds || []).map(propertyId => (propertyId || '').trim()).filter(id => !!id);
-      if (!agreementLineId || !billPeriod || propertyIds.length === 0) {
+      if (agreementLineIds.length === 0 || !billPeriod || propertyIds.length === 0) {
         return;
       }
 
-      propertyIds.forEach(propertyId => {
+      agreementLineIds.forEach(agreementLineId => propertyIds.forEach(propertyId => {
         const key = this.buildAgreementLinePeriodKey(propertyId, agreementLineId, billPeriod);
         if (!keys.has(key)) {
           keys.set(key, {
@@ -926,7 +979,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
             propertyId: propertyId ?? null
           });
         }
-      });
+      }));
     });
     return keys;
   }

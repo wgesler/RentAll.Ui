@@ -75,6 +75,17 @@ export interface RentRollCreateBillRequest {
   terms: string;
   description: string;
   amount: number;
+  /** Group Items: one split per grouped Rent Roll row (null for a single-row bill). */
+  splits?: RentRollCreateBillSplit[] | null;
+}
+
+export interface RentRollCreateBillSplit {
+  propertyId: string;
+  agreementLineId: string | null;
+  amount: number;
+  description: string;
+  receiptTypeId: number;
+  chartOfAccountId: number | null;
 }
 
 export interface RentRollEditLineDialogData {

@@ -130,6 +130,9 @@ export class RentRollBillService {
     const agreementLineNotes = (request.notes || '').trim() || null;
     const description = (request.description || '').trim();
     const amount = Number(request.amount || 0);
+    const groupedSplits = (request.splits || []).length > 1 ? request.splits || [] : [];
+    const isGrouped = groupedSplits.length > 0;
+    const groupedPropertyIds = [...new Set(groupedSplits.map(split => (split.propertyId || '').trim()).filter(id => !!id))];
 
     const property = this.buildPropertyStub(organizationId, resolvedOfficeId ?? officeId, offices);
     if (isCompanyProperty) {
@@ -147,9 +150,9 @@ export class RentRollBillService {
       prefill: {
         key: `${request.agreementLineId || 'line'}-${Date.now()}`,
         officeId: resolvedOfficeId ?? officeId,
-        propertyIds: propertyId ? [propertyId] : [],
-        agreementLineId,
-        agreementLineNotes,
+        propertyIds: isGrouped ? groupedPropertyIds : (propertyId ? [propertyId] : []),
+        agreementLineId: isGrouped ? null : agreementLineId,
+        agreementLineNotes: isGrouped ? null : agreementLineNotes,
         receiptDate: billDate,
         dueDate,
         accountingPeriod: billDate,
@@ -158,17 +161,26 @@ export class RentRollBillService {
         bankCardId: Number(request.bankCardId) > 0 ? Number(request.bankCardId) : 0,
         vendorId: request.vendorId,
         vendorName: request.vendorName,
-        split: {
+        split: isGrouped ? null : {
           amount,
           description,
           receiptTypeId: request.receiptTypeId,
           chartOfAccountId: request.chartOfAccountId,
-          propertyId: propertyId || null
+          propertyId: propertyId || null,
+          agreementLineId
         },
+        splits: isGrouped ? groupedSplits.map(split => ({
+          amount: split.amount,
+          description: split.description,
+          receiptTypeId: split.receiptTypeId,
+          chartOfAccountId: split.chartOfAccountId,
+          propertyId: split.propertyId || null,
+          agreementLineId: this.toAgreementLineId(split.agreementLineId)
+        })) : null,
         businessPrivate: isCompanyProperty
       },
-      agreementLineId,
-      agreementLineNotes
+      agreementLineId: isGrouped ? null : agreementLineId,
+      agreementLineNotes: isGrouped ? null : agreementLineNotes
     };
   }
 

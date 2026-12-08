@@ -61,6 +61,13 @@
           (linkEvent)="onLinkBill($event)"
           (invoiceEvent)="onCreateBill($event)"
           (skipEvent)="onSkipRentRollRow($event)">
+          <div dataTableFilterActions>
+            @if (showGroupItems) {
+              <div class="table-filter-actions-group form-titlebar-actions-wrap uniform-gap">
+                <mat-checkbox [checked]="groupItems" color="primary" (change)="groupItems = $event.checked">Group Items</mat-checkbox>
+              </div>
+            }
+          </div>
         </app-data-table>
       </div>
     </div>

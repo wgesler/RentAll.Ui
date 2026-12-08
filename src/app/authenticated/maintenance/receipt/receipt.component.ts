@@ -2084,6 +2084,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
       workOrderCode: new FormControl(normalizedWorkOrderCode),
       workOrder: new FormControl(workOrderDisplay),
       chartOfAccountId: new FormControl(resolvedChartOfAccountId),
+      agreementLineId: new FormControl<number | null>(Number(split?.agreementLineId) > 0 ? Number(split?.agreementLineId) : null),
       receiptTypeId: new FormControl(normalizedReceiptTypeId, [Validators.required])
     });
   }
@@ -2318,6 +2319,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
         chartOfAccountId: includeChartOfAccount && !isNonExpense && Number.isFinite(chartOfAccountId) && chartOfAccountId > 0
           ? chartOfAccountId
           : null,
+        agreementLineId: Number(control.get('agreementLineId')?.value) > 0 ? Number(control.get('agreementLineId')?.value) : null,
         receiptTypeId: receiptTypeId
       };
     });
@@ -3559,7 +3561,20 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     const filledDescription = typeof patch.description === 'string';
-    if (!this.hasEnteredSplitData() && (splitPrefill || typeof patch.amount === 'string' || filledDescription)) {
+    const groupedSplitPrefills = this.prefill.splits || [];
+    if (!this.hasEnteredSplitData() && groupedSplitPrefills.length > 0) {
+      this.replaceSplitLines(groupedSplitPrefills.map(groupedSplit => {
+        const groupedChartOfAccountId = Number(groupedSplit.chartOfAccountId ?? 0);
+        return {
+          amount: Number(groupedSplit.amount ?? 0),
+          description: (groupedSplit.description || '').trim(),
+          receiptTypeId: Number(groupedSplit.receiptTypeId ?? ReceiptType.Owner),
+          chartOfAccountId: Number.isFinite(groupedChartOfAccountId) && groupedChartOfAccountId > 0 ? groupedChartOfAccountId : null,
+          propertyId: groupedSplit.propertyId ?? null,
+          agreementLineId: groupedSplit.agreementLineId ?? null
+        } as Split;
+      }));
+    } else if (!this.hasEnteredSplitData() && (splitPrefill || typeof patch.amount === 'string' || filledDescription)) {
       const splitAmount = Number(splitPrefill?.amount ?? amount);
       const splitChartOfAccountId = Number(splitPrefill?.chartOfAccountId ?? 0);
       const splitReceiptTypeId = Number(splitPrefill?.receiptTypeId ?? 1);
@@ -3568,7 +3583,8 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
         description: filledDescription ? description : (this.form.get('description')?.value || '').trim(),
         receiptTypeId: Number.isFinite(splitReceiptTypeId) ? splitReceiptTypeId : 1,
         chartOfAccountId: Number.isFinite(splitChartOfAccountId) && splitChartOfAccountId > 0 ? splitChartOfAccountId : null,
-        propertyId: splitPrefill?.propertyId ?? null
+        propertyId: splitPrefill?.propertyId ?? null,
+        agreementLineId: splitPrefill?.agreementLineId ?? null
       } as Split]);
     } else {
       this.applySplitPrefillToEmptyFirstLine(splitPrefill);
@@ -3614,7 +3630,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
 
-    const splitPatch: { amount?: string; description?: string; chartOfAccountId?: number; propertyId?: string } = {};
+    const splitPatch: { amount?: string; description?: string; chartOfAccountId?: number; propertyId?: string; agreementLineId?: number } = {};
     const splitAmount = Number(splitPrefill.amount ?? 0);
     if (this.isReceiptAmountEmpty(row.get('amount')?.value) && Number.isFinite(splitAmount) && splitAmount > 0) {
       splitPatch.amount = splitAmount.toFixed(2);
@@ -3625,6 +3641,10 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
     const splitChartOfAccountId = Number(splitPrefill.chartOfAccountId ?? 0);
     if (!(Number(row.get('chartOfAccountId')?.value ?? 0) > 0) && Number.isFinite(splitChartOfAccountId) && splitChartOfAccountId > 0) {
       splitPatch.chartOfAccountId = splitChartOfAccountId;
+    }
+    const splitAgreementLineId = Number(splitPrefill.agreementLineId ?? 0);
+    if (!(Number(row.get('agreementLineId')?.value ?? 0) > 0) && splitAgreementLineId > 0) {
+      splitPatch.agreementLineId = splitAgreementLineId;
     }
     const splitPropertyId = (splitPrefill.propertyId || '').trim();
     if (splitPropertyId && !this.normalizeSplitPropertyId(row.get('propertyId')?.value) && !isReceiptCompanyPropertyId(row.get('propertyId')?.value)) {

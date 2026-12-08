@@ -121,14 +121,17 @@ export class RentRollLinkBillDialogComponent {
       return null;
     }
 
-    const receiptAgreementLineId = this.toAgreementLineIdNumber(receipt.agreementLineId);
+    // The bill's own agreement line plus each split's (Group Items bills link their rows through splits).
+    const receiptAgreementLineIds = [receipt.agreementLineId, ...(receipt.splits || []).map(split => split.agreementLineId)]
+      .map(id => this.toAgreementLineIdNumber(id))
+      .filter((id): id is number => id != null);
     const vendorId = (this.data.vendorId || '').trim().toLowerCase();
     const receiptVendorId = (receipt.vendorId || '').trim().toLowerCase();
     const vendorMatches = !!vendorId && vendorId === receiptVendorId;
     let linkStatus = 'Available';
     let selectable = true;
-    if (receiptAgreementLineId != null) {
-      if (agreementLineId != null && receiptAgreementLineId === agreementLineId) {
+    if (receiptAgreementLineIds.length > 0) {
+      if (agreementLineId != null && receiptAgreementLineIds.includes(agreementLineId)) {
         linkStatus = 'Linked';
       } else {
         linkStatus = 'Linked to another line';
