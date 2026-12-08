@@ -23,7 +23,8 @@ import { AccountingOfficeService } from '../../../organizations/services/account
 import { OrganizationListService } from '../../../organizations/services/organization-list.service';
 import { BaseDocumentComponent } from '../../../shared/base-document.component';
 import { DocumentConfig, DownloadConfig, EmailConfig } from '../../../shared/models/base-document.model';
-import { InvoiceResponse } from '../../models/invoice.model';
+import { TransactionType } from '../../models/accounting-enum';
+import { InvoiceResponse, LedgerLineResponse } from '../../models/invoice.model';
 import { InvoiceService } from '../../services/invoice.service';
 import { EmailHtmlResponse } from '../../../email/models/email-html.model';
 import { EmailHtmlService } from '../../../email/services/email-html.service';
@@ -674,9 +675,17 @@ export class BillingCreateComponent extends BaseDocumentComponent implements OnI
       result = result.replace(/\{\{accountingOfficeBankPhone\}\}/g, this.formatterService.phoneNumber(this.selectedAccountingOffice.bankPhone) || '');
     }
 
-    // Replace ledger lines placeholder
-    const ledgerLinesRows = this.generateLedgerLinesRows();
-    result = result.replace(/\{\{ledgerLinesRows\}\}/g, ledgerLinesRows);
+    const ledgerLines = this.selectedInvoice?.ledgerLines || [];
+    const paymentLines = ledgerLines.filter(line => line.transactionTypeId === TransactionType.Payment);
+    const chargeLines = ledgerLines.filter(line => line.transactionTypeId !== TransactionType.Payment);
+    const hasPayments = paymentLines.length > 0;
+    result = result.replace(/\{\{chargeLedgerLineRows\}\}/g, this.generateLedgerLineRows(chargeLines));
+    result = result.replace(/\{\{paymentLedgerLineRows\}\}/g, this.generateLedgerLineRows(paymentLines));
+    result = result.replace(/\{\{totalCharges\}\}/g, this.formatterService.currency(chargeLines.reduce((sum, line) => sum + (line.amount || 0), 0)));
+    result = result.replace(/\{\{totalPayments\}\}/g, this.formatterService.currency(paymentLines.reduce((sum, line) => sum + (line.amount || 0), 0)));
+    result = result.replace(/\{\{totalChargesRowStyle\}\}/g, hasPayments ? '' : 'display: none;');
+    result = result.replace(/\{\{balanceDueAfterChargesRowStyle\}\}/g, hasPayments ? 'display: none;' : '');
+    result = result.replace(/\{\{paymentsSectionStyle\}\}/g, hasPayments ? '' : 'display: none;');
 
     // Replace any remaining placeholders with empty string
     result = result.replace(/\{\{[^}]+\}\}/g, '');
@@ -684,24 +693,17 @@ export class BillingCreateComponent extends BaseDocumentComponent implements OnI
     return result;
   }
 
-  generateLedgerLinesRows(): string {
-    if (!this.selectedInvoice?.ledgerLines || this.selectedInvoice.ledgerLines.length === 0) {
-      return '';
-    }
-
-    const rows = this.selectedInvoice.ledgerLines.map(line => {
+  generateLedgerLineRows(lines: LedgerLineResponse[]): string {
+    return lines.map(line => {
       const date = this.formatterService.formatDateString(line.ledgerLineDate || this.selectedInvoice.invoiceDate) || '';
       const description = (line.description || '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const amount = this.formatterService.currency(line.amount || 0);
-      
       return `              <tr class="ledger-line-row">
                 <td>${date}</td>
                 <td>${description}</td>
                 <td class="text-right">${amount}</td>
               </tr>`;
-      }).join('\n');
-
-    return rows;
+    }).join('\n');
   }
 
   getOrganizationAddress(): string {

@@ -391,14 +391,44 @@
                 </tr>
               </thead>
               <tbody>
-                <!-- Ledger lines will be inserted here -->
-                {{ledgerLinesRows}}
-                <tr class="total-row">
+                {{chargeLedgerLineRows}}
+                <tr class="total-row" style="{{totalChargesRowStyle}}">
+                  <td colspan="2" class="text-right"><span class="label">Total Charges:</span></td>
+                  <td class="text-right">{{totalCharges}}</td>
+                </tr>
+                <tr class="total-row" style="{{balanceDueAfterChargesRowStyle}}">
                   <td colspan="2" class="text-right"><span class="label">Balance Due:</span></td>
                   <td class="text-right">{{totalDue}}</td>
                 </tr>
               </tbody>
             </table>
+            <div style="{{paymentsSectionStyle}}">
+              <h3>Payments</h3>
+              <table class="charges-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th class="text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {{paymentLedgerLineRows}}
+                  <tr class="total-row">
+                    <td colspan="2" class="text-right"><span class="label">Total Payments:</span></td>
+                    <td class="text-right">{{totalPayments}}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <table class="charges-table">
+                <tbody>
+                  <tr class="total-row">
+                    <td colspan="2" class="text-right"><span class="label">Balance Due:</span></td>
+                    <td class="text-right">{{totalDue}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </td>
       </tr>
