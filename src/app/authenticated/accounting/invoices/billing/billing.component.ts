@@ -4,7 +4,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject, Chan
 import { FormArray, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { BehaviorSubject, Subject, filter, finalize, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, EMPTY, Subject, filter, finalize, switchMap, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../../app.routes';
 import { CommonMessage, CommonTimeouts } from '../../../../enums/common-message.enum';
 import { MaterialModule } from '../../../../material.module';
@@ -23,6 +23,7 @@ import { CostCodesResponse } from '../../models/cost-codes.model';
 import { BillingMonthlyDataRequest, BillingMonthlyDataResponse, InvoiceRequest, InvoiceResponse, LedgerLineListDisplay, LedgerLineRequest } from '../../models/invoice.model';
 import { InvoiceService } from '../../services/invoice.service';
 import { JournalEntryService } from '../../services/journal-entry.service';
+import { PaymentService } from '../../services/payment.service';
 import { CostCodesService } from '../../services/cost-codes.service';
 import { TitleBarSelectComponent } from '../../../shared/titlebar-select/titlebar-select.component';
 
@@ -54,6 +55,7 @@ export class BillingComponent implements OnInit, OnDestroy {
   private utilityService = inject(UtilityService);
   private organizationService = inject(OrganizationService);
   private journalEntryService = inject(JournalEntryService);
+  private paymentService = inject(PaymentService);
   private terminologyService = inject(TerminologyService);
   private globalSelectionService = inject(GlobalSelectionService);
 
@@ -1157,7 +1159,7 @@ export class BillingComponent implements OnInit, OnDestroy {
 
     const line = this.ledgerLines[index];
     if (this.isLinkedPaymentLine(line)) {
-      this.toastr.error('This line is linked to a payment and cannot be removed here. Delete the payment record first.', CommonMessage.Error);
+      this.deleteLinkedPayment(String(line.paymentId));
       return;
     }
 
@@ -1165,6 +1167,18 @@ export class BillingComponent implements OnInit, OnDestroy {
     this.recomputeLedgerLineNumbers();
     this.syncLedgerLineDatesFormArray();
     this.updateTotalAmount();
+  }
+
+  deleteLinkedPayment(paymentId: string): void {
+    this.paymentService.getPaymentById(paymentId).pipe(take(1), switchMap(payment => this.journalEntryService.confirmDeleteIfAllowed(payment.postingStatusId)), switchMap(canProceed => canProceed ? this.paymentService.deletePayment(paymentId).pipe(take(1)) : EMPTY)).subscribe({
+      next: () => {
+        this.toastr.success('Payment deleted successfully', CommonMessage.Success);
+        this.getInvoice();
+      },
+      error: () => {
+        this.toastr.error('Unable to delete payment.', CommonMessage.Error);
+      }
+    });
   }
 
   isLinkedPaymentLine(line: LedgerLineListDisplay): boolean {

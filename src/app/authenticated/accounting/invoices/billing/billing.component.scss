@@ -1,1 +1,6 @@
 @use "../invoice/invoice.component.scss" as *;
+
+.line-items-table {
+  /* No | Date | Cost | Type | Description | Amount | Actions */
+  --ledger-row-columns: 40px minmax(0, 1.1fr) minmax(0, 2.2fr) minmax(0, 1.3fr) minmax(0, 3fr) minmax(0, 1fr) 40px;
+}
