@@ -462,6 +462,7 @@ export class MappingService {
         contactId: o.contactId,
         ownerLeadId: o.ownerLeadId ?? null,
         contactCode: o.contactCode,
+        externalRefNo: (o.externalRefNo || '').trim(),
         officeId: Number.isFinite(Number(o.officeId)) ? Number(o.officeId) : 0,
         officeName,
         officeAccess,

@@ -178,6 +178,7 @@ export interface ContactListDisplay {
   contactId: string;
   ownerLeadId?: number | null;
   contactCode: string;
+  externalRefNo: string;
   officeId: number;
   officeName: string;
   officeAccess?: number[];

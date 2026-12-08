@@ -75,6 +75,7 @@ export class ContactListComponent implements OnInit, OnDestroy, OnChanges {
   isOwnerAdmin = false;
   baseColumns: ColumnSet = {
     'contactCode': { displayAs: 'Code', maxWidth: '18ch', sortType: 'natural' },
+    'externalRefNo': { displayAs: 'Ref No', maxWidth: '14ch', sortType: 'natural', wrap: false },
     'companyName': { displayAs: 'Company', maxWidth: '35ch' },
     'fullName': { displayAs: 'Contact', maxWidth: '30ch' },
     'phone': { displayAs: 'Phone', maxWidth: '25ch' },
@@ -84,6 +85,7 @@ export class ContactListComponent implements OnInit, OnDestroy, OnChanges {
 
   tenantColumns: ColumnSet = {
     'contactCode': { displayAs: 'Code', maxWidth: '18ch', sortType: 'natural' },
+    'externalRefNo': { displayAs: 'Ref No', maxWidth: '14ch', sortType: 'natural', wrap: false },
     'fullName': { displayAs: 'Contact', maxWidth: '30ch' },
     'phone': { displayAs: 'Phone', maxWidth: '25ch' },
     'email': { displayAs: 'Email', maxWidth: '30ch' },
@@ -92,6 +94,7 @@ export class ContactListComponent implements OnInit, OnDestroy, OnChanges {
 
   ownerColumns: ColumnSet = {
     'contactCode': { displayAs: 'Code', maxWidth: '18ch', sortType: 'natural' },
+    'externalRefNo': { displayAs: 'Ref No', maxWidth: '14ch', sortType: 'natural', wrap: false },
     'fullName': { displayAs: 'Contact', maxWidth: '30ch' },
     'phone': { displayAs: 'Phone', maxWidth: '25ch' },
     'email': { displayAs: 'Email', maxWidth: '30ch' },
@@ -99,6 +102,10 @@ export class ContactListComponent implements OnInit, OnDestroy, OnChanges {
     'companyName': { displayAs: 'Company', maxWidth: '30ch' },
     'isActive': { displayAs: 'IsActive', isCheckbox: true, checkboxEditable: true, wrap: false, alignment: 'center', maxWidth: '20ch' }
   };
+
+  baseColumnsWithoutRefNo: ColumnSet = this.omitExternalRefNoColumn(this.baseColumns);
+  tenantColumnsWithoutRefNo: ColumnSet = this.omitExternalRefNoColumn(this.tenantColumns);
+  ownerColumnsWithoutRefNo: ColumnSet = this.omitExternalRefNoColumn(this.ownerColumns);
 
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
@@ -119,6 +126,8 @@ export class ContactListComponent implements OnInit, OnDestroy, OnChanges {
     this.organizationId = this.user?.organizationId?.trim() ?? '';
     if (this.entityTypeId === undefined || this.entityTypeId === null) {
       this.loadOffices();
+    } else {
+      this.loadOfficeSettings();
     }
     this.loadContacts();
     this.navigationContextService.getIsInOwnerMode().pipe(takeUntil(this.destroy$)).subscribe(value => {
@@ -414,13 +423,26 @@ export class ContactListComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   get contactsDisplayedColumns(): ColumnSet {
+    const showRefNo = this.officeUsesExternalRefNo();
     if (this.entityTypeId === EntityType.Owner) {
-      return this.ownerColumns;
+      return showRefNo ? this.ownerColumns : this.ownerColumnsWithoutRefNo;
     }
     if (this.entityTypeId === EntityType.Tenant) {
-      return this.tenantColumns;
+      return showRefNo ? this.tenantColumns : this.tenantColumnsWithoutRefNo;
     }
-    return this.baseColumns;
+    return showRefNo ? this.baseColumns : this.baseColumnsWithoutRefNo;
+  }
+
+  officeUsesExternalRefNo(): boolean {
+    const officeId = this.officeId ?? this.selectedOfficeId;
+    if (officeId != null && officeId > 0) {
+      return !!this.offices.find(office => office.officeId === officeId)?.useExternalRefNo;
+    }
+    return this.offices.some(office => !!office.useExternalRefNo);
+  }
+
+  omitExternalRefNoColumn(columns: ColumnSet): ColumnSet {
+    return Object.fromEntries(Object.entries(columns).filter(([key]) => key !== 'externalRefNo')) as ColumnSet;
   }
 
   onOfficeDropdownChange(value: string | number | null): void {
@@ -500,6 +522,22 @@ syncContactsFromCache(contacts: ContactResponse[]): void {
       error: () => {
         this.offices = [];
         this.resolveOfficeScope(null);
+        this.markViewForCheck();
+      }
+    });
+  }
+
+  /** Typed lists (the Contacts tabs) take their office from the shell; they load offices only for office settings such as Ref No. */
+  loadOfficeSettings(): void {
+    this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe({
+      next: () => {
+        this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe(offices => {
+          this.offices = (offices || []).filter(office => office.isActive);
+          this.markViewForCheck();
+        });
+      },
+      error: () => {
+        this.offices = [];
         this.markViewForCheck();
       }
     });
