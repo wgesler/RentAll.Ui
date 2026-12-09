@@ -1,11 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Observable, catchError, map, of, shareReplay } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, map, of } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
 import { Currency, getCurrency } from '../models/accounting-enum';
 import { ExchangeRateResponse } from '../models/invoice.model';
 
-/** The "ShowUSD" toggle shared by the invoice list and rent roll (remembered in this browser), and today's rates to USD. */
+/** The "ShowUSD" toggle shared by the lists and documents (remembered in this browser), and today's rates to USD. */
 @Injectable({
   providedIn: 'root'
 })
@@ -16,7 +16,6 @@ export class CurrencyDisplayService {
   private readonly controller = this.configService.config().apiUrl + 'accounting/';
   private readonly storageKey = 'rentall-show-amounts-in-usd';
   private showInUsd$ = new BehaviorSubject<boolean>(this.readStoredShowInUsd());
-  private rateToUsdByCurrencyId = new Map<number, Observable<number | null>>();
 
   getShowInUsd$(): Observable<boolean> {
     return this.showInUsd$.asObservable();
@@ -39,29 +38,19 @@ export class CurrencyDisplayService {
     }
   }
 
-  /** Today's rate from the currency to USD (1 for USD, null when it cannot be retrieved). Fetched once per currency. */
+  /** Today's rate from the currency to USD (1 for USD, null when it cannot be retrieved). Always a fresh call: rates are only saved on documents. */
   getRateToUsd(currencyId: number | null | undefined): Observable<number | null> {
     const id = Number(currencyId ?? Currency.Usd);
     if (id === Currency.Usd) {
       return of(1);
     }
-    const cached = this.rateToUsdByCurrencyId.get(id);
-    if (cached) {
-      return cached;
-    }
     const code = getCurrency(id).substring(0, 3);
-    const request = this.http.get<ExchangeRateResponse>(`${this.controller}exchange-rate/${code}`).pipe(
+    return this.http.get<ExchangeRateResponse>(`${this.controller}exchange-rate/${code}`).pipe(
       map(response => {
         const rate = Number(response?.rate);
         return Number.isFinite(rate) && rate > 0 ? rate : null;
       }),
-      catchError(() => {
-        this.rateToUsdByCurrencyId.delete(id);
-        return of(null);
-      }),
-      shareReplay(1)
+      catchError(() => of(null))
     );
-    this.rateToUsdByCurrencyId.set(id, request);
-    return request;
   }
 }

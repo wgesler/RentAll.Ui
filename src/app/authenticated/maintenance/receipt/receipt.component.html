@@ -143,7 +143,7 @@
                   }
                 </div>
                 @if (isOverallBillBankCard()) {
-                  <div class="col-span-4 receipt-overall-row receipt-overall-secondary-row receipt-overall-secondary-row--accounting-bill">
+                  <div class="col-span-4 receipt-overall-row receipt-overall-secondary-row receipt-overall-secondary-row--accounting-bill" [class.receipt-overall-secondary-row--with-conversion]="showConversionFields">
                     <mat-form-field appearance="outline" class="receipt-overall-date-field">
                       <mat-label>Receipt/Bill Date</mat-label>
                       <input matInput [matDatepicker]="accountingReceiptDatePicker" formControlName="receiptDate" required>
@@ -192,19 +192,55 @@
                         <mat-error>Amount is required</mat-error>
                       }
                     </mat-form-field>
+                    @if (showConversionFields) {
+                      <mat-form-field appearance="outline" class="receipt-overall-compact-field">
+                        <mat-label>Exchange Rate (to USD)</mat-label>
+                        <input matInput type="text" inputmode="decimal" [value]="getExchangeRateDisplay()" [readonly]="!isConversionEditable"
+                          (focus)="onExchangeRateFocus($event)" (input)="onExchangeRateInput($event)" (blur)="onExchangeRateBlur()" (keydown.enter)="onExchangeRateBlur()">
+                      </mat-form-field>
+                      <mat-form-field appearance="outline" class="receipt-overall-compact-field">
+                        <mat-label>USD Amount</mat-label>
+                        <input matInput type="text" inputmode="decimal" [value]="getUsdAmountDisplay()" [readonly]="!isConversionEditable"
+                          (focus)="onUsdAmountFocus($event)" (input)="onUsdAmountInput($event)" (blur)="onUsdAmountBlur()" (keydown.enter)="onUsdAmountBlur()">
+                      </mat-form-field>
+                      @if (isConversionEditable) {
+                        <button type="button" mat-stroked-button color="primary" class="receipt-conversion-refresh" (click)="onRefreshExchangeRateClick()">
+                          <mat-icon>refresh</mat-icon>
+                          Today's Rate
+                        </button>
+                      }
+                    }
+                  </div>
+                  <div class="col-span-4 receipt-overall-row receipt-overall-description-row">
                     <mat-form-field appearance="outline" class="receipt-overall-description-field">
                       <mat-label>Description</mat-label>
                       <input matInput formControlName="description" required (blur)="onOverallDescriptionBlur()">
                     </mat-form-field>
                   </div>
                 } @else {
-                  <div class="col-span-4 receipt-overall-row receipt-overall-secondary-row">
+                  <div class="col-span-4 receipt-overall-row receipt-overall-secondary-row receipt-overall-secondary-row--accounting-card" [class.receipt-overall-secondary-row--with-conversion]="showConversionFields">
                     <mat-form-field appearance="outline" class="receipt-overall-date-field">
                       <mat-label>Receipt/Bill Date</mat-label>
                       <input matInput [matDatepicker]="accountingReceiptDatePickerCard" formControlName="receiptDate" required>
                       <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="accountingReceiptDatePickerCard"></mat-datepicker-toggle>
                       <mat-datepicker #accountingReceiptDatePickerCard></mat-datepicker>
                     </mat-form-field>
+                    <app-searchable-select
+                      class="receipt-overall-currency-field"
+                      [renderInFormField]="true"
+                      [formFieldClass]="'receipt-overall-currency-field'"
+                      [formFieldLabel]="'Currency'"
+                      [value]="getFormCurrencyId()"
+                      [options]="currencyOptions"
+                      [disabled]="!isReceiptCurrencyEditable"
+                      [showSearchInput]="true"
+                      [hideSearchHint]="true"
+                      [hideSearchText]="true"
+                      [searchPlaceholder]="'Type to filter currencies...'"
+                      [showInstructionOption]="false"
+                      [noResultsText]="'No currencies match your search'"
+                      (valueChange)="onReceiptCurrencyChange($event)">
+                    </app-searchable-select>
                     <mat-form-field appearance="outline" class="receipt-overall-compact-field"
                       [class.mat-form-field-invalid]="shouldShowControlError(form.get('amount'))"
                       [class.mat-mdc-form-field-invalid]="shouldShowControlError(form.get('amount'))">
@@ -219,6 +255,26 @@
                         <mat-error>Amount is required</mat-error>
                       }
                     </mat-form-field>
+                    @if (showConversionFields) {
+                      <mat-form-field appearance="outline" class="receipt-overall-compact-field">
+                        <mat-label>Exchange Rate (to USD)</mat-label>
+                        <input matInput type="text" inputmode="decimal" [value]="getExchangeRateDisplay()" [readonly]="!isConversionEditable"
+                          (focus)="onExchangeRateFocus($event)" (input)="onExchangeRateInput($event)" (blur)="onExchangeRateBlur()" (keydown.enter)="onExchangeRateBlur()">
+                      </mat-form-field>
+                      <mat-form-field appearance="outline" class="receipt-overall-compact-field">
+                        <mat-label>USD Amount</mat-label>
+                        <input matInput type="text" inputmode="decimal" [value]="getUsdAmountDisplay()" [readonly]="!isConversionEditable"
+                          (focus)="onUsdAmountFocus($event)" (input)="onUsdAmountInput($event)" (blur)="onUsdAmountBlur()" (keydown.enter)="onUsdAmountBlur()">
+                      </mat-form-field>
+                      @if (isConversionEditable) {
+                        <button type="button" mat-stroked-button color="primary" class="receipt-conversion-refresh" (click)="onRefreshExchangeRateClick()">
+                          <mat-icon>refresh</mat-icon>
+                          Today's Rate
+                        </button>
+                      }
+                    }
+                  </div>
+                  <div class="col-span-4 receipt-overall-row receipt-overall-description-row">
                     <mat-form-field appearance="outline" class="receipt-overall-description-field">
                       <mat-label>Description</mat-label>
                       <input matInput formControlName="description" required (blur)="onOverallDescriptionBlur()">
@@ -499,7 +555,7 @@
                     </app-searchable-select>
                   }
                 </div>
-                <div class="col-span-4 receipt-overall-row receipt-overall-secondary-row" [class.receipt-overall-secondary-row--with-currency]="showReceiptCurrencyField">
+                <div class="col-span-4 receipt-overall-row receipt-overall-secondary-row" [class.receipt-overall-secondary-row--with-currency]="showReceiptCurrencyField" [class.receipt-overall-secondary-row--with-conversion]="showConversionFields">
                   <mat-form-field appearance="outline" class="receipt-overall-bill-number-field">
                     <mat-label>Bill Number</mat-label>
                     <input matInput formControlName="billNumber" maxlength="50">
@@ -542,6 +598,26 @@
                       <mat-error>Amount is required</mat-error>
                     }
                   </mat-form-field>
+                  @if (showConversionFields) {
+                    <mat-form-field appearance="outline" class="receipt-overall-compact-field">
+                      <mat-label>Exchange Rate (to USD)</mat-label>
+                      <input matInput type="text" inputmode="decimal" [value]="getExchangeRateDisplay()" [readonly]="!isConversionEditable"
+                        (focus)="onExchangeRateFocus($event)" (input)="onExchangeRateInput($event)" (blur)="onExchangeRateBlur()" (keydown.enter)="onExchangeRateBlur()">
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="receipt-overall-compact-field">
+                      <mat-label>USD Amount</mat-label>
+                      <input matInput type="text" inputmode="decimal" [value]="getUsdAmountDisplay()" [readonly]="!isConversionEditable"
+                        (focus)="onUsdAmountFocus($event)" (input)="onUsdAmountInput($event)" (blur)="onUsdAmountBlur()" (keydown.enter)="onUsdAmountBlur()">
+                    </mat-form-field>
+                    @if (isConversionEditable) {
+                      <button type="button" mat-stroked-button color="primary" class="receipt-conversion-refresh" (click)="onRefreshExchangeRateClick()">
+                        <mat-icon>refresh</mat-icon>
+                        Today's Rate
+                      </button>
+                    }
+                  }
+                </div>
+                <div class="col-span-4 receipt-overall-row receipt-overall-description-row">
                   <mat-form-field appearance="outline" class="receipt-overall-description-field">
                     <mat-label>Description</mat-label>
                     <input matInput formControlName="description" required (blur)="onOverallDescriptionBlur()">

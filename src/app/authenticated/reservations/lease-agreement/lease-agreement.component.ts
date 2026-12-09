@@ -139,16 +139,26 @@ export class LeaseAgreementComponent implements OnChanges {
       });
   }
 
+  /** Opens the lease agreement full screen in a new browser tab (PDFs in the browser's viewer). */
   openLeaseAgreement(): void {
     if (!this.fileDataUrl?.startsWith('data:')) {
       this.toastr.warning('Unable to open this file because file bytes are unavailable.', 'Lease Agreement');
       return;
     }
     const [header, base64] = this.fileDataUrl.split(',');
-    const contentType = header.replace(/^data:/, '').replace(/;base64$/, '') || 'application/octet-stream';
+    const headerType = header.replace(/^data:/, '').replace(/;base64$/, '');
+    const contentType = headerType || this.fileContentType || 'application/octet-stream';
     const bytes = Uint8Array.from(atob(base64 ?? ''), c => c.charCodeAt(0));
     const url = URL.createObjectURL(new Blob([bytes], { type: contentType }));
-    window.open(url, '_blank', 'noopener');
+    // Not 'noopener': browsers block a blob URL in a tab opened that way. The opener link is cut instead.
+    const newTab = window.open(url, '_blank');
+    if (!newTab) {
+      URL.revokeObjectURL(url);
+      this.toastr.warning('The browser blocked the new tab. Allow pop-ups for this site to view the lease agreement.', 'Lease Agreement');
+      return;
+    }
+    newTab.opener = null;
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   //#endregion
 

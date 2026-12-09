@@ -93,6 +93,10 @@ export interface ReceiptRequest {
   currencyId: number;
   /** Converted bills: recalculate USD at today's rate instead of the saved one. */
   refreshExchangeRate?: boolean;
+  /** The bank's rate for this conversion. */
+  exchangeRate?: number | null;
+  /** The bank's USD amount for this conversion (the rate is worked out from it). */
+  usdAmount?: number | null;
   description: string;
   bankCardId?: number | null;
   vendorId?: string | null;

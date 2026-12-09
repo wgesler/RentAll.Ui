@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { SelectionModel } from '@angular/cdk/collections';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { BehaviorSubject, Subject, finalize, forkJoin, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { Router } from '@angular/router';
 import { RouterUrl } from '../../../../app.routes';
@@ -13,7 +13,7 @@ import { MappingService } from '../../../../services/mapping.service';
 import { UtilityService } from '../../../../services/utility.service';
 import { ChartOfAccountsService } from '../../services/chart-of-accounts.service';
 import { CurrencyDisplayService } from '../../services/currency-display.service';
-import { Currency, getCurrency } from '../../models/accounting-enum';
+import { Currency } from '../../models/accounting-enum';
 import { ChartOfAccountResponse } from '../../models/chart-of-accounts.model';
 import { ReceiptService } from '../../../maintenance/services/receipt.service';
 import { ReceiptResponse, ReceiptSelection, ReceiptRequest, isReceiptCompanyPropertyId, RECEIPT_COMPANY_PROPERTY_ID } from '../../../maintenance/models/receipt.model';
@@ -72,7 +72,6 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
   showCreatedBills = false;
   showInUsd = false;
   rateToUsdByCurrencyId = new Map<number, number | null | undefined>();
-  cardReceiptRateByCurrencyId = new Map<number, number>();
   rentRollTotalAmount = 0;
   propertyAgreements: RentRollPropertyAgreement[] = [];
   chartOfAccounts: ChartOfAccountResponse[] = [];
@@ -113,6 +112,9 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     });
     this.currencyDisplayService.getShowInUsd$().pipe(takeUntil(this.destroy$)).subscribe(showInUsd => {
       this.showInUsd = showInUsd;
+      if (showInUsd) {
+        this.rateToUsdByCurrencyId.clear();
+      }
       if (this.propertyAgreements.length > 0) {
         this.rebuildRentRollRowsFromCachedAgreements();
       }
@@ -136,6 +138,8 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
 
   loadRentRoll(): void {
     const currentLoadSequence = ++this.loadSequence;
+    // Fresh rates with each load (ShowUSD estimates).
+    this.rateToUsdByCurrencyId.clear();
     this.isServiceError = false;
     this.utilityService.addLoadItem(this.itemsToLoad$, 'rentRoll');
 
@@ -315,13 +319,11 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       });
       return;
     }
-    this.ensureCardReceiptRates([row], () => {
-      const request = this.buildCreateBillRequest(row, rowDisplay);
-      if (!request) {
-        return;
-      }
-      this.createBill.emit(request);
-    });
+    const request = this.buildCreateBillRequest(row, rowDisplay);
+    if (!request) {
+      return;
+    }
+    this.createBill.emit(request);
   }
 
   onSelectionSet(selection: SelectionModel<unknown> | null | undefined): void {
@@ -337,7 +339,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       .map(rowDisplay => ({ rowDisplay, row: this.resolveRentRollRow(rowDisplay) }))
       .filter((item): item is { rowDisplay: RentRollRowDisplay; row: RentRollRow } => !!item.row)
       .filter(item => !this.hasExistingBillForRow(item.row));
-    this.ensureCardReceiptRates(selectedRows.map(item => item.row), () => this.createSelectedBills(selectedRows));
+    this.createSelectedBills(selectedRows);
   }
 
   createSelectedBills(selectedRows: { rowDisplay: RentRollRowDisplay; row: RentRollRow }[]): void {
@@ -803,42 +805,9 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       receiptTypeId: row.receiptTypeId,
       terms: row.terms,
       description,
-      amount: this.toCardReceiptAmount(row, Number.isFinite(amount) ? amount : Number(row.totalAmount || 0)),
-      currencyId: this.isForeignCardRow(row) ? Currency.Usd : (row.currencyId ?? Currency.Usd)
+      amount: Number.isFinite(amount) ? amount : Number(row.totalAmount || 0),
+      currencyId: row.currencyId ?? Currency.Usd
     };
-  }
-
-  /** Card receipts are USD only: a foreign agreement line paid by card is converted at today's rate (the amount stays editable). */
-  isForeignCardRow(row: RentRollRow): boolean {
-    return Number(row.bankCardId ?? 0) > 0 && Number(row.currencyId ?? Currency.Usd) !== Currency.Usd;
-  }
-
-  toCardReceiptAmount(row: RentRollRow, amount: number): number {
-    if (!this.isForeignCardRow(row)) {
-      return amount;
-    }
-    const rate = this.cardReceiptRateByCurrencyId.get(Number(row.currencyId)) ?? this.getRentRollRateToUsd(Number(row.currencyId)) ?? 1;
-    return Math.round(amount * rate * 100) / 100;
-  }
-
-  /** Gets today's rate for the currencies of card rows before their bills are built; nothing is created if a rate can't be retrieved. */
-  ensureCardReceiptRates(rows: RentRollRow[], proceed: () => void): void {
-    const currencyIds = [...new Set(rows.filter(row => this.isForeignCardRow(row)).map(row => Number(row.currencyId)))]
-      .filter(currencyId => !this.cardReceiptRateByCurrencyId.has(currencyId));
-    if (currencyIds.length === 0) {
-      proceed();
-      return;
-    }
-    forkJoin(currencyIds.map(currencyId => this.currencyDisplayService.getRateToUsd(currencyId).pipe(take(1)))).pipe(takeUntil(this.destroy$)).subscribe(rates => {
-      const missingIndex = rates.findIndex(rate => rate == null);
-      if (missingIndex >= 0) {
-        const code = getCurrency(currencyIds[missingIndex]).substring(0, 3);
-        this.toastr.error(`Card receipts are in USD, and today's ${code} to USD rate couldn't be retrieved. No bills were created.`, 'Create Bills');
-        return;
-      }
-      currencyIds.forEach((currencyId, index) => this.cardReceiptRateByCurrencyId.set(currencyId, Number(rates[index])));
-      proceed();
-    });
   }
 
   initializeChartOfAccounts(): void {

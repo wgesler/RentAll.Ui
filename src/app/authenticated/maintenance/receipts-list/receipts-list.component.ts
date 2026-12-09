@@ -106,7 +106,6 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
   private currencyDisplayService = inject(CurrencyDisplayService);
   showInUsd = false;
   foreignBillRateByCurrencyId = new Map<number, number>();
-  foreignBillRateRequested = new Set<number>();
 
   accountingOffices: AccountingOfficeResponse[] = [];
   activeFilterLabels = ['Active', 'Inactive', 'Both'] as const;
@@ -1871,7 +1870,6 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
 
-    this.preloadForeignBillRates();
     let filtered = this.filterAccountingReceiptsByMode(this.excludeBusinessPrivateWhenMaintenanceShell(this.allReceipts));
     if (!this.authService.hasAccountingNavAccess()) {
       filtered = filtered.filter(receipt => receipt.isUtility !== true);
@@ -2713,22 +2711,33 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     return isUnpaid && todayRate ? todayRate : Number(receipt.exchangeRate || 1);
   }
 
-  /** Fetches today's rate for each foreign currency among the bills (once per currency). */
-  preloadForeignBillRates(): void {
+  /** Today's rate for each foreign currency among the bills, fetched fresh each time a payment is started. */
+  loadForeignBillRatesForPayment(): void {
+    this.foreignBillRateByCurrencyId.clear();
     const currencyIds = [...new Set(this.allReceipts.filter(receipt => this.isForeignBill(receipt)).map(receipt => Number(receipt.currencyId)))];
-    currencyIds.filter(currencyId => !this.foreignBillRateRequested.has(currencyId)).forEach(currencyId => {
-      this.foreignBillRateRequested.add(currencyId);
+    currencyIds.forEach(currencyId => {
       this.currencyDisplayService.getRateToUsd(currencyId).pipe(take(1), takeUntil(this.destroy$)).subscribe(rate => {
-        if (rate == null) {
-          this.foreignBillRateRequested.delete(currencyId);
+        if (rate == null || !this.showPaymentForm) {
           return;
         }
         this.foreignBillRateByCurrencyId.set(currencyId, rate);
-        if (this.showPaymentForm) {
-          this.applyFilters();
-        }
+        this.applyForeignBillRatesToPayment();
       });
     });
+  }
+
+  /** Re-fills the Apply amounts once today's rates arrive. */
+  applyForeignBillRatesToPayment(): void {
+    if (this.manualApplyEditableReceiptId != null) {
+      const dueAmount = this.getReceiptDueAmountValue(this.manualApplyEditableReceiptId);
+      this.paymentAmount = dueAmount;
+      this.paymentAmountDisplay = this.formatPaymentAmountDisplay(dueAmount);
+      this.syncRowApplyAmountFromDialog();
+      this.updateRemainingAmount();
+    } else if (this.selectedBillReceiptIds.size > 0) {
+      this.syncPaymentAmountFromBillSelection();
+    }
+    this.applyFilters();
   }
 
   formatPaymentAmountDisplay(amount: number): string {
@@ -3031,6 +3040,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     this.manualApplyEditableReceiptId = targetReceiptId;
     this.isManualApplyMode = true;
     this.paymentDate = this.paymentDate ?? new Date();
+    this.loadForeignBillRatesForPayment();
     this.refreshPaymentChartOfAccountsForResolvedOffice();
     this.refreshPaymentCreditCardOptionsForResolvedOffice();
     this.updateRemainingAmount();

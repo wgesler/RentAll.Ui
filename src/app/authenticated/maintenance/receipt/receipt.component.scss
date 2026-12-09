@@ -163,6 +163,10 @@
   min-width: 0;
 }
 
+.receipt-overall-description-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .receipt-overall-row {
   display: grid;
   align-items: center;
@@ -184,7 +188,11 @@
   }
 
   .receipt-overall-secondary-row--with-currency {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 2.4fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+
+  .receipt-overall-secondary-row--with-currency.receipt-overall-secondary-row--with-conversion {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
   }
 
   .receipt-overall-currency-field {
@@ -238,8 +246,20 @@
     width: 100%;
   }
 
+  .receipt-overall-secondary-row--accounting-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+
+  .receipt-overall-secondary-row--accounting-card.receipt-overall-secondary-row--with-conversion {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
   .receipt-overall-secondary-row--accounting-bill {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 2.4fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+
+  .receipt-overall-secondary-row--accounting-bill.receipt-overall-secondary-row--with-conversion {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
   }
 
   .receipt-overall-currency-field {
