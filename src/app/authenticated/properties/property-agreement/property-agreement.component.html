@@ -123,6 +123,19 @@
                         [showInstructionOption]="false"
                         selectClass="property-agreement-line-vendor-select-control"
                         (valueChange)="updateAgreementLineReceiptType(i, $event)" />
+                      <app-searchable-select
+                        class="property-agreement-line-vendor-select property-agreement-line-currency-select"
+                        [renderInFormField]="false"
+                        [value]="line.currencyId"
+                        [options]="agreementLineCurrencies"
+                        [showInstructionOption]="false"
+                        [showSearchInput]="true"
+                        [hideSearchHint]="false"
+                        [hideSearchText]="false"
+                        searchPlaceholder="Type to filter currencies..."
+                        noResultsText="No currencies match your search"
+                        selectClass="property-agreement-line-vendor-select-control"
+                        (valueChange)="updateAgreementLineCurrency(i, $event)" />
                       <div class="property-agreement-line-notes-wrap">
                         <textarea
                           class="property-agreement-line-notes-input"
@@ -224,90 +237,74 @@
     <div class="property-agreement-uploads-layout mb-4">
       <div class="property-agreement-document-row">
         <div class="property-agreement-document-box">
-          <h4 class="property-agreement-document-title text-sm text-slate-600">W9 Form</h4>
+          <h4 class="property-agreement-document-title text-sm text-slate-600">{{ w9DocumentTitle }}</h4>
           <div class="flex image-input items-center">
-            @if (displayW9FileDataUrl && displayW9FileContentType?.startsWith('image/')) {
-              <img class="object-contain max-w-xs max-h-44 border border-slate-300 rounded cursor-pointer hover:opacity-90" alt="W9 Form" [src]="displayW9FileDataUrl" (click)="openAgreementW9Preview($event)" />
-            } @else if (displayW9FileName && displayW9FileDataUrl) {
+            @if (agreementW9FileDataUrl && agreementW9FileContentType?.startsWith('image/')) {
+              <img class="object-contain max-w-xs max-h-44 border border-slate-300 rounded cursor-pointer hover:opacity-90" [alt]="w9DocumentTitle" [src]="agreementW9FileDataUrl" (click)="openAgreementW9Preview($event)" />
+            } @else if (agreementW9FileName && agreementW9FileDataUrl) {
               <div class="flex items-center justify-center object-contain max-w-xs max-h-44 border border-slate-300 rounded bg-slate-100 p-4 cursor-pointer hover:bg-slate-200 transition-colors" title="Enlarge preview" (click)="openAgreementW9Preview($event)">
-                @if (displayW9PdfThumbnailUrl) {
-                  <img class="object-contain max-w-xs max-h-44 w-full h-full" [src]="displayW9PdfThumbnailUrl" alt="W9 PDF" />
+                @if (agreementW9PdfThumbnailUrl) {
+                  <img class="object-contain max-w-xs max-h-44 w-full h-full" [src]="agreementW9PdfThumbnailUrl" alt="W9 PDF" />
                 } @else {
                   <mat-icon class="text-5xl text-slate-400">picture_as_pdf</mat-icon>
                 }
               </div>
-            } @else if (displayW9FileName) {
-              <div class="flex items-center justify-center object-contain max-w-xs max-h-44 border border-slate-300 rounded bg-slate-100 p-4">
+            } @else if (agreementW9FileName) {
+              <div class="flex items-center justify-center object-contain max-w-xs max-h-44 border border-slate-300 rounded bg-slate-100 p-4 cursor-pointer hover:bg-slate-200 transition-colors" title="Enlarge preview" (click)="openAgreementW9Preview($event)">
                 <mat-icon class="text-5xl text-slate-400">description</mat-icon>
               </div>
             }
             <div class="property-agreement-document-actions">
-              @if (isPropertyManagementLease) {
-                <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="openAgreementW9FilePicker()"><mat-icon>upload</mat-icon> Upload</button>
-                @if (agreementW9FileName || agreementW9Path) {
-                  <button type="button" color="accent" mat-raised-button (click)="removeAgreementW9()">Delete</button>
-                }
-              } @else {
-                <span class="property-agreement-vendor-note">From Vendor Contact</span>
+              <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="openAgreementW9FilePicker()"><mat-icon>upload</mat-icon> Upload</button>
+              @if (agreementW9FileName || agreementW9Path) {
+                <button type="button" color="accent" mat-raised-button (click)="removeAgreementW9()">Delete</button>
               }
             </div>
           </div>
-          @if (isPropertyManagementLease) {
-            <input #agreementW9FileInput type="file" (change)="onAgreementW9FileSelected($event)" class="file-input-hidden" />
-          }
+          <input #agreementW9FileInput type="file" (change)="onAgreementW9FileSelected($event)" class="file-input-hidden" />
         </div>
         <div class="property-agreement-document-box">
           <div class="property-agreement-document-title-row">
-            <h4 class="property-agreement-document-title text-sm text-slate-600">Insurance</h4>
+            <h4 class="property-agreement-document-title text-sm text-slate-600">Property Insurance</h4>
             <div class="property-agreement-expiration-slot">
-              @if (isPropertyManagementLease) {
-                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="property-agreement-expiration-field">
-                  <mat-label>Expiration</mat-label>
-                  <input matInput [matDatepicker]="agreementInsuranceExpirationPicker" formControlName="insuranceExpiration" />
-                  <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="agreementInsuranceExpirationPicker"></mat-datepicker-toggle>
-                  <mat-datepicker #agreementInsuranceExpirationPicker></mat-datepicker>
-                </mat-form-field>
-              } @else {
-                <span class="property-agreement-vendor-expiration">Expiration: {{ vendorInsuranceExpirationDisplay }}</span>
-              }
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="property-agreement-expiration-field">
+                <mat-label>Expiration</mat-label>
+                <input matInput [matDatepicker]="agreementInsuranceExpirationPicker" formControlName="insuranceExpiration" />
+                <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="agreementInsuranceExpirationPicker"></mat-datepicker-toggle>
+                <mat-datepicker #agreementInsuranceExpirationPicker></mat-datepicker>
+              </mat-form-field>
             </div>
           </div>
           <div class="flex image-input items-center">
-            @if (displayInsuranceFileDataUrl && displayInsuranceFileContentType?.startsWith('image/')) {
-              <img class="object-contain max-w-xs max-h-44 border border-slate-300 rounded cursor-pointer hover:opacity-90" alt="Insurance" [src]="displayInsuranceFileDataUrl" (click)="openAgreementInsurancePreview($event)" />
-            } @else if (displayInsuranceFileName && displayInsuranceFileDataUrl) {
+            @if (agreementInsuranceFileDataUrl && agreementInsuranceFileContentType?.startsWith('image/')) {
+              <img class="object-contain max-w-xs max-h-44 border border-slate-300 rounded cursor-pointer hover:opacity-90" alt="Property Insurance" [src]="agreementInsuranceFileDataUrl" (click)="openAgreementInsurancePreview($event)" />
+            } @else if (agreementInsuranceFileName && agreementInsuranceFileDataUrl) {
               <div class="flex items-center justify-center object-contain max-w-xs max-h-44 border border-slate-300 rounded bg-slate-100 p-4 cursor-pointer hover:bg-slate-200 transition-colors" title="Enlarge preview" (click)="openAgreementInsurancePreview($event)">
-                @if (displayInsurancePdfThumbnailUrl) {
-                  <img class="object-contain max-w-xs max-h-44 w-full h-full" [src]="displayInsurancePdfThumbnailUrl" alt="Insurance PDF" />
+                @if (agreementInsurancePdfThumbnailUrl) {
+                  <img class="object-contain max-w-xs max-h-44 w-full h-full" [src]="agreementInsurancePdfThumbnailUrl" alt="Insurance PDF" />
                 } @else {
                   <mat-icon class="text-5xl text-slate-400">picture_as_pdf</mat-icon>
                 }
               </div>
-            } @else if (displayInsuranceFileName) {
-              <div class="flex items-center justify-center object-contain max-w-xs max-h-44 border border-slate-300 rounded bg-slate-100 p-4">
+            } @else if (agreementInsuranceFileName) {
+              <div class="flex items-center justify-center object-contain max-w-xs max-h-44 border border-slate-300 rounded bg-slate-100 p-4 cursor-pointer hover:bg-slate-200 transition-colors" title="Enlarge preview" (click)="openAgreementInsurancePreview($event)">
                 <mat-icon class="text-5xl text-slate-400">description</mat-icon>
               </div>
             }
             <div class="property-agreement-document-actions">
-              @if (isPropertyManagementLease) {
-                <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="openAgreementInsuranceFilePicker()"><mat-icon>upload</mat-icon> Upload</button>
-                @if (agreementInsuranceFileName || agreementInsurancePath) {
-                  <button type="button" color="accent" mat-raised-button (click)="removeAgreementInsurance()">Delete</button>
-                }
-              } @else {
-                <span class="property-agreement-vendor-note">From Vendor Contact</span>
+              <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="openAgreementInsuranceFilePicker()"><mat-icon>upload</mat-icon> Upload</button>
+              @if (agreementInsuranceFileName || agreementInsurancePath) {
+                <button type="button" color="accent" mat-raised-button (click)="removeAgreementInsurance()">Delete</button>
               }
             </div>
           </div>
-          @if (isPropertyManagementLease) {
-            <input #agreementInsuranceFileInput type="file" (change)="onAgreementInsuranceFileSelected($event)" class="file-input-hidden" />
-          }
+          <input #agreementInsuranceFileInput type="file" (change)="onAgreementInsuranceFileSelected($event)" class="file-input-hidden" />
         </div>
         <div class="property-agreement-document-box">
-          <h4 class="property-agreement-document-title text-sm text-slate-600">Owner Agreement</h4>
+          <h4 class="property-agreement-document-title text-sm text-slate-600">{{ agreementDocumentTitle }}</h4>
           <div class="flex image-input items-center">
             @if (agreementDocFileDataUrl && agreementDocFileContentType?.startsWith('image/')) {
-              <img class="object-contain max-w-xs max-h-44 border border-slate-300 rounded cursor-pointer hover:opacity-90" alt="Owner Agreement" [src]="agreementDocFileDataUrl" (click)="openAgreementDocPreview($event)" />
+              <img class="object-contain max-w-xs max-h-44 border border-slate-300 rounded cursor-pointer hover:opacity-90" [alt]="agreementDocumentTitle" [src]="agreementDocFileDataUrl" (click)="openAgreementDocPreview($event)" />
             } @else if (agreementDocFileName && agreementDocFileDataUrl) {
               <div class="flex items-center justify-center object-contain max-w-xs max-h-44 border border-slate-300 rounded bg-slate-100 p-4 cursor-pointer hover:bg-slate-200 transition-colors" title="Enlarge preview" (click)="openAgreementDocPreview($event)">
                 @if (agreementDocPdfThumbnailUrl) {
@@ -317,7 +314,7 @@
                 }
               </div>
             } @else if (agreementDocFileName) {
-              <div class="flex items-center justify-center object-contain max-w-xs max-h-44 border border-slate-300 rounded bg-slate-100 p-4">
+              <div class="flex items-center justify-center object-contain max-w-xs max-h-44 border border-slate-300 rounded bg-slate-100 p-4 cursor-pointer hover:bg-slate-200 transition-colors" title="Enlarge preview" (click)="openAgreementDocPreview($event)">
                 <mat-icon class="text-5xl text-slate-400">description</mat-icon>
               </div>
             }

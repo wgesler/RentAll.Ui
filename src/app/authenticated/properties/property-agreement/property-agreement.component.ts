@@ -17,6 +17,7 @@ import { ManagementFeeType, OwnerPaymentType, PropertyLeaseType, getOwnerPayment
 import { AgreementLineDisplay, PropertyAgreementLineRequest, PropertyAgreementRequest, PropertyAgreementResponse } from '../models/property-agreement.model';
 import { PropertyAgreementService } from '../services/property-agreement.service';
 import { ReceiptType, getAgreementLineReceiptTypes } from '../../maintenance/models/maintenance-enums';
+import { Currency, getCurrencies } from '../../accounting/models/accounting-enum';
 import { ContactService } from '../../contacts/services/contact.service';
 import { ContactResponse } from '../../contacts/models/contact.model';
 import { OfficeResponse } from '../../organizations/models/office.model';
@@ -44,7 +45,6 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
   @Input() isFurnished = true;
   @Input() bedrooms: number | null = null;
   @Input() propertyLeaseTypeId: number | null = null;
-  @Input() vendorContactId: string | null = null;
   @Input() panelOpen = false;
   @ViewChild('agreementAccountNumberInput') agreementAccountNumberInputRef: ElementRef<HTMLInputElement> | null = null;
   @ViewChild('agreementW9FileInput') agreementW9FileInputRef: ElementRef<HTMLInputElement> | null = null;
@@ -84,6 +84,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
   agreementOfficeId: number | null = null;
   agreementLines: AgreementLineDisplay[] = [];
   agreementLineReceiptTypes = getAgreementLineReceiptTypes();
+  agreementLineCurrencies = getCurrencies();
   chartOfAccountOptions: SearchableSelectOption<number>[] = [];
   chartOfAccounts: ChartOfAccountResponse[] = [];
   vendorOptions: SearchableSelectOption<string>[] = [];
@@ -111,21 +112,6 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
   agreementDocPath: string | null = null;
   agreementHasNewDocUpload = false;
   agreementDocPdfThumbnailUrl: string | null = null;
-
-  vendorContact: ContactResponse | null = null;
-  vendorW9FileName: string | null = null;
-  vendorW9FileDataUrl: string | null = null;
-  vendorW9FileContentType: string | null = null;
-  vendorW9FileDetails: FileDetails | null = null;
-  vendorW9Path: string | null = null;
-  vendorW9PdfThumbnailUrl: string | null = null;
-
-  vendorInsuranceFileName: string | null = null;
-  vendorInsuranceFileDataUrl: string | null = null;
-  vendorInsuranceFileContentType: string | null = null;
-  vendorInsuranceFileDetails: FileDetails | null = null;
-  vendorInsurancePath: string | null = null;
-  vendorInsurancePdfThumbnailUrl: string | null = null;
 
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['propertyAgreement']));
@@ -161,7 +147,6 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
     } else {
       this.loadAgreement();
     }
-    this.loadVendorContactAttachments();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -180,15 +165,10 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
         this.applyOfficeAgreementDefaults();
       }
     }
-    const leaseTypeChanged = !!(changes['propertyLeaseTypeId'] && !changes['propertyLeaseTypeId'].firstChange);
-    const vendorChanged = !!(changes['vendorContactId'] && !changes['vendorContactId'].firstChange);
     const officeChanged = !!(changes['officeId'] && !changes['officeId'].firstChange);
     if (officeChanged) {
       this.applyChartOfAccountOptions();
       this.loadVendorOptions();
-    }
-    if (leaseTypeChanged || vendorChanged) {
-      this.loadVendorContactAttachments();
     }
   }
 
@@ -523,49 +503,12 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
     return normalizePropertyLeaseTypeId(this.propertyLeaseTypeId) === PropertyLeaseType.PropertyManagement;
   }
 
-  get isVendorAttachmentMode(): boolean {
-    return !this.isPropertyManagementLease;
+  get w9DocumentTitle(): string {
+    return this.isPropertyManagementLease ? 'Owner W9' : 'Vendor W9';
   }
 
-  get displayW9FileName(): string | null {
-    return this.isVendorAttachmentMode ? this.vendorW9FileName : this.agreementW9FileName;
-  }
-
-  get displayW9FileDataUrl(): string | null {
-    return this.isVendorAttachmentMode ? this.vendorW9FileDataUrl : this.agreementW9FileDataUrl;
-  }
-
-  get displayW9FileContentType(): string | null {
-    return this.isVendorAttachmentMode ? this.vendorW9FileContentType : this.agreementW9FileContentType;
-  }
-
-  get displayW9PdfThumbnailUrl(): string | null {
-    return this.isVendorAttachmentMode ? this.vendorW9PdfThumbnailUrl : this.agreementW9PdfThumbnailUrl;
-  }
-
-  get displayInsuranceFileName(): string | null {
-    return this.isVendorAttachmentMode ? this.vendorInsuranceFileName : this.agreementInsuranceFileName;
-  }
-
-  get displayInsuranceFileDataUrl(): string | null {
-    return this.isVendorAttachmentMode ? this.vendorInsuranceFileDataUrl : this.agreementInsuranceFileDataUrl;
-  }
-
-  get displayInsuranceFileContentType(): string | null {
-    return this.isVendorAttachmentMode ? this.vendorInsuranceFileContentType : this.agreementInsuranceFileContentType;
-  }
-
-  get displayInsurancePdfThumbnailUrl(): string | null {
-    return this.isVendorAttachmentMode ? this.vendorInsurancePdfThumbnailUrl : this.agreementInsurancePdfThumbnailUrl;
-  }
-
-  get vendorInsuranceExpirationDisplay(): string {
-    if (!this.isVendorAttachmentMode) {
-      return '';
-    }
-
-    const parsedDate = this.utilityService.parseDateOnlyStringToDate(this.vendorContact?.insuranceExpiration ?? null);
-    return parsedDate ? this.formatterService.dateOnly(parsedDate) : 'Not provided';
+  get agreementDocumentTitle(): string {
+    return this.isPropertyManagementLease ? 'Owner Agreement' : 'Vendor Agreement';
   }
   //#endregion
 
@@ -755,12 +698,13 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
       chartOfAccountId: this.normalizeAgreementLineChartOfAccountId(line.chartOfAccountId),
       startDate: this.utilityService.parseCalendarDateInput(line.startDate ?? null),
       endDate: this.utilityService.parseCalendarDateInput(line.endDate ?? null),
-      deposit: this.formatAgreementDecimalForDisplay(line.deposit),
-      oneTime: this.formatAgreementDecimalForDisplay(line.oneTime),
-      monthly: this.formatAgreementDecimalForDisplay(line.monthly),
-      daily: this.formatAgreementDecimalForDisplay(line.daily),
+      deposit: this.formatAgreementLineAmount(line.deposit, line.currencyId),
+      oneTime: this.formatAgreementLineAmount(line.oneTime, line.currencyId),
+      monthly: this.formatAgreementLineAmount(line.monthly, line.currencyId),
+      daily: this.formatAgreementLineAmount(line.daily, line.currencyId),
       isRent: !!line.isRent,
       receiptTypeId: line.receiptTypeId ?? ReceiptType.Company,
+      currencyId: line.currencyId ?? Currency.Usd,
       notes: (line.notes || '').trim()
     }));
     this.refreshVendorOptions();
@@ -783,6 +727,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
       daily: '$0.00',
       isRent: false,
       receiptTypeId: ReceiptType.Company,
+      currencyId: Currency.Usd,
       notes: ''
     });
     this.agreementForm?.markAsDirty();
@@ -920,6 +865,19 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
     this.agreementForm?.markAsDirty();
   }
 
+  updateAgreementLineCurrency(index: number, value: string | number | null): void {
+    if (!this.agreementLines[index]) {
+      return;
+    }
+    const line = this.agreementLines[index];
+    line.currencyId = value == null ? Currency.Usd : Number(value);
+    line.deposit = this.formatAgreementLineAmount(line.deposit, line.currencyId);
+    line.oneTime = this.formatAgreementLineAmount(line.oneTime, line.currencyId);
+    line.monthly = this.formatAgreementLineAmount(line.monthly, line.currencyId);
+    line.daily = this.formatAgreementLineAmount(line.daily, line.currencyId);
+    this.agreementForm?.markAsDirty();
+  }
+
   updateAgreementLineNotes(index: number, event: Event): void {
     if (!this.agreementLines[index]) {
       return;
@@ -959,7 +917,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
     }
     const input = event.target as HTMLInputElement;
     const parsed = this.parseAgreementDecimalFromForm(input.value);
-    const formatted = this.formatAgreementCurrency(parsed ?? 0);
+    const formatted = this.formatAgreementLineAmount(parsed ?? 0, this.agreementLines[index].currencyId);
     this.agreementLines[index][field] = formatted;
     input.value = formatted;
     this.agreementForm?.markAsDirty();
@@ -985,6 +943,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
         daily: this.parseAgreementDecimalFromForm(line.daily),
         isRent: !!line.isRent,
         receiptTypeId: line.receiptTypeId,
+        currencyId: line.currencyId,
         notes: (line.notes || '').trim() || null
       }));
   }
@@ -1019,74 +978,6 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
     const hasRentToggle = !!line.isRent;
     const hasNotes = (line.notes || '').trim().length > 0;
     return !hasDates && !hasAmounts && !hasChartOfAccount && !hasVendor && !hasRentToggle && !hasNotes;
-  }
-  //#endregion
-
-  //#region Vendor Attachment Methods
-  loadVendorContactAttachments(): void {
-    if (this.isPropertyManagementLease) {
-      this.clearVendorAttachmentUi();
-      return;
-    }
-
-    const vendorId = (this.vendorContactId || '').trim();
-    if (!vendorId) {
-      this.clearVendorAttachmentUi();
-      return;
-    }
-
-    const cachedVendor = this.contactService.getAllContactsValue().find(c => c.contactId === vendorId) || null;
-    if (cachedVendor) {
-      this.populateVendorAttachmentUi(cachedVendor);
-      return;
-    }
-
-    this.contactService.getContactByGuid(vendorId).pipe(take(1)).subscribe({
-      next: contact => {
-        this.populateVendorAttachmentUi(contact || null);
-      },
-      error: () => {
-        this.clearVendorAttachmentUi();
-      }
-    });
-  }
-
-  populateVendorAttachmentUi(contact: ContactResponse | null): void {
-    this.vendorContact = contact;
-
-    const vendorW9Details = contact?.w9FileDetails ?? null;
-    const vendorW9Path = contact?.w9Path ?? null;
-    this.vendorW9FileDetails = vendorW9Details;
-    this.vendorW9Path = vendorW9Path;
-    this.vendorW9FileDataUrl = this.utilityService.resolveFileDetailsDataUrl(vendorW9Details, vendorW9Path);
-    this.vendorW9FileContentType = (this.utilityService.getContentTypeFromDataUrl(this.vendorW9FileDataUrl) || vendorW9Details?.contentType || this.utilityService.getContentTypeFromPath(vendorW9Path) || '').trim() || null;
-    this.vendorW9FileName = vendorW9Details?.fileName ?? vendorW9Path?.replace(/^.*[/\\]/, '') ?? null;
-    this.setAgreementPdfThumbnail(this.vendorW9FileDataUrl, this.vendorW9FileContentType, u => { this.vendorW9PdfThumbnailUrl = u; });
-
-    const vendorInsuranceDetails = contact?.insuranceFileDetails ?? null;
-    const vendorInsurancePath = contact?.insurancePath ?? null;
-    this.vendorInsuranceFileDetails = vendorInsuranceDetails;
-    this.vendorInsurancePath = vendorInsurancePath;
-    this.vendorInsuranceFileDataUrl = this.utilityService.resolveFileDetailsDataUrl(vendorInsuranceDetails, vendorInsurancePath);
-    this.vendorInsuranceFileContentType = (this.utilityService.getContentTypeFromDataUrl(this.vendorInsuranceFileDataUrl) || vendorInsuranceDetails?.contentType || this.utilityService.getContentTypeFromPath(vendorInsurancePath) || '').trim() || null;
-    this.vendorInsuranceFileName = vendorInsuranceDetails?.fileName ?? vendorInsurancePath?.replace(/^.*[/\\]/, '') ?? null;
-    this.setAgreementPdfThumbnail(this.vendorInsuranceFileDataUrl, this.vendorInsuranceFileContentType, u => { this.vendorInsurancePdfThumbnailUrl = u; });
-  }
-
-  clearVendorAttachmentUi(): void {
-    this.vendorContact = null;
-    this.vendorW9FileName = null;
-    this.vendorW9FileDataUrl = null;
-    this.vendorW9FileContentType = null;
-    this.vendorW9FileDetails = null;
-    this.vendorW9Path = null;
-    this.vendorW9PdfThumbnailUrl = null;
-    this.vendorInsuranceFileName = null;
-    this.vendorInsuranceFileDataUrl = null;
-    this.vendorInsuranceFileContentType = null;
-    this.vendorInsuranceFileDetails = null;
-    this.vendorInsurancePath = null;
-    this.vendorInsurancePdfThumbnailUrl = null;
   }
   //#endregion
 
@@ -1131,11 +1022,6 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   getAgreementW9PreviewSource(): string | null {
-    if (this.isVendorAttachmentMode) {
-      if (this.vendorW9FileDataUrl?.startsWith('data:')) return this.vendorW9FileDataUrl;
-      const vendorDataUrl = this.utilityService.resolveFileDetailsDataUrl(this.vendorW9FileDetails, this.vendorW9Path);
-      return vendorDataUrl?.startsWith('data:') ? vendorDataUrl : null;
-    }
     if (this.agreementW9FileDataUrl?.startsWith('data:')) return this.agreementW9FileDataUrl;
     const detailsDataUrl = this.utilityService.resolveFileDetailsDataUrl(this.agreementW9FileDetails, this.agreementW9Path);
     return detailsDataUrl?.startsWith('data:') ? detailsDataUrl : null;
@@ -1228,11 +1114,6 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   getAgreementInsurancePreviewSource(): string | null {
-    if (this.isVendorAttachmentMode) {
-      if (this.vendorInsuranceFileDataUrl?.startsWith('data:')) return this.vendorInsuranceFileDataUrl;
-      const vendorDataUrl = this.utilityService.resolveFileDetailsDataUrl(this.vendorInsuranceFileDetails, this.vendorInsurancePath);
-      return vendorDataUrl?.startsWith('data:') ? vendorDataUrl : null;
-    }
     if (this.agreementInsuranceFileDataUrl?.startsWith('data:')) return this.agreementInsuranceFileDataUrl;
     const detailsDataUrl = this.utilityService.resolveFileDetailsDataUrl(this.agreementInsuranceFileDetails, this.agreementInsurancePath);
     return detailsDataUrl?.startsWith('data:') ? detailsDataUrl : null;
@@ -1420,6 +1301,11 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
     return isNaN(n) ? '$0.00' : this.formatAgreementCurrency(n);
   }
 
+  /** Agreement line amounts show the line's currency symbol (CA$2,500.00, €214.00). */
+  formatAgreementLineAmount(value: number | string | null | undefined, currencyId: number | null | undefined): string {
+    return this.formatterService.currencyWithSymbol(this.parseAgreementDecimalFromForm(value) ?? 0, currencyId ?? Currency.Usd);
+  }
+
   formatAgreementCurrency(n: number): string {
     return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
@@ -1440,7 +1326,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
     if (value == null || value === '') {
       return 0;
     }
-    const s = String(value).replace(/[$,\s]/g, '');
+    const s = String(value).replace(/[^0-9.\-]/g, '');
     const n = parseFloat(s);
     return isNaN(n) ? 0 : n;
   }
@@ -1680,22 +1566,6 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   getAgreementAttachmentContentType(title: string): string | null {
-    if (this.isVendorAttachmentMode) {
-      const normalizedVendorTitle = title.toLowerCase();
-      if (normalizedVendorTitle.includes('insurance')) {
-        return this.vendorInsuranceFileContentType
-          || this.vendorInsuranceFileDetails?.contentType
-          || this.utilityService.getContentTypeFromPath(this.vendorInsurancePath)
-          || this.utilityService.getContentTypeFromDataUrl(this.getAgreementInsurancePreviewSource())
-          || null;
-      }
-      return this.vendorW9FileContentType
-        || this.vendorW9FileDetails?.contentType
-        || this.utilityService.getContentTypeFromPath(this.vendorW9Path)
-        || this.utilityService.getContentTypeFromDataUrl(this.getAgreementW9PreviewSource())
-        || null;
-    }
-
     const normalized = title.toLowerCase();
     if (normalized.includes('insurance')) {
       return this.agreementInsuranceFileContentType

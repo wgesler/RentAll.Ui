@@ -350,6 +350,11 @@
   width: 140px !important;
 }
 
+.property-agreement-line-currency-select {
+  flex: 0 0 260px;
+  width: 260px !important;
+}
+
 .property-agreement-line-is-rent {
   flex: 0 0 auto;
   padding-top: 0;
@@ -579,15 +584,5 @@
   .mat-mdc-form-field {
     margin-bottom: 0;
   }
-}
-
-.property-agreement-vendor-note {
-  font-size: 0.8rem;
-  color: rgba(0, 0, 0, 0.62);
-}
-
-.property-agreement-vendor-expiration {
-  font-size: 0.8rem;
-  color: rgba(0, 0, 0, 0.72);
 }
 

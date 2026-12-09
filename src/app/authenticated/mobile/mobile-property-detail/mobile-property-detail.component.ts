@@ -336,11 +336,6 @@ export class MobilePropertyDetailComponent implements OnInit, OnChanges, OnDestr
   getAgreementPropertyLeaseTypeId(): number | null {
     return this.getFieldNumericValue('propertyLeaseTypeId', this.property?.propertyLeaseTypeId ?? null);
   }
-
-  getAgreementVendorContactId(): string | null {
-    const value = this.getFieldValue('vendorId');
-    return value || this.property?.vendorId || null;
-  }
   //#endregion
 
   //#region Data Loading Methods
