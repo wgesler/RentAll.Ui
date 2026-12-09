@@ -23,6 +23,7 @@ import { PropertyCodeResponse } from '../../../properties/models/property.model'
 import { NewContactDialogService } from '../../../shared/contacts/new-contact-dialog.service';
 import { RECEIPT_COMPANY_PROPERTY_ID, isReceiptCompanyPropertyId } from '../../../maintenance/models/receipt.model';
 import { RentRollEditLineDialogData, RentRollEditLineDialogResult } from '../../models/rent-roll.model';
+import { Currency, getCurrencies, getCurrencySymbol } from '../../models/accounting-enum';
 
 @Component({
   standalone: true,
@@ -76,6 +77,7 @@ export class RentRollEditLineDialogComponent {
       oneTime: [this.formatCurrencyInput(data.oneTimeAmount)],
       monthly: [this.formatCurrencyInput(data.monthlyAmount)],
       daily: [this.formatCurrencyInput(data.dailyAmount)],
+      currencyId: [Number(data.currencyId ?? Currency.Usd)],
       isRent: [!!data.isRent],
       receiptTypeId: [data.receiptTypeId ?? ReceiptType.Company, Validators.required],
       notes: [(data.notes || '').trim()]
@@ -121,6 +123,7 @@ export class RentRollEditLineDialogComponent {
       oneTime: this.parseNullableNumber(value.oneTime),
       monthly: this.parseNullableNumber(value.monthly),
       daily: this.parseNullableNumber(value.daily),
+      currencyId: Number(value.currencyId ?? Currency.Usd),
       isRent: !!value.isRent,
       receiptTypeId: Number(value.receiptTypeId),
       notes: this.normalizeOptionalText(value.notes)
@@ -157,12 +160,26 @@ export class RentRollEditLineDialogComponent {
     return raw.length > 0 ? raw : null;
   }
 
+  currencyOptions = getCurrencies();
+
+  /** Amounts show the line's currency symbol. */
+  get amountCurrencySymbol(): string {
+    return getCurrencySymbol(Number(this.form?.get('currencyId')?.value ?? this.data?.currencyId ?? Currency.Usd));
+  }
+
   formatCurrencyInput(value: number | null | undefined): string {
     const parsed = Number(value ?? 0);
+    const symbol = this.form ? this.amountCurrencySymbol : getCurrencySymbol(Number(this.data?.currencyId ?? Currency.Usd));
     if (!Number.isFinite(parsed)) {
-      return '$0.00';
+      return `${symbol}0.00`;
     }
-    return `$${parsed.toFixed(2)}`;
+    return `${symbol}${parsed.toFixed(2)}`;
+  }
+
+  onCurrencyChange(value: string | number | null | undefined): void {
+    const currencyId = Number(value ?? Currency.Usd);
+    this.form.get('currencyId')?.setValue(Number.isFinite(currencyId) ? currencyId : Currency.Usd);
+    (['deposit', 'oneTime', 'monthly', 'daily'] as const).forEach(controlName => this.onCurrencyBlur(controlName));
   }
 
   onCurrencyBlur(controlName: 'deposit' | 'oneTime' | 'monthly' | 'daily'): void {

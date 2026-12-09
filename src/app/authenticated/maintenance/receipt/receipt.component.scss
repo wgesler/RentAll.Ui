@@ -183,6 +183,15 @@
     width: 100%;
   }
 
+  .receipt-overall-secondary-row--with-currency {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 2.4fr);
+  }
+
+  .receipt-overall-currency-field {
+    width: 100%;
+    min-width: 0;
+  }
+
   .split-lines-table {
     .split-col-property {
       width: 20ch;

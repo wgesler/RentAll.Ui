@@ -387,6 +387,11 @@
                   <mat-checkbox formControlName="isActive" color="primary">
                     IsActive
                   </mat-checkbox>
+                  @if (isConvertedReceipt) {
+                    <mat-slide-toggle id="toggle-maintenance-receipt-show-usd" [checked]="showInUsd" color="primary" (change)="onShowInUsdToggleChange($event.checked)" class="flex-shrink-0 whitespace-nowrap" [title]="receiptExchangeRateDisplay">
+                      ShowUSD
+                    </mat-slide-toggle>
+                  }
                   @if (isDraftPromoted && promotedReceiptCodeDisplay) {
                     <span class="receipt-draft-promoted-badge">Promoted → {{ promotedReceiptCodeDisplay }}</span>
                   }
@@ -494,7 +499,7 @@
                     </app-searchable-select>
                   }
                 </div>
-                <div class="col-span-4 receipt-overall-row receipt-overall-secondary-row">
+                <div class="col-span-4 receipt-overall-row receipt-overall-secondary-row" [class.receipt-overall-secondary-row--with-currency]="showReceiptCurrencyField">
                   <mat-form-field appearance="outline" class="receipt-overall-bill-number-field">
                     <mat-label>Bill Number</mat-label>
                     <input matInput formControlName="billNumber" maxlength="50">
@@ -505,6 +510,24 @@
                     <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="maintenanceReceiptDatePicker"></mat-datepicker-toggle>
                     <mat-datepicker #maintenanceReceiptDatePicker></mat-datepicker>
                   </mat-form-field>
+                  @if (showReceiptCurrencyField) {
+                    <app-searchable-select
+                      class="receipt-overall-currency-field"
+                      [renderInFormField]="true"
+                      [formFieldClass]="'receipt-overall-currency-field'"
+                      [formFieldLabel]="'Currency'"
+                      [value]="getFormCurrencyId()"
+                      [options]="currencyOptions"
+                      [disabled]="!isReceiptCurrencyEditable"
+                      [showSearchInput]="true"
+                      [hideSearchHint]="true"
+                      [hideSearchText]="true"
+                      [searchPlaceholder]="'Type to filter currencies...'"
+                      [showInstructionOption]="false"
+                      [noResultsText]="'No currencies match your search'"
+                      (valueChange)="onReceiptCurrencyChange($event)">
+                    </app-searchable-select>
+                  }
                   <mat-form-field appearance="outline" class="receipt-overall-compact-field"
                     [class.mat-form-field-invalid]="shouldShowControlError(form.get('amount'))"
                     [class.mat-mdc-form-field-invalid]="shouldShowControlError(form.get('amount'))">

@@ -109,6 +109,7 @@ export interface RentRollEditLineDialogData {
   oneTimeAmount: number;
   monthlyAmount: number;
   dailyAmount: number;
+  currencyId?: number | null;
   isRent: boolean;
   receiptTypeId: number;
   notes: string;
@@ -128,6 +129,7 @@ export interface RentRollEditLineDialogResult {
   oneTime: number | null;
   monthly: number | null;
   daily: number | null;
+  currencyId: number;
   isRent: boolean;
   receiptTypeId: number;
   notes: string | null;

@@ -157,6 +157,23 @@
       </div>
 
       <div class="rent-roll-edit-line-row form-standard-grid rent-roll-edit-line-row--amounts">
+        <div class="rent-roll-edit-line-field">
+          <app-searchable-select
+            [renderInFormField]="true"
+            [formFieldLabel]="'Currency'"
+            [formFieldClass]="'rent-roll-edit-line-form-field'"
+            [value]="form.get('currencyId')?.value ?? 0"
+            [options]="currencyOptions"
+            [showInstructionOption]="false"
+            [showSearchInput]="true"
+            [hideSearchHint]="true"
+            [hideSearchText]="true"
+            searchPlaceholder="Type to filter currencies..."
+            noResultsText="No currencies match your search"
+            selectClass="rent-roll-edit-line-select-control"
+            (valueChange)="onCurrencyChange($event)" />
+        </div>
+
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Deposit</mat-label>
           <input matInput type="text" formControlName="deposit" (blur)="onCurrencyBlur('deposit')" />

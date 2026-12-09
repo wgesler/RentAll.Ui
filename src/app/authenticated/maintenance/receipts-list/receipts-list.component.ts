@@ -1924,6 +1924,9 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     if (this.accountingListMode === 'bills') {
       filtered = this.sortBillsByCode(filtered);
     }
+    if (!this.embeddedInAccounting) {
+      filtered = filtered.map(receipt => this.applyReceiptCurrencyDisplay(receipt));
+    }
     this.receiptsDisplay = filtered;
     if (this.showBillsDetailRows) {
       this.updateIsAllExpanded();

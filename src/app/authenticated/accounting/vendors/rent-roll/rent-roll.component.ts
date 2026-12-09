@@ -497,6 +497,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
         oneTimeAmount: row.oneTimeAmount,
         monthlyAmount: row.monthlyAmount,
         dailyAmount: row.dailyAmount,
+        currencyId: row.currencyId ?? Currency.Usd,
         isRent: row.isRent,
         receiptTypeId: row.receiptTypeId,
         notes: row.notes
@@ -519,6 +520,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
         oneTime: result.oneTime,
         monthly: result.monthly,
         daily: result.daily,
+        currencyId: result.currencyId,
         isRent: result.isRent,
         receiptTypeId: result.receiptTypeId,
         notes: result.notes,
@@ -597,6 +599,8 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       billNumber: receipt.billNumber ?? null,
       ticketId: receipt.ticketId || '',
       amount: Number(receipt.amount || 0),
+      foreignAmount: receipt.foreignAmount ?? null,
+      currencyId: receipt.currencyId ?? Currency.Usd,
       paidAmount: Number(receipt.paidAmount || 0),
       paidDate: receipt.paidDate ?? null,
       description: (receipt.description || '').trim(),
@@ -636,6 +640,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
         oneTimeAmount: 0,
         monthlyAmount: 0,
         dailyAmount: 0,
+        currencyId: Currency.Usd,
         isRent: false,
         receiptTypeId: ReceiptType.Company,
         notes: ''
@@ -676,6 +681,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       oneTime: result.oneTime ?? 0,
       monthly: result.monthly ?? 0,
       daily: result.daily ?? 0,
+      currencyId: result.currencyId ?? Currency.Usd,
       isRent: !!result.isRent,
       receiptTypeId: result.receiptTypeId,
       notes: (result.notes || '').trim() || null
@@ -1310,6 +1316,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     line.oneTime = updates.oneTime ?? 0;
     line.monthly = updates.monthly ?? 0;
     line.daily = updates.daily ?? 0;
+    line.currencyId = updates.currencyId ?? line.currencyId ?? Currency.Usd;
     line.isRent = updates.isRent ?? false;
     line.receiptTypeId = updates.receiptTypeId ?? ReceiptType.Company;
     line.notes = updates.notes ?? null;

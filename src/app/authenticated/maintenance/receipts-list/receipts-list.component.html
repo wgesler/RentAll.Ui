@@ -132,7 +132,7 @@
                   ShowPaid
                 </mat-slide-toggle>
               }
-              @if (embeddedInAccounting) {
+              @if (!isShowingDrafts) {
                 <mat-slide-toggle id="toggle-receipts-show-usd" [checked]="showInUsd" color="primary" (change)="onShowInUsdToggleChange($event.checked)" class="whitespace-nowrap">
                   ShowUSD
                 </mat-slide-toggle>

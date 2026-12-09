@@ -4941,6 +4941,7 @@ getOwnerReportActivityLineSortOrder(line: OwnerStatementPropertyActivityLineResp
       return {
         receiptSplitId: split.receiptSplitId ?? null,
         amount: Number(split.amount) || 0,
+        foreignAmount: split.foreignAmount ?? null,
         description: String(split.description ?? '').trim(),
         propertyId: String(split.propertyId ?? '').trim() || null,
         workOrderId: split.workOrderId ?? null,
@@ -4983,6 +4984,7 @@ getOwnerReportActivityLineSortOrder(line: OwnerStatementPropertyActivityLineResp
       billNumber: receipt.billNumber ?? null,
       ticketId: receipt.ticketId || '',
       amount: Number(receipt.amount) || 0,
+      foreignAmount: receipt.foreignAmount ?? null,
       currencyId: receipt.currencyId ?? Currency.Usd,
       description: String(receipt.description ?? '').trim(),
       bankCardId: hasBankCardId ? (updates.bankCardId ?? null) : (receipt.bankCardId ?? null),

@@ -28,7 +28,7 @@
 }
 
 .rent-roll-edit-line-row--amounts {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr));
 }
 
 .rent-roll-edit-line-row--extra {
