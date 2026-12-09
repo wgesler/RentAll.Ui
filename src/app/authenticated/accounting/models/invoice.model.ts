@@ -114,6 +114,8 @@ export interface InvoiceRequest {
   isActive: boolean;
   ledgerLines?: LedgerLineRequest[];
   refreshExchangeRate?: boolean;
+  /** The amounts are USD (work orders): the API keeps them and works out the reservation-currency amounts. */
+  amountsInUsd?: boolean;
 }
 
 export interface InvoiceResponse {

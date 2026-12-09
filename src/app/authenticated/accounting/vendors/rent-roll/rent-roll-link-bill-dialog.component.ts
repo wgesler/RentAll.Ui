@@ -8,6 +8,7 @@ import { ReceiptService } from '../../../maintenance/services/receipt.service';
 import { ReceiptResponse, isReceiptCompanyPropertyId } from '../../../maintenance/models/receipt.model';
 import { MaintenanceListSearchRequest } from '../../../maintenance/models/maintenance-search.model';
 import { RentRollLinkBillDialogData, RentRollLinkBillDialogResult, RentRollLinkBillOption } from '../../models/rent-roll.model';
+import { Currency, getCurrencySymbol } from '../../models/accounting-enum';
 
 @Component({
   standalone: true,
@@ -145,7 +146,7 @@ export class RentRollLinkBillDialogComponent {
       receiptDate: this.formatter.formatDateString(receipt.receiptDate) || '—',
       vendorName: (receipt.vendorName || '').trim() || '—',
       description: (receipt.description || '').trim() || '—',
-      amountDisplay: this.formatter.currencyUsd(Number(receipt.amount || 0)),
+      amountDisplay: this.formatBillAmount(receipt),
       linkStatus,
       selectable,
       vendorMatches
@@ -170,5 +171,16 @@ export class RentRollLinkBillDialogComponent {
       return null;
     }
     return Math.trunc(parsed);
+  }
+
+  /** A converted bill shows in its own currency, like the agreement line it is linked to. */
+  formatBillAmount(receipt: ReceiptResponse): string {
+    const exchangeRate = Number(receipt.exchangeRate || 0);
+    const currencyId = Number(receipt.currencyId ?? Currency.Usd);
+    if (exchangeRate <= 0 || currencyId === Currency.Usd) {
+      return this.formatter.currencyUsd(Number(receipt.amount || 0));
+    }
+    const amount = receipt.foreignAmount != null ? Number(receipt.foreignAmount) : Math.round((Number(receipt.amount || 0) / exchangeRate) * 100) / 100;
+    return `${amount < 0 ? '-' : ''}${getCurrencySymbol(currencyId)}${this.formatter.currency(Math.abs(amount))}`;
   }
 }

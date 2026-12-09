@@ -658,6 +658,8 @@ onWorkOrderIdChanged(): void {
       paidAmount: 0,
       notes: `Generated from Work Order ${workOrderRef}`,
       isActive: true,
+      // Work order totals come from bills and labor in USD; a foreign reservation's invoice shows them in its currency.
+      amountsInUsd: true,
       ledgerLines
     };
 

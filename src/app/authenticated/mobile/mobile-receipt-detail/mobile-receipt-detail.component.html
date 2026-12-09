@@ -165,7 +165,7 @@
           [class.mat-form-field-invalid]="shouldShowControlError(form.get('amount'))"
           [class.mat-mdc-form-field-invalid]="shouldShowControlError(form.get('amount'))">
           <mat-label>Amount *</mat-label>
-          <input matInput type="text" inputmode="decimal" [value]="getAmountDisplay()"
+          <input matInput type="text" inputmode="decimal" [value]="getAmountDisplay()" [readonly]="areReceiptAmountsReadOnly"
             (focus)="onAmountFocus($event)"
             (blur)="onAmountBlur($event)"
             (input)="onAmountInput($event)"
@@ -180,7 +180,7 @@
         <div class="mobile-receipt-split-summary">
           <span class="mobile-receipt-split-summary-label">Split Total:</span>
           <span class="mobile-receipt-split-summary-value" [class.split-total-invalid]="isDisplayedSplitTotalInvalid() || splitTotalValidationError">
-            ${{ formatter.currency(getDisplayedSplitTotal()) }} / Receipt: ${{ formatter.currency(getReceiptAmountValue()) }}
+            {{ amountCurrencySymbol }}{{ formatter.currency(getDisplayedSplitTotal()) }} / Receipt: {{ amountCurrencySymbol }}{{ formatter.currency(getReceiptAmountValue()) }}
           </span>
         </div>
       </div>
@@ -215,7 +215,7 @@
                 [class.mat-form-field-invalid]="shouldShowSplitControlError(splitGroup, 'amount')"
                 [class.mat-mdc-form-field-invalid]="shouldShowSplitControlError(splitGroup, 'amount')">
                 <mat-label>Amount</mat-label>
-                <input matInput type="text" inputmode="decimal" [value]="getSplitAmountDisplay(splitIndex)" required
+                <input matInput type="text" inputmode="decimal" [value]="getSplitAmountDisplay(splitIndex)" [readonly]="areReceiptAmountsReadOnly" required
                   (focus)="onSplitAmountFocus($event, splitIndex)"
                   (blur)="onSplitAmountBlur($event, splitIndex)"
                   (input)="onSplitAmountInput($event, splitIndex)"

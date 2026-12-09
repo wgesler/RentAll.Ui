@@ -4,6 +4,7 @@ import { ReceiptPrefill, ReceiptRequest, ReceiptSelection, isReceiptCompanyPrope
 import { ReceiptService } from '../../maintenance/services/receipt.service';
 import { PropertyResponse } from '../../properties/models/property.model';
 import { UtilityService } from '../../../services/utility.service';
+import { MappingService } from '../../../services/mapping.service';
 import { RentRollCreateBillRequest } from '../models/rent-roll.model';
 
 export interface RentRollBillOffice {
@@ -65,6 +66,7 @@ export class RentRollCreateBillQueue {
 export class RentRollBillService {
   private receiptService = inject(ReceiptService);
   private utilityService = inject(UtilityService);
+  private mappingService = inject(MappingService);
 
   toAgreementLineId(value: string | number | null | undefined): number | null {
     const parsed = Number(value);
@@ -198,34 +200,8 @@ export class RentRollBillService {
       if (this.toAgreementLineId(receipt?.agreementLineId)) {
         return false;
       }
-      const updateRequest: ReceiptRequest = {
-        receiptId: receipt.receiptId,
-        organizationId: receipt.organizationId,
-        officeId: receipt.officeId,
-        propertyIds: [...(receipt.propertyIds || [])],
-        agreementLineId,
-        receiptDate: receipt.receiptDate,
-        dueDate: receipt.dueDate,
-        accountingPeriod: receipt.accountingPeriod,
-        billNumber: receipt.billNumber ?? null,
-        ticketId: receipt.ticketId || '',
-        amount: Number(receipt.amount || 0),
-        paidAmount: Number(receipt.paidAmount || 0),
-        paidDate: receipt.paidDate ?? null,
-        description: (receipt.description || '').trim(),
-        bankCardId: receipt.bankCardId ?? null,
-        vendorId: receipt.vendorId ?? null,
-        vendorName: receipt.vendorName ?? null,
-        splits: [...(receipt.splits || [])],
-        receiptPath: receipt.receiptPath ?? null,
-        noReceiptAvailable: receipt.noReceiptAvailable === true,
-        fileDetails: null,
-        paymentTypeId: Number(receipt.paymentTypeId || 0),
-        checkPrinted: !!receipt.checkPrinted,
-        isUtility: !!receipt.isUtility,
-        businessPrivate: !!receipt.businessPrivate,
-        isActive: !!receipt.isActive
-      };
+      // The whole bill as loaded (currency and original amounts included), with only the agreement line changed.
+      const updateRequest: ReceiptRequest = { ...this.mappingService.mapReceiptUpdateRequest(receipt), agreementLineId };
       await firstValueFrom(this.receiptService.updateReceipt(updateRequest));
       return true;
     } catch {

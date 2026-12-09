@@ -327,6 +327,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
       ticketId: this.receipt?.ticketId || this.ticketId || '',
       description: (this.form.get('description')?.value || '').trim(),
       amount: amountValue,
+      currencyId: this.getFormCurrencyId(),
       paidAmount: this.receipt?.paidAmount ?? 0,
       paidDate: this.receipt?.paidDate ?? null,
       paymentDescription: this.receipt?.paymentDescription ?? null,
@@ -443,7 +444,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
         return;
       }
       // A converted bill whose amounts changed: keep its saved rate or get today's. Once paid the rate stays.
-      if (this.isConvertedReceipt && !this.isConvertedReceiptPaid && this.haveNativeAmountsChanged()) {
+      if (this.isConvertedReceipt && !this.isConvertedReceiptPaid && !this.isReceiptCurrencyChanged && this.haveNativeAmountsChanged()) {
         this.confirmReceiptExchangeRateChoice(() => this.continueReceiptSave(saveReceipt));
         return;
       }
@@ -1848,7 +1849,12 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
   //#region Currency Methods
   /** A saved bill entered in another currency: stored in USD with its original amounts and rate. */
   get isConvertedReceipt(): boolean {
-    return !!this.receipt?.receiptId && Number(this.receipt?.exchangeRate || 0) > 0;
+    return !!this.receipt?.receiptId && Number(this.receipt?.exchangeRate || 0) > 0 && Number(this.receipt?.currencyId ?? Currency.Usd) !== Currency.Usd;
+  }
+
+  /** An unpaid converted bill whose currency was changed: its amounts are taken as the new currency, at today's rate. */
+  get isReceiptCurrencyChanged(): boolean {
+    return this.isConvertedReceipt && this.getFormCurrencyId() !== Number(this.receipt?.currencyId ?? Currency.Usd);
   }
 
   get isConvertedReceiptPaid(): boolean {
@@ -1860,9 +1866,9 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
     return this.isConvertedReceipt && this.showInUsd;
   }
 
-  /** Bills can be entered in another currency until they are converted; card receipts are USD only. */
+  /** Bills can be entered in another currency, and changed until paid; card receipts are USD only. */
   get isReceiptCurrencyEditable(): boolean {
-    return this.isOverallBillBankCard() && !this.isConvertedReceipt && Number(this.receipt?.paidAmount || 0) === 0;
+    return this.isOverallBillBankCard() && Number(this.receipt?.paidAmount || 0) === 0;
   }
 
   get showReceiptCurrencyField(): boolean {
@@ -1870,16 +1876,13 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   getFormCurrencyId(): number {
-    if (this.isConvertedReceipt) {
-      return this.receipt?.currencyId ?? Currency.Usd;
-    }
     const currencyId = Number(this.form?.get('currencyId')?.value ?? Currency.Usd);
     return Number.isFinite(currencyId) ? currencyId : Currency.Usd;
   }
 
   get amountCurrencyId(): number {
     if (this.isConvertedReceipt) {
-      return this.showInUsd ? Currency.Usd : (this.receipt?.currencyId ?? Currency.Usd);
+      return this.showInUsd ? Currency.Usd : this.getFormCurrencyId();
     }
     return this.getFormCurrencyId();
   }
@@ -1919,7 +1922,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
 
   /** The bill's amounts as the form shows them: its own currency for converted bills, unless ShowUSD is on. */
   toFormDisplayReceipt(receipt: ReceiptResponse): ReceiptResponse {
-    const isConverted = !!receipt?.receiptId && Number(receipt?.exchangeRate || 0) > 0;
+    const isConverted = !!receipt?.receiptId && Number(receipt?.exchangeRate || 0) > 0 && Number(receipt?.currencyId ?? Currency.Usd) !== Currency.Usd;
     if (!isConverted || this.showInUsd) {
       return receipt;
     }

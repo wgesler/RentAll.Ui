@@ -4851,7 +4851,8 @@ getOwnerReportActivityLineSortOrder(line: OwnerStatementPropertyActivityLineResp
       chartOfAccountId: chartOfAccountId ?? null,
       chartOfAccountDisplayName: String(
         record.chartOfAccountDisplayName ?? record['ChartOfAccountDisplayName'] ?? ''
-      ).trim() || null
+      ).trim() || null,
+      agreementLineId: Number(record.agreementLineId ?? record['AgreementLineId'] ?? 0) > 0 ? Number(record.agreementLineId ?? record['AgreementLineId']) : null
     };
     const workOrderDisplay = this.resolveReceiptSplitWorkOrderDisplay(mappedSplit, options);
     mappedSplit.workOrder = workOrderDisplay;
@@ -4948,7 +4949,8 @@ getOwnerReportActivityLineSortOrder(line: OwnerStatementPropertyActivityLineResp
         workOrderCode,
         workOrder: workOrderCode,
         receiptTypeId: split.receiptTypeId ?? 0,
-        chartOfAccountId
+        chartOfAccountId,
+        agreementLineId: Number(split.agreementLineId ?? 0) > 0 ? Number(split.agreementLineId) : null
       };
     });
   }

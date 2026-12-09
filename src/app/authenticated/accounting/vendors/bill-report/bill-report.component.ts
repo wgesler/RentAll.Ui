@@ -24,6 +24,8 @@ import { AccountingOfficeResponse } from '../../../organizations/models/accounti
 import { AccountingOfficeService } from '../../../organizations/services/accounting-office.service';
 import { BaseDocumentComponent } from '../../../shared/base-document.component';
 import { DocumentConfig, EmailConfig } from '../../../shared/models/base-document.model';
+import { Currency, getCurrency, getCurrencySymbol } from '../../models/accounting-enum';
+import { CurrencyDisplayService } from '../../services/currency-display.service';
 
 @Component({
   selector: 'app-bill-report',
@@ -55,6 +57,8 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
   private documentReloadService = inject(DocumentReloadService);
   private emailCreateDraftService = inject(EmailCreateDraftService);
   private router = inject(Router);
+  private currencyDisplayService = inject(CurrencyDisplayService);
+  showInUsd = false;
 
   previewIframeHtml = '';
   previewIframeStyles = '';
@@ -69,6 +73,18 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
   contacts: ContactResponse[] = [];
 
   destroy$ = new Subject<void>();
+
+  constructor() {
+    super();
+    this.currencyDisplayService.getShowInUsd$().pipe(takeUntil(this.destroy$)).subscribe(showInUsd => {
+      const changed = this.showInUsd !== showInUsd;
+      this.showInUsd = showInUsd;
+      if (changed && this.bills.length > 0) {
+        this.renderReport();
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['receiptIds']) {
@@ -304,15 +320,18 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
   }
 
   private buildVendorSection(group: { vendorName: string; addressLines: string[]; bills: ReceiptResponse[] }): string {
-    const original = group.bills.reduce((sum, bill) => sum + Number(bill.amount || 0), 0);
-    const balance = group.bills.reduce((sum, bill) => sum + (Number(bill.amount || 0) - Number(bill.paidAmount || 0)), 0);
     const showBillNumber = group.bills.some(bill => (bill.billNumber || '').trim().length > 0);
     const billNumberHeader = showBillNumber ? '<th>Bill No.</th>' : '';
     const totalSpan = showBillNumber ? 6 : 5;
+    const totalsByCurrency = new Map<number, { amount: number; open: number }>();
     const rows = group.bills.map((bill, index) => {
-      const amount = Number(bill.amount || 0);
-      const open = amount - Number(bill.paidAmount || 0);
+      const display = this.getBillDisplayAmounts(bill);
+      const totals = totalsByCurrency.get(display.currencyId) ?? { amount: 0, open: 0 };
+      totals.amount += display.amount;
+      totals.open += display.open;
+      totalsByCurrency.set(display.currencyId, totals);
       const billNumberCell = showBillNumber ? `<td>${this.escape((bill.billNumber || '').trim())}</td>` : '';
+      const usdNote = (usdAmount: number) => display.currencyId !== Currency.Usd ? `<div class="usd-note">${this.money(usdAmount)}</div>` : '';
       return `
         <tr>
           <td>${index + 1}</td>
@@ -321,12 +340,25 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
           ${billNumberCell}
           <td>${this.escape(bill.receiptCode || '')}</td>
           <td>${this.escape((bill.description || '').trim())}</td>
-          <td class="amount">${this.money(amount)}</td>
-          <td class="amount">${this.money(open)}</td>
+          <td class="amount">${this.money(display.amount, display.currencyId)}${usdNote(display.usdAmount)}</td>
+          <td class="amount">${this.money(display.open, display.currencyId)}${usdNote(display.usdOpen)}</td>
         </tr>`;
     }).join('');
     const street = group.addressLines[0] || '';
     const cityLine = group.addressLines[1] || '';
+    // One total per currency (a vendor billed in a single currency gets a single total).
+    const currencyTotals = [...totalsByCurrency.entries()].sort(([left], [right]) => (left === Currency.Usd ? -1 : right === Currency.Usd ? 1 : left - right));
+    const isMixed = currencyTotals.length > 1;
+    const totalLabel = (currencyId: number) => isMixed ? `Total ${this.currencyCode(currencyId)}` : 'Total';
+    const headerAmounts = currencyTotals.map(([currencyId, totals]) => `
+                <p><span class="label">Amount${isMixed ? ' ' + this.currencyCode(currencyId) : ''}:</span> ${this.money(totals.amount, currencyId)}</p>
+                <p><span class="label">Balance${isMixed ? ' ' + this.currencyCode(currencyId) : ''}:</span> ${this.money(totals.open, currencyId)}</p>`).join('');
+    const totalRows = currencyTotals.map(([currencyId, totals]) => `
+            <tr class="totals-row">
+              <td colspan="${totalSpan}">${totalLabel(currencyId)}</td>
+              <td class="amount">${this.money(totals.amount, currencyId)}</td>
+              <td class="amount">${this.money(totals.open, currencyId)}</td>
+            </tr>`).join('');
 
     return `
       <section class="vendor-block">
@@ -341,9 +373,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
             </td>
             <td>
               <div class="border">
-                <p><span class="label">Report Date:</span> ${this.escape(this.formatter.formatDateString(this.utility.todayAsCalendarDateString()))}</p>
-                <p><span class="label">Amount:</span> ${this.money(original)}</p>
-                <p><span class="label">Balance:</span> ${this.money(balance)}</p>
+                <p><span class="label">Report Date:</span> ${this.escape(this.formatter.formatDateString(this.utility.todayAsCalendarDateString()))}</p>${headerAmounts}
               </div>
             </td>
           </tr>
@@ -364,16 +394,34 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
           </thead>
           <tbody>
             ${rows}
-            <tr class="totals-gap"><td colspan="${totalSpan + 2}">&nbsp;</td></tr>
-            <tr class="totals-row">
-              <td colspan="${totalSpan}">Total</td>
-              <td class="amount">${this.money(original)}</td>
-              <td class="amount">${this.money(balance)}</td>
-            </tr>
+            <tr class="totals-gap"><td colspan="${totalSpan + 2}">&nbsp;</td></tr>${totalRows}
           </tbody>
         </table>
         </div>
       </section>`;
+  }
+
+  /** A converted bill in its own currency (ShowUSD off), with its USD amounts for the small print; otherwise USD. */
+  private getBillDisplayAmounts(bill: ReceiptResponse): { currencyId: number; amount: number; open: number; usdAmount: number; usdOpen: number } {
+    const usdAmount = Number(bill.amount || 0);
+    const usdOpen = usdAmount - Number(bill.paidAmount || 0);
+    const exchangeRate = Number(bill.exchangeRate || 0);
+    const currencyId = Number(bill.currencyId ?? Currency.Usd);
+    if (this.showInUsd || exchangeRate <= 0 || currencyId === Currency.Usd) {
+      return { currencyId: Currency.Usd, amount: usdAmount, open: usdOpen, usdAmount, usdOpen };
+    }
+    const toNative = (value: number) => Math.round((value / exchangeRate) * 100) / 100;
+    const amount = bill.foreignAmount != null ? Number(bill.foreignAmount) : toNative(usdAmount);
+    const open = Math.round((amount - toNative(Number(bill.paidAmount || 0))) * 100) / 100;
+    return { currencyId, amount, open, usdAmount, usdOpen };
+  }
+
+  private currencyCode(currencyId: number): string {
+    return getCurrency(currencyId).substring(0, 3) || 'USD';
+  }
+
+  onShowInUsdToggleChange(showInUsd: boolean): void {
+    this.currencyDisplayService.setShowInUsd(showInUsd);
   }
 
   private groupBillsByVendor(bills: ReceiptResponse[]): Array<{ vendorName: string; addressLines: string[]; bills: ReceiptResponse[] }> {
@@ -488,10 +536,11 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     return `Bills_${this.utility.todayAsCalendarDateString()}.pdf`;
   }
 
-  private money(amount: number): string {
+  private money(amount: number, currencyId: number = Currency.Usd): string {
     const value = Number(amount) || 0;
     const display = this.formatter.currency(Math.abs(value));
-    return value < 0 ? `-$${display}` : `$${display}`;
+    const symbol = getCurrencySymbol(currencyId);
+    return value < 0 ? `-${symbol}${display}` : `${symbol}${display}`;
   }
 
   private escape(value: string): string {
@@ -529,6 +578,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
       .lines th, .lines td { border-bottom: 1px solid #e5e7eb; padding: 2px 4px; white-space: nowrap; line-height: 1.2; }
       .lines th { border-bottom: 2px solid #1f2933; text-align: left; font-weight: 700; }
       .lines th.amount, .lines td.amount { text-align: right; }
+      .lines td.amount .usd-note { font-size: 9px; color: #666; }
       .lines tr.totals-gap td { border-bottom: none; padding: 0; height: 12px; }
       .lines tr.totals-row td { border-bottom: none; font-weight: 700; padding-top: 3px; }
       .lines tr.totals-row td.amount { border-top: 2px solid #1f2933; }
