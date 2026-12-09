@@ -105,6 +105,8 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   private currencyDisplayService = inject(CurrencyDisplayService);
   showInUsd = false;
+  foreignBillRateByCurrencyId = new Map<number, number>();
+  foreignBillRateRequested = new Set<number>();
 
   accountingOffices: AccountingOfficeResponse[] = [];
   activeFilterLabels = ['Active', 'Inactive', 'Both'] as const;
@@ -1723,7 +1725,8 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
 
   /** Converted bills show their own currency unless ShowUSD is on (amounts are stored in USD at the bill's rate). */
   isNativeCurrencyReceipt(receipt: ReceiptDisplayList): boolean {
-    return !this.showInUsd && Number(receipt.exchangeRate || 0) > 0 && Number(receipt.currencyId ?? Currency.Usd) !== Currency.Usd;
+    // Payments are in USD, so the list shows USD while a payment is being entered.
+    return !this.showInUsd && !this.showPaymentForm && Number(receipt.exchangeRate || 0) > 0 && Number(receipt.currencyId ?? Currency.Usd) !== Currency.Usd;
   }
 
   toReceiptNativeAmount(receipt: ReceiptDisplayList, usdAmount: number): number {
@@ -1735,6 +1738,16 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   applyReceiptCurrencyDisplay(receipt: ReceiptDisplayList): ReceiptDisplayList {
+    if (this.showPaymentForm && this.isForeignBill(receipt)) {
+      const rate = this.getPaymentRateForBill(receipt);
+      const due = this.getReceiptDueAmountValue(receipt.receiptId);
+      const foreignDue = this.getForeignDueAmount(receipt);
+      const rateText = rate >= 1 ? rate.toFixed(4) : String(Number(rate.toPrecision(4)));
+      return {
+        ...receipt,
+        dueAmount: `${this.formatReceiptAmount(due, '$')} (${this.formatReceiptAmount(foreignDue, getCurrencySymbol(receipt.currencyId ?? Currency.Usd))} @ ${rateText})`
+      } as ReceiptDisplayList;
+    }
     if (!this.isNativeCurrencyReceipt(receipt)) {
       return receipt;
     }
@@ -1858,6 +1871,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
 
+    this.preloadForeignBillRates();
     let filtered = this.filterAccountingReceiptsByMode(this.excludeBusinessPrivateWhenMaintenanceShell(this.allReceipts));
     if (!this.authService.hasAccountingNavAccess()) {
       filtered = filtered.filter(receipt => receipt.isUtility !== true);
@@ -2672,7 +2686,49 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     const receipt =
       this.allReceipts.find(row => row.receiptId === receiptId) ??
       this.receiptsDisplay.find(row => row.receiptId === receiptId);
+    // An unpaid foreign bill is paid at today's rate (the API re-rates the bill to what is paid).
+    if (receipt && this.isForeignBill(receipt) && Math.abs(Number(receipt.paidAmountValue ?? 0)) < 0.005) {
+      const todayRate = this.foreignBillRateByCurrencyId.get(Number(receipt.currencyId));
+      if (todayRate) {
+        return this.roundCurrencyValue(this.getForeignDueAmount(receipt) * todayRate);
+      }
+    }
     return this.roundCurrencyValue(Number(receipt?.dueAmountValue ?? 0));
+  }
+
+  isForeignBill(receipt: ReceiptDisplayList): boolean {
+    return Number(receipt.exchangeRate || 0) > 0 && Number(receipt.currencyId ?? Currency.Usd) !== Currency.Usd;
+  }
+
+  /** The bill's own-currency amount still due. */
+  getForeignDueAmount(receipt: ReceiptDisplayList): number {
+    const foreignAmount = receipt.foreignAmount != null ? Number(receipt.foreignAmount) : this.toReceiptNativeAmount(receipt, receipt.amount);
+    return this.roundCurrencyValue(foreignAmount - this.toReceiptNativeAmount(receipt, Number(receipt.paidAmountValue ?? 0)));
+  }
+
+  /** Today's rate for an unpaid foreign bill; a bill already part paid keeps its saved rate. */
+  getPaymentRateForBill(receipt: ReceiptDisplayList): number {
+    const isUnpaid = Math.abs(Number(receipt.paidAmountValue ?? 0)) < 0.005;
+    const todayRate = this.foreignBillRateByCurrencyId.get(Number(receipt.currencyId));
+    return isUnpaid && todayRate ? todayRate : Number(receipt.exchangeRate || 1);
+  }
+
+  /** Fetches today's rate for each foreign currency among the bills (once per currency). */
+  preloadForeignBillRates(): void {
+    const currencyIds = [...new Set(this.allReceipts.filter(receipt => this.isForeignBill(receipt)).map(receipt => Number(receipt.currencyId)))];
+    currencyIds.filter(currencyId => !this.foreignBillRateRequested.has(currencyId)).forEach(currencyId => {
+      this.foreignBillRateRequested.add(currencyId);
+      this.currencyDisplayService.getRateToUsd(currencyId).pipe(take(1), takeUntil(this.destroy$)).subscribe(rate => {
+        if (rate == null) {
+          this.foreignBillRateRequested.delete(currencyId);
+          return;
+        }
+        this.foreignBillRateByCurrencyId.set(currencyId, rate);
+        if (this.showPaymentForm) {
+          this.applyFilters();
+        }
+      });
+    });
   }
 
   formatPaymentAmountDisplay(amount: number): string {
@@ -3171,6 +3227,8 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
       (receipt as any).applyAmount = '';
       (receipt as any).applyAmountDisplay = '';
     });
+    // Back to the saved ShowUSD view.
+    this.applyFilters();
   }
 
   onApplyAmountInput(receipt: ReceiptDisplayList, event: Event): void {
