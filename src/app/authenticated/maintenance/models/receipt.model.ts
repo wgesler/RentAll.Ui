@@ -90,7 +90,6 @@ export interface ReceiptRequest {
   ticketId: string;
   amount: number;
   foreignAmount?: number | null;
-  /** Required: every save sends the whole bill, currency included. */
   currencyId: number;
   /** Converted bills: recalculate USD at today's rate instead of the saved one. */
   refreshExchangeRate?: boolean;
