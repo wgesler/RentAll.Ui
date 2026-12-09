@@ -132,6 +132,11 @@
                   ShowPaid
                 </mat-slide-toggle>
               }
+              @if (embeddedInAccounting) {
+                <mat-slide-toggle id="toggle-receipts-show-usd" [checked]="showInUsd" color="primary" (change)="onShowInUsdToggleChange($event.checked)" class="whitespace-nowrap">
+                  ShowUSD
+                </mat-slide-toggle>
+              }
             </div>
             @if (embeddedInAccounting) {
               <button mat-raised-button type="button" color="accent" id="apply-payment-button" (click)="openApplyPaymentDialog()" class="whitespace-nowrap items-center flex gap-1">

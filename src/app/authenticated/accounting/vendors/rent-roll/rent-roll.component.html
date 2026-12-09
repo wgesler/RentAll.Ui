@@ -62,11 +62,14 @@
           (invoiceEvent)="onCreateBill($event)"
           (skipEvent)="onSkipRentRollRow($event)">
           <div dataTableFilterActions>
-            @if (showGroupItems) {
-              <div class="table-filter-actions-group form-titlebar-actions-wrap uniform-gap">
+            <div class="table-filter-actions-group form-titlebar-actions-wrap uniform-gap">
+              <mat-slide-toggle id="toggle-rent-roll-show-usd" [checked]="showInUsd" color="primary" (change)="onShowInUsdToggleChange($event.checked)" class="whitespace-nowrap">
+                ShowUSD
+              </mat-slide-toggle>
+              @if (showGroupItems) {
                 <mat-checkbox [checked]="groupItems" color="primary" (change)="groupItems = $event.checked">Group Items</mat-checkbox>
-              </div>
-            }
+              }
+            </div>
           </div>
         </app-data-table>
       </div>

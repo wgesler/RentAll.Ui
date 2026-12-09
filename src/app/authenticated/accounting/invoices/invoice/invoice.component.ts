@@ -4,6 +4,9 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy
 import { FormArray, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
+import { MatDialog } from '@angular/material/dialog';
+import { GenericModalComponent } from '../../../shared/modals/generic/generic-modal.component';
+import { GenericModalData } from '../../../shared/modals/generic/models/generic-modal-data';
 import { BehaviorSubject, Subject, finalize, map, of, skip, switchMap, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../../app.routes';
 import { CommonMessage, CommonTimeouts } from '../../../../enums/common-message.enum';
@@ -24,10 +27,11 @@ import { ContactService } from '../../../contacts/services/contact.service';
 import { PropertyCodeResponse } from '../../../properties/models/property.model';
 import { SearchableSelectComponent } from '../../../shared/searchable-select/searchable-select.component';
 import { TitleBarSelectComponent } from '../../../shared/titlebar-select/titlebar-select.component';
-import { LedgerLineUnit, TransactionType, TransactionTypeLabels, getLedgerLineUnits } from '../../models/accounting-enum';
+import { Currency, LedgerLineUnit, TransactionType, TransactionTypeLabels, getCurrency, getCurrencySymbol, getLedgerLineUnits } from '../../models/accounting-enum';
 import { CostCodesResponse } from '../../models/cost-codes.model';
 import { InvoiceMonthlyDataRequest, InvoiceMonthlyDataResponse, InvoicePreviewSelection, InvoiceRequest, InvoiceResponse, LedgerLineListDisplay, LedgerLineRequest, TenantInvoiceDraft } from '../../models/invoice.model';
 import { InvoiceService } from '../../services/invoice.service';
+import { CurrencyDisplayService } from '../../services/currency-display.service';
 import { JournalEntryService } from '../../services/journal-entry.service';
 import { CostCodesService } from '../../services/cost-codes.service';
 
@@ -71,6 +75,8 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
   private terminologyService = inject(TerminologyService);
   private journalEntryService = inject(JournalEntryService);
   private cdr = inject(ChangeDetectorRef);
+  private currencyDisplayService = inject(CurrencyDisplayService);
+  private dialog = inject(MatDialog);
 
   invoiceId: string;
   invoice: InvoiceResponse;
@@ -97,6 +103,9 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
   officeCostCodes:CostCodesResponse[] = [];
   availableCostCodes: { value: number, label: string }[] = [];
   isPaymentMode: boolean = false;
+  showInUsd = false;
+  ledgerLinesChanged = false;
+  refreshExchangeRate = false;
   
   transactionTypes: { value: number, label: string }[] = TransactionTypeLabels;
   ledgerLines: LedgerLineListDisplay[] = [];
@@ -131,6 +140,13 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
   //#region Invoice
   ngOnInit(): void {
     this.terminologyService.terminologies$.pipe(takeUntil(this.destroy$)).subscribe(() => this.applyDepositTermLabels());
+    this.currencyDisplayService.getShowInUsd$().pipe(takeUntil(this.destroy$)).subscribe(showInUsd => {
+      this.showInUsd = showInUsd;
+      if (this.form) {
+        this.updateTotalAmount();
+      }
+      this.cdr.markForCheck();
+    });
     this.applyDepositTermLabels();
     this.isPaymentMode = false;
     this.organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
@@ -480,6 +496,45 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
 
+    this.refreshExchangeRate = false;
+    // With a payment applied the rate can't change (the usual password confirmation follows); otherwise ask.
+    if (this.isConvertedInvoice && this.ledgerLinesChanged && !this.isConvertedInvoicePaid && !this.isPaymentMode) {
+      this.confirmExchangeRateChoice();
+      return;
+    }
+    this.confirmEditAndSave();
+  }
+
+  /** A converted invoice whose lines changed: keep the saved rate or get today's (the API recalculates USD either way). */
+  confirmExchangeRateChoice(): void {
+    const currencyCode = this.amountCurrencyCodeFor(this.invoice?.currencyId);
+    const rate = Number(this.invoice?.exchangeRate || 0);
+    const rateDateMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(this.invoice?.exchangeRateDate || ''));
+    const rateDate = rateDateMatch ? new Date(Number(rateDateMatch[1]), Number(rateDateMatch[2]) - 1, Number(rateDateMatch[3])).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+    const dialogData: GenericModalData = {
+      title: 'Exchange Rate',
+      message: `The invoice lines changed. Keep the saved rate (1 ${currencyCode} = ${rate >= 1 ? rate.toFixed(4) : Number(rate.toPrecision(4))} USD${rateDate ? ', ' + rateDate : ''}) or get today's rate?`,
+      icon: 'currency_exchange',
+      iconColor: 'primary',
+      no: 'Keep Rate',
+      yes: "Get Today's Rate",
+      noIcon: 'lock',
+      yesIcon: 'refresh',
+      callback: (dialogRef, result) => dialogRef.close(result),
+      useHTML: false
+    };
+    this.dialog.open(GenericModalComponent, { data: dialogData, width: '35rem' }).afterClosed().pipe(take(1)).subscribe(result => {
+      if (result !== true && result !== false) {
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
+        return;
+      }
+      this.refreshExchangeRate = result;
+      this.confirmEditAndSave();
+    });
+  }
+
+  confirmEditAndSave(): void {
     this.journalEntryService.confirmInvoiceEditIfAllowed(this.invoice?.postingStatusId, this.invoice).pipe(take(1)).subscribe(canProceed => {
       this.journalEntryService.revertFormIfHardClosedUpdateBlocked(this.invoice?.postingStatusId, canProceed, () => this.restoreDocumentAfterClosedSaveFailure());
       if (!canProceed) {
@@ -1033,6 +1088,8 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
           quantity: Number(line.quantity) > 0 ? Number(line.quantity) : 1,
           unitId: line.unitId ?? 0,
           rate: line.rate ?? null,
+          foreignAmount: line.foreignAmount ?? null,
+          foreignRate: line.foreignRate ?? null,
           ledgerLineDate: this.utilityService.toDateOnlyJsonString(this.getLedgerLineDateControl(index).value) ?? line.ledgerLineDate ?? invoiceDateString,
           paymentId: line.paymentId ?? null
         };
@@ -1082,7 +1139,8 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       paidAmount: paidAmount,
       notes: formValue.notes || null,
       isActive: formValue.isActive !== undefined ? formValue.isActive : true,
-      ledgerLines: ledgerLines
+      ledgerLines: ledgerLines,
+      refreshExchangeRate: !this.isAddMode && this.refreshExchangeRate
     };
 
     const isCreating = this.isAddMode;
@@ -1322,6 +1380,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     }
     
     this.ledgerLines = this.mappingService.mapLedgerLines(rawLedgerLines, this.officeCostCodes);
+    this.ledgerLinesChanged = false;
     this.syncLedgerLineDatesFormArray();
     this.ledgerLines.forEach(line => {
       if (line.isNew === undefined) {
@@ -1431,6 +1490,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       next: (response: InvoiceMonthlyDataResponse) => {
         const rawLedgerLines = response.ledgerLines || [];
         this.ledgerLines = this.mappingService.mapLedgerLines(rawLedgerLines, this.officeCostCodes);
+        this.ledgerLinesChanged = false;
         this.syncLedgerLineDatesFormArray();
         this.recomputeLedgerLineNumbers();
         this.originalLedgerLines = JSON.parse(JSON.stringify(this.ledgerLines));
@@ -1952,24 +2012,17 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     setTimeout(() => {
       const invoicedInput = document.querySelector(`[formControlName="invoicedAmount"]`) as HTMLInputElement;
       if (invoicedInput && document.activeElement !== invoicedInput) {
-        const formattedValue = invoicedAmount < 0 
-          ? '-$' + this.formatter.currency(Math.abs(invoicedAmount))
-          : '$' + this.formatter.currency(invoicedAmount);
-        invoicedInput.value = formattedValue;
+        invoicedInput.value = this.formatInvoiceTotalDisplay(invoicedAmount);
       }
       
       const paidInput = document.querySelector(`[formControlName="paidAmount"]`) as HTMLInputElement;
       if (paidInput && document.activeElement !== paidInput) {
-        const formattedValue = '$' + this.formatter.currency(Math.abs(paidAmount));
-        paidInput.value = formattedValue;
+        paidInput.value = this.formatInvoiceTotalDisplay(Math.abs(paidAmount));
       }
       
       const totalDueInput = document.querySelector(`[formControlName="totalDue"]`) as HTMLInputElement;
       if (totalDueInput && document.activeElement !== totalDueInput) {
-        const formattedValue = totalDue < 0 
-          ? '-$' + this.formatter.currency(Math.abs(totalDue))
-          : '$' + this.formatter.currency(totalDue);
-        totalDueInput.value = formattedValue;
+        totalDueInput.value = this.formatInvoiceTotalDisplay(totalDue);
       }
     }, 0);
   }
@@ -2156,6 +2209,9 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
 
   //#region Ledger Lines
   onLedgerAmountInput(event: Event, _index: number): void {
+    if (this.areLedgerAmountsReadOnly) {
+      return;
+    }
     const input = event.target as HTMLInputElement;
     let value = input.value;
 
@@ -2173,6 +2229,16 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   onLedgerAmountFocus(event: Event, index: number): void {
+    if (this.areLedgerAmountsReadOnly) {
+      return;
+    }
+    if (this.showForeignAmounts) {
+      const foreignInput = event.target as HTMLInputElement;
+      const foreignLine = this.ledgerLines[index];
+      foreignInput.value = foreignLine?.amount == null ? '' : String(foreignLine.foreignAmount ?? this.toForeignAmount(foreignLine.amount));
+      foreignInput.select();
+      return;
+    }
     const input = event.target as HTMLInputElement;
     const line = this.ledgerLines[index];
     if (line && line.amount != null && line.amount !== undefined) {
@@ -2184,6 +2250,28 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   onLedgerAmountBlur(event: Event, index: number): void {
+    if (this.areLedgerAmountsReadOnly) {
+      return;
+    }
+    if (this.showForeignAmounts) {
+      const foreignInput = event.target as HTMLInputElement;
+      const foreignLine = this.ledgerLines[index];
+      if (!foreignLine) {
+        return;
+      }
+      const parsedForeign = parseFloat(foreignInput.value.replace(/[^0-9.-]/g, ''));
+      const foreignAmount = Number.isFinite(parsedForeign) ? Math.round(parsedForeign * 100) / 100 : 0;
+      foreignLine.foreignAmount = foreignAmount;
+      // A typed amount keeps the line consistent: its rate becomes Amount ÷ Qty.
+      if (foreignLine.foreignRate != null || foreignLine.rate != null) {
+        const quantity = Number(foreignLine.quantity) > 0 ? Number(foreignLine.quantity) : 1;
+        const multiplier = foreignLine.unitId === LedgerLineUnit.ProratedDay ? this.prorateDays : 1;
+        foreignLine.foreignRate = Math.round((foreignAmount * multiplier / quantity) * 100) / 100;
+      }
+      this.applyForeignLineChange(foreignLine);
+      foreignInput.value = `${this.amountCurrencySymbol}${foreignAmount.toFixed(2)}`;
+      return;
+    }
     const input = event.target as HTMLInputElement;
     const line = this.ledgerLines[index];
     if (line) {
@@ -2206,7 +2294,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
         numValue = 0;
       }
       
-      input.value = formattedValue;
+      input.value = `${this.amountCurrencySymbol}${formattedValue}`;
       line.amount = numValue;
       // A typed amount keeps the line consistent: its rate becomes Amount ÷ Qty.
       if (line.rate != null) {
@@ -2253,7 +2341,8 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     if (line.amount == null || line.amount === undefined) {
       return '';
     }
-    return line.amount.toFixed(2);
+    const amount = this.showForeignAmounts ? (line.foreignAmount ?? this.toForeignAmount(line.amount)) : line.amount;
+    return `${this.amountCurrencySymbol}${amount.toFixed(2)}`;
   }
 
   readonly ledgerLineUnitOptions = getLedgerLineUnits();
@@ -2264,11 +2353,18 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   getLedgerRateDisplay(line: LedgerLineListDisplay): string {
-    return line.rate == null ? '' : Number(line.rate).toFixed(2);
+    if (line.rate == null) {
+      return '';
+    }
+    const rate = this.showForeignAmounts ? (line.foreignRate ?? this.toForeignAmount(Number(line.rate))) : Number(line.rate);
+    return `${this.amountCurrencySymbol}${rate.toFixed(2)}`;
   }
 
   /** Qty: a positive number (blank or invalid is 1). With a rate, Amount becomes Qty × Rate. */
   onLedgerQuantityBlur(event: Event, index: number): void {
+    if (this.areLedgerAmountsReadOnly) {
+      return;
+    }
     const line = this.ledgerLines[index];
     if (!line) {
       return;
@@ -2276,19 +2372,49 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     const parsed = parseFloat((event.target as HTMLInputElement).value.replace(/[^0-9.]/g, ''));
     line.quantity = Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed * 100) / 100 : 1;
     (event.target as HTMLInputElement).value = this.getLedgerQuantityDisplay(line);
-    this.applyLedgerQuantityTimesRate(line);
+    if (this.showForeignAmounts) {
+      this.applyForeignQuantityTimesRate(line);
+    } else {
+      this.applyLedgerQuantityTimesRate(line);
+    }
   }
 
   onLedgerUnitChange(index: number, value: string | number | null): void {
+    if (this.areLedgerAmountsReadOnly) {
+      return;
+    }
     const line = this.ledgerLines[index];
     if (line) {
       line.unitId = value == null || value === '' ? 0 : Number(value);
-      this.applyLedgerQuantityTimesRate(line);
+      if (this.showForeignAmounts) {
+        this.applyForeignQuantityTimesRate(line);
+      } else {
+        this.applyLedgerQuantityTimesRate(line);
+      }
     }
   }
 
   /** Rate: blank clears it (Amount is then typed directly). With a rate, Amount becomes Qty × Rate. */
   onLedgerRateBlur(event: Event, index: number): void {
+    if (this.areLedgerAmountsReadOnly) {
+      return;
+    }
+    if (this.showForeignAmounts) {
+      const foreignLine = this.ledgerLines[index];
+      if (!foreignLine) {
+        return;
+      }
+      const rawForeign = (event.target as HTMLInputElement).value.replace(/[^0-9.-]/g, '').trim();
+      const parsedForeign = parseFloat(rawForeign);
+      foreignLine.foreignRate = rawForeign === '' || !Number.isFinite(parsedForeign) ? null : Math.round(parsedForeign * 100) / 100;
+      if (foreignLine.foreignRate == null) {
+        this.applyForeignLineChange(foreignLine);
+      } else {
+        this.applyForeignQuantityTimesRate(foreignLine);
+      }
+      (event.target as HTMLInputElement).value = this.getLedgerRateDisplay(foreignLine);
+      return;
+    }
     const line = this.ledgerLines[index];
     if (!line) {
       return;
@@ -2314,6 +2440,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   addLedgerLine(): void {
+    this.ledgerLinesChanged = true;
     this.recomputeLedgerLineNumbers();
     const invoiceDateString = this.utilityService.toDateOnlyJsonString(this.form?.get('invoiceDate')?.value) ?? this.utilityService.todayAsCalendarDateString();
     const newLine: LedgerLineListDisplay = {
@@ -2348,6 +2475,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
 
+    this.ledgerLinesChanged = true;
     this.ledgerLines.splice(index, 1);
     this.recomputeLedgerLineNumbers();
     this.syncLedgerLineDatesFormArray();
@@ -2398,6 +2526,82 @@ recomputeLedgerLineNumbers(): void {
   //#endregion
 
   //#region Formatting Methods
+  /** A saved invoice converted from another currency (stored in USD with its rate). */
+  get isConvertedInvoice(): boolean {
+    return !this.isAddMode && Number(this.invoice?.exchangeRate || 0) > 0;
+  }
+
+  /** A converted invoice with a payment applied: edits keep its saved rate. */
+  get isConvertedInvoicePaid(): boolean {
+    return this.isConvertedInvoice && Number(this.invoice?.paidAmount || 0) !== 0;
+  }
+
+  /** A converted invoice shown and edited in its own currency (ShowUSD off). Payments are always entered in USD. */
+  get showForeignAmounts(): boolean {
+    return this.isConvertedInvoice && !this.showInUsd && !this.isPaymentMode;
+  }
+
+  /** Converted invoices are edited in their own currency: amounts are read-only in USD view. */
+  get areLedgerAmountsReadOnly(): boolean {
+    return this.isConvertedInvoice && !this.isPaymentMode && this.showInUsd;
+  }
+
+  amountCurrencyCodeFor(currencyId: number | null | undefined): string {
+    return getCurrency(currencyId ?? Currency.Usd).substring(0, 3) || 'USD';
+  }
+
+  /** Native edits change the line's original amounts; its USD amounts follow at the invoice's saved rate (the API recalculates on save). */
+  applyForeignLineChange(line: LedgerLineListDisplay): void {
+    const exchangeRate = Number(this.invoice?.exchangeRate || 1);
+    line.amount = Math.round(Number(line.foreignAmount || 0) * exchangeRate * 100) / 100;
+    line.rate = line.foreignRate == null ? null : Math.round(Number(line.foreignRate) * exchangeRate * 100) / 100;
+    this.ledgerLinesChanged = true;
+    this.updateTotalAmount();
+  }
+
+  /** Native Qty / Term change: the original amount becomes Qty × original rate. */
+  applyForeignQuantityTimesRate(line: LedgerLineListDisplay): void {
+    const foreignRate = line.foreignRate ?? (line.rate == null ? null : this.toForeignAmount(Number(line.rate)));
+    if (foreignRate == null) {
+      return;
+    }
+    const quantity = Number(line.quantity) > 0 ? Number(line.quantity) : 1;
+    const divisor = line.unitId === LedgerLineUnit.ProratedDay ? this.prorateDays : 1;
+    line.foreignRate = foreignRate;
+    line.foreignAmount = Math.round((quantity * foreignRate / divisor) * 100) / 100;
+    this.applyForeignLineChange(line);
+  }
+
+  /** A new invoice is typed in the reservation's currency and converted to USD on save. Saved invoices are USD, or their own currency with ShowUSD off. */
+  get amountCurrencyId(): number {
+    if (this.isAddMode) {
+      return this.selectedReservationDetail?.currencyId ?? Currency.Usd;
+    }
+    return this.showForeignAmounts ? (this.invoice?.currencyId ?? Currency.Usd) : Currency.Usd;
+  }
+
+  /** A saved USD amount in the invoice's own currency, at the rate it was converted at. */
+  toForeignAmount(usdAmount: number): number {
+    return Math.round((Number(usdAmount || 0) / Number(this.invoice?.exchangeRate || 1)) * 100) / 100;
+  }
+
+  formatInvoiceTotalDisplay(usdAmount: number): string {
+    const amount = this.showForeignAmounts ? this.toForeignAmount(usdAmount) : usdAmount;
+    return `${amount < 0 ? '-' : ''}${this.amountCurrencySymbol}${this.formatter.currency(Math.abs(amount))}`;
+  }
+
+  onShowInUsdToggleChange(showInUsd: boolean): void {
+    this.currencyDisplayService.setShowInUsd(showInUsd);
+  }
+
+  get amountCurrencySymbol(): string {
+    return getCurrencySymbol(this.amountCurrencyId);
+  }
+
+  get amountCurrencyCode(): string {
+    return getCurrency(this.amountCurrencyId).substring(0, 3) || 'USD';
+  }
+
   get reservationArrivalMonthMin(): Date | null {
     if (!this.isAddMode || !this.selectedReservationDetail?.arrivalDate) {
       return null;

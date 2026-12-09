@@ -38,6 +38,11 @@
                   <mat-checkbox formControlName="isActive" color="primary">
                     IsActive
                   </mat-checkbox>
+                  @if (isConvertedReceipt) {
+                    <mat-slide-toggle id="toggle-receipt-show-usd" [checked]="showInUsd" color="primary" (change)="onShowInUsdToggleChange($event.checked)" class="flex-shrink-0 whitespace-nowrap" [title]="receiptExchangeRateDisplay">
+                      ShowUSD
+                    </mat-slide-toggle>
+                  }
                   @if (showInlineSaveButtons) {
                     @if (showSaveAndNewButton) {
                       <button
@@ -157,11 +162,27 @@
                       <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="accountingPeriodPicker"></mat-datepicker-toggle>
                       <mat-datepicker #accountingPeriodPicker></mat-datepicker>
                     </mat-form-field>
+                    <app-searchable-select
+                      class="receipt-overall-currency-field"
+                      [renderInFormField]="true"
+                      [formFieldClass]="'receipt-overall-currency-field'"
+                      [formFieldLabel]="'Currency'"
+                      [value]="getFormCurrencyId()"
+                      [options]="currencyOptions"
+                      [disabled]="!isReceiptCurrencyEditable"
+                      [showSearchInput]="true"
+                      [hideSearchHint]="true"
+                      [hideSearchText]="true"
+                      [searchPlaceholder]="'Type to filter currencies...'"
+                      [showInstructionOption]="false"
+                      [noResultsText]="'No currencies match your search'"
+                      (valueChange)="onReceiptCurrencyChange($event)">
+                    </app-searchable-select>
                     <mat-form-field appearance="outline" class="receipt-overall-compact-field"
                       [class.mat-form-field-invalid]="shouldShowControlError(form.get('amount'))"
                       [class.mat-mdc-form-field-invalid]="shouldShowControlError(form.get('amount'))">
                       <mat-label>Amount</mat-label>
-                      <input matInput type="text" inputmode="decimal" [value]="getAmountDisplay()"
+                      <input matInput type="text" inputmode="decimal" [value]="getAmountDisplay()" [readonly]="areReceiptAmountsReadOnly"
                         [class.split-input-invalid]="shouldShowControlError(form.get('amount'))"
                         (focus)="onAmountFocus($event)"
                         (blur)="onAmountBlur($event)"
@@ -188,7 +209,7 @@
                       [class.mat-form-field-invalid]="shouldShowControlError(form.get('amount'))"
                       [class.mat-mdc-form-field-invalid]="shouldShowControlError(form.get('amount'))">
                       <mat-label>Amount</mat-label>
-                      <input matInput type="text" inputmode="decimal" [value]="getAmountDisplay()"
+                      <input matInput type="text" inputmode="decimal" [value]="getAmountDisplay()" [readonly]="areReceiptAmountsReadOnly"
                         [class.split-input-invalid]="shouldShowControlError(form.get('amount'))"
                         (focus)="onAmountFocus($event)"
                         (blur)="onAmountBlur($event)"
@@ -208,7 +229,7 @@
                   <div class="receipt-overall-summary">
                     <span class="receipt-overall-summary-label">Split Total:</span>
                     <span class="receipt-overall-summary-value" [class.split-total-invalid]="isDisplayedSplitTotalInvalid() || splitTotalValidationError">
-                      ${{ formatter.currency(getDisplayedSplitTotal()) }} / Receipt: ${{ formatter.currency(getReceiptAmountValue()) }}
+                      {{ amountCurrencySymbol }}{{ formatter.currency(getDisplayedSplitTotal()) }} / Receipt: {{ amountCurrencySymbol }}{{ formatter.currency(getReceiptAmountValue()) }}
                     </span>
                   </div>
                 </div>
@@ -243,7 +264,7 @@
                             <tr [formGroupName]="splitIndex">
                               <td class="split-col-no">{{ splitIndex + 1 }}</td>
                               <td class="split-col-amount">
-                                <input type="text" inputmode="decimal" [value]="getSplitAmountDisplay(splitIndex)" required class="split-editable-input"
+                                <input type="text" inputmode="decimal" [value]="getSplitAmountDisplay(splitIndex)" [readonly]="areReceiptAmountsReadOnly" required class="split-editable-input"
                                   (focus)="onSplitAmountFocus($event, splitIndex)"
                                   (blur)="onSplitAmountBlur($event, splitIndex)"
                                   (input)="onSplitAmountInput($event, splitIndex)"
@@ -488,7 +509,7 @@
                     [class.mat-form-field-invalid]="shouldShowControlError(form.get('amount'))"
                     [class.mat-mdc-form-field-invalid]="shouldShowControlError(form.get('amount'))">
                     <mat-label>Amount</mat-label>
-                    <input matInput type="text" inputmode="decimal" [value]="getAmountDisplay()"
+                    <input matInput type="text" inputmode="decimal" [value]="getAmountDisplay()" [readonly]="areReceiptAmountsReadOnly"
                       [class.split-input-invalid]="shouldShowControlError(form.get('amount'))"
                       (focus)="onAmountFocus($event)"
                       (blur)="onAmountBlur($event)"
@@ -507,7 +528,7 @@
                   <div class="receipt-overall-summary">
                     <span class="receipt-overall-summary-label">Split Total:</span>
                     <span class="receipt-overall-summary-value" [class.split-total-invalid]="isDisplayedSplitTotalInvalid() || splitTotalValidationError">
-                      ${{ formatter.currency(getDisplayedSplitTotal()) }} / Receipt: ${{ formatter.currency(getReceiptAmountValue()) }}
+                      {{ amountCurrencySymbol }}{{ formatter.currency(getDisplayedSplitTotal()) }} / Receipt: {{ amountCurrencySymbol }}{{ formatter.currency(getReceiptAmountValue()) }}
                     </span>
                   </div>
                 </div>
@@ -539,7 +560,7 @@
                             <tr [formGroupName]="splitIndex">
                               <td class="split-col-no">{{ splitIndex + 1 }}</td>
                               <td class="split-col-amount">
-                                <input type="text" inputmode="decimal" [value]="getSplitAmountDisplay(splitIndex)" required class="split-editable-input"
+                                <input type="text" inputmode="decimal" [value]="getSplitAmountDisplay(splitIndex)" [readonly]="areReceiptAmountsReadOnly" required class="split-editable-input"
                                   (focus)="onSplitAmountFocus($event, splitIndex)"
                                   (blur)="onSplitAmountBlur($event, splitIndex)"
                                   (input)="onSplitAmountInput($event, splitIndex)"

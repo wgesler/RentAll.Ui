@@ -49,6 +49,8 @@ import { buildCardNameLookup, isDraftAssignedToUser } from '../services/user-rec
 import { WorkOrderService } from '../services/work-order.service';
 import { WorkOrderSelection } from '../models/work-order.model';
 import { ThreeWayToggleComponent } from '../../shared/three-way-toggle/three-way-toggle.component';
+import { CurrencyDisplayService } from '../../accounting/services/currency-display.service';
+import { Currency, getCurrencySymbol } from '../../accounting/models/accounting-enum';
 import { ThreeWayToggleValue } from '../../shared/models/three-way-toggle.model';
 
 @Component({
@@ -101,6 +103,8 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
   private emailCreateDraftService = inject(EmailCreateDraftService);
   private emailHtmlService = inject(EmailHtmlService);
   private cdr = inject(ChangeDetectorRef);
+  private currencyDisplayService = inject(CurrencyDisplayService);
+  showInUsd = false;
 
   accountingOffices: AccountingOfficeResponse[] = [];
   activeFilterLabels = ['Active', 'Inactive', 'Both'] as const;
@@ -373,6 +377,13 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
 
   //#region Receipts List
   ngOnInit(): void {
+    this.currencyDisplayService.getShowInUsd$().pipe(takeUntil(this.destroy$)).subscribe(showInUsd => {
+      const changed = this.showInUsd !== showInUsd;
+      this.showInUsd = showInUsd;
+      if (changed) {
+        this.applyFilters();
+      }
+    });
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
       this.isPageReady = items.size === 0;
       this.markViewForCheck();
@@ -1706,6 +1717,39 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     this.goToReceipt(event);
   }
 
+  onShowInUsdToggleChange(checked: boolean): void {
+    this.currencyDisplayService.setShowInUsd(checked);
+  }
+
+  /** Converted bills show their own currency unless ShowUSD is on (amounts are stored in USD at the bill's rate). */
+  isNativeCurrencyReceipt(receipt: ReceiptDisplayList): boolean {
+    return !this.showInUsd && Number(receipt.exchangeRate || 0) > 0 && Number(receipt.currencyId ?? Currency.Usd) !== Currency.Usd;
+  }
+
+  toReceiptNativeAmount(receipt: ReceiptDisplayList, usdAmount: number): number {
+    return Math.round((Number(usdAmount || 0) / Number(receipt.exchangeRate || 1)) * 100) / 100;
+  }
+
+  formatReceiptAmount(amount: number, symbol: string): string {
+    return (amount < 0 ? '-' : '') + symbol + this.formatter.currency(Math.abs(amount));
+  }
+
+  applyReceiptCurrencyDisplay(receipt: ReceiptDisplayList): ReceiptDisplayList {
+    if (!this.isNativeCurrencyReceipt(receipt)) {
+      return receipt;
+    }
+    const symbol = getCurrencySymbol(receipt.currencyId ?? Currency.Usd);
+    const amount = receipt.foreignAmount != null ? Number(receipt.foreignAmount) : this.toReceiptNativeAmount(receipt, receipt.amount);
+    const paid = this.toReceiptNativeAmount(receipt, Number(receipt.paidAmountValue ?? 0));
+    const due = this.toReceiptNativeAmount(receipt, Number(receipt.dueAmountValue ?? 0));
+    return {
+      ...receipt,
+      amountDisplay: this.formatReceiptAmount(amount, symbol),
+      paidAmount: this.formatReceiptAmount(paid, symbol),
+      dueAmount: this.formatReceiptAmount(due, symbol)
+    } as ReceiptDisplayList;
+  }
+
   onShowPaidToggleChange(checked: boolean): void {
     this.showPaid = checked;
     this.applyFilters();
@@ -1850,14 +1894,15 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
             : '',
           applyAmountEditable
         };
+        const displayed = this.applyReceiptCurrencyDisplay(mapped);
         if (!this.showBillsDetailRows) {
-          return mapped;
+          return displayed;
         }
         return {
-          ...mapped,
+          ...displayed,
           expand: receipt.receiptId,
           expanded: this.expandedReceipts.has(receipt.receiptId),
-          detailLines: this.mappingService.mapReceiptSplitDetailLines(receipt),
+          detailLines: this.getReceiptDetailLinesForDisplay(receipt),
           expandClick: (event: Event, item: ReceiptDisplayList) => {
             event.stopPropagation();
             if (this.expandedReceipts.has(item.receiptId)) {
@@ -1946,11 +1991,27 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
       case 'amount': {
         const amountValue = Number(line.amount) || 0;
         const formattedAmount = this.formatter.currency(amountValue < 0 ? -amountValue : amountValue);
-        return amountValue < 0 ? '-$' + formattedAmount : '$' + formattedAmount;
+        const symbol = line.currencySymbol || '$';
+        return amountValue < 0 ? '-' + symbol + formattedAmount : symbol + formattedAmount;
       }
       default:
         return '—';
     }
+  }
+
+  /** Split lines in the bill's own currency when it shows natively; the payment line too (payments are USD at the bill's rate). */
+  getReceiptDetailLinesForDisplay(receipt: ReceiptDisplayList): ReceiptSplitDetailLineDisplay[] {
+    const lines = this.mappingService.mapReceiptSplitDetailLines(receipt);
+    if (!this.isNativeCurrencyReceipt(receipt)) {
+      return lines;
+    }
+    const symbol = getCurrencySymbol(receipt.currencyId ?? Currency.Usd);
+    return lines.map((line, index) => {
+      const split = (receipt.splits || [])[index];
+      const isSplitLine = !!split && line.lineId.includes('-split-');
+      const amount = isSplitLine && split.foreignAmount != null ? Number(split.foreignAmount) : this.toReceiptNativeAmount(receipt, line.amount);
+      return { ...line, amount, currencySymbol: symbol };
+    });
   }
 
   filterAccountingReceiptsByMode(receipts: ReceiptDisplayList[]): ReceiptDisplayList[] {

@@ -48,6 +48,8 @@ export function buildBillSplitLineDescription(
 export interface Split {
   receiptSplitId?: number | null;
   amount: number;
+  /** The split in the bill's own currency (bills entered in another currency are saved in USD). */
+  foreignAmount?: number | null;
   description: string;
   propertyId?: string | null;
   workOrderId?: string | null;
@@ -73,6 +75,7 @@ export interface ReceiptSplitDetailLineDisplay {
   account: string;
   amount: number;
   rowColor?: string;
+  currencySymbol?: string;
 }
 
 export interface ReceiptRequest {
@@ -86,6 +89,10 @@ export interface ReceiptRequest {
   billNumber?: string | null;
   ticketId: string;
   amount: number;
+  foreignAmount?: number | null;
+  currencyId?: number;
+  /** Converted bills: recalculate USD at today's rate instead of the saved one. */
+  refreshExchangeRate?: boolean;
   description: string;
   bankCardId?: number | null;
   vendorId?: string | null;
@@ -120,6 +127,11 @@ export interface ReceiptResponse {
   ticketId: string;
   description: string;
   amount: number;
+  foreignAmount?: number | null;
+  currencyId?: number;
+  exchangeRate?: number | null;
+  exchangeRateDate?: string | null;
+  exchangeRateRetrievedOn?: string | null;
   bankCardId?: number | null;
   vendorId?: string | null;
   vendorName?: string | null;
@@ -160,6 +172,10 @@ export interface ReceiptDisplayList {
   ticketId: string;
   amount: number;
   amountDisplay?: string;
+  /** Bills entered in another currency: the original amount, currency and rate (amounts above are USD). */
+  foreignAmount?: number | null;
+  currencyId?: number;
+  exchangeRate?: number | null;
   splits: Split[];
   splitTotalAmount?: number;
   splitTotalDisplay?: string;
@@ -275,6 +291,8 @@ export interface ReceiptPrefill {
   agreementLineId?: number | null;
   billNumber?: string | null;
   businessPrivate?: boolean;
+  /** The agreement line's currency (Rent Roll bills). */
+  currencyId?: number | null;
   split?: ReceiptPrefillSplit | null;
   /** Several split lines at once (Rent Roll grouped bill); used instead of split when present. */
   splits?: ReceiptPrefillSplit[] | null;

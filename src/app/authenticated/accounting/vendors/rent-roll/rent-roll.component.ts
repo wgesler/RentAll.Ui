@@ -12,6 +12,8 @@ import { FormatterService } from '../../../../services/formatter-service';
 import { MappingService } from '../../../../services/mapping.service';
 import { UtilityService } from '../../../../services/utility.service';
 import { ChartOfAccountsService } from '../../services/chart-of-accounts.service';
+import { CurrencyDisplayService } from '../../services/currency-display.service';
+import { Currency } from '../../models/accounting-enum';
 import { ChartOfAccountResponse } from '../../models/chart-of-accounts.model';
 import { ReceiptService } from '../../../maintenance/services/receipt.service';
 import { ReceiptResponse, ReceiptSelection, ReceiptRequest, isReceiptCompanyPropertyId, RECEIPT_COMPANY_PROPERTY_ID } from '../../../maintenance/models/receipt.model';
@@ -57,6 +59,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
   private toastr = inject(ToastrService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private currencyDisplayService = inject(CurrencyDisplayService);
 
   isAdmin = false;
   canSkipRentRollLine = false;
@@ -67,6 +70,8 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
   selectedRentRollRows: RentRollRowDisplay[] = [];
   groupItems = false;
   showCreatedBills = false;
+  showInUsd = false;
+  rateToUsdByCurrencyId = new Map<number, number | null | undefined>();
   rentRollTotalAmount = 0;
   propertyAgreements: RentRollPropertyAgreement[] = [];
   chartOfAccounts: ChartOfAccountResponse[] = [];
@@ -103,6 +108,13 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
       this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
+    this.currencyDisplayService.getShowInUsd$().pipe(takeUntil(this.destroy$)).subscribe(showInUsd => {
+      this.showInUsd = showInUsd;
+      if (this.propertyAgreements.length > 0) {
+        this.rebuildRentRollRowsFromCachedAgreements();
+      }
       this.markViewForCheck();
     });
     this.initializeChartOfAccounts();
@@ -195,16 +207,17 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       terms: row.terms || '—',
       billDateDisplay: this.getBillDateDisplayForRow(row),
       dueDateDisplay: this.getDueDateDisplayForRow(row),
-      depositAmountDisplay: this.getRentRollAmountDisplay(row.depositAmount),
-      oneTimeAmountDisplay: this.getRentRollAmountDisplay(row.oneTimeAmount),
-      monthlyAmountDisplay: this.getRentRollAmountDisplay(row.monthlyAmount),
-      dailyAmountDisplay: this.getRentRollAmountDisplay(row.dailyAmount),
-      totalAmountDisplay: this.getRentRollAmountDisplay(row.totalAmount),
+      depositAmountDisplay: this.getRentRollAmountDisplay(row.depositAmount, row.currencyId),
+      oneTimeAmountDisplay: this.getRentRollAmountDisplay(row.oneTimeAmount, row.currencyId),
+      monthlyAmountDisplay: this.getRentRollAmountDisplay(row.monthlyAmount, row.currencyId),
+      dailyAmountDisplay: this.getRentRollAmountDisplay(row.dailyAmount, row.currencyId),
+      totalAmountDisplay: this.getRentRollAmountDisplay(row.totalAmount, row.currencyId),
       depositAmountValue: Number(row.depositAmount || 0),
       oneTimeAmountValue: Number(row.oneTimeAmount || 0),
       monthlyAmountValue: Number(row.monthlyAmount || 0),
       dailyAmountValue: Number(row.dailyAmount || 0),
       totalAmountValue: Number(row.totalAmount || 0),
+      currencyId: row.currencyId ?? Currency.Usd,
       isRent: !!row.isRent,
       receiptTypeId: row.receiptTypeId,
       receiptType: getReceiptType(row.receiptTypeId),
@@ -215,6 +228,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     }));
     this.applyCreatedBillVisibilityFilter();
     this.rentRollTotalAmount = this.mappingService.sumRentRollTotal(this.rentRollRows);
+    this.loadRentRollRatesToUsd();
   }
 
   get rentRollTotalsRow(): { [columnName: string]: string } | undefined {
@@ -222,19 +236,62 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     if (visibleRows.length === 0) {
       return undefined;
     }
-    const visibleTotalAmount = visibleRows.reduce((sum, row) => sum + Number(row.totalAmountValue || 0), 0);
     return {
       propertyCode: 'Grand Total',
-      totalAmountDisplay: this.getRentRollAmountDisplay(visibleTotalAmount)
+      totalAmountDisplay: this.getRentRollTotalDisplay(visibleRows)
     };
   }
 
-  getRentRollAmountDisplay(value: number): string {
+  /** Each line in its agreement currency; with ShowUSD, in US dollars at today's rate (its own currency until the rate loads). */
+  getRentRollAmountDisplay(value: number, currencyId: number | null | undefined): string {
     const numericValue = Number(value || 0);
     if (!Number.isFinite(numericValue) || numericValue <= 0) {
       return '—';
     }
-    return this.formatter.currencyUsd(numericValue);
+    const lineCurrencyId = Number(currencyId ?? Currency.Usd);
+    const rate = this.getRentRollRateToUsd(lineCurrencyId);
+    if (this.showInUsd && rate != null) {
+      return this.formatter.currencyUsd(numericValue * rate);
+    }
+    return this.formatter.currencyWithSymbol(numericValue, lineCurrencyId);
+  }
+
+  getRentRollTotalDisplay(rows: RentRollRowDisplay[]): string {
+    const currencyIds = [...new Set(rows.map(row => Number(row.currencyId ?? Currency.Usd)))];
+    if (this.showInUsd && currencyIds.every(id => this.getRentRollRateToUsd(id) != null)) {
+      const usdTotal = rows.reduce((sum, row) => sum + Number(row.totalAmountValue || 0) * (this.getRentRollRateToUsd(Number(row.currencyId ?? Currency.Usd)) ?? 1), 0);
+      return usdTotal > 0 ? this.formatter.currencyUsd(usdTotal) : '—';
+    }
+    if (currencyIds.length > 1) {
+      return 'Mixed currencies';
+    }
+    const total = rows.reduce((sum, row) => sum + Number(row.totalAmountValue || 0), 0);
+    return this.getRentRollAmountDisplay(total, currencyIds[0]);
+  }
+
+  getRentRollRateToUsd(currencyId: number): number | null {
+    return currencyId === Currency.Usd ? 1 : (this.rateToUsdByCurrencyId.get(currencyId) ?? null);
+  }
+
+  /** ShowUSD: today's rate for each agreement currency on the rent roll, loaded once each. */
+  loadRentRollRatesToUsd(): void {
+    if (!this.showInUsd) {
+      return;
+    }
+    const missingCurrencyIds = [...new Set(this.rentRollRows.map(row => Number(row.currencyId ?? Currency.Usd)))]
+      .filter(id => id !== Currency.Usd && !this.rateToUsdByCurrencyId.has(id));
+    missingCurrencyIds.forEach(currencyId => {
+      this.rateToUsdByCurrencyId.set(currencyId, undefined);
+      this.currencyDisplayService.getRateToUsd(currencyId).pipe(take(1), takeUntil(this.destroy$)).subscribe(rate => {
+        this.rateToUsdByCurrencyId.set(currencyId, rate);
+        this.rebuildRentRollRowsFromCachedAgreements();
+        this.markViewForCheck();
+      });
+    });
+  }
+
+  onShowInUsdToggleChange(showInUsd: boolean): void {
+    this.currencyDisplayService.setShowInUsd(showInUsd);
   }
 
   onCreateBill(rowDisplay: RentRollRowDisplay): void {
@@ -314,11 +371,11 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     this.createBills.emit(this.groupItems && this.showGroupItems ? this.buildGroupedCreateBillRequests(requestRows) : requests);
   }
 
-  /** Group Items: one bill per vendor, bank card, office, company/property and billing month, with a split per row. */
+  /** Group Items: one bill per vendor, bank card, office, currency, company/property and billing month, with a split per row. */
   buildGroupedCreateBillRequests(requestRows: { request: RentRollCreateBillRequest; row: RentRollRow }[]): RentRollCreateBillRequest[] {
     const groups = new Map<string, { request: RentRollCreateBillRequest; row: RentRollRow }[]>();
     requestRows.forEach(item => {
-      const key = [(item.request.vendorId || '').trim().toLowerCase(), (item.request.vendorName || '').trim().toLowerCase(), item.request.bankCardId ?? 0, item.request.officeId ?? '', isReceiptCompanyPropertyId(item.request.propertyId) ? 'company' : 'property', (item.request.billDate || '').slice(0, 7)].join('|');
+      const key = [(item.request.vendorId || '').trim().toLowerCase(), (item.request.vendorName || '').trim().toLowerCase(), item.request.bankCardId ?? 0, item.request.officeId ?? '', item.request.currencyId ?? Currency.Usd, isReceiptCompanyPropertyId(item.request.propertyId) ? 'company' : 'property', (item.request.billDate || '').slice(0, 7)].join('|');
       groups.set(key, [...(groups.get(key) || []), item]);
     });
 
@@ -762,7 +819,8 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       receiptTypeId: row.receiptTypeId,
       terms: row.terms,
       description,
-      amount: Number.isFinite(amount) ? amount : Number(row.totalAmount || 0)
+      amount: Number.isFinite(amount) ? amount : Number(row.totalAmount || 0),
+      currencyId: row.currencyId ?? Currency.Usd
     };
   }
 

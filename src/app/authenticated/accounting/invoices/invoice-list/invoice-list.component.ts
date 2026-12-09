@@ -42,6 +42,7 @@ import { CostCodesService } from '../../services/cost-codes.service';
 import { InvoiceDocumentService } from '../../services/invoice-document.service';
 import { InvoiceIifExportService } from '../../services/invoice-iif-export.service';
 import { JournalEntryService } from '../../services/journal-entry.service';
+import { CurrencyDisplayService } from '../../services/currency-display.service';
 import { QbClassType, QbNameType } from '../../../organizations/models/qb-type-enum';
 import { getTenantInvoiceContactId } from '../../../email/utils/tenant-invoice-recipient';
 import { TenantIncidentalsResponse } from '../../../reservations/models/tenant-incidentals.model';
@@ -103,10 +104,13 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   private journalEntryService = inject(JournalEntryService);
   private zone = inject(NgZone);
   private cdr = inject(ChangeDetectorRef);
+  private currencyDisplayService = inject(CurrencyDisplayService);
   
   panelOpenState: boolean = true;
   showInactive: boolean = false;
-  showPaid: boolean = true;
+  readonly showPaidStorageKey = 'rentall-invoice-list-show-paid';
+  showPaid: boolean = this.readStoredShowPaid();
+  showInUsd = false;
   allInvoices: InvoiceResponse[] = [];
   invoicesDisplay: InvoiceListDisplayRow[] = [];
 
@@ -227,6 +231,11 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   ngOnInit(): void {
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
       this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
+    this.currencyDisplayService.getShowInUsd$().pipe(takeUntil(this.destroy$)).subscribe(showInUsd => {
+      this.showInUsd = showInUsd;
+      this.applyFilters();
       this.markViewForCheck();
     });
 
@@ -744,9 +753,34 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     return isCreditCardBillingMethod(billingMethodId) ? 'CC' : billingMethodId === BillingMethod.AchDebit ? 'ACH' : null;
   }
 
-  /** The invoice's currency: its reservation's (US dollars when the reservation is not loaded). */
-  getInvoiceCurrencyId(invoice: { reservationId?: string | null }): number {
+  /** ShowPaid is remembered in this browser (on by default). */
+  readStoredShowPaid(): boolean {
+    try {
+      return localStorage.getItem(this.showPaidStorageKey) !== '0';
+    } catch {
+      return true;
+    }
+  }
+
+  /** Converted invoices are saved in USD with the rate they were converted at. */
+  isConvertedInvoice(invoice: { exchangeRate?: number | null }): boolean {
+    return Number(invoice.exchangeRate || 0) > 0;
+  }
+
+  /** The currency amounts are shown in: a converted invoice's own currency (USD with ShowUSD), otherwise its reservation's (USD when not loaded). */
+  getInvoiceCurrencyId(invoice: { reservationId?: string | null; currencyId?: number | null; exchangeRate?: number | null }): number {
+    if (this.isConvertedInvoice(invoice)) {
+      return this.showInUsd ? Currency.Usd : (invoice.currencyId ?? Currency.Usd);
+    }
     return this.reservations.find(r => r.reservationId === invoice.reservationId)?.currencyId ?? Currency.Usd;
+  }
+
+  /** A saved USD amount in the currency it is shown in (a converted invoice's own currency at its saved rate, unless ShowUSD). */
+  toInvoiceDisplayAmount(invoice: { exchangeRate?: number | null }, usdAmount: number): number {
+    if (!this.isConvertedInvoice(invoice) || this.showInUsd) {
+      return usdAmount;
+    }
+    return this.roundCurrencyValue(usdAmount / Number(invoice.exchangeRate));
   }
 
   /** Loads the Tenant Incidentals of reservations that have tenant invoices, once each, then refreshes the badges. */
@@ -1019,8 +1053,17 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     this.cdr.markForCheck();
   }
 
+  onShowInUsdToggleChange(event: MatSlideToggleChange): void {
+    this.currencyDisplayService.setShowInUsd(event.checked);
+  }
+
   onShowPaidToggleChange(event: MatSlideToggleChange): void {
     this.showPaid = event.checked;
+    try {
+      localStorage.setItem(this.showPaidStorageKey, event.checked ? '1' : '0');
+    } catch {
+      // Storage unavailable: the choice lasts for this session only.
+    }
     this.applyFilters();
     this.cdr.markForCheck();
   }
@@ -1111,12 +1154,12 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       reservationCode: this.getCompanyCodeDisplay(invoice),
       propertyCode: (invoice.propertyCode || '').trim() || '—',
       responsibleParty: this.getRecipientDisplay(invoice),
-      totalAmount: this.formatter.currencyWithSymbol(totalAmount, currencyId),
+      totalAmount: this.formatter.currencyWithSymbol(this.toInvoiceDisplayAmount(invoice, totalAmount), currencyId),
       totalAmountValue: totalAmount, // Store raw value for validation
-      paidAmount: this.formatter.currencyWithSymbol(paidAmount, currencyId), // Always display as formatted (read-only)
+      paidAmount: this.formatter.currencyWithSymbol(this.toInvoiceDisplayAmount(invoice, paidAmount), currencyId), // Always display as formatted (read-only)
       paidAmountValue: paidAmount, // Store raw value (read-only, never changes during manual entry)
-      paidAmountDisplay: this.formatter.currencyWithSymbol(paidAmount, currencyId), // Display value (read-only)
-      dueAmount: this.formatter.currencyWithSymbol(dueAmountValue, currencyId),
+      paidAmountDisplay: this.formatter.currencyWithSymbol(this.toInvoiceDisplayAmount(invoice, paidAmount), currencyId), // Display value (read-only)
+      dueAmount: this.formatter.currencyWithSymbol(this.toInvoiceDisplayAmount(invoice, dueAmountValue), currencyId),
       dueAmountValue: dueAmountValue, // Store raw value for validation (current due amount)
       originalDueAmountValue: originalDueAmountValue, // Store original due amount (for editability check)
       applyAmount: this.isManualApplyMode ? (applyAmountValue < 0 ? '-$' + this.formatter.currency(-applyAmountValue) : '$' + this.formatter.currency(applyAmountValue)) : '',
@@ -2144,7 +2187,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
         return line.description || '-';
       case 'amount': {
         const amountValue = line.amount || 0;
-        return this.formatter.currencyWithSymbol(amountValue, this.getInvoiceCurrencyId(invoice));
+        return this.formatter.currencyWithSymbol(this.toInvoiceDisplayAmount(invoice, amountValue), this.getInvoiceCurrencyId(invoice));
       }
       default:
         return '-';
@@ -2767,15 +2810,15 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   get formattedTotalAmount(): string {
-    return this.formatTotalAmount(this.totalAmountSum);
+    return this.formatTotalAmount(this.invoicesDisplay.reduce((sum, inv) => sum + this.toInvoiceDisplayAmount(inv, inv.totalAmountValue || 0), 0));
   }
 
   get formattedTotalPaidAmount(): string {
-    return this.formatTotalAmount(this.totalPaidAmountSum);
+    return this.formatTotalAmount(this.invoicesDisplay.reduce((sum, inv) => sum + this.toInvoiceDisplayAmount(inv, inv.paidAmountValue || 0), 0));
   }
 
   get formattedTotalDueAmount(): string {
-    return this.formatTotalAmount(this.totalDueAmountSum);
+    return this.formatTotalAmount(this.invoicesDisplay.reduce((sum, inv) => sum + this.toInvoiceDisplayAmount(inv, inv.dueAmountValue || 0), 0));
   }
 
   /** The one currency of the listed invoices, or null when they mix currencies (totals then show no symbol). */
@@ -2786,7 +2829,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
 
   formatTotalAmount(amount: number): string {
     const currencyId = this.totalsCurrencyId;
-    return currencyId === null ? this.formatter.currency(amount) : this.formatter.currencyWithSymbol(amount, currencyId);
+    return currencyId === null ? 'Mixed currencies' : this.formatter.currencyWithSymbol(amount, currencyId);
   }
 
   get totalsRow(): { [key: string]: string } | undefined {

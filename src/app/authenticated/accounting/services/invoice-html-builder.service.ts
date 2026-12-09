@@ -165,24 +165,41 @@ export class InvoiceHtmlBuilderService {
     };
   }
 
-  /** The conversion table floated beside the Payment Information heading: balance in the invoice currency, rate, and USD due. */
+  /** The conversion table under the Payment Information heading, on the right: balance in the invoice currency, rate, and USD due. */
   applyCurrencyConversionTable(html: string, sourceCtx: InvoicePrintContext, displayCtx: InvoicePrintContext): string {
     const invoice = sourceCtx.invoice;
-    if (!this.isForeignCurrencyInvoice(invoice)) {
+    if (!this.isForeignCurrencyInvoice(invoice) || html.includes('rentall-currency-conversion')) {
       return html;
     }
     const currencyCode = getCurrency(invoice.currencyId).substring(0, 3);
     const foreignDue = this.getInvoiceDisplayTotals(displayCtx.invoice, displayCtx).totalDue;
     const usdDue = Number(invoice.totalAmount || 0) - Number(invoice.paidAmount || 0);
-    const rateDate = this.formatterService.formatDateString(invoice.exchangeRateDate || '') || '';
+    const rateDate = this.formatConversionRateDate(invoice.exchangeRateDate);
     const cell = 'padding: 2px 8px;';
-    const table = `<div style="float: right; margin: 0 15px 6px 12px;"><table style="border-collapse: collapse; font-size: 11px; border: 1px solid #ccc;">`
-      + `<tr><td colspan="2" style="${cell} background: #f2f2f2; font-weight: bold;">${currencyCode} to USD conversion ${rateDate}</td></tr>`
+    const table = `<div class="rentall-currency-conversion" style="text-align: right; margin: 0 15px 0 12px;"><table style="display: inline-table; width: auto !important; max-width: 300px; margin-left: auto; border-collapse: collapse; font-size: 11px; border: 1px solid #ccc; text-align: left;">`
+      + `<tr><td style="${cell} background: #f2f2f2; font-weight: bold;">${currencyCode} to USD:</td><td style="${cell} background: #f2f2f2; font-weight: bold; text-align: right;">${rateDate}</td></tr>`
       + `<tr><td style="${cell}">Balance Due</td><td style="${cell} text-align: right;">${this.formatterService.currencyWithSymbol(foreignDue, invoice.currencyId)}</td></tr>`
       + `<tr><td style="${cell}">Rate</td><td style="${cell} text-align: right;">1 ${currencyCode} = ${this.formatExchangeRate(Number(invoice.exchangeRate))} USD</td></tr>`
       + `<tr><td style="${cell} border-top: 1px solid #ccc; font-weight: bold;">Amount Due (USD)</td><td style="${cell} border-top: 1px solid #ccc; text-align: right; font-weight: bold;">${this.formatterService.currencyWithSymbol(usdDue, Currency.Usd)}</td></tr>`
       + `</table></div>`;
-    return html.replace(/(<h3[^>]*>\s*Payment Information\s*<\/h3>)/i, `${table}$1`);
+    // "Please remit payments to:" sits beside the box, level with its bottom row; the address follows below.
+    const remitPattern = /<p([^>]*)>\s*Please remit payments to:\s*<\/p>/i;
+    const remitMatch = html.match(remitPattern);
+    if (!remitMatch) {
+      return html.replace(/(<h3[^>]*>\s*Payment Information\s*<\/h3>)/i, `$1${table}`);
+    }
+    const remitRow = `<div style="display: flex; justify-content: space-between; align-items: flex-end;"><p${remitMatch[1]} style="margin-bottom: 0;">Please remit payments to:</p>${table}</div>`;
+    return html.replace(remitPattern, '').replace(/(<h3[^>]*>\s*Payment Information\s*<\/h3>)/i, `$1${remitRow}`);
+  }
+
+  /** "December 9, 2026": month spelled out, so it reads the same in every country. */
+  formatConversionRateDate(dateString: string | null | undefined): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateString || '').trim());
+    if (!match) {
+      return '';
+    }
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   }
 
   formatExchangeRate(rate: number): string {

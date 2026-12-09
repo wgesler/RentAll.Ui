@@ -19,6 +19,7 @@ export interface RentRollRow {
   monthlyAmount: number;
   dailyAmount: number;
   totalAmount: number;
+  currencyId?: number;
   isRent: boolean;
   receiptTypeId: number;
   notes: string;
@@ -48,6 +49,7 @@ export interface RentRollRowDisplay {
   monthlyAmountValue?: number;
   dailyAmountValue?: number;
   totalAmountValue?: number;
+  currencyId?: number;
   hasExistingBill?: boolean;
   invoiceDisabled?: boolean;
   skipDisabled?: boolean;
@@ -75,6 +77,8 @@ export interface RentRollCreateBillRequest {
   terms: string;
   description: string;
   amount: number;
+  /** The agreement line's currency: the bill is entered in it and converted to USD on save. */
+  currencyId?: number;
   /** Group Items: one split per grouped Rent Roll row (null for a single-row bill). */
   splits?: RentRollCreateBillSplit[] | null;
 }

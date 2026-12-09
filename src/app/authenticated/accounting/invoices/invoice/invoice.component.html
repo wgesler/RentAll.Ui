@@ -150,6 +150,11 @@
                         <mat-checkbox formControlName="isActive" color="primary" class="flex-shrink-0 inline-flex items-center">
                           IsActive
                         </mat-checkbox>
+                        @if (isConvertedInvoice) {
+                          <mat-slide-toggle id="toggle-invoice-show-usd" [checked]="showInUsd" color="primary" (change)="onShowInUsdToggleChange($event.checked)" class="flex-shrink-0 whitespace-nowrap">
+                            ShowUSD
+                          </mat-slide-toggle>
+                        }
                       }
                       <button mat-raised-button type="button" color="accent" (click)="addLedgerLine()" 
                         class="text-nowrap flex-shrink-0">
@@ -245,6 +250,7 @@
                             <td class="ledger-col-qty">
                               <input type="text" class="w-full editable-input"
                                 [value]="getLedgerQuantityDisplay(line)"
+                                [readonly]="areLedgerAmountsReadOnly"
                                 (blur)="onLedgerQuantityBlur($event, i)">
                             </td>
                             <td class="ledger-col-unit">
@@ -252,6 +258,7 @@
                                 <app-searchable-select
                                   [value]="line.unitId ?? 0"
                                   [options]="ledgerLineUnitOptions"
+                                  [disabled]="areLedgerAmountsReadOnly"
                                   [showInstructionOption]="false"
                                   [noResultsText]="'No terms match your search'"
                                   (valueChange)="onLedgerUnitChange(i, $event)">
@@ -261,6 +268,7 @@
                             <td class="ledger-col-rate">
                               <input type="text" class="w-full editable-input"
                                 [value]="getLedgerRateDisplay(line)"
+                                [readonly]="areLedgerAmountsReadOnly"
                                 (blur)="onLedgerRateBlur($event, i)">
                             </td>
                             <td class="ledger-col-amount">
@@ -269,6 +277,7 @@
                                 [attr.data-field]="'amount'"
                                 [attr.data-index]="i"
                                 [value]="getLedgerAmountDisplay(line)"
+                                [readonly]="areLedgerAmountsReadOnly"
                                 (input)="onLedgerAmountInput($event, i)"
                                 (focus)="onLedgerAmountFocus($event, i)"
                                 (blur)="onLedgerAmountBlur($event, i)">
@@ -297,7 +306,7 @@
                     <mat-checkbox color="primary" [(ngModel)]="createTenantInvoice" [ngModelOptions]="{ standalone: true }">
                       Also create the tenant invoice for {{ tenantInvoiceDraft.contactName || 'the tenant' }}
                     </mat-checkbox>
-                    <span class="font-semibold">{{ tenantInvoiceDraft.total | currency }}</span>
+                    <span class="font-semibold">{{ tenantInvoiceDraft.total | currency: amountCurrencyCode }}</span>
                   </div>
                   <table class="line-items-table mt-2">
                     <thead>
@@ -310,7 +319,7 @@
                       @for (line of tenantInvoiceDraft.ledgerLines; track $index) {
                         <tr>
                           <td>{{ line.description }}</td>
-                          <td class="text-right">{{ line.amount | currency }}</td>
+                          <td class="text-right">{{ line.amount | currency: amountCurrencyCode }}</td>
                         </tr>
                       }
                     </tbody>

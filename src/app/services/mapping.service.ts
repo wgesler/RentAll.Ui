@@ -33,7 +33,7 @@ import { ReceiptDraftSourceFlags } from '../authenticated/maintenance/models/mai
 import { ReceiptDisplayList, ReceiptPrefill, ReceiptRequest, ReceiptResponse, ReceiptSplitDetailLineDisplay, Split } from '../authenticated/maintenance/models/receipt.model';
 import { DepositDisplayList, DepositRequest, DepositResponse, DepositSplit } from '../authenticated/accounting/models/deposit.model';
 import { CreatePaymentWithInvoiceAllocationsRequest, OwnerOwedAllocationOption, PaymentBillAllocation, PaymentDisplayList, PaymentLedgerLine, PaymentOwnerAllocation, PaymentResponse, UpdatePaymentBillRequest, UpdatePaymentInvoiceRequest } from '../authenticated/accounting/models/payment.model';
-import { Currency, PaymentKind, getInvoiceMethods, getPaymentKind, getPaymentTypeLabel } from '../authenticated/accounting/models/accounting-enum';
+import { Currency, PaymentKind, getCurrency, getInvoiceMethods, getPaymentKind, getPaymentTypeLabel } from '../authenticated/accounting/models/accounting-enum';
 import { TransferDisplayList, TransferFlatReportAccountIds, TransferFlatReportRowDisplay, TransferReportLineAllocationResponse, TransferRequest, TransferResponse, TransferSplit } from '../authenticated/accounting/models/transfer.model';
 import { getReceiptType, getWorkOrderType, ReceiptType } from '../authenticated/maintenance/models/maintenance-enums';
 import { WorkOrderDisplayList, WorkOrderRequest, WorkOrderResponse } from '../authenticated/maintenance/models/work-order.model';
@@ -1426,6 +1426,8 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
         quantity: line.quantity ?? 1,
         unitId: line.unitId ?? 0,
         rate: line.rate ?? null,
+        foreignAmount: line.foreignAmount ?? null,
+        foreignRate: line.foreignRate ?? null,
         ledgerLineDate: line.ledgerLineDate,
         paymentId: line.paymentId ?? null,
         isNew: false,
@@ -4839,6 +4841,7 @@ getOwnerReportActivityLineSortOrder(line: OwnerStatementPropertyActivityLineResp
     const mappedSplit: Split = {
       receiptSplitId: (record.receiptSplitId ?? record['ReceiptSplitId'] ?? null) as number | null,
       amount: Number(record.amount ?? record['Amount'] ?? 0) || 0,
+      foreignAmount: record.foreignAmount ?? (record['ForeignAmount'] as number | null | undefined) ?? null,
       description: String(record.description ?? record['Description'] ?? '').trim(),
       propertyId: String(record.propertyId ?? record['PropertyId'] ?? '').trim() || null,
       workOrderId,
@@ -4980,6 +4983,7 @@ getOwnerReportActivityLineSortOrder(line: OwnerStatementPropertyActivityLineResp
       billNumber: receipt.billNumber ?? null,
       ticketId: receipt.ticketId || '',
       amount: Number(receipt.amount) || 0,
+      currencyId: receipt.currencyId ?? Currency.Usd,
       description: String(receipt.description ?? '').trim(),
       bankCardId: hasBankCardId ? (updates.bankCardId ?? null) : (receipt.bankCardId ?? null),
       vendorId: hasVendorId ? (updates.vendorId ?? null) : (receipt.vendorId ?? null),
@@ -5048,6 +5052,9 @@ getOwnerReportActivityLineSortOrder(line: OwnerStatementPropertyActivityLineResp
         descriptionDisplay: receipt.description || '',
         amount: receiptAmount,
         amountDisplay: this.formatter.currencyUsd(receiptAmount),
+        foreignAmount: receipt.foreignAmount ?? null,
+        currencyId: receipt.currencyId ?? Currency.Usd,
+        exchangeRate: receipt.exchangeRate ?? null,
         paidAmountValue,
         dueAmountValue,
         paidAmount: this.formatter.currencyUsd(paidAmountValue),
@@ -6728,6 +6735,8 @@ roundCurrency(value: number): number {
         billingRate: Number(o.billingRate ?? 0),
         billingTypeId: Number(o.billingTypeId ?? 0),
         billingMethodId: Number(o.billingMethodId ?? 0),
+        currencyId: Number(o.currencyId ?? Currency.Usd),
+        currency: getCurrency(Number(o.currencyId ?? Currency.Usd)).substring(0, 3),
         arrivalDate: this.formatter.formatDateString(o.arrivalDate),
         departureDate: this.formatter.formatDateString(o.departureDate),
         reservationTypeId: o.reservationTypeId,
@@ -11079,6 +11088,7 @@ getApAgingBillPaidAmountForDetail(receipt: ReceiptResponse, asOfDate: string): n
       monthlyAmount: Number.isFinite(monthlyAmount) && monthlyAmount > 0 ? monthlyAmount : 0,
       dailyAmount: Number.isFinite(dailyAmount) && dailyAmount > 0 ? dailyAmount : 0,
       totalAmount: this.roundFinancialReportAmount(totalAmount),
+      currencyId: Number(line?.currencyId ?? Currency.Usd),
       isRent,
       receiptTypeId: Number(line?.receiptTypeId ?? ReceiptType.Company),
       notes: String(line?.notes || '').trim()

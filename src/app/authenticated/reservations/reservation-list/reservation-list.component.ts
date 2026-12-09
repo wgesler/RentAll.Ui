@@ -112,6 +112,7 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
     'arrivalDate': { displayAs: 'Arrival', maxWidth: '16ch', alignment: 'center'},
     'departureDate': { displayAs: 'Departure', maxWidth: '16ch', alignment: 'center'},
     'billingMethod': { displayAs: 'Billing Method', maxWidth: '18ch', wrap: false },
+    'currency': { displayAs: 'Currency', maxWidth: '10ch', wrap: false, alignment: 'center' },
     'isActive': { displayAs: 'IsActive', isCheckbox: true, checkboxEditable: true, wrap: false, alignment: 'center', maxWidth: '20ch' }
   };
   compactReservationsDisplayedColumns: ColumnSet = {

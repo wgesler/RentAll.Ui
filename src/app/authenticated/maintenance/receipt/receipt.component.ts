@@ -38,6 +38,10 @@ import { SearchableSelectComponent } from '../../shared/searchable-select/search
 import { SearchableSelectOption } from '../../shared/models/searchable-select.model';
 import { ReceiptReadingOverlayComponent } from '../../shared/receipt-reading-overlay/receipt-reading-overlay.component';
 import { isWordDocumentFile, ReceiptWordFileDialogComponent } from './receipt-word-file-dialog.component';
+import { Currency, getCurrencies, getCurrency, getCurrencySymbol } from '../../accounting/models/accounting-enum';
+import { CurrencyDisplayService } from '../../accounting/services/currency-display.service';
+import { GenericModalComponent } from '../../shared/modals/generic/generic-modal.component';
+import { GenericModalData } from '../../shared/modals/generic/models/generic-modal-data';
 
 @Component({
   standalone: true,
@@ -85,6 +89,12 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
   private ngZone = inject(NgZone);
   private router = inject(Router);
   private journalEntryService = inject(JournalEntryService);
+  private currencyDisplayService = inject(CurrencyDisplayService);
+  currencyOptions = getCurrencies();
+  showInUsd = false;
+  refreshExchangeRate = false;
+  /** Amounts in the bill's own currency, kept while a converted bill is shown in USD. */
+  nativeAmountsCache: { amount: number; splits: number[] } | null = null;
 
   fb: FormBuilder;
   form: FormGroup;
@@ -177,6 +187,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
     this.setupHeaderToInitialSplitSyncHandlers();
     this.setupVendorSelectionHandlers();
     this.setupIsUtilityDisplayHandlers();
+    this.currencyDisplayService.getShowInUsd$().pipe(takeUntil(this.destroy$)).subscribe(showInUsd => this.onShowInUsdChanged(showInUsd));
     this.applyPropertyInputToForm();
 
     this.splitsFormArray.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
@@ -272,6 +283,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   saveReceipt(): void {
+    this.refreshExchangeRate = false;
     if (this.isReceiptDraftMode) {
       this.executeDraftSave();
       return;
@@ -330,8 +342,10 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
       businessPrivate: this.resolveBusinessPrivateForSave(),
       isActive: this.form.get('isActive')?.value
     };
+    this.applyCurrencyToPayload(payload);
 
     const saveReceipt = () => {
+      payload.refreshExchangeRate = this.refreshExchangeRate;
       this.isSubmitting = true;
 
       const save$ = this.receipt?.receiptId
@@ -350,6 +364,8 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
           }
 
           this.receipt = saved;
+          this.nativeAmountsCache = null;
+          const displaySaved = this.toFormDisplayReceipt(saved);
           this.activeAgreementLineId = this.normalizeAgreementLineId(saved.agreementLineId);
           this.activeAgreementLineNotes = this.normalizeAgreementLineNotes(saved.agreementLineNotes);
           this.isAddMode = false;
@@ -362,7 +378,8 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
             propertyCode: this.getPropertyCodesDisplay(formPropertyIds) || this.property?.propertyCode || '',
             propertyIds: formPropertyIds,
             description: saved.description || '',
-            amount: saved.amount != null ? this.formatter.currency(saved.amount) : '0.00',
+            amount: displaySaved.amount != null ? this.formatter.currency(displaySaved.amount) : '0.00',
+            currencyId: saved.currencyId ?? Currency.Usd,
             bankCardId: saved.bankCardId ?? 0,
             vendorId: (saved.vendorId || '').trim() || null,
             vendorName: (saved.vendorName || '').trim() || null,
@@ -372,7 +389,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
             businessPrivate: saved.businessPrivate ?? false,
             isActive: saved.isActive
           });
-          this.replaceSplitLines(saved.splits || []);
+          this.replaceSplitLines(displaySaved.splits || []);
           this.lastPropertyIdsValue = this.getFormPropertyIds();
           this.receiptFileDetails = saved.fileDetails || this.receiptFileDetails;
           this.applyReceiptFilePreview(saved.fileDetails || null, saved.receiptPath || '');
@@ -423,6 +440,11 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
       }
       if (!this.receipt?.receiptId) {
         saveReceipt();
+        return;
+      }
+      // A converted bill whose amounts changed: keep its saved rate or get today's. Once paid the rate stays.
+      if (this.isConvertedReceipt && !this.isConvertedReceiptPaid && this.haveNativeAmountsChanged()) {
+        this.confirmReceiptExchangeRateChoice(() => this.continueReceiptSave(saveReceipt));
         return;
       }
       this.continueReceiptSave(saveReceipt);
@@ -713,6 +735,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
       propertyCode: new FormControl(''),
       propertyIds: new FormControl<string[]>([], [this.requireNonEmptyArray]),
       amount: new FormControl('0.00', [Validators.required]),
+      currencyId: new FormControl<number>(Currency.Usd),
       description: new FormControl('', [Validators.required]),
       bankCardId: new FormControl<number>(0, [Validators.required]),
       vendorId: new FormControl<string | null>(null),
@@ -730,6 +753,9 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   populateForm(receipt: ReceiptResponse): void {
+    this.nativeAmountsCache = null;
+    this.form.patchValue({ currencyId: receipt.currencyId ?? Currency.Usd }, { emitEvent: false });
+    receipt = this.toFormDisplayReceipt(receipt);
     const formPropertyIds = this.toFormPropertyIds(receipt.propertyIds || [], receipt.splits || []);
     this.form.patchValue({
       officeName: receipt.officeName || this.property?.officeName || '',
@@ -1734,7 +1760,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
     }
     const raw = this.sanitizeSignedDecimalInput(this.form.get('amount')?.value?.toString() ?? '');
     const num = parseFloat(raw) || 0;
-    return '$' + this.formatter.currency(num);
+    return this.amountCurrencySymbol + this.formatter.currency(num);
   }
 
   onAmountFocus(event: Event): void {
@@ -1781,7 +1807,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
       return this.splitAmountEditValue;
     }
     const num = parseFloat(raw) || 0;
-    return '$' + this.formatter.currency(num);
+    return this.amountCurrencySymbol + this.formatter.currency(num);
   }
 
   onSplitAmountFocus(event: Event, index: number): void {
@@ -1818,6 +1844,209 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
     const amountControl = this.splitsFormArray.at(index)?.get('amount');
     this.formatter.formatDecimalOnEnter(event as KeyboardEvent, amountControl);
   }
+
+  //#region Currency Methods
+  /** A saved bill entered in another currency: stored in USD with its original amounts and rate. */
+  get isConvertedReceipt(): boolean {
+    return !!this.receipt?.receiptId && Number(this.receipt?.exchangeRate || 0) > 0;
+  }
+
+  get isConvertedReceiptPaid(): boolean {
+    return this.isConvertedReceipt && Number(this.receipt?.paidAmount || 0) !== 0;
+  }
+
+  /** Converted bills are edited in their own currency: amounts are read-only in USD view. */
+  get areReceiptAmountsReadOnly(): boolean {
+    return this.isConvertedReceipt && this.showInUsd;
+  }
+
+  /** Bills can be entered in another currency until they are converted; card receipts are USD only. */
+  get isReceiptCurrencyEditable(): boolean {
+    return this.isOverallBillBankCard() && !this.isConvertedReceipt && Number(this.receipt?.paidAmount || 0) === 0;
+  }
+
+  get showReceiptCurrencyField(): boolean {
+    return this.isOverallBillBankCard() || this.getFormCurrencyId() !== Currency.Usd;
+  }
+
+  getFormCurrencyId(): number {
+    if (this.isConvertedReceipt) {
+      return this.receipt?.currencyId ?? Currency.Usd;
+    }
+    const currencyId = Number(this.form?.get('currencyId')?.value ?? Currency.Usd);
+    return Number.isFinite(currencyId) ? currencyId : Currency.Usd;
+  }
+
+  get amountCurrencyId(): number {
+    if (this.isConvertedReceipt) {
+      return this.showInUsd ? Currency.Usd : (this.receipt?.currencyId ?? Currency.Usd);
+    }
+    return this.getFormCurrencyId();
+  }
+
+  get amountCurrencySymbol(): string {
+    return getCurrencySymbol(this.amountCurrencyId);
+  }
+
+  get receiptExchangeRateDisplay(): string {
+    if (!this.isConvertedReceipt) {
+      return '';
+    }
+    const rate = Number(this.receipt?.exchangeRate || 0);
+    const rateText = rate >= 1 ? rate.toFixed(4) : String(Number(rate.toPrecision(4)));
+    return `1 ${this.currencyCodeFor(this.receipt?.currencyId)} = ${rateText} USD${this.formatRateDate(this.receipt?.exchangeRateDate) ? ', ' + this.formatRateDate(this.receipt?.exchangeRateDate) : ''}`;
+  }
+
+  currencyCodeFor(currencyId: number | null | undefined): string {
+    return getCurrency(currencyId ?? Currency.Usd).substring(0, 3) || 'USD';
+  }
+
+  formatRateDate(value: string | null | undefined): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
+    return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+  }
+
+  onReceiptCurrencyChange(value: string | number | null | undefined): void {
+    const currencyId = Number(value ?? Currency.Usd);
+    this.form.patchValue({ currencyId: Number.isFinite(currencyId) ? currencyId : Currency.Usd }, { emitEvent: false });
+    this.form.markAsDirty();
+    this.cdr.markForCheck();
+  }
+
+  onShowInUsdToggleChange(showInUsd: boolean): void {
+    this.currencyDisplayService.setShowInUsd(showInUsd);
+  }
+
+  /** The bill's amounts as the form shows them: its own currency for converted bills, unless ShowUSD is on. */
+  toFormDisplayReceipt(receipt: ReceiptResponse): ReceiptResponse {
+    const isConverted = !!receipt?.receiptId && Number(receipt?.exchangeRate || 0) > 0;
+    if (!isConverted || this.showInUsd) {
+      return receipt;
+    }
+    return {
+      ...receipt,
+      amount: this.toNativeAmount(receipt.amount, receipt.foreignAmount, receipt.exchangeRate),
+      splits: (receipt.splits || []).map(split => ({ ...split, amount: this.toNativeAmount(split.amount, split.foreignAmount, receipt.exchangeRate) }))
+    };
+  }
+
+  toNativeAmount(usdAmount: number | null | undefined, foreignAmount: number | null | undefined, exchangeRate: number | null | undefined): number {
+    if (foreignAmount != null) {
+      return Number(foreignAmount);
+    }
+    return Math.round((Number(usdAmount || 0) / Number(exchangeRate || 1)) * 100) / 100;
+  }
+
+  readFormAmount(control: AbstractControl | null | undefined): number {
+    return parseFloat(this.sanitizeSignedDecimalInput(control?.value?.toString() ?? '')) || 0;
+  }
+
+  /** The amounts in the bill's own currency: the form in native view, the kept copy in USD view, or the saved ones. */
+  getNativeAmounts(): { amount: number; splits: number[] } {
+    if (!this.showInUsd || !this.isConvertedReceipt) {
+      return {
+        amount: this.readFormAmount(this.form.get('amount')),
+        splits: this.splitsFormArray.controls.map(control => this.readFormAmount(control.get('amount')))
+      };
+    }
+    if (this.nativeAmountsCache) {
+      return this.nativeAmountsCache;
+    }
+    const savedSplits = this.receipt?.splits || [];
+    return {
+      amount: this.toNativeAmount(this.receipt?.amount, this.receipt?.foreignAmount, this.receipt?.exchangeRate),
+      splits: this.splitsFormArray.controls.map(control => {
+        const saved = savedSplits.find(split => Number(split.receiptSplitId || 0) > 0 && split.receiptSplitId === control.get('receiptSplitId')?.value);
+        return saved
+          ? this.toNativeAmount(saved.amount, saved.foreignAmount, this.receipt?.exchangeRate)
+          : this.toNativeAmount(this.readFormAmount(control.get('amount')), null, this.receipt?.exchangeRate);
+      })
+    };
+  }
+
+  haveNativeAmountsChanged(): boolean {
+    return this.haveNativeAmountsChangedFrom(this.getNativeAmounts());
+  }
+
+  /** Bills are sent in their own currency; the API converts to USD (journal entries and payments are USD only). */
+  applyCurrencyToPayload(payload: ReceiptRequest): void {
+    payload.currencyId = Number(payload.bankCardId || 0) > 0 && !this.isConvertedReceipt ? Currency.Usd : this.getFormCurrencyId();
+    if (!this.isConvertedReceipt) {
+      return;
+    }
+    const native = this.getNativeAmounts();
+    payload.foreignAmount = native.amount;
+    payload.splits = payload.splits.map((split, index) => ({ ...split, foreignAmount: native.splits[index] ?? null }));
+  }
+
+  confirmReceiptExchangeRateChoice(proceed: () => void): void {
+    const dialogData: GenericModalData = {
+      title: 'Exchange Rate',
+      message: `The bill amounts changed. Keep the saved rate (${this.receiptExchangeRateDisplay}) or get today's rate?`,
+      icon: 'currency_exchange',
+      iconColor: 'primary',
+      no: 'Keep Rate',
+      yes: "Get Today's Rate",
+      noIcon: 'lock',
+      yesIcon: 'refresh',
+      callback: (dialogRef, result) => dialogRef.close(result),
+      useHTML: false
+    };
+    this.dialog.open(GenericModalComponent, { data: dialogData, width: '35rem' }).afterClosed().pipe(take(1)).subscribe(result => {
+      if (result !== true && result !== false) {
+        this.pendingSaveAndNew = false;
+        return;
+      }
+      this.refreshExchangeRate = result;
+      proceed();
+    });
+  }
+
+  /** Switches a converted bill between its own currency and USD, keeping unsaved native edits. */
+  onShowInUsdChanged(showInUsd: boolean): void {
+    if (this.showInUsd === showInUsd) {
+      return;
+    }
+    if (!this.isConvertedReceipt || !this.form) {
+      this.showInUsd = showInUsd;
+      this.cdr.markForCheck();
+      return;
+    }
+    const native = this.getNativeAmounts();
+    this.showInUsd = showInUsd;
+    const exchangeRate = Number(this.receipt?.exchangeRate || 1);
+    const savedSplits = this.receipt?.splits || [];
+    if (showInUsd) {
+      this.nativeAmountsCache = native;
+      const unchanged = !this.haveNativeAmountsChangedFrom(native);
+      this.form.get('amount')?.setValue((unchanged ? Number(this.receipt?.amount || 0) : Math.round(native.amount * exchangeRate * 100) / 100).toFixed(2), { emitEvent: false });
+      this.splitsFormArray.controls.forEach((control, index) => {
+        const saved = savedSplits.find(split => split.receiptSplitId === control.get('receiptSplitId')?.value);
+        const savedNative = saved ? this.toNativeAmount(saved.amount, saved.foreignAmount, exchangeRate) : null;
+        const usd = saved && savedNative != null && Math.abs(savedNative - native.splits[index]) < 0.005
+          ? Number(saved.amount)
+          : Math.round(native.splits[index] * exchangeRate * 100) / 100;
+        control.get('amount')?.setValue(usd.toFixed(2), { emitEvent: false });
+      });
+    } else {
+      this.nativeAmountsCache = null;
+      this.form.get('amount')?.setValue(native.amount.toFixed(2), { emitEvent: false });
+      this.splitsFormArray.controls.forEach((control, index) => control.get('amount')?.setValue((native.splits[index] ?? 0).toFixed(2), { emitEvent: false }));
+    }
+    this.cdr.markForCheck();
+  }
+
+  haveNativeAmountsChangedFrom(native: { amount: number; splits: number[] }): boolean {
+    const savedSplits = this.receipt?.splits || [];
+    if (Math.abs(native.amount - this.toNativeAmount(this.receipt?.amount, this.receipt?.foreignAmount, this.receipt?.exchangeRate)) >= 0.005 || native.splits.length !== savedSplits.length) {
+      return true;
+    }
+    return this.splitsFormArray.controls.some((control, index) => {
+      const saved = savedSplits.find(split => split.receiptSplitId === control.get('receiptSplitId')?.value);
+      return !saved || Math.abs(native.splits[index] - this.toNativeAmount(saved.amount, saved.foreignAmount, this.receipt?.exchangeRate)) >= 0.005;
+    });
+  }
+  //#endregion
 
   get splitsFormArray(): FormArray {
     return this.form.get('splits') as FormArray;
@@ -2616,6 +2845,10 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onOverallBankCardChange(): void {
+    // Card receipts are always USD.
+    if (!this.isOverallBillBankCard() && !this.isConvertedReceipt) {
+      this.form.patchValue({ currencyId: Currency.Usd }, { emitEvent: false });
+    }
     if (this.isOverallBillBankCard()) {
       this.applyCalculatedDueDate();
     } else {
@@ -3537,6 +3770,9 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
     }
     if (this.isReceiptAmountEmpty(this.form.get('amount')?.value) && amount > 0) {
       patch.amount = amount.toFixed(2);
+    }
+    if (isFirstApply && Number(this.prefill.currencyId ?? 0) > 0) {
+      this.form.patchValue({ currencyId: Number(this.prefill.currencyId) }, { emitEvent: false });
     }
     if (this.isReceiptBankCardEmpty(this.form.get('bankCardId')?.value) && Number.isFinite(bankCardId) && bankCardId > 0) {
       patch.bankCardId = bankCardId;

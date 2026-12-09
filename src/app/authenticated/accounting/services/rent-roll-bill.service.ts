@@ -177,7 +177,8 @@ export class RentRollBillService {
           propertyId: split.propertyId || null,
           agreementLineId: this.toAgreementLineId(split.agreementLineId)
         })) : null,
-        businessPrivate: isCompanyProperty
+        businessPrivate: isCompanyProperty,
+        currencyId: request.currencyId ?? null
       },
       agreementLineId: isGrouped ? null : agreementLineId,
       agreementLineNotes: isGrouped ? null : agreementLineNotes

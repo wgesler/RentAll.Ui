@@ -113,6 +113,7 @@ export interface InvoiceRequest {
   notes?: string | null;
   isActive: boolean;
   ledgerLines?: LedgerLineRequest[];
+  refreshExchangeRate?: boolean;
 }
 
 export interface InvoiceResponse {
@@ -226,8 +227,18 @@ export interface LedgerLineRequest {
   quantity?: number;
   unitId?: number;
   rate?: number | null;
+  foreignAmount?: number | null;
+  foreignRate?: number | null;
   ledgerLineDate: CalendarDateString;
   paymentId?: string | null;
+}
+
+export interface ExchangeRateResponse {
+  baseCurrency: string;
+  quoteCurrency: string;
+  rate: number;
+  rateDate: string;
+  retrievedOn: string;
 }
 
 export interface LedgerLineResponse {
@@ -260,6 +271,8 @@ export interface LedgerLineListDisplay {
   quantity?: number;
   unitId?: number;
   rate?: number | null;
+  foreignAmount?: number | null;
+  foreignRate?: number | null;
   ledgerLineDate?: CalendarDateString;
   paymentId?: string | null;
   isNew?: boolean; // Track if this is a newly added line (should remain editable)

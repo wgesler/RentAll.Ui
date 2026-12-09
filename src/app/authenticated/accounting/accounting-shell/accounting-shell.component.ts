@@ -1571,6 +1571,7 @@ hydrateSelectedInvoiceForActiveId(): void {
       billNumber: null,
       ticketId: '',
       amount,
+      currencyId: request.currencyId ?? 0,
       paidAmount: 0,
       paidDate: null,
       description,

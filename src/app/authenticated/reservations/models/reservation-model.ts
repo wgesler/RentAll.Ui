@@ -344,6 +344,8 @@ export interface ReservationListDisplay {
   billingTypeId: number;
   billingMethodId: number;
   billingMethod?: string | { value: string; isOverridable: boolean; options: string[]; toString: () => string };
+  currencyId?: number;
+  currency?: string;
   arrivalDate: CalendarDateString;
   departureDate: CalendarDateString;
   reservationTypeId: number;
