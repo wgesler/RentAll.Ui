@@ -586,11 +586,17 @@
               }
 
               @if (form.get('entityTypeId')?.value === EntityType.Owner && !isInOwnerMode) {
-                <div class="col-span-4 grid gap-x-1.5 gap-y-1 form-grid-owner-email">
+                <div class="col-span-4 grid gap-x-1.5 gap-y-1 form-grid-owner-email" [class.form-grid-owner-email-company]="ownerCompanyNameVisible()">
                   <mat-form-field appearance="outline" class="field-min-0 col-span-1">
                     <mat-label>Email</mat-label>
                     <input matInput type="email" formControlName="email" required>
                   </mat-form-field>
+                  @if (ownerCompanyNameVisible()) {
+                    <mat-form-field appearance="outline" class="field-min-0 col-span-1">
+                      <mat-label>Company Name</mat-label>
+                      <input matInput formControlName="companyName" placeholder="Enter company name" [required]="ownerCompanyNameRequired()">
+                    </mat-form-field>
+                  }
                   <mat-form-field appearance="outline" class="field-min-0 col-span-1">
                     <mat-label>Managed By</mat-label>
                     <mat-select formControlName="propertyManagedBy">
@@ -625,7 +631,7 @@
                 </mat-form-field>
               }
 
-              @if (form.get('entityTypeId')?.value === EntityType.Owner && ownerCompanyNameVisible()) {
+              @if (form.get('entityTypeId')?.value === EntityType.Owner && isInOwnerMode && ownerCompanyNameVisible()) {
                 <mat-form-field appearance="outline" class="col-span-4 field-min-0">
                   <mat-label>Company Name</mat-label>
                   <input matInput formControlName="companyName" placeholder="Enter company name" [required]="ownerCompanyNameRequired()">

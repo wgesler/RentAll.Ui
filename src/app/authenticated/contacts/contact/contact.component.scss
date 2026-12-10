@@ -256,6 +256,10 @@
   min-width: 0;
 }
 
+.form-grid-owner-email-company {
+  grid-template-columns: 1.5fr 1.5fr 1fr 2.5fr;
+}
+
 /** Six columns: row 1 Code+Type+DefaultOffice+OfficeAccess (1+1+1+3); Company/Vendor row 2 CompanyName+Display+AccountingEmail+PaymentTerms (2+1+2+1). */
 .form-grid-sixths {
   grid-template-columns: repeat(6, minmax(0, 1fr));
