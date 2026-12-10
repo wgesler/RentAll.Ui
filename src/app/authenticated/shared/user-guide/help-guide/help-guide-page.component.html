@@ -7,26 +7,10 @@
       </span>
     </div>
     <div class="form-titlebar-actions-wrap uniform-gap help-guide-titlebar-actions">
-      @if (!isEditing) {
-        @if (canEdit) {
-          <button mat-raised-button type="button" color="primary" class="text-nowrap flex-shrink-0" [disabled]="!isPageReady" (click)="startEdit()">
-            <mat-icon>edit</mat-icon>
-            Edit
-          </button>
-        }
-        <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0" (click)="closePage()">
-          Close Tab
-        </button>
-      } @else {
-        <button mat-raised-button type="button" color="primary" class="text-nowrap flex-shrink-0" [disabled]="!isPageReady || isSaving" (click)="saveUserGuide()">
-          <mat-icon>save</mat-icon>
-          Save
-        </button>
-        <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0" [disabled]="isSaving" (click)="cancelEdit()">
-          <mat-icon>close</mat-icon>
-          Cancel
-        </button>
-      }
+      <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0" (click)="closePage()">
+        <mat-icon>close</mat-icon>
+        Close Tab
+      </button>
     </div>
   </div>
 
@@ -58,41 +42,10 @@
         </div>
       } @else {
         <h2>{{ selectedTitle }}</h2>
-        @if (canEdit && isEditing) {
-          <div class="description-editor-wrap">
-            <div class="description-editor-toolbar">
-              <button type="button" mat-stroked-button (mousedown)="preventEditorToolbarMouseDown($event)" (click)="applyPageFormat('bold')">
-                <mat-icon>format_bold</mat-icon>
-              </button>
-              <button type="button" mat-stroked-button (mousedown)="preventEditorToolbarMouseDown($event)" (click)="applyPageFormat('italic')">
-                <mat-icon>format_italic</mat-icon>
-              </button>
-              <button type="button" mat-stroked-button (mousedown)="preventEditorToolbarMouseDown($event)" (click)="applyPageFormat('underline')">
-                <mat-icon>format_underlined</mat-icon>
-              </button>
-              <button type="button" mat-stroked-button (mousedown)="preventEditorToolbarMouseDown($event)" (click)="applyPageFormat('paragraph')">
-                <mat-icon>subject</mat-icon>
-              </button>
-              <button type="button" mat-stroked-button (mousedown)="preventEditorToolbarMouseDown($event)" (click)="applyPageFormat('unorderedList')">
-                <mat-icon>format_list_bulleted</mat-icon>
-              </button>
-              <button type="button" mat-stroked-button [disabled]="isUploadingImage" (mousedown)="preventEditorToolbarMouseDown($event)" (click)="openPageImagePicker()">
-                <mat-icon>image</mat-icon>
-              </button>
-              <input #pageImageInput type="file" accept="image/*,.heic,.heif" class="help-guide-image-input" (change)="onPageImageSelected($event)" />
-            </div>
-            <div
-              #pageEditor
-              class="description-editor-input description-editor-input--with-markers"
-              contenteditable="true"
-              (click)="onPageEditorClick($event)"
-              (mousedown)="onPageEditorMouseDown($event)"
-              (input)="onPageEditorInput($event)"
-              (paste)="onPageEditorPaste($event)">
-            </div>
-          </div>
+        @if (isPageMissing) {
+          <p>This page has not been written yet.</p>
         } @else {
-          <div class="help-guide-article-body" [innerHTML]="safeArticleHtml"></div>
+          <div class="help-guide-article-body" [innerHTML]="articleHtml"></div>
         }
       }
     </section>

@@ -5,7 +5,7 @@ import { ConfigService } from '../../../services/config.service';
 import { SUPPRESS_GLOBAL_ERROR_TOAST } from '../../../interceptor/http-context';
 import { BrandingRequest, BrandingResponse } from '../models/branding.model';
 import { OrganizationPartnerSettingsResponse, OrganizationRequest, OrganizationResponse } from '../models/organization.model';
-import { UserGuideImageUploadRequest, UserGuideImageUploadResponse, UserGuideRequest, UserGuideResponse } from '../models/user-guide.model';
+import { UserGuidePageResponse } from '../models/user-guide.model';
 
 @Injectable({
     providedIn: 'root'
@@ -17,7 +17,7 @@ export class OrganizationService {
 
   
   private readonly controller = this.configService.config().apiUrl + 'organization/';
-  private readonly imageHttpContext = new HttpContext().set(SUPPRESS_GLOBAL_ERROR_TOAST, true);
+  private readonly suppressErrorToastContext = new HttpContext().set(SUPPRESS_GLOBAL_ERROR_TOAST, true);
 
   // GET: Get all organizations
   getOrganizations(): Observable<OrganizationResponse[]> {
@@ -72,23 +72,8 @@ export class OrganizationService {
     return this.http.put<BrandingResponse>(this.controller + 'branding', branding);
   }
 
-  getUserGuide(): Observable<UserGuideResponse> {
-    return this.http.get<UserGuideResponse>(this.controller + 'user-guide');
-  }
-
-  updateUserGuide(userGuide: UserGuideRequest): Observable<UserGuideResponse> {
-    return this.http.put<UserGuideResponse>(this.controller + 'user-guide', userGuide);
-  }
-
-  uploadUserGuideImage(request: UserGuideImageUploadRequest): Observable<UserGuideImageUploadResponse> {
-    return this.http.post<UserGuideImageUploadResponse>(this.controller + 'user-guide/image', request);
-  }
-
-  deleteUserGuideImage(path: string): Observable<void> {
-    return this.http.delete<void>(this.controller + 'user-guide/image', {
-      params: { path },
-      context: this.imageHttpContext
-    });
+  getUserGuidePage(topic: string): Observable<UserGuidePageResponse> {
+    return this.http.get<UserGuidePageResponse>(this.controller + 'user-guide/page', { params: { topic }, context: this.suppressErrorToastContext });
   }
 }
 

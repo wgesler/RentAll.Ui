@@ -45,7 +45,6 @@ import { ColorListDisplay, ColorResponse } from '../authenticated/organizations/
 import { OfficeListDisplay, OfficeResponse } from '../authenticated/organizations/models/office.model';
 import { getOrganizationType } from '../authenticated/organizations/models/organization-enum';
 import { OrganizationListDisplay, OrganizationResponse } from '../authenticated/organizations/models/organization.model';
-import { UserGuideResponse } from '../authenticated/organizations/models/user-guide.model';
 import { BankCardResponse } from '../authenticated/organizations/models/bank.model';
 import { RegionListDisplay, RegionResponse } from '../authenticated/organizations/models/region.model';
 import { TerminologyListDisplay, TerminologyResponse } from '../authenticated/organizations/models/terminology.model';
@@ -297,25 +296,6 @@ export class MappingService {
     return colorMap;
   }
 
-  getUserGuideSectionHtml(userGuide: UserGuideResponse | null | undefined, topicKey: string): string {
-    if (!userGuide?.sections || !topicKey) {
-      return '';
-    }
-    return userGuide.sections[topicKey] || '';
-  }
-
-  setUserGuideSectionHtml(userGuide: UserGuideResponse, topicKey: string, html: string): UserGuideResponse {
-    if (!topicKey) {
-      return userGuide;
-    }
-    return {
-      ...userGuide,
-      sections: {
-        ...userGuide.sections,
-        [topicKey]: html
-      }
-    };
-  }
   //#endregion
 
   //#region Contact Mapping

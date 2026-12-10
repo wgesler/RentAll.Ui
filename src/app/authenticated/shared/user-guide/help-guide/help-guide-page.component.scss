@@ -126,131 +126,80 @@
   color: rgba(0, 0, 0, 0.72);
 }
 
-:host ::ng-deep .help-guide-article-body img,
-:host ::ng-deep .description-editor-input img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin: 0;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 4px;
-}
+:host ::ng-deep .help-guide-article-body {
+  > h1:first-child {
+    display: none;
+  }
 
-:host ::ng-deep .description-editor-input .help-guide-image-wrap {
-  position: relative;
-  display: inline-block;
-  max-width: 100%;
-  margin: 12px 0;
-}
+  h2 {
+    margin: 20px 0 8px;
+    font-size: 1.05rem;
+  }
 
-:host ::ng-deep .description-editor-input .help-guide-image-remove {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  z-index: 1;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.72);
-  color: #fff;
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-}
+  h3 {
+    margin: 16px 0 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.87);
+  }
 
-:host ::ng-deep .description-editor-input .help-guide-image-remove:hover {
-  background: rgba(180, 0, 0, 0.88);
-}
+  :is(b, strong) {
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.87);
+  }
 
-:host ::ng-deep .description-editor-input .help-guide-image-resize {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  z-index: 1;
-  width: 16px;
-  height: 16px;
-  border: 2px solid #fff;
-  border-radius: 2px;
-  background: rgba(0, 0, 0, 0.55);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
-  cursor: nwse-resize;
-}
+  :is(ul, ol) {
+    margin: 0 0 12px 1.25rem;
+    padding-left: 1rem;
+  }
 
-:host ::ng-deep .description-editor-input .help-guide-image-wrap.is-resizing {
-  outline: 2px solid var(--global-primary, #1976d2);
-  outline-offset: 2px;
-}
+  ul {
+    list-style-type: disc;
+  }
 
-.help-guide-image-input {
-  display: none;
-}
+  ol {
+    list-style-type: decimal;
+  }
 
-:host ::ng-deep .help-guide-article-body :is(b, strong),
-:host ::ng-deep .help-guide-article p :is(b, strong),
-:host ::ng-deep .description-editor-input :is(b, strong) {
-  font-weight: 600;
-  color: rgba(0, 0, 0, 0.87);
-}
+  li {
+    display: list-item;
+  }
 
-.description-editor-wrap {
-  border: 1px solid rgba(0, 0, 0, 0.24);
-  border-radius: 4px;
-  padding: 10px 12px 12px;
-  background: #fff;
-}
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 12px 0;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 4px;
+  }
 
-.description-editor-toolbar {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
-}
+  table {
+    border-collapse: collapse;
+    margin: 0 0 12px;
+  }
 
-.description-editor-input {
-  min-height: 320px;
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  border-radius: 4px;
-  padding: 10px;
-  outline: none;
-  line-height: 1.45;
-  white-space: pre-wrap;
-  color: rgba(0, 0, 0, 0.72);
-}
+  :is(th, td) {
+    padding: 6px 10px;
+    border: 1px solid var(--mat-sys-outline-variant, #e0e0e0);
+    text-align: left;
+    vertical-align: top;
+  }
 
-.description-editor-input:focus {
-  border-color: var(--global-primary);
-}
+  th {
+    background: var(--mat-sys-surface-container, #f5f5f5);
+    font-weight: 600;
+  }
 
-:host ::ng-deep .description-editor-input--with-markers :is(ul, ol),
-:host ::ng-deep .help-guide-article-body :is(ul, ol) {
-  margin: 0 0 0.5rem 1.25rem;
-  padding-left: 1rem;
-}
+  blockquote {
+    margin: 12px 0;
+    padding: 10px 14px;
+    border-left: 4px solid var(--global-primary, #1976d2);
+    background: var(--shell-tab-blue-wash, #dbeafe);
+    border-radius: 4px;
+  }
 
-:host ::ng-deep .description-editor-input--with-markers ul,
-:host ::ng-deep .help-guide-article-body ul {
-  list-style-type: disc !important;
-  list-style-position: outside;
-}
-
-:host ::ng-deep .description-editor-input--with-markers ol,
-:host ::ng-deep .help-guide-article-body ol {
-  list-style-type: decimal !important;
-  list-style-position: outside;
-}
-
-:host ::ng-deep .description-editor-input--with-markers li,
-:host ::ng-deep .help-guide-article-body li {
-  display: list-item;
-}
-
-:host ::ng-deep .description-editor-input--with-markers :is(p, div, li) {
-  position: relative;
-}
-
-:host ::ng-deep .description-editor-input--with-markers :is(p, div)::before {
-  content: '¶';
-  color: rgba(0, 0, 0, 0.35);
-  font-size: 0.75rem;
-  margin-right: 0.35rem;
+  blockquote p:last-child {
+    margin-bottom: 0;
+  }
 }

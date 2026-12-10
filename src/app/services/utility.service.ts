@@ -1189,21 +1189,6 @@ export class UtilityService {
     };
   }
 
-  async buildUserGuideImageUploadPayload(file: File): Promise<OptimizedUploadPayload> {
-    try {
-      return await this.buildOptimizedUploadPayload(file, {
-        targetMinBytes: 0,
-        targetMaxBytes: 2 * 1024 * 1024,
-        maxDimension: 2400,
-        fallbackContentType: 'image/png'
-      });
-    } catch (error) {
-      if (error instanceof ImageOptimizationFailedError) {
-        return this.buildUploadPayloadFromFile(file, 'image/png');
-      }
-      throw error;
-    }
-  }
   //#endregion
 
   //#region File Preview Helpers
