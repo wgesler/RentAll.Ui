@@ -34,6 +34,7 @@ export interface PropertyRequest {
   departureFee: number;
   maidServiceFee: number;
   petFee: number;
+  monthlyUtilityAllowance: number;
   unitLevel: number;
   bldgNo?: string | null;
   bedrooms: number;
@@ -185,6 +186,7 @@ export interface PropertyResponse {
   departureFee: number;
   maidServiceFee: number;
   petFee: number;
+  monthlyUtilityAllowance: number;
   unitLevel: number;
   bldgNo?: string | null;
   bedrooms: number;
@@ -330,6 +332,7 @@ export interface PropertyListResponse{
   dailyRate: number;
   departureFee: number;
   petFee: number;
+  monthlyUtilityAllowance: number;
   maidServiceFee: number;
   propertyStatusId: number;
   bedroomId1: number;
@@ -404,6 +407,7 @@ export interface PropertyListDisplay {
   unfurnished: boolean;
   departureFee: number;
   petFee: number;
+  monthlyUtilityAllowance: number;
   maidServiceFee: number;
   propertyStatusId: number;
   bedroomId1: number;

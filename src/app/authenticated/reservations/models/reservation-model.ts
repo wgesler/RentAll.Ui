@@ -41,6 +41,7 @@ export interface ReservationRequest {
   propertyProtectionFee: number;
   administrativeFee: number;
   applicationFee: number;
+  monthlyUtilityAllowance: number;
   taxes: number;
   hasPets: boolean;
   petFee: number;
@@ -132,6 +133,7 @@ export interface ReservationResponse {
   propertyProtectionFee: number;
   administrativeFee: number;
   applicationFee: number;
+  monthlyUtilityAllowance: number;
   taxes: number;
   hasPets: boolean;
   petFee: number;

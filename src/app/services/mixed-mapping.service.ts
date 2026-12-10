@@ -877,6 +877,7 @@ export class MixedMappingService {
       propertyProtectionFee: reservation.propertyProtectionFee ?? 0,
       administrativeFee: reservation.administrativeFee ?? 0,
       applicationFee: reservation.applicationFee ?? 0,
+      monthlyUtilityAllowance: reservation.monthlyUtilityAllowance ?? 0,
       taxes: reservation.taxes ?? 0,
       hasPets: reservation.hasPets ?? false,
       petFee: reservation.petFee ?? 0,

@@ -2208,6 +2208,7 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
     this.addMobileDetailField(fields, 'departureFee', 'Departure Fee', this.formatMobileDetailDecimal(property.departureFee));
     this.addMobileDetailField(fields, 'maidServiceFee', 'Maid Fee', this.formatMobileDetailDecimal(property.maidServiceFee));
     this.addMobileDetailField(fields, 'petFee', 'Pet Fee', this.formatMobileDetailDecimal(property.petFee));
+    this.addMobileDetailField(fields, 'monthlyUtilityAllowance', 'Monthly Utility Allowance', this.formatMobileDetailDecimal(property.monthlyUtilityAllowance));
     this.addMobileDetailField(fields, 'unitLevel', 'Unit Level', property.unitLevel == null ? '' : String(property.unitLevel));
     this.addMobileDetailField(fields, 'bldgNo', 'Bldg No', property.bldgNo);
     this.addMobileDetailField(fields, 'mailbox', 'Mailbox', property.mailbox);
@@ -2350,6 +2351,7 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
     assignDecimal('departureFee', property.departureFee ?? 0);
     assignDecimal('maidServiceFee', property.maidServiceFee ?? 0);
     assignDecimal('petFee', property.petFee ?? 0);
+    assignDecimal('monthlyUtilityAllowance', property.monthlyUtilityAllowance ?? 0);
     assignInt('unitLevel', property.unitLevel ?? 1);
     assignText('bldgNo');
     assignText('mailbox');
@@ -3002,6 +3004,7 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
         propertyType: (PropertyType[o.propertyTypeId as PropertyType] as string) ?? getPropertyType(o.propertyTypeId),
         departureFee: o.departureFee,
         petFee: o.petFee,
+        monthlyUtilityAllowance: o.monthlyUtilityAllowance,
         maidServiceFee: o.maidServiceFee,
         propertyStatusId: o.propertyStatusId,
         bedroomId1,
@@ -3061,6 +3064,7 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
       dailyRate: 0,
       departureFee: 0,
       petFee: 0,
+      monthlyUtilityAllowance: 0,
       maidServiceFee: 0,
       propertyStatusId: pm.propertyStatusId,
       bedroomId1: pm.bedroomId1,
@@ -3215,6 +3219,7 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
         { label: 'Monthly Rate', value: money(property.monthlyRate) },
         { label: 'Daily Rate', value: money(property.dailyRate) },
         { label: 'Pet Fee', value: money(property.petFee) },
+        { label: 'Monthly Utility Allowance', value: money(property.monthlyUtilityAllowance) },
         { label: 'Departure Fee', value: money(property.departureFee) },
         { label: 'Maid Service Fee', value: money(property.maidServiceFee) }
       ],

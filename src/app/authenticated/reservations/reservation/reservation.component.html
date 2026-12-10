@@ -751,7 +751,7 @@
               </mat-form-field>
               </div>
 
-              <div class="col-span-4 grid grid-cols-6 form-standard-grid min-w-0">
+              <div class="col-span-4 grid grid-cols-7 form-standard-grid min-w-0">
               <mat-form-field appearance="outline" class="col-span-1 min-w-0">
                 <mat-label>Client Billing Method</mat-label>
                 <mat-select formControlName="billingMethodId" required>
@@ -792,6 +792,11 @@
               <mat-form-field appearance="outline" class="col-span-1 min-w-0">
                 <mat-label>Application Fee</mat-label>
                 <input matInput type="text" formControlName="applicationFee" placeholder="0.00" (blur)="formatDecimal('applicationFee')" (input)="onDecimalInput($event, 'applicationFee')" (focus)="selectAllOnFocus($event)">
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="col-span-1 min-w-0">
+                <mat-label>Monthly Utility Allowance</mat-label>
+                <input matInput type="text" formControlName="monthlyUtilityAllowance" placeholder="0.00" (blur)="formatDecimal('monthlyUtilityAllowance')" (input)="onDecimalInput($event, 'monthlyUtilityAllowance')" (focus)="selectAllOnFocus($event)">
               </mat-form-field>
 
               <mat-form-field appearance="outline" class="col-span-1 min-w-0">

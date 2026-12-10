@@ -718,6 +718,13 @@
                         <mat-error>Required</mat-error>
                       }
                     </mat-form-field>
+                    <mat-form-field appearance="outline" class="basic-compact">
+                      <mat-label>Monthly Utility Allowance</mat-label>
+                      <input matInput type="text" formControlName="monthlyUtilityAllowance" (blur)="formatDecimal('monthlyUtilityAllowance')" (input)="onDecimalInput($event, 'monthlyUtilityAllowance')" (focus)="selectAllOnFocus($event)" required>
+                      @if (form.controls['monthlyUtilityAllowance']?.hasError('required') && form.controls['monthlyUtilityAllowance']?.touched) {
+                        <mat-error>Required</mat-error>
+                      }
+                    </mat-form-field>
                   </div>
                   @if (!isExternalPartnerPropertyView) {
                     @if (isPropertyManagementLease) {

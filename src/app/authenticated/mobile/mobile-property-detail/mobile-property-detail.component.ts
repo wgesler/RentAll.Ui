@@ -108,6 +108,7 @@ export class MobilePropertyDetailComponent implements OnInit, OnChanges, OnDestr
     'departureFee',
     'maidServiceFee',
     'petFee',
+    'monthlyUtilityAllowance',
     'externalCalendars',
     'owner1Id',
     'owner2Id',

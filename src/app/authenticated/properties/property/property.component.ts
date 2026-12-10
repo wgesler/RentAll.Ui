@@ -370,6 +370,7 @@ export class PropertyComponent implements OnInit, OnChanges, AfterViewInit, OnDe
     // Check query params for tab selection
     this.setupConditionalFields();
     this.setupPropertyAgreementSyncHandlers();
+    this.setupMonthlyUtilityAllowanceDefaultHandlers();
     this.setupBuildingAmenitySyncFromSelection();
     this.setupOwnerSelectionHandlers();
     this.setupVendorSelectionHandlers();
@@ -749,6 +750,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
       departureFee: formValue['departureFee'] ? parseFloat(String(formValue['departureFee'])) : 0,
       maidServiceFee: formValue['maidServiceFee'] ? parseFloat(String(formValue['maidServiceFee'])) : 0,
       petFee: formValue['petFee'] ? parseFloat(String(formValue['petFee'])) : 0,
+      monthlyUtilityAllowance: formValue['monthlyUtilityAllowance'] ? parseFloat(String(formValue['monthlyUtilityAllowance'])) : 0,
       externalCalendars: this.buildExternalCalendarRequest(),
       checkInTimeId: this.parseIdValue(formValue['checkInTimeId'], 0),
       checkOutTimeId: this.parseIdValue(formValue['checkOutTimeId'], 0),
@@ -923,6 +925,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
       departureFee: new FormControl<string>('0.00', [Validators.required]),
       maidServiceFee: new FormControl<string>('0.00', [Validators.required]),
       petFee: new FormControl<string>('0.00', [Validators.required]),
+      monthlyUtilityAllowance: new FormControl<string>('0.00', [Validators.required]),
       unfurnished: new FormControl(false),
       
       // Details tab
@@ -1049,6 +1052,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
       formData.departureFee = this.property.departureFee !== null && this.property.departureFee !== undefined ? this.property.departureFee.toFixed(2) : '0.00';
       formData.maidServiceFee = this.property.maidServiceFee !== null && this.property.maidServiceFee !== undefined ? this.property.maidServiceFee.toFixed(2) : '0.00';
       formData.petFee = this.property.petFee !== null && this.property.petFee !== undefined ? this.property.petFee.toFixed(2) : '0.00';
+      formData.monthlyUtilityAllowance = this.property.monthlyUtilityAllowance !== null && this.property.monthlyUtilityAllowance !== undefined ? this.property.monthlyUtilityAllowance.toFixed(2) : '0.00';
       formData.minStay = this.property.minStay ?? 0;
       formData.maxStay = this.property.maxStay ?? 0;
       
@@ -1350,6 +1354,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
     }, { emitEvent: false });
     this.applyOwnerVendorLeaseValidators();
     this.applyDefaultPartnerVendor();
+    this.applyMonthlyUtilityAllowanceDefault();
     this.captureSavedStateSignature();
     this.emitTitleBarContextToShell();
   }
@@ -1365,6 +1370,29 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
     };
     this.form.get('unfurnished')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => syncAgreementFromProperty());
     this.form.get('bedrooms')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => syncAgreementFromProperty());
+  }
+
+  setupMonthlyUtilityAllowanceDefaultHandlers(): void {
+    this.form.get('bedrooms')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.applyMonthlyUtilityAllowanceDefault());
+    this.form.get('propertyType')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.applyMonthlyUtilityAllowanceDefault());
+  }
+
+  applyMonthlyUtilityAllowanceDefault(): void {
+    const control = this.form?.get('monthlyUtilityAllowance');
+    if (!this.isAddMode || !control || control.dirty || !this.selectedOffice) {
+      return;
+    }
+    const bedrooms = Number(this.form.get('bedrooms')?.value ?? 0);
+    const propertyType = this.form.get('propertyType')?.value;
+    let allowance = this.selectedOffice.utilityHouse;
+    if (propertyType !== PropertyType.House) {
+      if (bedrooms === 1) allowance = this.selectedOffice.utilityOneBed;
+      else if (bedrooms === 2) allowance = this.selectedOffice.utilityTwoBed;
+      else if (bedrooms === 3) allowance = this.selectedOffice.utilityThreeBed;
+      else if (bedrooms === 4) allowance = this.selectedOffice.utilityFourBed;
+    }
+    control.setValue((allowance ?? 0).toFixed(2), { emitEvent: false });
+    this.markViewForCheck();
   }
 
   setupLeaseTypeOwnerVendorValidators(): void {
@@ -2410,6 +2438,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
 
   resolveOfficeScope(officeId: number | null): void {
     this.selectedOffice = this.utilityService.resolveSelectedOfficeById(this.offices, officeId);
+    this.applyMonthlyUtilityAllowanceDefault();
     this.markViewForCheck();
   }
 

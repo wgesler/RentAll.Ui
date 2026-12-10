@@ -1239,6 +1239,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       propertyTypeId: 0,
       departureFee: 0,
       petFee: 0,
+      monthlyUtilityAllowance: 0,
       maidServiceFee: 0,
       propertyStatusId: 0,
       bedroomId1: 0,

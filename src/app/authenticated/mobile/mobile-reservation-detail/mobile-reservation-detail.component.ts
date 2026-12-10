@@ -474,6 +474,7 @@ export class MobileReservationDetailComponent implements OnInit, OnChanges, OnDe
       propertyProtectionFee: 0,
       administrativeFee: 0,
       applicationFee: 0,
+      monthlyUtilityAllowance: 0,
       taxes: 0,
       hasPets: false,
       petFee: 0,
@@ -513,6 +514,7 @@ export class MobileReservationDetailComponent implements OnInit, OnChanges, OnDe
     reservation.checkInTimeId = property.checkInTimeId ?? CheckinTimes.FourPM;
     reservation.checkOutTimeId = property.checkOutTimeId ?? CheckoutTimes.ElevenAM;
     reservation.petFee = property.petFee ?? 0;
+    reservation.monthlyUtilityAllowance = property.monthlyUtilityAllowance ?? 0;
     reservation.maidServiceFee = property.maidServiceFee ?? 0;
   }
 

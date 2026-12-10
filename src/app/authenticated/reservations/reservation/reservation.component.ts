@@ -1371,6 +1371,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       departureFee: new FormControl<string>('0.00', [Validators.required]),
       administrativeFee: new FormControl<string>('0.00'),
       applicationFee: new FormControl<string>('0.00'),
+      monthlyUtilityAllowance: new FormControl<string>('0.00'),
       maidServiceFee: new FormControl<string>('0.00'),
       tenantPaysPets: new FormControl<boolean>(false),
       tenantPaysMaid: new FormControl<boolean>(false),
@@ -1456,6 +1457,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       propertyProtectionFee: formValue['propertyProtectionFee'] ? parseFloat(String(formValue['propertyProtectionFee'])) : 0,
       administrativeFee: formValue['administrativeFee'] ? parseFloat(String(formValue['administrativeFee'])) : 0,
       applicationFee: formValue['applicationFee'] ? parseFloat(String(formValue['applicationFee'])) : 0,
+      monthlyUtilityAllowance: formValue['monthlyUtilityAllowance'] ? parseFloat(String(formValue['monthlyUtilityAllowance'])) : 0,
       maidService: (formValue['maidService'] as boolean | null | undefined) ?? false,
       maidServiceFee: formValue['maidServiceFee'] ? parseFloat(String(formValue['maidServiceFee'])) : 0,
       tenantPaysPets: formValue['tenantPaysPets'] === true,
@@ -1550,6 +1552,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       departureFee: (this.reservation.departureFee ?? 0).toFixed(2),
       administrativeFee: (this.reservation.administrativeFee ?? 0).toFixed(2),
       applicationFee: (this.reservation.applicationFee ?? 0).toFixed(2),
+      monthlyUtilityAllowance: (this.reservation.monthlyUtilityAllowance ?? 0).toFixed(2),
       propertyProtectionFee: (this.reservation.propertyProtectionFee ?? 0).toFixed(2),
       pets: this.reservation.hasPets ?? false,
       petFee: (this.reservation.petFee ?? 0).toFixed(2),
@@ -1722,6 +1725,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       departureFee: (source.departureFee ?? 0).toFixed(2),
       administrativeFee: (source.administrativeFee ?? 0).toFixed(2),
       applicationFee: (source.applicationFee ?? 0).toFixed(2),
+      monthlyUtilityAllowance: (source.monthlyUtilityAllowance ?? 0).toFixed(2),
       propertyProtectionFee: (source.propertyProtectionFee ?? 0).toFixed(2),
       pets: source.hasPets ?? false,
       petFee: (source.petFee ?? 0).toFixed(2),
@@ -2027,6 +2031,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     this.updateDepositValues();
     this.updateBillingValues();
     this.updateDepartureFeeValue();
+    this.updateMonthlyUtilityAllowanceValue();
   }
 
   applyAddModeScopeValidators(): void {
@@ -2576,6 +2581,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       this.disableFieldWithValidation('departureFee');
       this.disableFieldWithValidation('administrativeFee');
       this.disableFieldWithValidation('applicationFee');
+      this.disableFieldWithValidation('monthlyUtilityAllowance');
       this.disableFieldWithValidation('pets');
       this.disableFieldWithValidation('petFee');
       this.disableFieldWithValidation('petSecurityDeposit');
@@ -2610,6 +2616,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       this.enableFieldWithValidation('departureFee', [Validators.required]);
       this.enableFieldWithValidation('administrativeFee');
       this.enableFieldWithValidation('applicationFee');
+      this.enableFieldWithValidation('monthlyUtilityAllowance');
       this.enableFieldWithValidation('taxes');
       this.enableFieldWithValidation('pets', [Validators.required]);      
       this.enableFieldWithValidation('maidService', [Validators.required]);
@@ -2954,6 +2961,18 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       ? this.selectedProperty.departureFee.toFixed(2) 
       : '0.00';
     departureControl.setValue(departureFee, { emitEvent: false });
+  }
+
+  updateMonthlyUtilityAllowanceValue(): void {
+    if (!this.selectedProperty) {
+      return;
+    }
+
+    const allowanceControl = this.form.get('monthlyUtilityAllowance')!;
+    const allowance = this.selectedProperty.monthlyUtilityAllowance != null
+      ? this.selectedProperty.monthlyUtilityAllowance.toFixed(2)
+      : '0.00';
+    allowanceControl.setValue(allowance, { emitEvent: false });
   }
 
   updatePetFields(applyEnabledDefaults: boolean = true): void {
