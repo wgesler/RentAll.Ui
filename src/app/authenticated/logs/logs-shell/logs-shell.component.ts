@@ -18,10 +18,12 @@ import { DatabaseErrorLogComponent } from '../database-error-log/database-error-
 import { DatabaseErrorLogListComponent } from '../database-error-log-list/database-error-log-list.component';
 import { GeneralErrorLogComponent } from '../general-error-log/general-error-log.component';
 import { GeneralErrorLogListComponent } from '../general-error-log-list/general-error-log-list.component';
+import { NumberMessageLogComponent } from '../number-message-log/number-message-log.component';
+import { NumberMessageLogListComponent } from '../number-message-log-list/number-message-log-list.component';
 import { PropertyUploadLogComponent } from '../property-upload-log/property-upload-log.component';
 import { PropertyUploadLogListComponent } from '../property-upload-log-list/property-upload-log-list.component';
 import { DocumentHealthComponent } from '../document-health/document-health.component';
-import { AccountingErrorLogResponse, AccountingLogResponse, ApplicationLogResponse, DatabaseErrorLogResponse, GeneralErrorLogResponse, PropertyUploadLogResponse } from '../models/log.model';
+import { AccountingErrorLogResponse, AccountingLogResponse, ApplicationLogResponse, DatabaseErrorLogResponse, GeneralErrorLogResponse, NumberMessageLogResponse, PropertyUploadLogResponse } from '../models/log.model';
 import { LogService } from '../services/log.service';
 
 @Component({
@@ -44,6 +46,8 @@ import { LogService } from '../services/log.service';
     GeneralErrorLogComponent,
     PropertyUploadLogListComponent,
     PropertyUploadLogComponent,
+    NumberMessageLogListComponent,
+    NumberMessageLogComponent,
     DocumentHealthComponent,
     TitleBarSelectComponent
   ]
@@ -67,9 +71,10 @@ export class LogsShellComponent implements OnInit {
   selectedDatabaseError: DatabaseErrorLogResponse | null = null;
   selectedGeneralError: GeneralErrorLogResponse | null = null;
   selectedPropertyUploadLog: PropertyUploadLogResponse | null = null;
+  selectedNumberMessageLog: NumberMessageLogResponse | null = null;
 
   get isHealthTab(): boolean {
-    return this.selectedTabIndex === 6;
+    return this.selectedTabIndex === 7;
   }
 
   get healthOfficeOptions(): SearchableSelectOption[] {
@@ -114,7 +119,8 @@ export class LogsShellComponent implements OnInit {
       this.logService.deleteAllGeneralError(),
       this.logService.deleteAllAccountingLog(),
       this.logService.deleteAllApplicationLog(),
-      this.logService.deleteAllPropertyUploadLog()
+      this.logService.deleteAllPropertyUploadLog(),
+      this.logService.deleteAllNumberMessageLog()
     ]).pipe(take(1), finalize(() => this.isDeletingAll = false)).subscribe({
       next: () => {
         this.closeAccountingErrorLog();
@@ -123,6 +129,7 @@ export class LogsShellComponent implements OnInit {
         this.closeAccountingLog();
         this.closeApplicationLog();
         this.closePropertyUploadLog();
+        this.closeNumberMessageLog();
         this.reloadToken++;
       },
       error: () => {
@@ -147,6 +154,8 @@ export class LogsShellComponent implements OnInit {
         return !!this.selectedGeneralError;
       case 5:
         return !!this.selectedPropertyUploadLog;
+      case 6:
+        return !!this.selectedNumberMessageLog;
       default:
         return false;
     }
@@ -161,6 +170,7 @@ export class LogsShellComponent implements OnInit {
     this.closeAccountingLog();
     this.closeApplicationLog();
     this.closePropertyUploadLog();
+    this.closeNumberMessageLog();
     this.reloadToken++;
   }
 
@@ -211,6 +221,14 @@ export class LogsShellComponent implements OnInit {
   closePropertyUploadLog(): void {
     this.selectedPropertyUploadLog = null;
   }
+
+  openNumberMessageLog(row: NumberMessageLogResponse): void {
+    this.selectedNumberMessageLog = row;
+  }
+
+  closeNumberMessageLog(): void {
+    this.selectedNumberMessageLog = null;
+  }
   //#endregion
 
   //#region Utility Methods
@@ -233,6 +251,9 @@ export class LogsShellComponent implements OnInit {
         return;
       case 5:
         this.closePropertyUploadLog();
+        return;
+      case 6:
+        this.closeNumberMessageLog();
         return;
       default:
         return;

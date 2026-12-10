@@ -10,6 +10,8 @@ export interface AccountingErrorLogResponse {
   accountingPeriod: string | null;
   amount: number | null;
   message: string;
+  request: string | null;
+  response: string | null;
   createdOn: string;
   createdBy: string;
 }
@@ -66,6 +68,20 @@ export interface GeneralErrorLogResponse {
   journalEntryId: string | null;
   message: string;
   exception: string | null;
+  createdOn: string;
+}
+
+export interface NumberMessageLogResponse {
+  id: number;
+  organizationId: string | null;
+  officeId: number | null;
+  action: string;
+  method: string;
+  url: string;
+  statusCode: number | null;
+  elapsedMs: number | null;
+  request: string | null;
+  response: string | null;
   createdOn: string;
 }
 

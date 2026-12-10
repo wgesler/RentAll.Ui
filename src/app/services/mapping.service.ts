@@ -58,6 +58,7 @@ import { PropertyBedDropdownCell, PropertyListDisplay, PropertyListResponse, Pro
 import { BoardProperty, CalendarDay, PropertyHoverFieldGroups } from '../authenticated/reservations/models/reservation-board-model';
 import { getBillingMethods, getBillingTypes, getDepositTypes, getFrequencies, getFrequency, getNoticeStatusTypes, getProrateTypes, getReservationNotices, getReservationStatus, getReservationStatuses, getReservationTypes, NoticeStatusType, ReservationStatus, ReservationType } from '../authenticated/reservations/models/reservation-enum';
 import { ExternalCalendarImportEvent } from '../authenticated/reservations/models/external-calendar-import.model';
+import { AccountingErrorLogResponse, NumberMessageLogResponse } from '../authenticated/logs/models/log.model';
 import { ExtraFeeLineRequest, ExtraFeeLineResponse, ReservationCodeResponse, ReservationDepartureResponse, ReservationListDisplay, ReservationListResponse, ReservationRequest, ReservationResponse, UnreturnedSecurityDepositsResponse, UnreturnedSecurityDepositDisplay } from '../authenticated/reservations/models/reservation-model';
 import { LeadGeneralListDisplay, LeadGeneralResponse, LeadGeneralUpdateRequest } from '../authenticated/leads/models/lead-general.model';
 import { LeadPartnerListDisplay, LeadPartnerRequest, LeadPartnerResponse, LeadPartnerUpdateRequest } from '../authenticated/leads/models/lead-partner.model';
@@ -11913,6 +11914,52 @@ formatArAgingPrintableBucketAmount(value: number | null | undefined): string {
     const code = (value || '').trim();
     const cards: Record<string, string> = { VI: 'Visa', MC: 'Mastercard', AX: 'Amex', AM: 'Amex', DS: 'Discover', DI: 'Discover' };
     return cards[code.toUpperCase()] ?? code.replace(/([a-z])([A-Z])/g, '$1 $2');
+  }
+  //#endregion
+
+  //#region Number Message Log Mapping
+  /** A Number Message Log row as email-ready text: what the View dialog shows and Copy puts on the clipboard. */
+  mapNumberMessageLogToViewText(row: NumberMessageLogResponse): string {
+    const time = this.formatter.formatDateTimeOffsetAsDateTime(row.createdOn) || row.createdOn;
+    return [
+      row.action,
+      `Time: ${time}`,
+      `${row.method} ${row.url}`.trim(),
+      '',
+      'Request:',
+      this.mapNumberLogBodyToPrettyText(row.request),
+      `Status: ${row.statusCode ?? ''}   ElapsedMs: ${row.elapsedMs ?? ''}`,
+      '',
+      'Response:',
+      this.mapNumberLogBodyToPrettyText(row.response)
+    ].join('\n');
+  }
+
+  /** A Number error from the Accounting Error log as email-ready text: the error, then the request and the response. */
+  mapAccountingErrorLogToNumberViewText(row: AccountingErrorLogResponse): string {
+    const time = this.formatter.formatDateTimeOffsetAsDateTime(row.createdOn) || row.createdOn;
+    return [
+      row.trigger,
+      `Time: ${time}`,
+      `Error: ${row.message}`,
+      '',
+      'Request:',
+      this.mapNumberLogBodyToPrettyText(row.request),
+      '',
+      'Response:',
+      this.mapNumberLogBodyToPrettyText(row.response)
+    ].join('\n');
+  }
+
+  mapNumberLogBodyToPrettyText(body: string | null): string {
+    if (!body) {
+      return '(none)';
+    }
+    try {
+      return JSON.stringify(JSON.parse(body), null, 2);
+    } catch {
+      return body;
+    }
   }
   //#endregion
 }

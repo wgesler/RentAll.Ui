@@ -1,0 +1,40 @@
+@if (errorMessage) {
+  <div class="logs-message logs-message-error">{{ errorMessage }}</div>
+}
+
+@if (isLoading) {
+  <div class="logs-message">Loading Number messages...</div>
+} @else {
+  <div class="mat list-layout-standard">
+    <div class="tableDiv">
+      <app-data-table
+        tableName="number-message-log-list"
+        [data]="rows"
+        [columns]="columns"
+        [hasColumnIndex]="true"
+        [hasFilter]="true"
+        [hasActionsRowClick]="true"
+        [hasActionsView]="true"
+        (viewEvent)="viewNumberMessage($event)"
+        [hasActionsCopy]="true"
+        (copyEvent)="copyNumberMessage($event)"
+        [hasButtonTop]="false"
+        [itemsPerPage]="10"
+        [noDataMessage]="'No Number messages found.'"
+        (rowClickEvent)="openNumberMessage($event)">
+        <div dataTableFilterActions>
+          <div class="table-filter-actions-group form-titlebar-actions-wrap uniform-gap">
+            <button mat-raised-button type="button" color="primary" class="text-nowrap flex-shrink-0" (click)="refreshNumberMessageLogs()">
+              <mat-icon>refresh</mat-icon>
+              Refresh
+            </button>
+            <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0" [disabled]="isDeleting" (click)="deleteAllNumberMessageLogs()">
+              <mat-icon>delete_sweep</mat-icon>
+              Delete All
+            </button>
+          </div>
+        </div>
+      </app-data-table>
+    </div>
+  </div>
+}

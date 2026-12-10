@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
-import { AccountingErrorLogResponse, AccountingLogResponse, ApplicationLogResponse, DatabaseErrorLogResponse, GeneralErrorLogResponse, PropertyUploadLogResponse } from '../models/log.model';
+import { AccountingErrorLogResponse, AccountingLogResponse, ApplicationLogResponse, DatabaseErrorLogResponse, GeneralErrorLogResponse, NumberMessageLogResponse, PropertyUploadLogResponse } from '../models/log.model';
 
 @Injectable({
   providedIn: 'root'
@@ -60,6 +60,16 @@ export class LogService {
 
   deleteAllGeneralError(): Observable<void> {
     return this.http.delete<void>(this.controller + 'general-error');
+  }
+  //#endregion
+
+  //#region Number Message Log Methods
+  getAllNumberMessageLog(): Observable<NumberMessageLogResponse[]> {
+    return this.http.get<NumberMessageLogResponse[]>(this.controller + 'number-message');
+  }
+
+  deleteAllNumberMessageLog(): Observable<void> {
+    return this.http.delete<void>(this.controller + 'number-message');
   }
   //#endregion
 

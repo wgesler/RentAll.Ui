@@ -81,6 +81,13 @@
           }
         </mat-tab>
 
+        <mat-tab label="Number Messages">
+          <app-number-message-log-list [reloadToken]="reloadToken" [class.logs-hidden]="selectedNumberMessageLog" (openNumberMessageLog)="openNumberMessageLog($event)" (listActionCompleted)="onListActionCompleted()" />
+          @if (selectedNumberMessageLog) {
+            <app-number-message-log [row]="selectedNumberMessageLog" />
+          }
+        </mat-tab>
+
         <mat-tab label="Health">
           <app-document-health [officeId]="selectedHealthOfficeId" />
         </mat-tab>

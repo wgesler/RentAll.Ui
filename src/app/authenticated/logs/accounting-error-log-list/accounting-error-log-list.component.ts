@@ -1,14 +1,18 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { ToastrService } from 'ngx-toastr';
 import { finalize, take } from 'rxjs';
 import { CommonMessage } from '../../../enums/common-message.enum';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
+import { MappingService } from '../../../services/mapping.service';
 import { DataTableComponent } from '../../shared/data-table/data-table.component';
 import { DataTableFilterActionsDirective } from '../../shared/data-table/data-table-filter-actions.directive';
 import { ColumnSet } from '../../shared/data-table/models/column-data';
 import { SourceTypeLabels, getSourceTypeLabel } from '../../accounting/models/accounting-enum';
 import { AccountingErrorLogResponse } from '../models/log.model';
+import { NumberLogViewDialogComponent, NumberLogViewDialogData } from '../number-log-view-dialog/number-log-view-dialog.component';
 import { LogService } from '../services/log.service';
 
 @Component({
@@ -26,9 +30,12 @@ export class AccountingErrorLogListComponent implements OnInit, OnChanges, OnDes
 
   private logService = inject(LogService);
   private formatter = inject(FormatterService);
+  private mappingService = inject(MappingService);
   private cdr = inject(ChangeDetectorRef);
+  private toastr = inject(ToastrService);
+  private dialog = inject(MatDialog);
 
-  rows: Array<AccountingErrorLogResponse & { amountDisplay: string; accountingPeriodDisplay: string; createdOnDate: string }> = [];
+  rows: Array<AccountingErrorLogResponse & { amountDisplay: string; accountingPeriodDisplay: string; createdOnDate: string; copyHidden: boolean; copyTooltip: string; viewHidden: boolean }> = [];
   isLoading = false;
   isDeleting = false;
   errorMessage: string | null = null;
@@ -77,6 +84,18 @@ export class AccountingErrorLogListComponent implements OnInit, OnChanges, OnDes
     }
     this.openAccountingErrorLog.emit(row);
   }
+
+  viewNumberError(row: AccountingErrorLogResponse): void {
+    const data: NumberLogViewDialogData = { title: row.trigger, text: this.mappingService.mapAccountingErrorLogToNumberViewText(row) };
+    this.dialog.open(NumberLogViewDialogComponent, { data, width: '60rem', maxWidth: '95vw' });
+  }
+
+  copyNumberError(row: AccountingErrorLogResponse): void {
+    navigator.clipboard.writeText(this.mappingService.mapAccountingErrorLogToNumberViewText(row)).then(
+      () => this.toastr.success('Number request / response copied.'),
+      () => this.toastr.error('Could not copy to the clipboard.')
+    );
+  }
   //#endregion
 
   //#region Data Loading Methods
@@ -93,7 +112,11 @@ export class AccountingErrorLogListComponent implements OnInit, OnChanges, OnDes
           sourceType: getSourceTypeLabel(row.sourceTypeId, SourceTypeLabels),
           amountDisplay: row.amount === null || row.amount === undefined ? '-' : this.formatter.currencyUsd(Number(row.amount)),
           accountingPeriodDisplay: this.formatPeriodAsMonthYear(row.accountingPeriod),
-          createdOnDate: this.formatter.formatDateTimeOffsetAsDateTime(row.createdOn) || '-'
+          createdOnDate: this.formatter.formatDateTimeOffsetAsDateTime(row.createdOn) || '-',
+          // View and Copy only on rows that carry a Number request or response.
+          copyHidden: !row.request && !row.response,
+          viewHidden: !row.request && !row.response,
+          copyTooltip: 'Copy Number request / response'
         }));
         if (emitCallback) {
           this.listActionCompleted.emit();
