@@ -684,7 +684,7 @@ export class FormatterService {
             return;
         }
         const state = this.calendarDateState(input, control);
-        state.valueAtFocus = this.calendarDateValueKey(control);
+        state.valueAtFocus = this.calendarDateValueKey(control, input);
         if (state.pointerDown) {
             return;
         }
@@ -1091,11 +1091,16 @@ export class FormatterService {
             valueAtFocus: ''
         };
         this.readCalendarDateIntoState(state, control, input);
-        state.valueAtFocus = this.calendarDateValueKey(control);
+        state.valueAtFocus = this.calendarDateValueKey(control, input);
         return state;
     }
 
-    private calendarDateValueKey(control: AbstractControl | null): string {
+    // Date inputs without a form control (bound with [value] and (dateChange)) compare the typed text instead,
+    // so a typed date still raises dateChange when the field is left.
+    private calendarDateValueKey(control: AbstractControl | null, input?: HTMLInputElement): string {
+        if (!control && input) {
+            return (input.value || '').trim();
+        }
         const date = this.readCalendarDate(control?.value);
         if (!date) {
             return '';
@@ -1104,7 +1109,7 @@ export class FormatterService {
     }
 
     private notifyCalendarDateCommitted(input: HTMLInputElement, control: AbstractControl | null, state: CalendarDateEditState): void {
-        const key = this.calendarDateValueKey(control);
+        const key = this.calendarDateValueKey(control, input);
         if (key === state.valueAtFocus) {
             return;
         }

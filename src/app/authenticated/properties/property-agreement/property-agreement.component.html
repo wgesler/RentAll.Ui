@@ -76,14 +76,14 @@
                   </td>
                   <td class="agreement-col-date">
                     <mat-form-field appearance="outline" class="w-full m-0 property-agreement-line-date-field">
-                      <input matInput [matDatepicker]="agreementStartDatePicker" [value]="line.startDate" (dateChange)="updateAgreementLineDate(i, 'startDate', $event.value)" />
+                      <input matInput [matDatepicker]="agreementStartDatePicker" [value]="line.startDate" (dateInput)="updateAgreementLineDate(i, 'startDate', $event.value)" (dateChange)="updateAgreementLineDate(i, 'startDate', $event.value)" />
                       <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="agreementStartDatePicker"></mat-datepicker-toggle>
                       <mat-datepicker #agreementStartDatePicker></mat-datepicker>
                     </mat-form-field>
                   </td>
                   <td class="agreement-col-date">
                     <mat-form-field appearance="outline" class="w-full m-0 property-agreement-line-date-field">
-                      <input matInput [matDatepicker]="agreementEndDatePicker" [value]="line.endDate" (dateChange)="updateAgreementLineDate(i, 'endDate', $event.value)" />
+                      <input matInput [matDatepicker]="agreementEndDatePicker" [value]="line.endDate" (dateInput)="updateAgreementLineDate(i, 'endDate', $event.value)" (dateChange)="updateAgreementLineDate(i, 'endDate', $event.value)" />
                       <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="agreementEndDatePicker"></mat-datepicker-toggle>
                       <mat-datepicker #agreementEndDatePicker></mat-datepicker>
                     </mat-form-field>
