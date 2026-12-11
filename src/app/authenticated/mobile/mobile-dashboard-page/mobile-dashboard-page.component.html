@@ -5,4 +5,8 @@
   </div>
 </div>
 
-<app-mobile-dashboard />
+@if (isOwnerDashboard) {
+  <app-mobile-dashboard-owner />
+} @else {
+  <app-mobile-dashboard />
+}

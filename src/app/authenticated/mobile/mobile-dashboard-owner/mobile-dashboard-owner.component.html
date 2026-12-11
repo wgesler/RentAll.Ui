@@ -1,0 +1,75 @@
+<div class="mobile-dashboard-owner" aria-label="Owner dashboard">
+  <section class="mobile-dashboard-owner-stats" aria-label="Summary">
+    <p class="mobile-dashboard-owner-date">{{ todayDate }}</p>
+    <div class="mobile-dashboard-owner-stat-tiles">
+      <div class="mobile-dashboard-owner-stat mobile-dashboard-owner-stat--props">
+        <span class="mobile-dashboard-owner-stat-heading">Properties</span>
+        @if (!isPageReady) {
+          <mat-spinner [diameter]="20"></mat-spinner>
+        } @else {
+          <div class="mobile-dashboard-owner-stat-row">
+            <span class="mobile-dashboard-owner-stat-label">Rented</span>
+            <span class="mobile-dashboard-owner-stat-value">{{ rentedCount }}</span>
+          </div>
+          <div class="mobile-dashboard-owner-stat-row">
+            <span class="mobile-dashboard-owner-stat-label">Vacant</span>
+            <span class="mobile-dashboard-owner-stat-value">{{ vacantCount }}</span>
+          </div>
+        }
+      </div>
+      <div class="mobile-dashboard-owner-stat mobile-dashboard-owner-stat--green">
+        <span class="mobile-dashboard-owner-stat-heading">Reservations</span>
+        @if (!isPageReady) {
+          <mat-spinner [diameter]="20"></mat-spinner>
+        } @else {
+          <div class="mobile-dashboard-owner-stat-row">
+            <span class="mobile-dashboard-owner-stat-label">Current</span>
+            <span class="mobile-dashboard-owner-stat-value">{{ currentReservationCount }}</span>
+          </div>
+          <div class="mobile-dashboard-owner-stat-row">
+            <span class="mobile-dashboard-owner-stat-label">Upcoming</span>
+            <span class="mobile-dashboard-owner-stat-value">{{ upcomingReservationCount }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (ownerContactId) {
+    <section class="mobile-dashboard-owner-board" aria-label="Reservation board">
+      <app-mobile-reservation-board [ownerContactId]="ownerContactId" [readOnly]="true" [showReservationNames]="false" />
+    </section>
+  }
+
+  <mat-accordion multi="true" class="mobile-dashboard-owner-lists">
+    <mat-expansion-panel [expanded]="true">
+      <mat-expansion-panel-header>
+        <mat-panel-title>Owner Properties</mat-panel-title>
+      </mat-expansion-panel-header>
+      <app-mobile-list-table
+        [rows]="ownerPropertiesListRows"
+        [columns]="ownerPropertiesDisplayedColumns"
+        [isPageReady]="isPageReady" />
+    </mat-expansion-panel>
+
+    <mat-expansion-panel [expanded]="true">
+      <mat-expansion-panel-header>
+        <mat-panel-title>Current Reservations</mat-panel-title>
+      </mat-expansion-panel-header>
+      <app-mobile-list-table
+        [rows]="ownerCurrentReservationsListRows"
+        [columns]="ownerReservationsDisplayedColumns"
+        [isPageReady]="isPageReady" />
+    </mat-expansion-panel>
+
+    <mat-expansion-panel [expanded]="true">
+      <mat-expansion-panel-header>
+        <mat-panel-title>Historical Reservations</mat-panel-title>
+      </mat-expansion-panel-header>
+      <app-mobile-list-table
+        [rows]="ownerHistoricalReservationsListRows"
+        [columns]="ownerHistoricalReservationsDisplayedColumns"
+        [isPageReady]="isPageReady" />
+    </mat-expansion-panel>
+  </mat-accordion>
+</div>

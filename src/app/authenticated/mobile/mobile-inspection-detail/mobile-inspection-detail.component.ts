@@ -108,9 +108,12 @@ export class MobileInspectionDetailComponent extends InspectionComponent impleme
     this.mobileCdr.markForCheck();
   }
 
-  openMobileInspectionCamera(sectionKey: string, repeatIndex: number, itemId: string, fileInput: HTMLInputElement, event: Event): void {
+  selectMobileInspectionPhotoTarget(sectionKey: string, repeatIndex: number, itemId: string, event: Event): void {
     event.stopPropagation();
     this.mobileInspectionPhotoTarget = { sectionKey, repeatIndex, itemId };
+  }
+
+  openMobileInspectionPhotoPicker(fileInput: HTMLInputElement): void {
     fileInput.value = '';
     fileInput.click();
   }

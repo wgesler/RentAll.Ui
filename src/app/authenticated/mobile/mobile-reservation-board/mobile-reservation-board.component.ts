@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, AfterViewInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, AfterViewInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, Subject, finalize, skip, take, takeUntil } from 'rxjs';
@@ -24,6 +24,9 @@ import { ReservationService } from '../../reservations/services/reservation.serv
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MobileReservationBoardComponent implements OnInit, AfterViewInit, OnDestroy {
+  @Input() ownerContactId: string | null = null;
+  @Input() readOnly = false;
+  @Input() showReservationNames = true;
   @ViewChild('headInner') headInner?: ElementRef<HTMLElement>;
   @ViewChild('boardScroll') boardScroll?: ElementRef<HTMLElement>;
 
@@ -174,7 +177,7 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
 
   getCellDisplay(property: BoardProperty, day: CalendarDay): { color: string; text: string; textColor: string } {
     const reservation = this.mappingService.getMobileBoardReservationForDate(this.reservationsByProperty.get(property.propertyId) || [], day.date);
-    return this.mappingService.mapMobileBoardCellDisplay(property, reservation, day.date, this.colorMap, this.startDate);
+    return this.mappingService.mapMobileBoardCellDisplay(property, reservation, day.date, this.colorMap, this.startDate, this.showReservationNames);
   }
 
   getPropertyCodeClass(property: BoardProperty): string {
@@ -182,6 +185,9 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
   }
 
   isCellClickable(property: BoardProperty, day: CalendarDay): boolean {
+    if (this.readOnly) {
+      return false;
+    }
     if (this.mappingService.isMobileBoardDateBlockedByAvailability(property, day.date)) {
       return false;
     }
@@ -191,6 +197,9 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
   }
 
   onReservationCellClick(property: BoardProperty, day: CalendarDay): void {
+    if (this.readOnly) {
+      return;
+    }
     if (this.mappingService.isMobileBoardDateBlockedByAvailability(property, day.date)) {
       return;
     }
@@ -224,6 +233,9 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
 
   onPropertyCodeClick(property: BoardProperty, event: Event): void {
     event.stopPropagation();
+    if (this.readOnly) {
+      return;
+    }
     const propertyId = String(property.propertyId || '').trim();
     if (!propertyId) {
       return;
@@ -251,6 +263,10 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
   }
 
   loadProperties(): void {
+    if (this.ownerContactId) {
+      this.loadPropertiesForOwner();
+      return;
+    }
     const userId = this.authService.getUser()?.userId?.trim() ?? '';
     if (!userId) {
       this.propertyRows = [];
@@ -273,8 +289,22 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
     });
   }
 
+  loadPropertiesForOwner(): void {
+    this.propertyService.getPropertiesByOwner(this.ownerContactId!).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'properties'))).subscribe({
+      next: properties => {
+        this.propertyRows = (properties || []).filter(property => property.isActive !== false && this.mappingService.matchesMobileOfficeScope(property.officeId, this.selectedOfficeId));
+        this.applyBoard();
+      },
+      error: () => {
+        this.propertyRows = [];
+        this.applyBoard();
+      }
+    });
+  }
+
   loadReservations(): void {
-    this.reservationService.getReservationList().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'))).subscribe({
+    const reservations$ = this.ownerContactId ? this.reservationService.getReservationsByOwner(this.ownerContactId) : this.reservationService.getReservationList();
+    reservations$.pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'))).subscribe({
       next: reservations => {
         this.reservations = this.mappingService.normalizeReservationListResponses(reservations || []).filter(reservation => reservation.isActive !== false && this.mappingService.matchesMobileOfficeScope(reservation.officeId, this.selectedOfficeId));
         this.applyBoard();

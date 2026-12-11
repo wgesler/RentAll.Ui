@@ -79,12 +79,16 @@
         @for (property of properties; track property.propertyId) {
           <tr>
             <td [class]="'mobile-reservation-board-code-col mobile-reservation-board-code-col--sticky ' + getPropertyCodeClass(property)">
-              <button
-                type="button"
-                class="mobile-reservation-board-code-link"
-                (click)="onPropertyCodeClick(property, $event)">
-                {{ property.propertyCode }}
-              </button>
+              @if (readOnly) {
+                <span class="mobile-reservation-board-code-link">{{ property.propertyCode }}</span>
+              } @else {
+                <button
+                  type="button"
+                  class="mobile-reservation-board-code-link"
+                  (click)="onPropertyCodeClick(property, $event)">
+                  {{ property.propertyCode }}
+                </button>
+              }
             </td>
             @for (day of calendarDays; track day.date.getTime()) {
               @let cell = getCellDisplay(property, day);

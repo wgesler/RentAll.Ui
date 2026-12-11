@@ -70,6 +70,7 @@ import { getTicketStateType, getTicketStateTypes } from '../authenticated/ticket
 import { TicketListDisplay, TicketNoteRequest, TicketRequest, TicketResponse, TicketStateDropdownCell } from '../authenticated/tickets/models/ticket-models';
 import { hasCompanyRole } from '../authenticated/shared/access/role-access';
 import { MobileListField, MobileListFieldOption, MobileListRow, MobileTicketNoteDisplay } from '../authenticated/mobile/mobile-list-table/mobile-list.model';
+import { ReservationHistoryRateRow } from '../authenticated/reservations/models/reservation-history-rate-row.model';
 import { MaintenanceListDisplay, PropertyMaintenance } from '../authenticated/shared/models/mixed-models';
 import { WorkOrderAmountService } from '../authenticated/maintenance/services/work-order-amount.service';
 import { TerminologyService } from '../authenticated/organizations/services/terminology.service';
@@ -1766,6 +1767,48 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
     };
   }
 
+  mapMobileOwnerPropertyListDisplay(property: PropertyListResponse): MobileListRow {
+    return {
+      id: property.propertyId || '',
+      office: property.officeName || '',
+      property: property.propertyCode || '',
+      address: property.shortAddress || '',
+      beds: String(property.bedrooms ?? ''),
+      baths: String(property.bathrooms ?? ''),
+      accom: String(property.accommodates ?? ''),
+      monthlyRate: this.formatter.currencyUsd(Number(property.monthlyRate) || 0),
+      dailyRate: this.formatter.currencyUsd(Number(property.dailyRate) || 0)
+    };
+  }
+
+  mapMobileOwnerReservationListDisplay(reservation: ReservationListDisplay, billingType: string, billingRate: string, ownerRate: string): MobileListRow {
+    return {
+      id: reservation.reservationId || '',
+      office: reservation.officeName || '',
+      reservation: reservation.reservationCode || '',
+      property: reservation.propertyCode || '',
+      arrival: this.formatter.formatDateString(reservation.arrivalDate) || '',
+      departure: this.formatter.formatDateString(reservation.departureDate) || '',
+      billingType,
+      billingRate,
+      ownerRate
+    };
+  }
+
+  mapMobileOwnerReservationHistoryDisplay(row: ReservationHistoryRateRow, rate: string): MobileListRow {
+    return {
+      id: row.historyRowId || '',
+      office: row.officeName || row.office || '',
+      reservation: row.reservationCode || '',
+      property: row.propertyCode || '',
+      arrival: this.formatter.formatDateString(row.arrivalDate) || '',
+      departure: this.formatter.formatDateString(row.departureDate) || '',
+      rateStart: row.rateStart || '',
+      rateEnd: row.rateEnd || '',
+      rate
+    };
+  }
+
   mapMobileContactListDisplay(contact: { contactId?: string; fullName?: string | null; companyName?: string | null; propertyCodesDisplay?: string; properties?: string[] }): MobileListRow {
     const name = (contact.fullName || contact.companyName || '').trim();
     const property = (contact.propertyCodesDisplay || (contact.properties || []).join(', ') || '').trim();
@@ -3448,7 +3491,7 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
     return colorMap.get(reservation.reservationStatusId) || '';
   }
 
-  getMobileBoardCellText(reservation: ReservationListResponse | null, date: Date, rangeStart: Date | null = null): string {
+  getMobileBoardCellText(reservation: ReservationListResponse | null, date: Date, rangeStart: Date | null = null, showReservationNames: boolean = true): string {
     if (!reservation) {
       return '';
     }
@@ -3472,6 +3515,9 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
     }
     if (reservation.reservationStatusId === ReservationStatus.Maintenance) {
       return 'M';
+    }
+    if (!showReservationNames) {
+      return '';
     }
     const name = (this.utility.getReservationBoardLabel(reservation, null) || reservation.tenantName || reservation.contactName || reservation.reservationCode || 'R').toUpperCase().replace(/\s+/g, '');
     if (!name) {
@@ -3549,7 +3595,8 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
     reservation: ReservationListResponse | null,
     date: Date,
     colorMap: Map<number, string>,
-    rangeStart: Date | null = null
+    rangeStart: Date | null = null,
+    showReservationNames: boolean = true
   ): { color: string; text: string; textColor: string } {
     if (this.isMobileBoardDateBlockedByAvailability(property, date)) {
       return this.mapMobileBoardBlockedCellDisplay(colorMap);
@@ -3558,7 +3605,7 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
     const color = this.getMobileBoardCellColor(reservation, date, colorMap);
     return {
       color,
-      text: this.getMobileBoardCellText(reservation, date, rangeStart),
+      text: this.getMobileBoardCellText(reservation, date, rangeStart, showReservationNames),
       textColor: this.getMobileBoardCellTextColor(color)
     };
   }

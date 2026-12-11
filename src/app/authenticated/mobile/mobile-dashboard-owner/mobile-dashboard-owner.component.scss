@@ -1,0 +1,85 @@
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.mobile-dashboard-owner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 10px 16px;
+  box-sizing: border-box;
+}
+
+.mobile-dashboard-owner-date {
+  margin: 0 0 8px;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.mobile-dashboard-owner-stat-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mobile-dashboard-owner-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid #d0d7e2;
+  border-left-width: 4px;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.mobile-dashboard-owner-stat--props {
+  border-left-color: var(--mat-sys-primary, #1d4ed8);
+}
+
+.mobile-dashboard-owner-stat--green {
+  border-left-color: #16a34a;
+}
+
+.mobile-dashboard-owner-stat-heading {
+  color: #1e293b;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.mobile-dashboard-owner-stat-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+
+.mobile-dashboard-owner-stat-label {
+  color: #64748b;
+}
+
+.mobile-dashboard-owner-stat-value {
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.mobile-dashboard-owner-board {
+  display: flex;
+  flex-direction: column;
+  height: 320px;
+  border: 1px solid #d0d7e2;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.mobile-dashboard-owner-board ::ng-deep app-mobile-reservation-board {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}

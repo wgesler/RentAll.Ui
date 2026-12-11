@@ -9,8 +9,25 @@
       #inspectionCameraInput
       type="file"
       accept="image/*"
+      capture="environment"
       hidden
       (change)="onMobileInspectionPhotoSelected($event)" />
+    <input
+      #inspectionLibraryInput
+      type="file"
+      accept="image/*"
+      hidden
+      (change)="onMobileInspectionPhotoSelected($event)" />
+    <mat-menu #inspectionPhotoMenu="matMenu" xPosition="after">
+      <button mat-menu-item type="button" (click)="openMobileInspectionPhotoPicker(inspectionCameraInput)">
+        <mat-icon>photo_camera</mat-icon>
+        <span>Take Photo</span>
+      </button>
+      <button mat-menu-item type="button" (click)="openMobileInspectionPhotoPicker(inspectionLibraryInput)">
+        <mat-icon>photo_library</mat-icon>
+        <span>Photo Library</span>
+      </button>
+    </mat-menu>
     <div class="mobile-inspection-meta">
       <div class="mobile-inspection-meta-row">
         <span class="mobile-inspection-meta-label">Property Code:</span>
@@ -297,7 +314,8 @@
                               @if (item.requiresPhoto && !item.hasIssue) {
                                 @if (!getItemPhotoSrc(item)) {
                                   <button mat-icon-button type="button" class="mobile-inspection-photo-btn"
-                                    (click)="openMobileInspectionCamera(section.key, repeatIndex, item.id, inspectionCameraInput, $event)">
+                                    [matMenuTriggerFor]="inspectionPhotoMenu"
+                                    (click)="selectMobileInspectionPhotoTarget(section.key, repeatIndex, item.id, $event)">
                                     <mat-icon>photo_camera</mat-icon>
                                   </button>
                                 } @else {
@@ -310,7 +328,8 @@
                               <div class="mobile-inspection-row-issue-line">
                                 @if (!getItemPhotoSrc(item)) {
                                   <button mat-icon-button type="button" class="mobile-inspection-photo-btn"
-                                    (click)="openMobileInspectionCamera(section.key, repeatIndex, item.id, inspectionCameraInput, $event)">
+                                    [matMenuTriggerFor]="inspectionPhotoMenu"
+                                    (click)="selectMobileInspectionPhotoTarget(section.key, repeatIndex, item.id, $event)">
                                     <mat-icon>photo_camera</mat-icon>
                                   </button>
                                 } @else {
