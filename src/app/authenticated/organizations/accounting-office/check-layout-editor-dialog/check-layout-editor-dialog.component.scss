@@ -4,7 +4,7 @@
   font-size: 16px;
   font-weight: 400;
   line-height: 1.4;
-  max-height: 90vh;
+  max-height: calc(var(--app-vh) * 0.9);
   min-width: min(920px, 96vw);
   display: flex;
   flex-direction: column;
@@ -34,7 +34,7 @@
 .check-layout-editor-dialog-content {
   width: 100%;
   max-width: none;
-  max-height: calc(90vh - 62px);
+  max-height: calc(calc(var(--app-vh) * 0.9) - 62px);
   overflow: auto;
   padding: 0.75rem 1.75rem 1.25rem;
   flex: 1 1 auto;
@@ -70,7 +70,7 @@
 
 .check-layout-editor-viewport {
   overflow: auto;
-  max-height: calc(90vh - 220px);
+  max-height: calc(calc(var(--app-vh) * 0.9) - 220px);
   border: 1px solid #cbd5e1;
   border-radius: 4px;
   background: #e2e8f0;

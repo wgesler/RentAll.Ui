@@ -21,7 +21,7 @@
 
 .iframe-container {
   width: 100%;
-  height: calc(100vh - 250px);
+  height: calc(var(--app-vh) - 250px);
   min-height: 600px;
   display: flex;
   flex-direction: column;

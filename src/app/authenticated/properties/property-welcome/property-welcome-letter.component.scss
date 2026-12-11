@@ -123,7 +123,7 @@
 .preview-iframe {
   width: 100%;
   min-height: 500px;
-  max-height: 70vh;
+  max-height: calc(var(--app-vh) * 0.7);
   border: none;
   display: block;
   background-color: white;
@@ -145,7 +145,7 @@
 
 .preview-loading-container {
   min-height: 500px;
-  max-height: 70vh;
+  max-height: calc(var(--app-vh) * 0.7);
   width: 100%;
   border: 1px solid #e0e0e0;
   border-radius: 4px;

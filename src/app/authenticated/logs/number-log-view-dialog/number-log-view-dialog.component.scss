@@ -1,6 +1,6 @@
 .number-log-text {
   margin: 0;
-  max-height: 65vh;
+  max-height: calc(var(--app-vh) * 0.65);
   overflow: auto;
   white-space: pre-wrap;
   word-break: break-word;

@@ -26,7 +26,7 @@
 }
 
 .reservation-board-card {
-  height: calc(100vh - 144px);
+  height: calc(var(--app-vh) - 144px);
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -869,7 +869,7 @@
   width: min(1180px, calc(100vw - 24px));
   max-width: calc(100vw - 24px);
   box-sizing: border-box;
-  max-height: min(80vh, 860px);
+  max-height: min(calc(var(--app-vh) * 0.8), 860px);
   overflow: auto;
   padding: 12px 14px;
   border-radius: 8px;

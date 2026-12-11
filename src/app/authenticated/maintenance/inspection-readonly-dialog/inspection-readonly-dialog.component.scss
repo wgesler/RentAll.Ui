@@ -1,6 +1,6 @@
 .inspection-dialog-content {
   min-width: 400px;
   max-width: 90vw;
-  max-height: 80vh;
+  max-height: calc(var(--app-vh) * 0.8);
   overflow: auto;
 }

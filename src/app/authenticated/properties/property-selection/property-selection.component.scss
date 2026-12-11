@@ -15,7 +15,7 @@
 }
 
 .property-selection-card {
-  height: calc(100vh - 144px);
+  height: calc(var(--app-vh) - 144px);
   display: flex;
   flex-direction: column;
   flex: 1;

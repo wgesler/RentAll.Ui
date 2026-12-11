@@ -14,7 +14,7 @@ body {
   padding: 3rem;
   gap: 1rem;
   width: 100%;
-  min-height: 50vh;
+  min-height: calc(var(--app-vh) * 0.5);
 
   p {
     margin-top: 1rem;

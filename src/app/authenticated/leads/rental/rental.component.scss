@@ -20,7 +20,7 @@
 
 .rental-create-form-shell {
   box-sizing: border-box;
-  max-height: min(72vh, calc(100vh - 200px));
+  max-height: min(calc(var(--app-vh) * 0.72), calc(var(--app-vh) - 200px));
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }

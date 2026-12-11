@@ -24,7 +24,7 @@
 
 .process-payment-content {
   padding: 1rem 1.75rem 1.25rem;
-  max-height: 70vh;
+  max-height: calc(var(--app-vh) * 0.7);
   overflow: auto;
 }
 

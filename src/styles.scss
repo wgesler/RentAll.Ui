@@ -14,6 +14,11 @@
 }
 
 :root {
+  /* Size of every page (1 = 100%, 0.8 = 80%), like the browser zoom; not used in the mobile layout. */
+  --app-zoom: 0.8;
+  /* Full window height for zoomed pages: use these instead of 100vh / 100dvh so pages and the sidebar reach the bottom. */
+  --app-vh: calc(100vh / var(--app-zoom));
+  --app-dvh: calc(100dvh / var(--app-zoom));
   --global-page-inner-padding: 15px;
   /* Slate list/shell title row (.property-titlebar + dbg-band-actions). */
   --property-titlebar-height: 70px;
@@ -111,6 +116,21 @@ mat-toolbar#header.mat-toolbar.mat-primary .mdc-button__label {
 /* Selection button: only the star turns pink when property filters are active. */
 .selection-button-star--active {
   color: var(--mat-sys-secondary, #e91e63) !important;
+}
+
+/* Page size: the app and its dialogs are shown at --app-zoom. Drop-down lists, menus and date pickers stay at full size,
+   because zooming them would open them away from the field that opened them. */
+html.rentall-mobile-layout {
+  --app-zoom: 1;
+}
+
+html:not(.rentall-mobile-layout) app-root {
+  display: block;
+  zoom: var(--app-zoom);
+}
+
+html:not(.rentall-mobile-layout) .cdk-global-overlay-wrapper > .cdk-overlay-pane {
+  zoom: var(--app-zoom);
 }
 
 /* Prevent horizontal layout shift when page scrollbar appears/disappears. */
@@ -1844,7 +1864,7 @@ mat-form-field.company-dropdown {
   align-items: center !important;
   justify-content: center !important;
   width: 100% !important;
-  min-height: 50vh !important;
+  min-height: calc(var(--app-vh) * 0.5) !important;
   padding: 3rem !important;
   gap: 1rem !important;
   box-sizing: border-box !important;
@@ -2300,7 +2320,7 @@ mat-form-field input,
   padding: 0 !important;
   border-radius: 0.5rem !important;
   overflow: auto !important;
-  max-height: 90vh !important;
+  max-height: calc(var(--app-vh) * 0.9) !important;
   background: #fff;
 }
 
@@ -2322,9 +2342,9 @@ mat-form-field input,
 
 .cdk-overlay-pane.ticket-image-dialog-panel {
   width: min(640px, 90vw) !important;
-  height: min(640px, 70vh) !important;
+  height: min(640px, calc(var(--app-vh) * 0.7)) !important;
   max-width: min(640px, 90vw) !important;
-  max-height: min(640px, 70vh) !important;
+  max-height: min(640px, calc(var(--app-vh) * 0.7)) !important;
 }
 
 .ticket-image-dialog-panel .mat-mdc-dialog-container .mdc-dialog__surface {
@@ -2800,7 +2820,7 @@ html.rentall-mobile-layout,
 html.rentall-mobile-layout body {
   overflow: hidden;
   height: 100%;
-  height: 100dvh;
+  height: var(--app-dvh);
   overscroll-behavior: none;
 }
 
@@ -2813,7 +2833,7 @@ html.rentall-mobile-layout mat-sidenav-content > :not(router-outlet) {
 }
 
 html.rentall-mobile-layout .mat-mdc-menu-panel.mobile-sidebar-tab-menu {
-  max-height: min(70dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 64px - 52px - 16px));
+  max-height: min(calc(var(--app-dvh) * 0.7), calc(var(--app-dvh) - env(safe-area-inset-top, 0px) - 64px - 52px - 16px));
   overflow-y: auto;
 }
 

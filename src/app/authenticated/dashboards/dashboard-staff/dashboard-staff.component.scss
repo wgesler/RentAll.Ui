@@ -715,7 +715,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: min(70vh, 520px);
+  min-height: min(calc(var(--app-vh) * 0.7), 520px);
   width: 100%;
   box-sizing: border-box;
 }
