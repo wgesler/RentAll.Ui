@@ -14,8 +14,8 @@
 }
 
 :root {
-  /* Size of every page (1 = 100%, 0.8 = 80%), like the browser zoom; not used in the mobile layout. */
-  --app-zoom: 0.8;
+  /* Size of every page (1 = 100%, 0.9 = 90%), like the browser zoom; not used in the mobile layout. */
+  --app-zoom: 0.9;
   /* Full window height for zoomed pages: use these instead of 100vh / 100dvh so pages and the sidebar reach the bottom. */
   --app-vh: calc(100vh / var(--app-zoom));
   --app-dvh: calc(100dvh / var(--app-zoom));
