@@ -559,39 +559,6 @@ export function canUserAccessUrl(
   return passesRoleAndFeatureAccess(hasAccessByRule(userGroups, rule), url, featureOptions);
 }
 
-export function getUserGuideNavItems(userGroups: UserGroupInput): NavItemDefinition[] {
-  const rawItems = getUserGroupNumbers(userGroups).includes(UserGroups.SuperAdmin)
-    ? collapseUserGuideNavItems([...COMPANY_USERS_NAV_ITEMS, ...SUPER_USER_NAV_ITEMS])
-    : collapseUserGuideNavItems(getVisibleNavItems(userGroups));
-  const seen = new Set<string>();
-  return rawItems.filter(item => {
-    if (seen.has(item.url)) {
-      return false;
-    }
-    seen.add(item.url);
-    return true;
-  });
-}
-
-function collapseUserGuideNavItems(items: NavItemDefinition[]): NavItemDefinition[] {
-  const dashboardUrls = new Set<string>([RouterToken.Dashboard, RouterToken.DashboardStaff, RouterToken.DashboardOwner]);
-  const companyDashboard = COMPANY_USERS_NAV_ITEMS.find(item => item.url === RouterToken.Dashboard);
-  let insertedDashboard = false;
-  const collapsed: NavItemDefinition[] = [];
-  for (const item of items) {
-    if (!dashboardUrls.has(item.url)) {
-      collapsed.push(item);
-      continue;
-    }
-    if (insertedDashboard) {
-      continue;
-    }
-    collapsed.push(companyDashboard ? { ...companyDashboard } : { ...item, url: RouterToken.Dashboard, displayName: 'Dashboard' });
-    insertedDashboard = true;
-  }
-  return collapsed;
-}
-
 export function filterNavItemsForPartner(_items: NavItemDefinition[], userGroups?: UserGroupInput): NavItemDefinition[] {
   return getPartnerSidebarNavItems(userGroups);
 }

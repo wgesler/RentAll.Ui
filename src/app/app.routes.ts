@@ -113,7 +113,6 @@ export const routes: Routes = [
   { path: 'payments/pay-request', loadComponent: () => import('./payments/pay-request/pay-request.component').then(m => m.PayRequestComponent) },
   { path: 'payments/pay-response/:token', loadComponent: () => import('./payments/pay-response/pay-response.component').then(m => m.PayResponseComponent) },
   { path: 'owners/:token', loadComponent: () => import('./authenticated/owners/owner-shell/owner-shell.component').then(m => m.OwnerShellComponent) },
-  { path: RouterToken.UserGuide, loadComponent: () => import('./authenticated/shared/user-guide/help-guide/help-guide-page.component').then(m => m.HelpGuidePageComponent), canActivate: [authRouteGuard] },
   { path: RouterToken.Mobile, loadComponent: () => import('./authenticated/mobile/mobile-layout/mobile-layout.component').then(m => m.MobileLayoutComponent), children: mobileRoutes, canActivate: [authRouteGuard] },
   { path: RouterToken.Auth, loadComponent: () => import('./authenticated/shared/layout/layout/layout.component').then(m => m.LayoutComponent), children: authRoutes, canActivate: [authRouteGuard] },
   { path: '**', loadComponent: () => import('./shared/page-not-found/page-not-found.component').then(m => m.PageNotFoundComponent) },

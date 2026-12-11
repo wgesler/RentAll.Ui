@@ -1,11 +1,9 @@
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
-import { SUPPRESS_GLOBAL_ERROR_TOAST } from '../../../interceptor/http-context';
 import { BrandingRequest, BrandingResponse } from '../models/branding.model';
 import { OrganizationPartnerSettingsResponse, OrganizationRequest, OrganizationResponse } from '../models/organization.model';
-import { UserGuidePageResponse } from '../models/user-guide.model';
 
 @Injectable({
     providedIn: 'root'
@@ -17,7 +15,6 @@ export class OrganizationService {
 
   
   private readonly controller = this.configService.config().apiUrl + 'organization/';
-  private readonly suppressErrorToastContext = new HttpContext().set(SUPPRESS_GLOBAL_ERROR_TOAST, true);
 
   // GET: Get all organizations
   getOrganizations(): Observable<OrganizationResponse[]> {
@@ -70,10 +67,6 @@ export class OrganizationService {
 
   updateBranding(branding: BrandingRequest): Observable<BrandingResponse> {
     return this.http.put<BrandingResponse>(this.controller + 'branding', branding);
-  }
-
-  getUserGuidePage(topic: string): Observable<UserGuidePageResponse> {
-    return this.http.get<UserGuidePageResponse>(this.controller + 'user-guide/page', { params: { topic }, context: this.suppressErrorToastContext });
   }
 }
 
