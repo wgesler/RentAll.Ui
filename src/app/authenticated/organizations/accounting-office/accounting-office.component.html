@@ -631,7 +631,7 @@
                   </mat-form-field>
                 </div>
                 <h4 class="text-base font-semibold mb-3 mt-1">Credit Card Fees:</h4>
-                <div class="grid grid-cols-5 form-standard-grid">
+                <div class="grid grid-cols-6 form-standard-grid">
                   <mat-form-field appearance="outline" class="col-span-1 w-full">
                     <mat-label>Visa</mat-label>
                     <input matInput type="text" formControlName="visaFeePercentage" placeholder="0.00%"
@@ -663,6 +663,14 @@
                       (input)="onCreditCardChargeInput($event, 'discoverFeePercentage')"
                       (blur)="formatCreditCardChargeOnBlur('discoverFeePercentage')"
                       (keydown)="formatCreditCardChargeOnEnter($event, 'discoverFeePercentage')">
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="col-span-1 w-full">
+                    <mat-label>Diners</mat-label>
+                    <input matInput type="text" formControlName="dinersFeePercentage" placeholder="0.00%"
+                      (focus)="clearCreditCardChargeOnFocus($event, 'dinersFeePercentage')"
+                      (input)="onCreditCardChargeInput($event, 'dinersFeePercentage')"
+                      (blur)="formatCreditCardChargeOnBlur('dinersFeePercentage')"
+                      (keydown)="formatCreditCardChargeOnEnter($event, 'dinersFeePercentage')">
                   </mat-form-field>
                   <mat-form-field appearance="outline" class="col-span-1 w-full">
                     <mat-label>ACH Debit</mat-label>

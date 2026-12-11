@@ -560,6 +560,7 @@ parseOfficeId(id: string | number | null): number | null {
       mcFeePercentage: new FormControl<string>('0.00%'),
       amexFeePercentage: new FormControl<string>('0.00%'),
       discoverFeePercentage: new FormControl<string>('0.00%'),
+      dinersFeePercentage: new FormControl<string>('0.00%'),
       achDebitFee: new FormControl<string>('$0.00'),
       currentCheckNumber: new FormControl(1, [Validators.required, Validators.min(1)]),
       defaultTenantIncAccountId: new FormControl<number | null>(null),
@@ -833,6 +834,7 @@ parseOfficeId(id: string | number | null): number | null {
         mcFeePercentage: this.formatCreditCardCharge(this.accountingOffice.mcFeePercentage),
         amexFeePercentage: this.formatCreditCardCharge(this.accountingOffice.amexFeePercentage),
         discoverFeePercentage: this.formatCreditCardCharge(this.accountingOffice.discoverFeePercentage),
+        dinersFeePercentage: this.formatCreditCardCharge(this.accountingOffice.dinersFeePercentage),
         achDebitFee: this.formatterService.currencyUsd(Number(this.accountingOffice.achDebitFee) || 0),
         currentCheckNumber: this.accountingOffice.currentCheckNumber ?? 1,
         defaultTenantIncAccountId: this.accountingOffice.defaultTenantIncAccountId ?? null,
@@ -904,6 +906,7 @@ parseOfficeId(id: string | number | null): number | null {
       mcFeePercentage: this.formatCreditCardCharge(o.mcFeePercentage),
       amexFeePercentage: this.formatCreditCardCharge(o.amexFeePercentage),
       discoverFeePercentage: this.formatCreditCardCharge(o.discoverFeePercentage),
+      dinersFeePercentage: this.formatCreditCardCharge(o.dinersFeePercentage),
       achDebitFee: this.formatterService.currencyUsd(Number(o.achDebitFee) || 0),
       defaultTenantIncAccountId: o.defaultTenantIncAccountId ?? null,
       defaultTenantExpAccountId: o.defaultTenantExpAccountId ?? null,
@@ -1031,11 +1034,11 @@ parseOfficeId(id: string | number | null): number | null {
     return Number.isFinite(parsed) ? parsed : 0;
   }
 
-  onCreditCardChargeInput(event: Event, fieldName: 'visaFeePercentage' | 'mcFeePercentage' | 'amexFeePercentage' | 'discoverFeePercentage'): void {
+  onCreditCardChargeInput(event: Event, fieldName: 'visaFeePercentage' | 'mcFeePercentage' | 'amexFeePercentage' | 'discoverFeePercentage' | 'dinersFeePercentage'): void {
     this.formatterService.formatPercentageInput(event, this.form.get(fieldName));
   }
 
-  clearCreditCardChargeOnFocus(event: FocusEvent, fieldName: 'visaFeePercentage' | 'mcFeePercentage' | 'amexFeePercentage' | 'discoverFeePercentage'): void {
+  clearCreditCardChargeOnFocus(event: FocusEvent, fieldName: 'visaFeePercentage' | 'mcFeePercentage' | 'amexFeePercentage' | 'discoverFeePercentage' | 'dinersFeePercentage'): void {
     this.formatterService.clearPercentageOnFocus(event, this.form.get(fieldName));
     this.selectAllOnFocus(event);
   }
@@ -1045,7 +1048,7 @@ parseOfficeId(id: string | number | null): number | null {
     this.selectAllOnFocus(event);
   }
 
-  formatCreditCardChargeOnBlur(fieldName: 'visaFeePercentage' | 'mcFeePercentage' | 'amexFeePercentage' | 'discoverFeePercentage'): void {
+  formatCreditCardChargeOnBlur(fieldName: 'visaFeePercentage' | 'mcFeePercentage' | 'amexFeePercentage' | 'discoverFeePercentage' | 'dinersFeePercentage'): void {
     const control = this.form.get(fieldName);
     const raw = (control?.value ?? '').toString().replace('%', '').trim();
     if (raw === '' || raw === '.') {
@@ -1056,7 +1059,7 @@ parseOfficeId(id: string | number | null): number | null {
     control?.setValue(Number.isFinite(parsed) ? `${parsed.toFixed(2)}%` : '0.00%', { emitEvent: false });
   }
 
-  formatCreditCardChargeOnEnter(event: KeyboardEvent, fieldName: 'visaFeePercentage' | 'mcFeePercentage' | 'amexFeePercentage' | 'discoverFeePercentage'): void {
+  formatCreditCardChargeOnEnter(event: KeyboardEvent, fieldName: 'visaFeePercentage' | 'mcFeePercentage' | 'amexFeePercentage' | 'discoverFeePercentage' | 'dinersFeePercentage'): void {
     if (event.key !== 'Enter') {
       return;
     }
@@ -2282,6 +2285,7 @@ clearCheckStockLocal(): void {
       mcFeePercentage: this.parseCreditCardCharge(formValue['mcFeePercentage']),
       amexFeePercentage: this.parseCreditCardCharge(formValue['amexFeePercentage']),
       discoverFeePercentage: this.parseCreditCardCharge(formValue['discoverFeePercentage']),
+      dinersFeePercentage: this.parseCreditCardCharge(formValue['dinersFeePercentage']),
       achDebitFee: this.parseAchDebitFee(formValue['achDebitFee']),
       currentCheckNumber: Number(formValue['currentCheckNumber']) || 1,
       checkHtml: this.primaryCheckHtml || this.accountingOffice?.checkHtml || '[]',

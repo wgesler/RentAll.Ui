@@ -1,0 +1,106 @@
+.public-page {
+    min-height: 100vh;
+    background: #f5f7fa;
+}
+
+.contact-page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 3rem;
+    box-sizing: border-box;
+
+    h1 {
+        margin: 0 0 0.4rem;
+        font-size: 2rem;
+        color: var(--brand-primary-color);
+    }
+}
+
+.contact-lead {
+    margin: 0 0 1.75rem;
+    font-size: 1.05rem;
+    color: #4b5563;
+}
+
+.contact-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.6fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.contact-card {
+    padding: 1.5rem;
+    border-radius: 12px;
+
+    h2 {
+        margin: 0 0 1.1rem;
+        font-size: 1.25rem;
+    }
+}
+
+.detail-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin-bottom: 1.1rem;
+    line-height: 1.5;
+
+    mat-icon {
+        color: var(--brand-accent-color);
+        flex-shrink: 0;
+    }
+
+    a {
+        color: var(--brand-primary-color);
+    }
+}
+
+.detail-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b7280;
+}
+
+.contact-field {
+    width: 100%;
+}
+
+.contact-honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.contact-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.contact-sent {
+    text-align: center;
+    padding: 1.5rem 0.5rem;
+
+    p {
+        color: #4b5563;
+        margin-bottom: 1.25rem;
+    }
+}
+
+.contact-sent-icon {
+    color: #16a34a;
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+}
+
+@media (max-width: 760px) {
+    .contact-layout {
+        grid-template-columns: 1fr;
+    }
+}

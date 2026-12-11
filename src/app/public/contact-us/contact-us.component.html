@@ -1,0 +1,76 @@
+<div class="public-page">
+  <app-public-header></app-public-header>
+
+  <section class="contact-page">
+    <h1>Contact Us</h1>
+    <p class="contact-lead">Questions about RentAll Exchange? Send us a message or reach us directly.</p>
+
+    <div class="contact-layout">
+      <mat-card class="contact-card contact-details">
+        <h2>RentAll Exchange</h2>
+        <div class="detail-row">
+          <mat-icon>person</mat-icon>
+          <div><span class="detail-label">Owner</span>Wendy Gesler</div>
+        </div>
+        <div class="detail-row">
+          <mat-icon>place</mat-icon>
+          <div><span class="detail-label">Address</span>10601 Pearlwood Circle<br />Highlands Ranch, CO 80126</div>
+        </div>
+        <div class="detail-row">
+          <mat-icon>call</mat-icon>
+          <div><span class="detail-label">Phone</span><a href="tel:+17209878089">720-987-8089</a></div>
+        </div>
+      </mat-card>
+
+      <mat-card class="contact-card contact-form-card">
+        @if (isSent) {
+          <div class="contact-sent">
+            <mat-icon class="contact-sent-icon">check_circle</mat-icon>
+            <h2>Thank you</h2>
+            <p>Your message has been sent. We will get back to you soon.</p>
+            <button mat-raised-button color="primary" type="button" (click)="sendAnother()"><mat-icon>edit</mat-icon>Send Another Message</button>
+          </div>
+        } @else {
+          <h2>Send a Message</h2>
+          <form [formGroup]="form" (ngSubmit)="onSubmit()">
+            <mat-form-field class="contact-field">
+              <mat-label>Name</mat-label>
+              <input matInput formControlName="name" autocomplete="name" maxlength="100" />
+              @if (form.get('name')?.hasError('required') && form.get('name')?.touched) {
+                <mat-error>Name is required</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field class="contact-field">
+              <mat-label>Email</mat-label>
+              <input matInput type="email" formControlName="email" autocomplete="email" maxlength="254" />
+              @if (form.get('email')?.hasError('required') && form.get('email')?.touched) {
+                <mat-error>Email is required</mat-error>
+              }
+              @if (form.get('email')?.hasError('pattern') && form.get('email')?.touched) {
+                <mat-error>Enter a valid email</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field class="contact-field">
+              <mat-label>Comments</mat-label>
+              <textarea matInput formControlName="comments" rows="6" maxlength="4000"></textarea>
+              @if (form.get('comments')?.hasError('required') && form.get('comments')?.touched) {
+                <mat-error>Comments are required</mat-error>
+              }
+            </mat-form-field>
+
+            <div class="contact-honeypot" aria-hidden="true">
+              <label for="contactWebsite">Website</label>
+              <input id="contactWebsite" type="text" formControlName="website" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="contact-actions">
+              <button mat-raised-button color="primary" type="submit" [disabled]="isSubmitting"><mat-icon>send</mat-icon>Send</button>
+            </div>
+          </form>
+        }
+      </mat-card>
+    </div>
+  </section>
+</div>

@@ -104,6 +104,8 @@ const mobileRoutes: Routes = [
 export const routes: Routes = [
 	{ path: '', redirectTo: RouterToken.Login, pathMatch: 'full' },
   { path: RouterToken.Login, loadComponent: () => import('./public/login/login.component').then(m => m.LoginComponent), canActivate: [unAuthRouteGuard] },
+  { path: 'overview', loadComponent: () => import('./public/overview/overview.component').then(m => m.OverviewComponent) },
+  { path: 'contact', loadComponent: () => import('./public/contact-us/contact-us.component').then(m => m.ContactUsComponent) },
   { path: 'listing/:token', loadComponent: () => import('./public/property-listing-public/property-listing-public.component').then(m => m.PropertyListingPublicComponent) },
   // Public payment pages: the payment email links to pay-request; Number returns to pay-response.
   { path: 'payments/pay-request', loadComponent: () => import('./payments/pay-request/pay-request.component').then(m => m.PayRequestComponent) },

@@ -16,12 +16,13 @@ import { StorageService } from '../../services/storage.service';
 import { getMobileStartupUrl } from '../../authenticated/mobile/mobile-nav';
 import { isUsingMobileDevice, setUsingMobileDevice } from '../../authenticated/mobile/mobile-preference';
 import { CommonService } from '../../services/common.service';
+import { PublicHeaderComponent } from '../public-header/public-header.component';
 import { LoginRequest } from './models/login-request';
 
 @Component({
     standalone: true,
     selector: 'app-login',
-    imports: [MaterialModule, ReactiveFormsModule, FormsModule],
+    imports: [MaterialModule, ReactiveFormsModule, FormsModule, PublicHeaderComponent],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
     templateUrl: './login.component.html',
     styleUrl: './login.component.scss'
@@ -37,7 +38,6 @@ export class LoginComponent implements OnInit, AfterViewInit {
   private organizationFeatureService = inject(OrganizationFeatureService);
   private commonService = inject(CommonService);
 
-  headerLogoUrl = '/assets/images/RentAll_TwoHouses_NoCardinal_Transparent.png';
   backdropLogoUrl = '/assets/images/login-backdrop-rentall-exchange.png';
 
   checked = false;

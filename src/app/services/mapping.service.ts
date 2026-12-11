@@ -11917,7 +11917,7 @@ formatArAgingPrintableBucketAmount(value: number | null | undefined): string {
   /** Number's card type codes (VI, MC...) and ACH account types (PersonalChecking...) as staff read them. */
   mapNumberAccountType(value: string | null | undefined): string {
     const code = (value || '').trim();
-    const cards: Record<string, string> = { VI: 'Visa', MC: 'Mastercard', AX: 'Amex', AM: 'Amex', DS: 'Discover', DI: 'Discover' };
+    const cards: Record<string, string> = { VI: 'Visa', MC: 'Mastercard', AX: 'Amex', AM: 'Amex', DS: 'Discover', DI: 'Discover', DC: 'Diners' };
     return cards[code.toUpperCase()] ?? code.replace(/([a-z])([A-Z])/g, '$1 $2');
   }
   //#endregion
