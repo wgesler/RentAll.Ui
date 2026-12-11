@@ -133,10 +133,11 @@ html:not(.rentall-mobile-layout) .cdk-global-overlay-wrapper > .cdk-overlay-pane
   zoom: var(--app-zoom);
 }
 
-/* Prevent horizontal layout shift when page scrollbar appears/disappears. */
+/* Prevent horizontal layout shift when page scrollbar appears/disappears: room for the scrollbar is always kept. */
 html {
   overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-gutter: stable;
 }
 
 body {
