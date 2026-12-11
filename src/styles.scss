@@ -133,10 +133,15 @@ html:not(.rentall-mobile-layout) .cdk-global-overlay-wrapper > .cdk-overlay-pane
   zoom: var(--app-zoom);
 }
 
-/* Prevent horizontal layout shift when page scrollbar appears/disappears: room for the scrollbar is always kept. */
+/* Prevent horizontal layout shift when page scrollbar appears/disappears. */
 html {
   overflow-y: auto;
   overflow-x: hidden;
+}
+
+/* Public pages (home, login, contact, password): room for the scrollbar is always kept, so they don't jump.
+   Not in the app, where pages like the Reservation Board scroll inside and would show an empty strip beside their own scrollbar. */
+html:has(app-overview, app-contact-us, app-login, app-forgot-password, app-reset-password) {
   scrollbar-gutter: stable;
 }
 
