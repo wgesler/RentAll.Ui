@@ -62,6 +62,7 @@ export class PropertyListingComponent implements OnInit, OnChanges, OnDestroy, A
   loadedProperty: PropertyResponse | null = null;
   listingPhotos: ListingPhotoItem[] = [];
   isReorderingPhotos = false;
+  isPhotoOrderSavePending = false;
   isDraggingPhoto = false;
   draggingPhotoId: string | null = null;
   suppressNextPhotoClick = false;
@@ -650,80 +651,31 @@ export class PropertyListingComponent implements OnInit, OnChanges, OnDestroy, A
     });
   }
 
-  async onPhotoDrop(event: CdkDragDrop<ListingPhotoItem[]>): Promise<void> {
-    if (this.isReadOnly || this.isReorderingPhotos) {
+  onPhotoDrop(event: CdkDragDrop<ListingPhotoItem[]>): void {
+    if (this.isReadOnly || event.previousIndex === event.currentIndex) {
       return;
     }
-
-    if (event.previousIndex === event.currentIndex) {
-      return;
-    }
-
-    const previousOrder = this.listingPhotos.map(photo => ({ ...photo }));
     moveItemInArray(this.listingPhotos, event.previousIndex, event.currentIndex);
     this.normalizeInMemoryPhotoOrder();
     this.markViewForCheck();
+    this.savePhotoOrder();
+  }
 
-    const startIndex = Math.min(event.previousIndex, event.currentIndex);
-    const endIndex = Math.max(event.previousIndex, event.currentIndex);
-    const movedPhoto = this.listingPhotos[event.currentIndex];
-    const movedPhotoId = this.parsePersistedPhotoId(movedPhoto?.id);
-    if (movedPhotoId === null || !movedPhoto) {
+  // Saves the whole order in one request; drops made while a save is running are saved right after it, so dragging never waits.
+  savePhotoOrder(): void {
+    if (this.isReorderingPhotos) {
+      this.isPhotoOrderSavePending = true;
       return;
     }
-
-    this.isReorderingPhotos = true;
-    try {
-      const tempOrder = 1000000 + movedPhoto.order;
-      await firstValueFrom(this.propertyPhotoService.updatePropertyPhotoOrder({
-        photoId: movedPhotoId,
-        order: tempOrder
-      }));
-
-      if (event.previousIndex < event.currentIndex) {
-        for (let index = startIndex; index <= endIndex; index++) {
-          const photo = this.listingPhotos[index];
-          if (!photo || photo.id === movedPhoto.id) {
-            continue;
-          }
-          const photoId = this.parsePersistedPhotoId(photo.id);
-          if (photoId === null) {
-            continue;
-          }
-          await firstValueFrom(this.propertyPhotoService.updatePropertyPhotoOrder({
-            photoId,
-            order: photo.order
-          }));
-        }
-      } else {
-        for (let index = endIndex; index >= startIndex; index--) {
-          const photo = this.listingPhotos[index];
-          if (!photo || photo.id === movedPhoto.id) {
-            continue;
-          }
-          const photoId = this.parsePersistedPhotoId(photo.id);
-          if (photoId === null) {
-            continue;
-          }
-          await firstValueFrom(this.propertyPhotoService.updatePropertyPhotoOrder({
-            photoId,
-            order: photo.order
-          }));
-        }
-      }
-
-      await firstValueFrom(this.propertyPhotoService.updatePropertyPhotoOrder({
-        photoId: movedPhotoId,
-        order: movedPhoto.order
-      }));
-    } catch {
-      this.listingPhotos = previousOrder;
-      this.normalizeInMemoryPhotoOrder();
-      this.toastr.error('Unable to reorder photos.', CommonMessage.Error);
-    } finally {
-      this.isReorderingPhotos = false;
-      this.markViewForCheck();
+    const propertyId = this.listingProperty?.propertyId || this.propertyId;
+    const photoIds = this.listingPhotos.map(photo => this.parsePersistedPhotoId(photo.id)).filter((photoId): photoId is number => photoId !== null);
+    if (!propertyId || photoIds.length === 0) {
+      return;
     }
+    this.isReorderingPhotos = true;
+    this.propertyPhotoService.reorderPropertyPhotos({ propertyId, photoIds }).pipe(take(1), finalize(() => { this.isReorderingPhotos = false; if (this.isPhotoOrderSavePending) { this.isPhotoOrderSavePending = false; this.savePhotoOrder(); } })).subscribe({
+      error: () => { this.toastr.error('Unable to save the photo order.', CommonMessage.Error); }
+    });
   }
 
   onPhotoDragStarted(photoId: string): void {

@@ -102,7 +102,7 @@ const mobileRoutes: Routes = [
 ];
 
 export const routes: Routes = [
-	{ path: '', redirectTo: RouterToken.Login, pathMatch: 'full' },
+	{ path: '', redirectTo: 'overview', pathMatch: 'full' },
   { path: RouterToken.Login, loadComponent: () => import('./public/login/login.component').then(m => m.LoginComponent), canActivate: [unAuthRouteGuard] },
   { path: 'overview', loadComponent: () => import('./public/overview/overview.component').then(m => m.OverviewComponent) },
   { path: 'forgot-password', loadComponent: () => import('./public/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent) },

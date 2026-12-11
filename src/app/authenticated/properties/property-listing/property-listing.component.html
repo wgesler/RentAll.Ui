@@ -87,7 +87,7 @@
         <div class="listing-details-grid">
           <div class="listing-details-col">
             @if (listingPhotos.length > 0) {
-              <div class="listing-photo-grid" cdkDropList [cdkDropListData]="listingPhotos" [cdkDropListDisabled]="isReadOnly" (cdkDropListDropped)="onPhotoDrop($event)">
+              <div class="listing-photo-grid" cdkDropList cdkDropListOrientation="mixed" [cdkDropListData]="listingPhotos" [cdkDropListDisabled]="isReadOnly" (cdkDropListDropped)="onPhotoDrop($event)">
                 @for (photo of listingPhotos; track photo.id) {
                   <div class="listing-photo-card"
                     [class.listing-photo-card--pending]="photo.isPending"

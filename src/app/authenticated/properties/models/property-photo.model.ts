@@ -10,6 +10,11 @@ export interface UpdatePropertyPhotoOrderRequest {
   order: number;
 }
 
+export interface ReorderPropertyPhotosRequest {
+  propertyId: string;
+  photoIds: number[];
+}
+
 export interface PropertyPhotoResponse {
   photoId: number;
   propertyId: string;

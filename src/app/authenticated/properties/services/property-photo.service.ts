@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
 import { SUPPRESS_AUTH_LOGOUT_ON_ERROR, SUPPRESS_GLOBAL_ERROR_TOAST } from '../../../interceptor/http-context';
-import { PropertyPhotoRequest, PropertyPhotoResponse, UpdatePropertyPhotoOrderRequest } from '../models/property-photo.model';
+import { PropertyPhotoRequest, PropertyPhotoResponse, ReorderPropertyPhotosRequest, UpdatePropertyPhotoOrderRequest } from '../models/property-photo.model';
 
 @Injectable({
   providedIn: 'root'
@@ -27,6 +27,10 @@ export class PropertyPhotoService {
 
   updatePropertyPhotoOrder(request: UpdatePropertyPhotoOrderRequest): Observable<PropertyPhotoResponse> {
     return this.http.put<PropertyPhotoResponse>(this.controller + 'photo/order', request);
+  }
+
+  reorderPropertyPhotos(request: ReorderPropertyPhotosRequest): Observable<void> {
+    return this.http.put<void>(this.controller + 'photo/reorder', request);
   }
 
   deletePropertyPhotoById(photoId: number): Observable<void> {
