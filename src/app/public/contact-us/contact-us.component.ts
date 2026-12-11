@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { finalize, take } from 'rxjs';
 import { MaterialModule } from '../../material.module';
@@ -16,10 +17,11 @@ import { ContactUsService } from '../services/contact-us.service';
   styleUrl: './contact-us.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ContactUsComponent {
+export class ContactUsComponent implements OnInit {
   private fb = inject(FormBuilder);
   private toastr = inject(ToastrService);
   private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
   private contactUsService = inject(ContactUsService);
 
   isSubmitting = false;
@@ -27,6 +29,12 @@ export class ContactUsComponent {
   form: FormGroup = this.buildForm();
 
   //#region Contact-Us
+  ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.get('topic') === 'demo') {
+      this.form.patchValue({ comments: 'I would like to request a demo of RentAll Exchange.' });
+    }
+  }
+
   onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();

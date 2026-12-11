@@ -4,18 +4,19 @@
   <section class="overview-hero">
     <img class="overview-logo" [src]="logoUrl" alt="The RentAll Exchange" />
     <div class="overview-intro">
-      <h1>Full-Service Property Platform</h1>
-      <p>RentAll Exchange is a property management platform for property managers and rental agencies. It supports booking rentals, managing properties, preparing leasing documents, invoicing, and the full range of accounting tasks behind these businesses.</p>
-      <p>It handles both furnished and unfurnished rentals, including the rent roll of recurring monthly payments. Because operations and accounting are connected, the work your staff records (a reservation, a receipt, a work order) produces the matching financial records.</p>
+      <h1><span class="title-line">Complete Property Management</span><span class="title-line title-line-emphasis">One Integrated Platform</span></h1>
+      <p>RentAll Exchange is a comprehensive property management platform designed for property management companies, corporate housing providers, and rental agencies.</p>
+      <p>From initial inquiries and reservations to leasing, property operations, and integrated accounting, RentAll brings your entire business together in one powerful platform.</p>
+      <p>Designed for both furnished and unfurnished rentals, RentAll seamlessly connects daily operations with financial management, eliminating duplicate data entry, streamlining workflows, and providing greater visibility into your business.</p>
       <div class="overview-actions">
-        <button mat-raised-button color="primary" routerLink="/login"><mat-icon>login</mat-icon>Login</button>
-        <button mat-raised-button color="accent" routerLink="/contact"><mat-icon>mail</mat-icon>Contact Us</button>
+        <button mat-raised-button color="accent" routerLink="/contact" [queryParams]="{ topic: 'demo' }"><mat-icon>event</mat-icon>Request a Demo</button>
+        <button mat-raised-button color="primary" routerLink="/login"><mat-icon>login</mat-icon>Client Login</button>
       </div>
     </div>
   </section>
 
   <section class="overview-features">
-    <h2>Everything a rental business runs on</h2>
+    <h2>Everything You Need to Manage Your Rental Business</h2>
     <div class="feature-grid">
       @for (feature of features; track feature.title) {
         <mat-card class="feature-card">
@@ -25,6 +26,33 @@
         </mat-card>
       }
     </div>
-    <p class="overview-footnote">RentAll supports multiple offices, role-based access, and three property arrangements: property management for owners, direct leases, and third-party arrangements.</p>
+
+    <div class="integration-panel">
+      <h2>Where Property Management Meets Accounting</h2>
+      <p class="integration-tagline">One platform. Connected operations. Complete financial visibility.</p>
+      <div class="integration-flow">
+        @for (step of flowSteps; track step; let i = $index; let last = $last) {
+          <div class="flow-step">
+            <span class="flow-number">{{ (i + 1).toString().padStart(2, '0') }}</span>
+            <span class="flow-label">{{ step }}</span>
+          </div>
+          @if (!last) {
+            <mat-icon class="flow-arrow" aria-hidden="true">arrow_forward</mat-icon>
+          }
+        }
+      </div>
+      <p class="integration-summary">RentAll connects operational activities directly to their financial transactions, reducing manual accounting, improving accuracy, and providing a complete picture of your business.</p>
+      <ul class="integration-highlights">
+        @for (highlight of highlights; track highlight) {
+          <li><mat-icon aria-hidden="true">check_circle_outline</mat-icon>{{ highlight }}</li>
+        }
+      </ul>
+    </div>
+
+    <div class="business-panel">
+      <h2>Built Around Your Business</h2>
+      <p>Whether you manage properties on behalf of owners, lease properties directly, or work with third-party housing providers, RentAll adapts to your business model.</p>
+      <p>With multi-office management, configurable workflows, flexible financial arrangements, and role-based access, RentAll is designed to grow with your organization.</p>
+    </div>
   </section>
 </div>
