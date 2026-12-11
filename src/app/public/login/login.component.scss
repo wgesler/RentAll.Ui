@@ -73,6 +73,22 @@
         padding: 255px 90px 0 0 !important;
     }
 
+    & .forgot-password-row {
+        display: flex;
+        justify-content: flex-end;
+        margin: -0.4rem 0 0.25rem;
+    }
+
+    & .forgot-password-link {
+        font-size: 0.85rem;
+        color: var(--brand-primary-color);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
     & .loginContainer {
         width: min(340px, 88vw);
         margin-top: 0 !important;

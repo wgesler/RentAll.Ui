@@ -29,6 +29,9 @@
               <mat-icon>{{hide ? 'visibility_off' : 'visibility'}}</mat-icon>
             </button>
           </mat-form-field>
+          <div class="forgot-password-row">
+            <a routerLink="/forgot-password" class="forgot-password-link">Forgot password?</a>
+          </div>
 
           <section class="remember-me-section">
             <mat-checkbox class="example-margin" [checked]="rememberMe" formControlName="rememberMe" color="primary">

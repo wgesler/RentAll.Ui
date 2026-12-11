@@ -2,7 +2,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { AfterViewInit, Component, CUSTOM_ELEMENTS_SCHEMA, HostListener, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { finalize, map, of, switchMap, take } from 'rxjs';
 import { StorageKey } from '../../enums/storage-keys.enum';
@@ -22,7 +22,7 @@ import { LoginRequest } from './models/login-request';
 @Component({
     standalone: true,
     selector: 'app-login',
-    imports: [MaterialModule, ReactiveFormsModule, FormsModule, PublicHeaderComponent],
+    imports: [MaterialModule, ReactiveFormsModule, FormsModule, RouterLink, PublicHeaderComponent],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
     templateUrl: './login.component.html',
     styleUrl: './login.component.scss'
