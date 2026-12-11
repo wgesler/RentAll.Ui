@@ -8,7 +8,7 @@ import { CommonService } from '../../../../services/common.service';
 import { UtilityService } from '../../../../services/utility.service';
 import { OrganizationType } from '../../../organizations/models/organization-enum';
 import { OrganizationService } from '../../../organizations/services/organization.service';
-import { USER_GUIDE_WELCOME_URL } from '../../../organizations/models/user-guide.model';
+import { USER_GUIDE_PDF_URL, USER_GUIDE_WELCOME_URL } from '../../../organizations/models/user-guide.model';
 import { UserGroups } from '../../../users/models/user-enums';
 import { filterNavItemsForPartner, getUserGuideNavItems } from '../../access/role-access';
 import { buildUserGuideTocAccessContext, buildUserGuideTocTree, expandUserGuideTocAncestors, flattenVisibleUserGuideToc, UserGuideTocNode } from '../user-guide-toc-registry';
@@ -79,6 +79,21 @@ export class HelpGuidePageComponent implements OnInit, OnDestroy {
     }
     this.applyTocSelection(node, false);
     this.loadUserGuidePage(node.id);
+  }
+
+  onArticleClick(event: MouseEvent): void {
+    const href = (event.target as HTMLElement | null)?.closest('a')?.getAttribute('href') || '';
+    const pagePath = href.split('#')[0];
+    if (!pagePath.endsWith('.md') || /^[a-z]+:/i.test(pagePath)) {
+      return;
+    }
+    event.preventDefault();
+    const topic = new URL(pagePath, `https://guide/${this.selectedTocId}`).pathname.replace(/^\//, '').replace(/\.md$/, '');
+    this.selectTopic(topic);
+  }
+
+  downloadPdf(): void {
+    window.open(USER_GUIDE_PDF_URL, '_blank', 'noopener');
   }
 
   closePage(): void {

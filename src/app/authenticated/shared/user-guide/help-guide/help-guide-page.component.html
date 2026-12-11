@@ -7,6 +7,10 @@
       </span>
     </div>
     <div class="form-titlebar-actions-wrap uniform-gap help-guide-titlebar-actions">
+      <button mat-raised-button type="button" color="primary" class="text-nowrap flex-shrink-0" (click)="downloadPdf()">
+        <mat-icon>download</mat-icon>
+        Download PDF
+      </button>
       <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0" (click)="closePage()">
         <mat-icon>close</mat-icon>
         Close Tab
@@ -45,7 +49,7 @@
         @if (isPageMissing) {
           <p>This page has not been written yet.</p>
         } @else {
-          <div class="help-guide-article-body" [innerHTML]="articleHtml"></div>
+          <div class="help-guide-article-body" [innerHTML]="articleHtml" (click)="onArticleClick($event)"></div>
         }
       }
     </section>

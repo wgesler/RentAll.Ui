@@ -1386,7 +1386,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
     const propertyType = this.form.get('propertyType')?.value;
     let allowance = this.selectedOffice.utilityHouse;
     if (propertyType !== PropertyType.House) {
-      if (bedrooms === 1) allowance = this.selectedOffice.utilityOneBed;
+      if (bedrooms <= 1) allowance = this.selectedOffice.utilityOneBed;
       else if (bedrooms === 2) allowance = this.selectedOffice.utilityTwoBed;
       else if (bedrooms === 3) allowance = this.selectedOffice.utilityThreeBed;
       else if (bedrooms === 4) allowance = this.selectedOffice.utilityFourBed;

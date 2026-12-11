@@ -10,7 +10,11 @@ export interface UserGuideTocAccessContext {
   hasAccountingFullAccess: boolean;
   canViewCommissions: boolean;
   isOwnerAdmin: boolean;
+  isOrgAdmin: boolean;
   showWorkOrdersTab: boolean;
+  hasManagementFeature: boolean;
+  hasOwnersFeature: boolean;
+  hasPartnerIntegrationFeature: boolean;
 }
 
 export interface UserGuideTocNode {
@@ -60,6 +64,7 @@ const USER_GUIDE_SHELL_CHILDREN: Record<string, UserGuideTocDefinition[]> = {
     topic('dashboard/occupied', 'Occupied'),
     topic('dashboard/vacant', 'Vacant'),
     topic('dashboard/maid-service', 'Maid Service'),
+    topic('dashboard/maintenance', 'Maintenance'),
     topic('dashboard/schedules', 'Schedules'),
     topic('dashboard/commissions', 'Commissions', ctx => ctx.canViewCommissions)
   ],
@@ -73,7 +78,8 @@ const USER_GUIDE_SHELL_CHILDREN: Record<string, UserGuideTocDefinition[]> = {
     topic('maintenance/inspection', 'Inspection'),
     topic('maintenance/maintenance', 'Maintenance'),
     topic('maintenance/receipts', 'Receipts'),
-    topic('maintenance/work-orders', 'Work Orders', ctx => ctx.showWorkOrdersTab)
+    topic('maintenance/work-orders', 'Work Orders', ctx => ctx.showWorkOrdersTab),
+    topic('maintenance/rent-roll', 'Rent Roll')
   ],
   tickets: [
     topic('tickets/my-tickets', 'My Tickets'),
@@ -92,7 +98,9 @@ const USER_GUIDE_SHELL_CHILDREN: Record<string, UserGuideTocDefinition[]> = {
     topic('reservations/reservation', 'Reservation'),
     topic('reservations/information', 'Information', ctx => ctx.isAdmin),
     topic('reservations/lease', 'Lease'),
-    topic('reservations/invoices', 'Invoices')
+    topic('reservations/invoices', 'Invoices'),
+    topic('reservations/emails', 'Emails'),
+    topic('reservations/documents', 'Documents')
   ],
   emails: [
     topic('emails/emails', 'Emails'),
@@ -150,6 +158,7 @@ const USER_GUIDE_SHELL_CHILDREN: Record<string, UserGuideTocDefinition[]> = {
     topic('leads/rental', 'Rental'),
     topic('leads/owner', 'Owner', ctx => ctx.isOwnerAdmin),
     topic('leads/general', 'General'),
+    topic('leads/partner', 'Partner'),
     topic('leads/reports', 'Reports')
   ],
   owner: [
@@ -159,6 +168,20 @@ const USER_GUIDE_SHELL_CHILDREN: Record<string, UserGuideTocDefinition[]> = {
     topic('owner/agreement', 'Agreement'),
     topic('owner/deposit', 'Deposit')
   ],
+  settings: [
+    topic('settings/offices', 'Offices', ctx => ctx.isAdmin || ctx.isPartnerAdmin),
+    topic('settings/accounting', 'Accounting', ctx => isFullSettingsAdmin(ctx)),
+    topic('settings/chart-of-accounts', 'Chart of Accounts', ctx => isFullSettingsAdmin(ctx)),
+    topic('settings/cost-codes', 'Cost Codes', ctx => isFullSettingsAdmin(ctx)),
+    topic('settings/agents', 'Agents', ctx => isFullSettingsAdmin(ctx)),
+    topic('settings/regions-areas-buildings', 'Regions, Areas & Buildings'),
+    topic('settings/colors', 'Colors', ctx => ctx.isOrgAdmin && !isPartnerSettings(ctx)),
+    topic('settings/email', 'Email', ctx => isFullSettingsAdmin(ctx)),
+    topic('settings/state-forms', 'State Forms', ctx => isFullSettingsAdmin(ctx) && ctx.hasOwnersFeature),
+    topic('settings/terminology', 'Terminology'),
+    topic('settings/trackers', 'Trackers', ctx => !isPartnerSettings(ctx) && ctx.hasManagementFeature),
+    topic('settings/partners', 'Partners', ctx => (ctx.isAdmin || ctx.isPartnerAdmin) && ctx.hasPartnerIntegrationFeature)
+  ],
   logs: [
     topic('logs/application-log', 'Application Log'),
     topic('logs/accounting-log', 'Accounting Log'),
@@ -167,6 +190,41 @@ const USER_GUIDE_SHELL_CHILDREN: Record<string, UserGuideTocDefinition[]> = {
     topic('logs/general-error', 'General Error')
   ]
 };
+
+const USER_GUIDE_WORKFLOWS: UserGuideTocDefinition[] = [
+  topic('workflows/onboard-managed-property', 'Onboard a Managed Property'),
+  topic('workflows/convert-owner-lead', 'Convert an Owner Lead'),
+  topic('workflows/send-rental-quote', 'Prepare and Send a Rental Quote'),
+  topic('workflows/corporate-reservation', 'Create a Corporate Reservation'),
+  topic('workflows/lease-and-signatures', 'Prepare a Lease and Obtain Signatures'),
+  topic('workflows/prepare-for-arrival', 'Prepare a Property for Arrival'),
+  topic('workflows/extend-reservation', 'Extend a Reservation'),
+  topic('workflows/change-rental-rate', 'Change the Rental Rate During a Stay'),
+  topic('workflows/monthly-invoices', 'Generate Monthly Invoices'),
+  topic('workflows/record-outside-payment', 'Record a Payment Received Outside RentAll'),
+  topic('workflows/collect-electronic-payment', 'Collect an Electronic Payment'),
+  topic('workflows/prepayment', 'Receive and Apply a Prepayment'),
+  topic('workflows/deposit-and-transfer', 'Record Deposits and Transfer Funds'),
+  topic('workflows/record-receipt', 'Record a Property Receipt'),
+  topic('workflows/split-receipt', 'Allocate a Receipt Across Parties'),
+  topic('workflows/tenant-damage-work-order', 'Create a Tenant Damage Work Order'),
+  topic('workflows/owner-work-order', 'Create an Owner Maintenance Work Order'),
+  topic('workflows/tenant-departure', 'Coordinate a Tenant Departure'),
+  topic('workflows/return-security-deposit', 'Settle and Return a Security Deposit'),
+  topic('workflows/review-owner-income', 'Review Owner Income and Expenses'),
+  topic('workflows/owner-statements-and-payments', 'Owner Statements and Distributions'),
+  topic('workflows/bank-reconciliation', 'Complete a Bank Reconciliation'),
+  topic('workflows/month-end-review', 'Month-End Accounting Review'),
+  topic('workflows/new-user', 'Set Up a New User')
+];
+
+function isPartnerSettings(ctx: UserGuideTocAccessContext): boolean {
+  return ctx.isPartnerAdmin || ctx.isPartnerOrganization;
+}
+
+function isFullSettingsAdmin(ctx: UserGuideTocAccessContext): boolean {
+  return (ctx.isAdmin || ctx.isPartnerAdmin) && !isPartnerSettings(ctx);
+}
 
 function filterDefinitions(definitions: UserGuideTocDefinition[] | undefined, ctx: UserGuideTocAccessContext): UserGuideTocDefinition[] {
   if (!definitions?.length) {
@@ -199,7 +257,11 @@ export function buildUserGuideTocAccessContext(authService: {
   isAdmin(): boolean;
   hasRole(role: unknown): boolean;
   isOwnerAdmin(): boolean;
+  isOrgAdmin(): boolean;
   hasAccountingFullAccess(): boolean;
+  hasAccessToManagement(): boolean;
+  hasAccessToOwners(): boolean;
+  hasPartnerIntegrationAccess(): boolean;
   canViewCommissions(): boolean;
   getUser(): { userGroups?: Array<string | number> } | null | undefined;
 }, commonService: { getOrganizationTypeId(): number | string | null | undefined }): UserGuideTocAccessContext {
@@ -212,7 +274,11 @@ export function buildUserGuideTocAccessContext(authService: {
     hasAccountingFullAccess: authService.hasAccountingFullAccess(),
     canViewCommissions: authService.canViewCommissions(),
     isOwnerAdmin: authService.isOwnerAdmin(),
-    showWorkOrdersTab: !isInspectorOnlyUser(userGroups)
+    isOrgAdmin: authService.isOrgAdmin(),
+    showWorkOrdersTab: !isInspectorOnlyUser(userGroups),
+    hasManagementFeature: authService.hasAccessToManagement(),
+    hasOwnersFeature: authService.hasAccessToOwners(),
+    hasPartnerIntegrationFeature: authService.hasPartnerIntegrationAccess()
   };
 }
 
@@ -233,7 +299,20 @@ export function buildUserGuideTocTree(navItems: NavItemDefinition[], ctx: UserGu
         icon: navItem.icon,
         children: shellChildren.length ? mapDefinitions(shellChildren, navItem.url) : undefined
       };
-    })
+    }),
+    {
+      id: 'workflows',
+      displayName: 'Common Workflows',
+      contentUrl: 'workflows',
+      icon: 'route',
+      children: mapDefinitions(USER_GUIDE_WORKFLOWS, 'workflows')
+    },
+    {
+      id: 'glossary',
+      displayName: 'Glossary',
+      contentUrl: 'glossary',
+      icon: 'list_alt'
+    }
   ];
 }
 
