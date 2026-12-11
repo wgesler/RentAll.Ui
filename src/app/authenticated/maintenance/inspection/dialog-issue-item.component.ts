@@ -55,7 +55,6 @@ import { DialogIssueItemResult } from '../models/inspection.model';
           class="hidden"
           type="file"
           accept="image/*"
-          capture="environment"
           (change)="onPhotoSelected($event)" />
       </mat-dialog-content>
       <mat-divider class="flex-shrink-0 w-full" />
