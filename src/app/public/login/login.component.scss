@@ -224,3 +224,14 @@
     margin-bottom: 1em;
 }
 
+/* Desktop: the login page is shown at 90% so it fits the screen comfortably; heights are scaled back up to fill it. */
+@media screen and (min-width: 960px) {
+    #loginPage {
+        zoom: 0.9;
+        min-height: calc(100vh / 0.9);
+
+        & .login-stage {
+            min-height: calc(100vh / 0.9 - 64px);
+        }
+    }
+}
