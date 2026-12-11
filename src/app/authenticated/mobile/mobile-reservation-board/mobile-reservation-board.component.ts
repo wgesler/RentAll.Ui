@@ -21,7 +21,10 @@ import { ReservationService } from '../../reservations/services/reservation.serv
   imports: [MaterialModule, FormsModule],
   templateUrl: './mobile-reservation-board.component.html',
   styleUrl: './mobile-reservation-board.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[style.--mobile-board-code-width]': 'codeColumnWidth'
+  }
 })
 export class MobileReservationBoardComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() ownerContactId: string | null = null;
@@ -52,6 +55,7 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
   reservations: ReservationListResponse[] = [];
   reservationsByProperty = new Map<string, ReservationListResponse[]>();
   colorMap = new Map<number, string>();
+  codeColumnWidth = '4.75rem';
 
   onBoardScrollEnd = () => this.syncBoardHeaderScroll();
 
@@ -172,6 +176,7 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
   applyBoard(): void {
     this.properties = this.mappingService.mapPropertiesToBoardProperties(this.propertyRows, this.reservations);
     this.reservationsByProperty = this.mappingService.mapMobileBoardReservationsByProperty(this.reservations);
+    this.setCodeColumnWidth();
     this.markViewForCheck();
   }
 
@@ -241,6 +246,11 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
       return;
     }
     this.router.navigate(['/mobile', 'properties', propertyId], { queryParams: { returnTo: 'board' } });
+  }
+
+  setCodeColumnWidth(): void {
+    const longestCode = this.properties.reduce((longest, property) => Math.max(longest, (property.propertyCode || '').length), 0);
+    this.codeColumnWidth = `${Math.max(76, longestCode * 8 + 14)}px`;
   }
 
   markViewForCheck(): void {

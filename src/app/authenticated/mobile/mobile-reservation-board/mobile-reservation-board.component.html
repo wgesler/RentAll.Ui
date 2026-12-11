@@ -80,7 +80,7 @@
           <tr>
             <td [class]="'mobile-reservation-board-code-col mobile-reservation-board-code-col--sticky ' + getPropertyCodeClass(property)">
               @if (readOnly) {
-                <span class="mobile-reservation-board-code-link">{{ property.propertyCode }}</span>
+                {{ property.propertyCode }}
               } @else {
                 <button
                   type="button"

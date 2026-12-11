@@ -71,7 +71,7 @@
 .mobile-dashboard-owner-board {
   display: flex;
   flex-direction: column;
-  height: 320px;
+  max-height: 360px;
   border: 1px solid #d0d7e2;
   border-radius: 10px;
   overflow: hidden;
