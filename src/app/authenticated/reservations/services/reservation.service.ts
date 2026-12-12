@@ -25,9 +25,9 @@ import {
 } from '../models/reservation-model';
 import {
   ApplyReservationRentChangeRequest,
-  ReservationPaymentRequest,
-  ReservationPaymentResponse
-} from '../models/reservation-payment.model';
+  RentHistoryRequest,
+  RentHistoryResponse
+} from '../models/rent-history.model';
 import { BilledMatchupResponse } from '../models/billed-matchup.model';
 import { SecurityDepositService } from '../../accounting/services/security-deposit.service';
 import { UNPAID_INVOICES_INACTIVATION_MESSAGE, UNRETURNED_SECURITY_DEPOSIT_INACTIVATION_MESSAGE } from '../models/reservation-enum';
@@ -259,24 +259,24 @@ export class ReservationService {
     return this.http.delete<void>(this.controller + 'tracker-response-option/' + trackerResponseId + '/' + trackerDefinitionOptionId);
   }
 
-  getReservationPayments(reservationId: string): Observable<ReservationPaymentResponse[]> {
-    return this.http.get<ReservationPaymentResponse[]>(this.controller + 'payment/reservation/' + reservationId);
+  getRentHistories(reservationId: string): Observable<RentHistoryResponse[]> {
+    return this.http.get<RentHistoryResponse[]>(this.controller + 'rent-history/reservation/' + reservationId);
   }
 
-  createReservationPayment(request: ReservationPaymentRequest): Observable<ReservationPaymentResponse> {
-    return this.http.post<ReservationPaymentResponse>(this.controller + 'payment', request);
+  createRentHistory(request: RentHistoryRequest): Observable<RentHistoryResponse> {
+    return this.http.post<RentHistoryResponse>(this.controller + 'rent-history', request);
   }
 
-  updateReservationPayment(request: ReservationPaymentRequest & { reservationPaymentId: number }): Observable<ReservationPaymentResponse> {
-    return this.http.put<ReservationPaymentResponse>(this.controller + 'payment', request);
+  updateRentHistory(request: RentHistoryRequest & { rentHistoryId: number }): Observable<RentHistoryResponse> {
+    return this.http.put<RentHistoryResponse>(this.controller + 'rent-history', request);
   }
 
-  deleteReservationPayment(reservationPaymentId: number): Observable<void> {
-    return this.http.delete<void>(this.controller + 'payment/' + reservationPaymentId);
+  deleteRentHistory(rentHistoryId: number): Observable<void> {
+    return this.http.delete<void>(this.controller + 'rent-history/' + rentHistoryId);
   }
 
-  applyReservationRentChange(request: ApplyReservationRentChangeRequest): Observable<ReservationPaymentResponse[]> {
-    return this.http.post<ReservationPaymentResponse[]>(this.controller + 'payment/apply-rent-change', request);
+  applyReservationRentChange(request: ApplyReservationRentChangeRequest): Observable<RentHistoryResponse[]> {
+    return this.http.post<RentHistoryResponse[]>(this.controller + 'rent-history/apply-rent-change', request);
   }
 
   createPaymentLink(reservationId: string): Observable<ReservationPaymentLinkResponse> {

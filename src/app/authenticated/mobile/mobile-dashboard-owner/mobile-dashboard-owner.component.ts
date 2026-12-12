@@ -12,7 +12,7 @@ import { PropertyListResponse } from '../../properties/models/property.model';
 import { PropertyAgreementService } from '../../properties/services/property-agreement.service';
 import { PropertyService } from '../../properties/services/property.service';
 import { getBillingType, ReservationStatus } from '../../reservations/models/reservation-enum';
-import { ReservationPaymentResponse } from '../../reservations/models/reservation-payment.model';
+import { RentHistoryResponse } from '../../reservations/models/rent-history.model';
 import { ReservationListDisplay } from '../../reservations/models/reservation-model';
 import { ReservationHistoryDisplayService } from '../../reservations/services/reservation-history-display.service';
 import { ReservationService } from '../../reservations/services/reservation.service';
@@ -51,7 +51,7 @@ export class MobileDashboardOwnerComponent implements OnInit, OnDestroy {
   ownerPropertiesListRows: MobileListRow[] = [];
   ownerCurrentReservationsListRows: MobileListRow[] = [];
   ownerHistoricalReservationsListRows: MobileListRow[] = [];
-  paymentsByReservationId = new Map<string, ReservationPaymentResponse[]>();
+  rentHistoriesByReservationId = new Map<string, RentHistoryResponse[]>();
   agreementsByPropertyId = new Map<string, PropertyAgreementResponse>();
   rentedCount = 0;
   vacantCount = 0;
@@ -190,21 +190,21 @@ export class MobileDashboardOwnerComponent implements OnInit, OnDestroy {
         this.allReservations = this.mappingService.mapReservationList(reservations || []);
         const reservationIds = this.allReservations.map(reservation => reservation.reservationId).filter(id => !!id);
         if (reservationIds.length === 0) {
-          this.paymentsByReservationId.clear();
+          this.rentHistoriesByReservationId.clear();
           return of(void 0);
         }
 
         return forkJoin(
           reservationIds.map(reservationId =>
-            this.reservationService.getReservationPayments(reservationId).pipe(
-              catchError(() => of([] as ReservationPaymentResponse[]))
+            this.reservationService.getRentHistories(reservationId).pipe(
+              catchError(() => of([] as RentHistoryResponse[]))
             )
           )
         ).pipe(
-          tap(paymentArrays => {
-            this.paymentsByReservationId.clear();
+          tap(rentHistoryArrays => {
+            this.rentHistoriesByReservationId.clear();
             reservationIds.forEach((reservationId, index) => {
-              this.paymentsByReservationId.set(reservationId, paymentArrays[index] || []);
+              this.rentHistoriesByReservationId.set(reservationId, rentHistoryArrays[index] || []);
             });
           }),
           map(() => void 0)
@@ -218,7 +218,7 @@ export class MobileDashboardOwnerComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.allReservations = [];
-        this.paymentsByReservationId.clear();
+        this.rentHistoriesByReservationId.clear();
         this.refreshOwnerReservationData();
         this.markViewForCheck();
       }
@@ -239,7 +239,7 @@ export class MobileDashboardOwnerComponent implements OnInit, OnDestroy {
     this.ownerPropertiesListRows = [];
     this.ownerCurrentReservationsListRows = [];
     this.ownerHistoricalReservationsListRows = [];
-    this.paymentsByReservationId.clear();
+    this.rentHistoriesByReservationId.clear();
     this.agreementsByPropertyId.clear();
     this.rentedCount = 0;
     this.vacantCount = 0;
@@ -264,7 +264,7 @@ export class MobileDashboardOwnerComponent implements OnInit, OnDestroy {
 
     const historicalReservations = ownerPropertyReservations.filter(reservation => this.isHistoricalReservation(reservation.departureDate));
     this.ownerHistoricalReservationsListRows = this.reservationHistoryDisplayService
-      .buildRateHistoryRows(historicalReservations, this.paymentsByReservationId)
+      .buildRateHistoryRows(historicalReservations, this.rentHistoriesByReservationId)
       .map(row => this.mappingService.mapMobileOwnerReservationHistoryDisplay(row, this.shouldMaskBillingFields(row.reservationStatusId) ? '--' : row.rate));
 
     const today = new Date();

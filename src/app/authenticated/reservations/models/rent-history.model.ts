@@ -1,7 +1,7 @@
 import type { CalendarDateString } from '../../../services/utility.service';
 
-export interface ReservationPaymentResponse {
-  reservationPaymentId: number;
+export interface RentHistoryResponse {
+  rentHistoryId: number;
   organizationId: string;
   reservationId: string;
   amount: number;
@@ -15,8 +15,8 @@ export interface ReservationPaymentResponse {
   modifiedByName?: string | null;
 }
 
-export interface ReservationPaymentRequest {
-  reservationPaymentId?: number | null;
+export interface RentHistoryRequest {
+  rentHistoryId?: number | null;
   reservationId: string;
   amount: number;
   startDate: CalendarDateString;
@@ -29,8 +29,8 @@ export interface ApplyReservationRentChangeRequest {
   effectiveDate: CalendarDateString;
 }
 
-export interface ReservationPaymentDisplay {
-  reservationPaymentId: number | null;
+export interface RentHistoryDisplay {
+  rentHistoryId: number | null;
   reservationId: string;
   amount: number;
   startDate: Date | null;

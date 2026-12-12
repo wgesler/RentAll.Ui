@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { FormatterService } from '../../../services/formatter-service';
 import { UtilityService } from '../../../services/utility.service';
-import { ReservationPaymentResponse } from '../models/reservation-payment.model';
+import { RentHistoryResponse } from '../models/rent-history.model';
 import { ReservationListDisplay } from '../models/reservation-model';
 import { ReservationHistoryRateRow } from '../models/reservation-history-rate-row.model';
 
@@ -14,57 +14,57 @@ export class ReservationHistoryDisplayService {
 
   buildRateHistoryRows(
     reservations: ReservationListDisplay[],
-    paymentsByReservationId: Map<string, ReservationPaymentResponse[]>
+    rentHistoriesByReservationId: Map<string, RentHistoryResponse[]>
   ): ReservationHistoryRateRow[] {
     return [...(reservations || [])]
       .sort((left, right) => this.compareDepartureDateDesc(left.departureDate, right.departureDate))
-      .flatMap(reservation => this.buildRateHistoryRowsForReservation(reservation, paymentsByReservationId));
+      .flatMap(reservation => this.buildRateHistoryRowsForReservation(reservation, rentHistoriesByReservationId));
   }
 
   buildRateHistoryRowsForReservation(
     reservation: ReservationListDisplay,
-    paymentsByReservationId: Map<string, ReservationPaymentResponse[]>
+    rentHistoriesByReservationId: Map<string, RentHistoryResponse[]>
   ): ReservationHistoryRateRow[] {
     const reservationId = String(reservation.reservationId || '').trim();
-    const payments = [...(paymentsByReservationId.get(reservationId) ?? [])].sort(
-      (left, right) => this.comparePaymentStartDateAsc(left.startDate, right.startDate)
+    const rentHistories = [...(rentHistoriesByReservationId.get(reservationId) ?? [])].sort(
+      (left, right) => this.compareRentHistoryStartDateAsc(left.startDate, right.startDate)
     );
 
-    if (payments.length === 0) {
+    if (rentHistories.length === 0) {
       return [this.toRateHistoryRow(reservation, null, Number(reservation.billingRate || 0))];
     }
 
-    return payments.map(payment =>
-      this.toRateHistoryRow(reservation, payment, Number(payment.amount || 0))
+    return rentHistories.map(rentHistory =>
+      this.toRateHistoryRow(reservation, rentHistory, Number(rentHistory.amount || 0))
     );
   }
 
   toRateHistoryRow(
     reservation: ReservationListDisplay,
-    payment: ReservationPaymentResponse | null,
+    rentHistory: RentHistoryResponse | null,
     rateAmount: number
   ): ReservationHistoryRateRow {
     const reservationId = String(reservation.reservationId || '').trim();
-    const reservationPaymentId = payment?.reservationPaymentId ?? null;
-    const historyRowId = reservationPaymentId != null
-      ? `${reservationId}-${reservationPaymentId}`
+    const rentHistoryId = rentHistory?.rentHistoryId ?? null;
+    const historyRowId = rentHistoryId != null
+      ? `${reservationId}-${rentHistoryId}`
       : `${reservationId}-billing`;
 
     return {
       ...reservation,
       historyRowId,
-      reservationPaymentId,
-      rateStart: payment?.startDate
-        ? this.formatterService.formatDateString(payment.startDate)
+      rentHistoryId,
+      rateStart: rentHistory?.startDate
+        ? this.formatterService.formatDateString(rentHistory.startDate)
         : String(reservation.arrivalDate || ''),
-      rateEnd: payment?.endDate
-        ? this.formatterService.formatDateString(payment.endDate)
+      rateEnd: rentHistory?.endDate
+        ? this.formatterService.formatDateString(rentHistory.endDate)
         : String(reservation.departureDate || ''),
       rate: this.formatterService.currencyUsd(rateAmount)
     };
   }
 
-  comparePaymentStartDateAsc(left: unknown, right: unknown): number {
+  compareRentHistoryStartDateAsc(left: unknown, right: unknown): number {
     const leftDate = this.utilityService.parseCalendarDateInput(left as string);
     const rightDate = this.utilityService.parseCalendarDateInput(right as string);
     const leftTime = leftDate?.getTime() ?? 0;

@@ -13,7 +13,7 @@ import { PropertyAgreementService } from '../../properties/services/property-agr
 import { PropertyService } from '../../properties/services/property.service';
 import { getBillingType, ReservationStatus } from '../../reservations/models/reservation-enum';
 import { ReservationHistoryRateRow } from '../../reservations/models/reservation-history-rate-row.model';
-import { ReservationPaymentResponse } from '../../reservations/models/reservation-payment.model';
+import { RentHistoryResponse } from '../../reservations/models/rent-history.model';
 import { ReservationListDisplay } from '../../reservations/models/reservation-model';
 import { ReservationBoardComponent } from '../../reservations/reservation-board/reservation-board.component';
 import { ReservationHistoryDisplayService } from '../../reservations/services/reservation-history-display.service';
@@ -58,7 +58,7 @@ export class DashboardOwnerComponent implements OnInit, OnDestroy {
   ownerPropertiesTableData: Array<Record<string, unknown>> = [];
   ownerCurrentReservationsTableData: Array<Record<string, unknown>> = [];
   ownerHistoricalReservationsTableData: ReservationHistoryRateRow[] = [];
-  paymentsByReservationId = new Map<string, ReservationPaymentResponse[]>();
+  rentHistoriesByReservationId = new Map<string, RentHistoryResponse[]>();
   agreementsByPropertyId = new Map<string, PropertyAgreementResponse>();
   rentedCount: number = 0;
   vacantCount: number = 0;
@@ -233,21 +233,21 @@ export class DashboardOwnerComponent implements OnInit, OnDestroy {
           .filter(id => !!id);
 
         if (reservationIds.length === 0) {
-          this.paymentsByReservationId.clear();
+          this.rentHistoriesByReservationId.clear();
           return of(void 0);
         }
 
         return forkJoin(
           reservationIds.map(reservationId =>
-            this.reservationService.getReservationPayments(reservationId).pipe(
-              catchError(() => of([] as ReservationPaymentResponse[]))
+            this.reservationService.getRentHistories(reservationId).pipe(
+              catchError(() => of([] as RentHistoryResponse[]))
             )
           )
         ).pipe(
-          tap(paymentArrays => {
-            this.paymentsByReservationId.clear();
+          tap(rentHistoryArrays => {
+            this.rentHistoriesByReservationId.clear();
             reservationIds.forEach((reservationId, index) => {
-              this.paymentsByReservationId.set(reservationId, paymentArrays[index] || []);
+              this.rentHistoriesByReservationId.set(reservationId, rentHistoryArrays[index] || []);
             });
           }),
           map(() => void 0)
@@ -261,7 +261,7 @@ export class DashboardOwnerComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.allReservations = [];
-        this.paymentsByReservationId.clear();
+        this.rentHistoriesByReservationId.clear();
         this.refreshOwnerReservationData();
         this.markViewForCheck();
       }
@@ -286,7 +286,7 @@ export class DashboardOwnerComponent implements OnInit, OnDestroy {
     this.ownerPropertyReservations = [];
     this.ownerCurrentReservationsTableData = [];
     this.ownerHistoricalReservationsTableData = [];
-    this.paymentsByReservationId.clear();
+    this.rentHistoriesByReservationId.clear();
     this.agreementsByPropertyId.clear();
     this.rentedCount = 0;
     this.vacantCount = 0;
@@ -311,7 +311,7 @@ export class DashboardOwnerComponent implements OnInit, OnDestroy {
       reservation => this.isHistoricalReservation(reservation.departureDate)
     );
     this.ownerHistoricalReservationsTableData = this.reservationHistoryDisplayService
-      .buildRateHistoryRows(historicalReservations, this.paymentsByReservationId)
+      .buildRateHistoryRows(historicalReservations, this.rentHistoriesByReservationId)
       .map(row => ({
         ...row,
         office: row.officeName || row.office || '',

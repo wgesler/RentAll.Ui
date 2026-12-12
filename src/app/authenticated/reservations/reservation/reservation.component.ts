@@ -59,7 +59,7 @@ import { Currency, InvoiceMethod, PaymentIntegrationType, getCurrencies, getInvo
 import { AdditionalContactRow, ExtraFeeLineDisplay, ExtraFeeLineRequest, ReservationListResponse, ReservationLoadedContext, ReservationNotificationContext, ReservationNotificationFormValue, ReservationRequest, ReservationResponse, ValidationProblemDetails } from '../models/reservation-model';
 import { LeaseReloadService } from '../services/lease-reload.service';
 import { ReservationService } from '../services/reservation.service';
-import { ReservationPaymentDisplay, ReservationPaymentResponse } from '../models/reservation-payment.model';
+import { RentHistoryDisplay, RentHistoryResponse } from '../models/rent-history.model';
 import { UserGroups } from '../../users/models/user-enums';
 import { UserResponse } from '../../users/models/user.model';
 import { UserService } from '../../users/services/user.service';
@@ -125,7 +125,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   isAddMode: boolean = false;
   propertyPanelOpen: boolean = true;
   billingPanelOpen: boolean = true;
-  paymentsPanelOpen: boolean = false;
+  rentHistoryPanelOpen: boolean = false;
   leaseAgreementPanelOpen: boolean = false;
   tenantIncidentalsPanelOpen: boolean = false;
   /** The reservation has Tenant Incidentals: show the Tenant Pays checkboxes (pets, maid service, extra fee lines). */
@@ -249,11 +249,11 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   agentRequiredText = 'Agent is required';
   handlersSetup: boolean = false;
   extraFeeLines: ExtraFeeLineDisplay[] = [];
-  reservationPayments: ReservationPaymentDisplay[] = [];
-  reservationPaymentBaselines = new Map<number, { amount: number; startDate: string; endDate: string }>();
+  rentHistories: RentHistoryDisplay[] = [];
+  rentHistoryBaselines = new Map<number, { amount: number; startDate: string; endDate: string }>();
   savedBillingRate: number | null = null;
-  isLoadingReservationPayments = false;
-  isSavingReservationPaymentAction = false;
+  isLoadingRentHistories = false;
+  isSavingRentHistoryAction = false;
   chargeCostCodes: CostCodesResponse[] = [];
   availableChargeCostCodes: { value: number, label: string }[] = [];
   noneAgentOptionValue = '__none_agent__';
@@ -568,7 +568,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
         this.reservation = response;
         this.selectedContact = this.contacts.find(c => c.contactId === this.getPrimaryReservationContactId(response)) || null;
         this.populateForm();
-        this.loadReservationPayments();
+        this.loadRentHistories();
         if (this.shellMode) {
           this.reservationLoaded.emit({
             officeId: response.officeId ?? null,
@@ -730,7 +730,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       if (!effectiveDate) {
         this.toastr.error('Reservation billing dates are required to apply a rent change.', CommonMessage.Error);
         this.isSubmitting = false;
-        this.paymentsPanelOpen = true;
+        this.rentHistoryPanelOpen = true;
         return;
       }
       try {
@@ -743,7 +743,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
           newAmount: nextBillingRate,
           effectiveDate: effectiveDateApi
         }));
-        await firstValueFrom(this.loadReservationPayments$());
+        await firstValueFrom(this.loadRentHistories$());
       } catch (err: unknown) {
         const message = err instanceof HttpErrorResponse
           ? (typeof err.error === 'string' ? err.error : err.error?.message || err.error?.title || 'Unable to apply rent change.')
@@ -818,7 +818,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
           // Update the reservation data with the response
           this.reservation = response;
           this.populateForm();
-          this.loadReservationPayments();
+          this.loadRentHistories();
           this.captureSavedStateSignature();
         }
         
@@ -4898,62 +4898,62 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     this.codePaletteTargetControl = null;
   }
 
-  loadReservationPayments(): void {
+  loadRentHistories(): void {
     if (this.isAddMode || !this.reservationId) {
-      this.reservationPayments = [];
+      this.rentHistories = [];
       return;
     }
-    this.loadReservationPayments$().pipe(take(1)).subscribe();
+    this.loadRentHistories$().pipe(take(1)).subscribe();
   }
 
-  loadReservationPayments$() {
+  loadRentHistories$() {
     if (this.isAddMode || !this.reservationId) {
-      this.reservationPayments = [];
-      this.reservationPaymentBaselines.clear();
+      this.rentHistories = [];
+      this.rentHistoryBaselines.clear();
       return of([]);
     }
-    this.isLoadingReservationPayments = true;
-    return this.reservationService.getReservationPayments(this.reservationId).pipe(
-      tap(payments => this.mapReservationPayments(payments)),
+    this.isLoadingRentHistories = true;
+    return this.reservationService.getRentHistories(this.reservationId).pipe(
+      tap(rentHistories => this.mapRentHistories(rentHistories)),
       finalize(() => {
-        this.isLoadingReservationPayments = false;
+        this.isLoadingRentHistories = false;
         this.markViewForCheck();
       })
     );
   }
 
-  mapReservationPayments(payments: ReservationPaymentResponse[]): void {
-    this.reservationPayments = (payments || []).map(payment => this.toReservationPaymentDisplay(payment));
-    this.captureReservationPaymentBaselines(payments);
+  mapRentHistories(rentHistories: RentHistoryResponse[]): void {
+    this.rentHistories = (rentHistories || []).map(rentHistory => this.toRentHistoryDisplay(rentHistory));
+    this.captureRentHistoryBaselines(rentHistories);
   }
 
-  captureReservationPaymentBaselines(payments: ReservationPaymentResponse[]): void {
-    this.reservationPaymentBaselines.clear();
-    for (const payment of payments || []) {
-      const paymentId = Number(payment.reservationPaymentId);
-      if (!Number.isFinite(paymentId) || paymentId <= 0) {
+  captureRentHistoryBaselines(rentHistories: RentHistoryResponse[]): void {
+    this.rentHistoryBaselines.clear();
+    for (const rentHistory of rentHistories || []) {
+      const rentHistoryId = Number(rentHistory.rentHistoryId);
+      if (!Number.isFinite(rentHistoryId) || rentHistoryId <= 0) {
         continue;
       }
 
-      this.reservationPaymentBaselines.set(paymentId, {
-        amount: Number(payment.amount ?? 0),
-        startDate: String(payment.startDate ?? '').trim(),
-        endDate: String(payment.endDate ?? '').trim()
+      this.rentHistoryBaselines.set(rentHistoryId, {
+        amount: Number(rentHistory.amount ?? 0),
+        startDate: String(rentHistory.startDate ?? '').trim(),
+        endDate: String(rentHistory.endDate ?? '').trim()
       });
     }
   }
 
-  isReservationPaymentRowChanged(index: number): boolean {
-    const row = this.reservationPayments[index];
+  isRentHistoryRowChanged(index: number): boolean {
+    const row = this.rentHistories[index];
     if (!row) {
       return false;
     }
 
-    if (row.reservationPaymentId == null) {
+    if (row.rentHistoryId == null) {
       return true;
     }
 
-    const baseline = this.reservationPaymentBaselines.get(row.reservationPaymentId);
+    const baseline = this.rentHistoryBaselines.get(row.rentHistoryId);
     if (!baseline) {
       return true;
     }
@@ -4969,26 +4969,26 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       || baseline.endDate !== endDate;
   }
 
-  getReservationPaymentChangedSaveOrderIndices(): number[] {
-    return this.getReservationPaymentSaveOrderIndices()
-      .filter(index => this.isReservationPaymentRowChanged(index));
+  getRentHistoryChangedSaveOrderIndices(): number[] {
+    return this.getRentHistorySaveOrderIndices()
+      .filter(index => this.isRentHistoryRowChanged(index));
   }
 
-  toReservationPaymentDisplay(payment: ReservationPaymentResponse): ReservationPaymentDisplay {
+  toRentHistoryDisplay(rentHistory: RentHistoryResponse): RentHistoryDisplay {
     return {
-      reservationPaymentId: payment.reservationPaymentId,
-      reservationId: payment.reservationId,
-      amount: Number(payment.amount ?? 0),
-      startDate: this.parseDateOnly(payment.startDate),
-      endDate: this.parseDateOnly(payment.endDate),
-      modifiedOn: payment.modifiedOn ?? null,
-      modifiedByName: String(payment.modifiedByName ?? '').trim() || null
+      rentHistoryId: rentHistory.rentHistoryId,
+      reservationId: rentHistory.reservationId,
+      amount: Number(rentHistory.amount ?? 0),
+      startDate: this.parseDateOnly(rentHistory.startDate),
+      endDate: this.parseDateOnly(rentHistory.endDate),
+      modifiedOn: rentHistory.modifiedOn ?? null,
+      modifiedByName: String(rentHistory.modifiedByName ?? '').trim() || null
     };
   }
 
-  formatReservationPaymentModifiedLabel(payment: ReservationPaymentDisplay): string {
-    const when = payment.modifiedOn ? this.formatterService.formatDateString(payment.modifiedOn) : '';
-    const who = String(payment.modifiedByName ?? '').trim();
+  formatRentHistoryModifiedLabel(rentHistory: RentHistoryDisplay): string {
+    const when = rentHistory.modifiedOn ? this.formatterService.formatDateString(rentHistory.modifiedOn) : '';
+    const who = String(rentHistory.modifiedByName ?? '').trim();
     if (who && when) {
       return `${who} · ${when}`;
     }
@@ -5028,22 +5028,22 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     );
   }
 
-  updateReservationPaymentField(
+  updateRentHistoryField(
     index: number,
-    field: keyof ReservationPaymentDisplay,
-    value: ReservationPaymentDisplay[keyof ReservationPaymentDisplay]
+    field: keyof RentHistoryDisplay,
+    value: RentHistoryDisplay[keyof RentHistoryDisplay]
   ): void {
-    if (index < 0 || index >= this.reservationPayments.length) {
+    if (index < 0 || index >= this.rentHistories.length) {
       return;
     }
-    this.reservationPayments[index] = { ...this.reservationPayments[index], [field]: value };
+    this.rentHistories[index] = { ...this.rentHistories[index], [field]: value };
   }
 
-  formatReservationPaymentDateDisplay(date: Date | null | undefined): string {
-    return this.formatReservationPaymentDateForEdit(date);
+  formatRentHistoryDateDisplay(date: Date | null | undefined): string {
+    return this.formatRentHistoryDateForEdit(date);
   }
 
-  formatReservationPaymentDateForEdit(date: Date | null | undefined): string {
+  formatRentHistoryDateForEdit(date: Date | null | undefined): string {
     if (!date || !(date instanceof Date) || isNaN(date.getTime())) {
       return '';
     }
@@ -5053,61 +5053,61 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     return `${month}/${day}/${year}`;
   }
 
-  getReservationPaymentDateInputValue(
-    payment: ReservationPaymentDisplay,
+  getRentHistoryDateInputValue(
+    rentHistory: RentHistoryDisplay,
     field: 'startDate' | 'endDate'
   ): string {
-    const draft = field === 'startDate' ? payment.startDateDraft : payment.endDateDraft;
+    const draft = field === 'startDate' ? rentHistory.startDateDraft : rentHistory.endDateDraft;
     if (draft != null) {
       return draft;
     }
-    const date = field === 'startDate' ? payment.startDate : payment.endDate;
-    return this.formatReservationPaymentDateDisplay(date);
+    const date = field === 'startDate' ? rentHistory.startDate : rentHistory.endDate;
+    return this.formatRentHistoryDateDisplay(date);
   }
 
-  onReservationPaymentDateInput(index: number, field: 'startDate' | 'endDate', event: Event): void {
+  onRentHistoryDateInput(index: number, field: 'startDate' | 'endDate', event: Event): void {
     const input = event.target as HTMLInputElement;
     const sanitized = String(input.value || '')
       .replace(/[^\d/]/g, '')
       .replace(/\/{2,}/g, '/');
     input.value = sanitized;
-    this.updateReservationPaymentField(index, field === 'startDate' ? 'startDateDraft' : 'endDateDraft', sanitized);
-    this.clearReservationPaymentOverlapHighlights();
+    this.updateRentHistoryField(index, field === 'startDate' ? 'startDateDraft' : 'endDateDraft', sanitized);
+    this.clearRentHistoryOverlapHighlights();
   }
 
-  onReservationPaymentDateFocus(event: Event, index: number, field: 'startDate' | 'endDate'): void {
+  onRentHistoryDateFocus(event: Event, index: number, field: 'startDate' | 'endDate'): void {
     const input = event.target as HTMLInputElement;
-    const row = this.reservationPayments[index];
+    const row = this.rentHistories[index];
     if (!row) {
       return;
     }
 
     const currentDate = field === 'startDate' ? row.startDate : row.endDate;
-    const draft = this.formatReservationPaymentDateForEdit(currentDate);
+    const draft = this.formatRentHistoryDateForEdit(currentDate);
     input.value = draft;
-    this.updateReservationPaymentField(index, field === 'startDate' ? 'startDateDraft' : 'endDateDraft', draft);
+    this.updateRentHistoryField(index, field === 'startDate' ? 'startDateDraft' : 'endDateDraft', draft);
     input.select();
   }
 
-  onReservationPaymentDateBlur(event: Event, index: number, field: 'startDate' | 'endDate'): void {
+  onRentHistoryDateBlur(event: Event, index: number, field: 'startDate' | 'endDate'): void {
     const input = event.target as HTMLInputElement;
-    this.commitReservationPaymentDateField(index, field, input.value, input);
+    this.commitRentHistoryDateField(index, field, input.value, input);
   }
 
-  onReservationPaymentDateEnter(event: Event, index: number, field: 'startDate' | 'endDate'): void {
+  onRentHistoryDateEnter(event: Event, index: number, field: 'startDate' | 'endDate'): void {
     event.preventDefault();
     const input = event.target as HTMLInputElement;
-    this.commitReservationPaymentDateField(index, field, input.value, input);
+    this.commitRentHistoryDateField(index, field, input.value, input);
     input.blur();
   }
 
-  commitReservationPaymentDateField(
+  commitRentHistoryDateField(
     index: number,
     field: 'startDate' | 'endDate',
     rawValue: string,
     input?: HTMLInputElement
   ): boolean {
-    const row = this.reservationPayments[index];
+    const row = this.rentHistories[index];
     if (!row) {
       return false;
     }
@@ -5118,9 +5118,9 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
 
     if (!trimmed) {
       if (input) {
-        input.value = this.formatReservationPaymentDateDisplay(currentDate);
+        input.value = this.formatRentHistoryDateDisplay(currentDate);
       }
-      this.reservationPayments[index] = { ...row, [draftField]: null };
+      this.rentHistories[index] = { ...row, [draftField]: null };
       this.markViewForCheck();
       return false;
     }
@@ -5129,9 +5129,9 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     if (!parsed) {
       this.toastr.error('Enter a valid date (MM/DD/YY).', CommonMessage.Error);
       if (input) {
-        input.value = this.formatReservationPaymentDateDisplay(currentDate);
+        input.value = this.formatRentHistoryDateDisplay(currentDate);
       }
-      this.reservationPayments[index] = { ...row, [draftField]: null };
+      this.rentHistories[index] = { ...row, [draftField]: null };
       this.markViewForCheck();
       return false;
     }
@@ -5139,53 +5139,53 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     const billingStart = this.getReservationBillingStartDate();
     const billingEnd = this.getReservationBillingEndDate();
     if (billingStart && billingEnd && (parsed < billingStart || parsed > billingEnd)) {
-      this.toastr.error('Payment dates must fall within the reservation billing period.', CommonMessage.Error);
+      this.toastr.error('Rent dates must fall within the reservation billing period.', CommonMessage.Error);
       if (input) {
-        input.value = this.formatReservationPaymentDateDisplay(currentDate);
+        input.value = this.formatRentHistoryDateDisplay(currentDate);
       }
-      this.reservationPayments[index] = { ...row, [draftField]: null };
+      this.rentHistories[index] = { ...row, [draftField]: null };
       this.markViewForCheck();
       return false;
     }
 
-    const updatedRow: ReservationPaymentDisplay = {
+    const updatedRow: RentHistoryDisplay = {
       ...row,
       [field]: parsed,
       [draftField]: null
     };
-    this.reservationPayments[index] = updatedRow;
+    this.rentHistories[index] = updatedRow;
 
     if (input) {
-      input.value = this.formatReservationPaymentDateDisplay(parsed);
+      input.value = this.formatRentHistoryDateDisplay(parsed);
     }
 
     this.markViewForCheck();
     return true;
   }
 
-  validateReservationPaymentAmount(amount: number): boolean {
+  validateRentHistoryAmount(amount: number): boolean {
     if (amount <= 0) {
-      this.toastr.error('Payment amount must be greater than zero.', CommonMessage.Error);
+      this.toastr.error('Rent amount must be greater than zero.', CommonMessage.Error);
       return false;
     }
     return true;
   }
 
-  getReservationPaymentAmountInputValue(payment: ReservationPaymentDisplay): string {
-    if (payment.amountDraft != null) {
-      return payment.amountDraft;
+  getRentHistoryAmountInputValue(rentHistory: RentHistoryDisplay): string {
+    if (rentHistory.amountDraft != null) {
+      return rentHistory.amountDraft;
     }
-    return this.formatReservationPaymentAmountDisplay(payment.amount);
+    return this.formatRentHistoryAmountDisplay(rentHistory.amount);
   }
 
-  formatReservationPaymentAmountDisplay(amount: number | null | undefined): string {
+  formatRentHistoryAmountDisplay(amount: number | null | undefined): string {
     if (amount == null || amount === undefined || Number.isNaN(Number(amount))) {
       return this.formatterService.currencyUsd(0);
     }
     return this.formatterService.currencyUsd(Number(amount));
   }
 
-  onReservationPaymentAmountInput(index: number, event: Event): void {
+  onRentHistoryAmountInput(index: number, event: Event): void {
     const input = event.target as HTMLInputElement;
     const trimmed = String(input.value || '').trim();
     const isNegative = trimmed.startsWith('-');
@@ -5198,23 +5198,23 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       value = value ? `-${value}` : '-';
     }
     input.value = value;
-    this.updateReservationPaymentField(index, 'amountDraft', value);
+    this.updateRentHistoryField(index, 'amountDraft', value);
   }
 
-  onReservationPaymentAmountFocus(event: Event, index: number): void {
+  onRentHistoryAmountFocus(event: Event, index: number): void {
     const input = event.target as HTMLInputElement;
-    const row = this.reservationPayments[index];
+    const row = this.rentHistories[index];
     const draft = row && row.amount != null && row.amount !== undefined
       ? Number(row.amount).toFixed(2)
       : '';
     input.value = draft;
-    this.updateReservationPaymentField(index, 'amountDraft', draft);
+    this.updateRentHistoryField(index, 'amountDraft', draft);
     input.select();
   }
 
-  onReservationPaymentAmountBlur(event: Event, index: number): void {
+  onRentHistoryAmountBlur(event: Event, index: number): void {
     const input = event.target as HTMLInputElement;
-    const row = this.reservationPayments[index];
+    const row = this.rentHistories[index];
     if (!row) {
       return;
     }
@@ -5225,16 +5225,16 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       numValue = 0;
     }
 
-    if (!this.validateReservationPaymentAmount(numValue)) {
-      input.value = this.formatReservationPaymentAmountDisplay(row.amount);
-      this.reservationPayments[index] = { ...row, amountDraft: null };
+    if (!this.validateRentHistoryAmount(numValue)) {
+      input.value = this.formatRentHistoryAmountDisplay(row.amount);
+      this.rentHistories[index] = { ...row, amountDraft: null };
       this.markViewForCheck();
       return;
     }
 
     const formattedValue = this.formatterService.currencyUsd(numValue);
     input.value = formattedValue;
-    this.reservationPayments[index] = {
+    this.rentHistories[index] = {
       ...row,
       amount: numValue,
       amountDraft: null
@@ -5242,17 +5242,17 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     this.markViewForCheck();
   }
 
-  onReservationPaymentAmountEnter(event: Event): void {
+  onRentHistoryAmountEnter(event: Event): void {
     event.preventDefault();
     (event.target as HTMLInputElement)?.blur();
   }
 
-  getReservationPaymentSaveOrderIndices(): number[] {
-    return this.reservationPayments
+  getRentHistorySaveOrderIndices(): number[] {
+    return this.rentHistories
       .map((row, index) => ({ index, row }))
       .sort((a, b) => {
-        const aHasId = a.row.reservationPaymentId != null;
-        const bHasId = b.row.reservationPaymentId != null;
+        const aHasId = a.row.rentHistoryId != null;
+        const bHasId = b.row.rentHistoryId != null;
         if (aHasId !== bHasId) {
           return aHasId ? -1 : 1;
         }
@@ -5267,26 +5267,26 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       .map(item => item.index);
   }
 
-  markOverlappingReservationPaymentRows(): boolean {
-    const startDateHasOverlap = this.reservationPayments.map(() => false);
-    const endDateHasOverlap = this.reservationPayments.map(() => false);
+  markOverlappingRentHistoryRows(): boolean {
+    const startDateHasOverlap = this.rentHistories.map(() => false);
+    const endDateHasOverlap = this.rentHistories.map(() => false);
 
-    for (let i = 0; i < this.reservationPayments.length; i++) {
-      for (let j = i + 1; j < this.reservationPayments.length; j++) {
-        const left = this.reservationPayments[i];
-        const right = this.reservationPayments[j];
-        if (!this.reservationPaymentDatesOverlap(left, right) || !left.startDate || !left.endDate || !right.startDate || !right.endDate) {
+    for (let i = 0; i < this.rentHistories.length; i++) {
+      for (let j = i + 1; j < this.rentHistories.length; j++) {
+        const left = this.rentHistories[i];
+        const right = this.rentHistories[j];
+        if (!this.rentHistoryDatesOverlap(left, right) || !left.startDate || !left.endDate || !right.startDate || !right.endDate) {
           continue;
         }
 
         const overlapStart = Math.max(left.startDate.getTime(), right.startDate.getTime());
         const overlapEnd = Math.min(left.endDate.getTime(), right.endDate.getTime());
-        this.markReservationPaymentDateIfInOverlap(i, overlapStart, overlapEnd, startDateHasOverlap, endDateHasOverlap);
-        this.markReservationPaymentDateIfInOverlap(j, overlapStart, overlapEnd, startDateHasOverlap, endDateHasOverlap);
+        this.markRentHistoryDateIfInOverlap(i, overlapStart, overlapEnd, startDateHasOverlap, endDateHasOverlap);
+        this.markRentHistoryDateIfInOverlap(j, overlapStart, overlapEnd, startDateHasOverlap, endDateHasOverlap);
       }
     }
 
-    this.reservationPayments = this.reservationPayments.map((row, index) => ({
+    this.rentHistories = this.rentHistories.map((row, index) => ({
       ...row,
       startDateHasOverlap: startDateHasOverlap[index],
       endDateHasOverlap: endDateHasOverlap[index]
@@ -5295,8 +5295,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     return startDateHasOverlap.some(Boolean) || endDateHasOverlap.some(Boolean);
   }
 
-  markReservationPaymentDateIfInOverlap(index: number, overlapStart: number, overlapEnd: number, startDateHasOverlap: boolean[], endDateHasOverlap: boolean[]): void {
-    const row = this.reservationPayments[index];
+  markRentHistoryDateIfInOverlap(index: number, overlapStart: number, overlapEnd: number, startDateHasOverlap: boolean[], endDateHasOverlap: boolean[]): void {
+    const row = this.rentHistories[index];
     if (row.startDate && row.startDate.getTime() >= overlapStart && row.startDate.getTime() <= overlapEnd) {
       startDateHasOverlap[index] = true;
     }
@@ -5305,15 +5305,15 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     }
   }
 
-  clearReservationPaymentOverlapHighlights(): void {
-    this.reservationPayments = this.reservationPayments.map(row => ({
+  clearRentHistoryOverlapHighlights(): void {
+    this.rentHistories = this.rentHistories.map(row => ({
       ...row,
       startDateHasOverlap: false,
       endDateHasOverlap: false
     }));
   }
 
-  reservationPaymentDatesOverlap(left: ReservationPaymentDisplay, right: ReservationPaymentDisplay): boolean {
+  rentHistoryDatesOverlap(left: RentHistoryDisplay, right: RentHistoryDisplay): boolean {
     if (!left.startDate || !left.endDate || !right.startDate || !right.endDate) {
       return false;
     }
@@ -5321,81 +5321,81 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     return left.startDate.getTime() <= right.endDate.getTime() && right.startDate.getTime() <= left.endDate.getTime();
   }
 
-  isReservationPaymentOverlapError(err: HttpErrorResponse): boolean {
-    return this.getReservationPaymentErrorMessage(err).toLowerCase().includes('overlap');
+  isRentHistoryOverlapError(err: HttpErrorResponse): boolean {
+    return this.getRentHistoryErrorMessage(err).toLowerCase().includes('overlap');
   }
 
-  validateReservationPaymentRowsForSave(): boolean {
+  validateRentHistoryRowsForSave(): boolean {
     const billingStart = this.getReservationBillingStartDate();
     const billingEnd = this.getReservationBillingEndDate();
 
-    for (const row of this.reservationPayments) {
+    for (const row of this.rentHistories) {
       if (!row.startDate || !row.endDate) {
-        this.toastr.error('Each payment row requires a start date and end date.', CommonMessage.Error);
+        this.toastr.error('Each rent history row requires a start date and end date.', CommonMessage.Error);
         return false;
       }
 
       if (row.startDate > row.endDate) {
-        this.toastr.error('Payment start date must be on or before end date.', CommonMessage.Error);
+        this.toastr.error('Rent start date must be on or before end date.', CommonMessage.Error);
         return false;
       }
 
       if (billingStart && billingEnd && (row.startDate < billingStart || row.endDate > billingEnd)) {
-        this.toastr.error('Payment dates must fall within the reservation billing period.', CommonMessage.Error);
+        this.toastr.error('Rent dates must fall within the reservation billing period.', CommonMessage.Error);
         return false;
       }
     }
 
-    if (this.markOverlappingReservationPaymentRows()) {
-      this.toastr.error('Payment dates cannot overlap another payment record for this reservation.', CommonMessage.Error);
+    if (this.markOverlappingRentHistoryRows()) {
+      this.toastr.error('Rent dates cannot overlap another rent history record for this reservation.', CommonMessage.Error);
       return false;
     }
 
     return true;
   }
 
-  saveAllReservationPayments(): void {
-    if (this.isAddMode || !this.reservationId || this.reservationPayments.length === 0) {
+  saveAllRentHistories(): void {
+    if (this.isAddMode || !this.reservationId || this.rentHistories.length === 0) {
       return;
     }
 
-    this.commitAllReservationPaymentDrafts();
+    this.commitAllRentHistoryDrafts();
 
-    for (const row of this.reservationPayments) {
-      if (!this.validateReservationPaymentAmount(Number(row.amount ?? 0))) {
+    for (const row of this.rentHistories) {
+      if (!this.validateRentHistoryAmount(Number(row.amount ?? 0))) {
         return;
       }
     }
 
-    if (!this.validateReservationPaymentRowsForSave()) {
+    if (!this.validateRentHistoryRowsForSave()) {
       return;
     }
 
-    const changedIndices = this.getReservationPaymentChangedSaveOrderIndices();
+    const changedIndices = this.getRentHistoryChangedSaveOrderIndices();
     if (changedIndices.length === 0) {
-      this.toastr.info('No payment history changes to save.');
+      this.toastr.info('No rent history changes to save.');
       return;
     }
 
     const saveRequests = changedIndices
-      .map(index => this.buildReservationPaymentSaveRequest(index))
+      .map(index => this.buildRentHistorySaveRequest(index))
       .filter((request): request is NonNullable<typeof request> => request != null);
 
     if (saveRequests.length !== changedIndices.length) {
-      this.toastr.error('Each changed payment row requires a start date and end date.', CommonMessage.Error);
+      this.toastr.error('Each changed rent history row requires a start date and end date.', CommonMessage.Error);
       return;
     }
 
-    this.isSavingReservationPaymentAction = true;
+    this.isSavingRentHistoryAction = true;
     changedIndices.forEach(index => {
-      this.reservationPayments[index].isSaving = true;
+      this.rentHistories[index].isSaving = true;
     });
 
     from(saveRequests).pipe(
       concatMap(request => {
-        if (request.reservationPaymentId) {
-          return this.reservationService.updateReservationPayment({
-            reservationPaymentId: request.reservationPaymentId,
+        if (request.rentHistoryId) {
+          return this.reservationService.updateRentHistory({
+            rentHistoryId: request.rentHistoryId,
             reservationId: request.reservationId,
             amount: request.amount,
             startDate: request.startDate,
@@ -5403,7 +5403,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
           });
         }
 
-        return this.reservationService.createReservationPayment({
+        return this.reservationService.createRentHistory({
           reservationId: request.reservationId,
           amount: request.amount,
           startDate: request.startDate,
@@ -5413,34 +5413,34 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       toArray(),
       take(1),
       finalize(() => {
-        this.isSavingReservationPaymentAction = false;
-        this.reservationPayments.forEach(row => {
+        this.isSavingRentHistoryAction = false;
+        this.rentHistories.forEach(row => {
           row.isSaving = false;
         });
         this.markViewForCheck();
       })
     ).subscribe({
       next: () => {
-        this.toastr.success('Payment history saved.', CommonMessage.Success);
-        this.loadReservationPayments();
+        this.toastr.success('Rent history saved.', CommonMessage.Success);
+        this.loadRentHistories();
       },
       error: (err: HttpErrorResponse) => {
-        this.toastr.error(this.getReservationPaymentErrorMessage(err), CommonMessage.Error);
-        if (this.isReservationPaymentOverlapError(err)) {
-          this.markOverlappingReservationPaymentRows();
+        this.toastr.error(this.getRentHistoryErrorMessage(err), CommonMessage.Error);
+        if (this.isRentHistoryOverlapError(err)) {
+          this.markOverlappingRentHistoryRows();
         }
         this.markViewForCheck();
       }
     });
   }
 
-  addReservationPaymentRow(): void {
+  addRentHistoryRow(): void {
     if (this.isAddMode || !this.reservationId) {
       return;
     }
 
-    this.reservationPayments.push({
-      reservationPaymentId: null,
+    this.rentHistories.push({
+      rentHistoryId: null,
       reservationId: this.reservationId,
       amount: 0,
       startDate: null,
@@ -5449,52 +5449,52 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     this.markViewForCheck();
   }
 
-  deleteReservationPaymentRow(index: number): void {
+  deleteRentHistoryRow(index: number): void {
     if (this.isAddMode || !this.reservationId) {
       return;
     }
 
-    const row = this.reservationPayments[index];
+    const row = this.rentHistories[index];
     if (!row) {
       return;
     }
 
-    if (!row.reservationPaymentId) {
-      this.reservationPayments.splice(index, 1);
+    if (!row.rentHistoryId) {
+      this.rentHistories.splice(index, 1);
       this.markViewForCheck();
       return;
     }
 
     row.isDeleting = true;
-    this.reservationService.deleteReservationPayment(row.reservationPaymentId).pipe(take(1), finalize(() => {
+    this.reservationService.deleteRentHistory(row.rentHistoryId).pipe(take(1), finalize(() => {
       row.isDeleting = false;
       this.markViewForCheck();
     })).subscribe({
       next: () => {
-        this.reservationPayments.splice(index, 1);
-        this.toastr.success('Payment record deleted.', CommonMessage.Success);
+        this.rentHistories.splice(index, 1);
+        this.toastr.success('Rent history record deleted.', CommonMessage.Success);
         this.markViewForCheck();
       },
       error: (err: HttpErrorResponse) => {
-        this.toastr.error(this.getReservationPaymentErrorMessage(err), CommonMessage.Error);
+        this.toastr.error(this.getRentHistoryErrorMessage(err), CommonMessage.Error);
       }
     });
   }
 
-  commitAllReservationPaymentDrafts(): void {
-    this.reservationPayments.forEach((row, index) => {
-      this.commitReservationPaymentAmountDraft(index);
+  commitAllRentHistoryDrafts(): void {
+    this.rentHistories.forEach((row, index) => {
+      this.commitRentHistoryAmountDraft(index);
       if (row.startDateDraft != null) {
-        this.commitReservationPaymentDateField(index, 'startDate', row.startDateDraft);
+        this.commitRentHistoryDateField(index, 'startDate', row.startDateDraft);
       }
       if (row.endDateDraft != null) {
-        this.commitReservationPaymentDateField(index, 'endDate', row.endDateDraft);
+        this.commitRentHistoryDateField(index, 'endDate', row.endDateDraft);
       }
     });
   }
 
-  commitReservationPaymentAmountDraft(index: number): void {
-    const row = this.reservationPayments[index];
+  commitRentHistoryAmountDraft(index: number): void {
+    const row = this.rentHistories[index];
     if (!row?.amountDraft) {
       return;
     }
@@ -5505,19 +5505,19 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       numValue = 0;
     }
 
-    this.reservationPayments[index] = {
+    this.rentHistories[index] = {
       ...row,
       amount: numValue,
       amountDraft: null
     };
   }
 
-  buildReservationPaymentSaveRequest(index: number) {
+  buildRentHistorySaveRequest(index: number) {
     if (this.isAddMode || !this.reservationId) {
       return null;
     }
 
-    const row = this.reservationPayments[index];
+    const row = this.rentHistories[index];
     if (!row) {
       return null;
     }
@@ -5530,7 +5530,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     }
 
     return {
-      reservationPaymentId: row.reservationPaymentId,
+      rentHistoryId: row.rentHistoryId,
       reservationId: this.reservationId,
       amount: Number(row.amount ?? 0),
       startDate,
@@ -5538,13 +5538,13 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     };
   }
 
-  getReservationPaymentErrorMessage(err: HttpErrorResponse): string {
+  getRentHistoryErrorMessage(err: HttpErrorResponse): string {
     return typeof err.error === 'string'
       ? err.error
-      : err.error?.message || err.error?.title || 'Unable to save payment history.';
+      : err.error?.message || err.error?.title || 'Unable to save rent history.';
   }
 
-  initializeReservationPaymentHistory(): void {
+  initializeRentHistory(): void {
     if (this.isAddMode || !this.reservationId) {
       return;
     }
@@ -5557,24 +5557,24 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       this.toastr.error('Reservation billing dates are required.', CommonMessage.Error);
       return;
     }
-    this.isSavingReservationPaymentAction = true;
-    this.reservationService.createReservationPayment({
+    this.isSavingRentHistoryAction = true;
+    this.reservationService.createRentHistory({
       reservationId: this.reservationId,
       amount,
       startDate,
       endDate
     }).pipe(take(1), finalize(() => {
-      this.isSavingReservationPaymentAction = false;
+      this.isSavingRentHistoryAction = false;
       this.markViewForCheck();
     })).subscribe({
       next: () => {
-        this.toastr.success('Payment history initialized.', CommonMessage.Success);
-        this.loadReservationPayments();
+        this.toastr.success('Rent history initialized.', CommonMessage.Success);
+        this.loadRentHistories();
       },
       error: (err: HttpErrorResponse) => {
         const message = typeof err.error === 'string'
           ? err.error
-          : err.error?.message || err.error?.title || 'Unable to initialize payment history.';
+          : err.error?.message || err.error?.title || 'Unable to initialize rent history.';
         this.toastr.error(String(message), CommonMessage.Error);
       }
     });

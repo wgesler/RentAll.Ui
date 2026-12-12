@@ -1165,38 +1165,38 @@
                 }
               </mat-expansion-panel>
 
-              <mat-expansion-panel [expanded]="paymentsPanelOpen" class="mb-4">
+              <mat-expansion-panel [expanded]="rentHistoryPanelOpen" class="mb-4">
                 <mat-expansion-panel-header>
-                  <mat-panel-title>Payment History</mat-panel-title>
+                  <mat-panel-title>Rent History</mat-panel-title>
                 </mat-expansion-panel-header>
                 @if (!isAddMode) {
-                  @if (!isLoadingReservationPayments) {
+                  @if (!isLoadingRentHistories) {
                     <div class="flex justify-end items-center mb-2 gap-3">
-                      @if (reservationPayments.length === 0) {
+                      @if (rentHistories.length === 0) {
                         <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0"
-                          [disabled]="isSavingReservationPaymentAction"
-                          (click)="initializeReservationPaymentHistory()">
-                          Initialize Payment History
+                          [disabled]="isSavingRentHistoryAction"
+                          (click)="initializeRentHistory()">
+                          Initialize Rent History
                         </button>
                       } @else {
                         <button mat-raised-button type="button" color="primary" class="text-nowrap flex-shrink-0"
-                          [disabled]="isSavingReservationPaymentAction"
-                          (click)="saveAllReservationPayments()">
+                          [disabled]="isSavingRentHistoryAction"
+                          (click)="saveAllRentHistories()">
                           <mat-icon>save</mat-icon>
                           Save
                         </button>
                         <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0"
-                          [disabled]="isSavingReservationPaymentAction"
-                          (click)="addReservationPaymentRow()">
+                          [disabled]="isSavingRentHistoryAction"
+                          (click)="addRentHistoryRow()">
                           <mat-icon>add</mat-icon>
                           Add
                         </button>
                       }
                     </div>
                   }
-                  @if (isLoadingReservationPayments) {
-                    <p class="text-gray-500 italic">Loading payment history...</p>
-                  } @else if (reservationPayments.length > 0) {
+                  @if (isLoadingRentHistories) {
+                    <p class="text-gray-500 italic">Loading rent history...</p>
+                  } @else if (rentHistories.length > 0) {
                     <div class="overflow-x-auto">
                       <table class="line-items-table">
                         <thead>
@@ -1209,48 +1209,48 @@
                           </tr>
                         </thead>
                         <tbody>
-                          @for (payment of reservationPayments; track payment.reservationPaymentId ?? i; let i = $index) {
+                          @for (rentHistory of rentHistories; track rentHistory.rentHistoryId ?? i; let i = $index) {
                             <tr class="border-b">
                               <td style="width: 140px;">
                                 <input type="text" class="w-full editable-input"
-                                  [class.is-invalid]="payment.startDateHasOverlap"
-                                  [value]="getReservationPaymentDateInputValue(payment, 'startDate')"
+                                  [class.is-invalid]="rentHistory.startDateHasOverlap"
+                                  [value]="getRentHistoryDateInputValue(rentHistory, 'startDate')"
                                   placeholder="MM/DD/YY"
-                                  (input)="onReservationPaymentDateInput(i, 'startDate', $event)"
-                                  (focus)="onReservationPaymentDateFocus($event, i, 'startDate')"
-                                  (blur)="onReservationPaymentDateBlur($event, i, 'startDate')"
-                                  (keydown.enter)="onReservationPaymentDateEnter($event, i, 'startDate')">
+                                  (input)="onRentHistoryDateInput(i, 'startDate', $event)"
+                                  (focus)="onRentHistoryDateFocus($event, i, 'startDate')"
+                                  (blur)="onRentHistoryDateBlur($event, i, 'startDate')"
+                                  (keydown.enter)="onRentHistoryDateEnter($event, i, 'startDate')">
                               </td>
                               <td style="width: 140px;">
                                 <input type="text" class="w-full editable-input"
-                                  [class.is-invalid]="payment.endDateHasOverlap"
-                                  [value]="getReservationPaymentDateInputValue(payment, 'endDate')"
+                                  [class.is-invalid]="rentHistory.endDateHasOverlap"
+                                  [value]="getRentHistoryDateInputValue(rentHistory, 'endDate')"
                                   placeholder="MM/DD/YY"
-                                  (input)="onReservationPaymentDateInput(i, 'endDate', $event)"
-                                  (focus)="onReservationPaymentDateFocus($event, i, 'endDate')"
-                                  (blur)="onReservationPaymentDateBlur($event, i, 'endDate')"
-                                  (keydown.enter)="onReservationPaymentDateEnter($event, i, 'endDate')">
+                                  (input)="onRentHistoryDateInput(i, 'endDate', $event)"
+                                  (focus)="onRentHistoryDateFocus($event, i, 'endDate')"
+                                  (blur)="onRentHistoryDateBlur($event, i, 'endDate')"
+                                  (keydown.enter)="onRentHistoryDateEnter($event, i, 'endDate')">
                               </td>
                               <td style="width: 120px;">
                                 <input type="text" class="w-full editable-input"
-                                  [value]="getReservationPaymentAmountInputValue(payment)"
-                                  (input)="onReservationPaymentAmountInput(i, $event)"
-                                  (focus)="onReservationPaymentAmountFocus($event, i)"
-                                  (blur)="onReservationPaymentAmountBlur($event, i)"
-                                  (keydown.enter)="onReservationPaymentAmountEnter($event)"
+                                  [value]="getRentHistoryAmountInputValue(rentHistory)"
+                                  (input)="onRentHistoryAmountInput(i, $event)"
+                                  (focus)="onRentHistoryAmountFocus($event, i)"
+                                  (blur)="onRentHistoryAmountBlur($event, i)"
+                                  (keydown.enter)="onRentHistoryAmountEnter($event)"
                                   placeholder="$0.00">
                               </td>
                               <td style="min-width: 180px;">
-                                {{ formatReservationPaymentModifiedLabel(payment) }}
+                                {{ formatRentHistoryModifiedLabel(rentHistory) }}
                               </td>
                               <td class="text-right" style="width: 50px;">
                                 <button mat-icon-button type="button"
                                   class="delete-ledger-line-btn"
                                   style="color: #ae1f66;"
                                   tabindex="-1"
-                                  [disabled]="payment.isSaving || payment.isDeleting || isSavingReservationPaymentAction"
-                                  (click)="deleteReservationPaymentRow(i)"
-                                  matTooltip="Remove this payment record">
+                                  [disabled]="rentHistory.isSaving || rentHistory.isDeleting || isSavingRentHistoryAction"
+                                  (click)="deleteRentHistoryRow(i)"
+                                  matTooltip="Remove this rent history record">
                                   <mat-icon style="color: #ae1f66;">close</mat-icon>
                                 </button>
                               </td>
@@ -1260,10 +1260,10 @@
                       </table>
                     </div>
                   } @else {
-                    <p class="text-gray-500 italic">No payment history yet. Initialize from the current billing rate or change billing rate and save the reservation.</p>
+                    <p class="text-gray-500 italic">No rent history yet. Initialize from the current billing rate or change billing rate and save the reservation.</p>
                   }
                 } @else {
-                  <p class="text-gray-500 italic">Save the reservation first to manage payment history.</p>
+                  <p class="text-gray-500 italic">Save the reservation first to manage rent history.</p>
                 }
               </mat-expansion-panel>
             </mat-accordion>

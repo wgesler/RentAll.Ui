@@ -11,7 +11,7 @@ import { InvoiceResponse } from '../../accounting/models/invoice.model';
 import { InvoiceService } from '../../accounting/services/invoice.service';
 import { TerminologyService } from '../../organizations/services/terminology.service';
 import { GlobalSelectionService } from '../../organizations/services/global-selection.service';
-import { ReservationPaymentResponse } from '../../reservations/models/reservation-payment.model';
+import { RentHistoryResponse } from '../../reservations/models/rent-history.model';
 import { ReservationHistoryRateRow } from '../../reservations/models/reservation-history-rate-row.model';
 import { ReservationListDisplay, ReservationListResponse } from '../../reservations/models/reservation-model';
 import { ReservationService } from '../../reservations/services/reservation.service';
@@ -48,7 +48,7 @@ export class PropertyReservationHistoryComponent implements OnInit, OnChanges, O
   expandedReservations = new Set<string>();
   isAllExpanded = false;
   invoicesByReservationId = new Map<string, InvoiceHistoryDisplayRow[]>();
-  paymentsByReservationId = new Map<string, ReservationPaymentResponse[]>();
+  rentHistoriesByReservationId = new Map<string, RentHistoryResponse[]>();
   loadingInvoiceReservationIds = new Set<string>();
 
   invoiceColumns: ColumnSet = {
@@ -120,7 +120,7 @@ export class PropertyReservationHistoryComponent implements OnInit, OnChanges, O
     this.utilityService.addLoadItem(this.itemsToLoad$, 'reservations');
     this.expandedReservations.clear();
     this.invoicesByReservationId.clear();
-    this.paymentsByReservationId.clear();
+    this.rentHistoriesByReservationId.clear();
     this.loadingInvoiceReservationIds.clear();
     this.isAllExpanded = false;
 
@@ -140,21 +140,21 @@ export class PropertyReservationHistoryComponent implements OnInit, OnChanges, O
           .filter(id => !!id);
 
         if (reservationIds.length === 0) {
-          this.paymentsByReservationId.clear();
+          this.rentHistoriesByReservationId.clear();
           return of(void 0);
         }
 
         return forkJoin(
           reservationIds.map(reservationId =>
-            this.reservationService.getReservationPayments(reservationId).pipe(
-              catchError(() => of([] as ReservationPaymentResponse[]))
+            this.reservationService.getRentHistories(reservationId).pipe(
+              catchError(() => of([] as RentHistoryResponse[]))
             )
           )
         ).pipe(
-          tap(paymentArrays => {
-            this.paymentsByReservationId.clear();
+          tap(rentHistoryArrays => {
+            this.rentHistoriesByReservationId.clear();
             reservationIds.forEach((reservationId, index) => {
-              this.paymentsByReservationId.set(reservationId, paymentArrays[index] || []);
+              this.rentHistoriesByReservationId.set(reservationId, rentHistoryArrays[index] || []);
             });
           }),
           map(() => void 0)
@@ -165,7 +165,7 @@ export class PropertyReservationHistoryComponent implements OnInit, OnChanges, O
       next: () => this.refreshTable(),
       error: () => {
         this.reservations = [];
-        this.paymentsByReservationId.clear();
+        this.rentHistoriesByReservationId.clear();
         this.refreshTable();
       }
     });
@@ -200,7 +200,7 @@ export class PropertyReservationHistoryComponent implements OnInit, OnChanges, O
   toDisplayRows(reservation: ReservationListDisplay): ReservationHistoryDisplayRow[] {
     const reservationId = String(reservation.reservationId || '').trim();
     return this.reservationHistoryDisplayService
-      .buildRateHistoryRowsForReservation(reservation, this.paymentsByReservationId)
+      .buildRateHistoryRowsForReservation(reservation, this.rentHistoriesByReservationId)
       .map(row => this.toDisplayRow(reservationId, row));
   }
 
