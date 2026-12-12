@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MaterialModule } from '../../../material.module';
-import { ChargeCardOnFileResponse } from '../models/reservation-model';
+import { ChargeCardOnFileResponse } from '../../shared/models/payment-gateway.model';
 import { ChargeReceiptComponent } from '../charge-receipt/charge-receipt.component';
 
 export interface ChargeCardResultDialogData {

@@ -5,7 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { take } from 'rxjs';
 import { MaterialModule } from '../../../material.module';
-import { ChargeCardInvoiceDue, ChargeCardOption } from '../models/reservation-model';
+import { ChargeCardInvoiceDue, ChargeCardOption } from '../../shared/models/payment-gateway.model';
 import { PaymentGatewayService } from '../../shared/services/payment-gateway.service';
 
 export interface ChargeCardDialogData {

@@ -60,6 +60,7 @@ import { AdditionalContactRow, ExtraFeeLineDisplay, ExtraFeeLineRequest, Reserva
 import { LeaseReloadService } from '../services/lease-reload.service';
 import { ReservationService } from '../services/reservation.service';
 import { PaymentGatewayService } from '../../shared/services/payment-gateway.service';
+import { PaymentMethodsOnFileResponse } from '../../shared/models/payment-gateway.model';
 import { RentHistoryDisplay, RentHistoryResponse } from '../models/rent-history.model';
 import { UserGroups } from '../../users/models/user-enums';
 import { UserResponse } from '../../users/models/user.model';
@@ -252,6 +253,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   handlersSetup: boolean = false;
   extraFeeLines: ExtraFeeLineDisplay[] = [];
   rentHistories: RentHistoryDisplay[] = [];
+  paymentMethodsOnFile: PaymentMethodsOnFileResponse | null = null;
   rentHistoryBaselines = new Map<number, { amount: number; startDate: string; endDate: string }>();
   savedBillingRate: number | null = null;
   isLoadingRentHistories = false;
@@ -571,6 +573,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
         this.selectedContact = this.contacts.find(c => c.contactId === this.getPrimaryReservationContactId(response)) || null;
         this.populateForm();
         this.loadRentHistories();
+        this.loadPaymentMethodsOnFile();
         if (this.shellMode) {
           this.reservationLoaded.emit({
             officeId: response.officeId ?? null,
@@ -821,6 +824,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
           this.reservation = response;
           this.populateForm();
           this.loadRentHistories();
+          this.loadPaymentMethodsOnFile();
           this.captureSavedStateSignature();
         }
         
@@ -1098,12 +1102,12 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
 
   /** Number office, billed by card, and the reservation's contact has a card saved with Number. */
   showChargeCardOnFile(): boolean {
-    return this.showSendPaymentEmail() && !this.isAchBilling() && !!this.reservation?.hasCardOnFile;
+    return this.showSendPaymentEmail() && !this.isAchBilling() && !!this.paymentMethodsOnFile?.hasCardOnFile;
   }
 
   /** Number office, billed by ACH Debit, and the tenant has a bank account saved with Number. */
   showChargeBankOnFile(): boolean {
-    return this.showSendPaymentEmail() && this.isAchBilling() && !!this.reservation?.hasBankOnFile;
+    return this.showSendPaymentEmail() && this.isAchBilling() && !!this.paymentMethodsOnFile?.hasBankOnFile;
   }
 
   isAchBilling(): boolean {
@@ -1316,6 +1320,24 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       startDate: this.parseDateOnly(line.startDate),
       isNew: false
     }));
+  }
+
+  /** Whether the reservation's contact has a card / bank account saved with the payment gateway (shows Charge Card / Charge Bank). */
+  loadPaymentMethodsOnFile(): void {
+    if (!this.reservationId) {
+      this.paymentMethodsOnFile = null;
+      return;
+    }
+    this.paymentGatewayService.getPaymentMethodsOnFile(this.reservationId).pipe(take(1)).subscribe({
+      next: response => {
+        this.paymentMethodsOnFile = response;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.paymentMethodsOnFile = null;
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   //#endregion

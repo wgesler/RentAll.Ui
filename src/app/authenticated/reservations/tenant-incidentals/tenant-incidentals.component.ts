@@ -17,6 +17,8 @@ import { SearchableSelectComponent } from '../../shared/searchable-select/search
 import { BillingMethod, getBillingMethods, getBillingTypes, isClientPaymentBillingMethod } from '../models/reservation-enum';
 import { TenantIncidentalsRequest, TenantIncidentalsResponse } from '../models/tenant-incidentals.model';
 import { TenantIncidentalsService } from '../services/tenant-incidentals.service';
+import { PaymentMethodsOnFileResponse } from '../../shared/models/payment-gateway.model';
+import { PaymentGatewayService } from '../../shared/services/payment-gateway.service';
 
 /**
  * Tenant Incidentals: the tenant's rent on a Corporate reservation, laid out like the reservation's Billing and Fees.
@@ -52,6 +54,7 @@ export class TenantIncidentalsComponent implements OnChanges {
   private newContactDialogService = inject(NewContactDialogService);
   private formatterService = inject(FormatterService);
   private toastr = inject(ToastrService);
+  private paymentGatewayService = inject(PaymentGatewayService);
 
   readonly availableBillingMethods = getBillingMethods();
   readonly availableBillingTypes = getBillingTypes();
@@ -61,6 +64,7 @@ export class TenantIncidentalsComponent implements OnChanges {
   isSaving = false;
   /** The last saved record (null: none saved), for discarding unsaved changes. */
   private lastSaved: TenantIncidentalsResponse | null = null;
+  paymentMethodsOnFile: PaymentMethodsOnFileResponse | null = null;
   exists = false;
   showForm = false;
   form: FormGroup = this.buildForm();
@@ -119,6 +123,7 @@ export class TenantIncidentalsComponent implements OnChanges {
       next: response => {
         if (response) {
           this.populate(response);
+          this.loadPaymentMethodsOnFile();
         }
       },
       error: () => this.toastr.error('Unable to load the tenant incidentals.', CommonMessage.Error)
@@ -191,12 +196,25 @@ export class TenantIncidentalsComponent implements OnChanges {
     return Number(this.lastSaved?.billingMethodId) === BillingMethod.AchDebit;
   }
 
+  /** Whether the tenant has a card / bank account saved with the payment gateway (their own, not the reservation contact's). */
+  loadPaymentMethodsOnFile(): void {
+    const tenantContactId = this.lastSaved?.tenantContactId;
+    if (!this.reservationId || !tenantContactId) {
+      this.paymentMethodsOnFile = null;
+      return;
+    }
+    this.paymentGatewayService.getPaymentMethodsOnFile(this.reservationId, tenantContactId).pipe(take(1)).subscribe({
+      next: response => this.paymentMethodsOnFile = response,
+      error: () => this.paymentMethodsOnFile = null
+    });
+  }
+
   showTenantChargeCardOnFile(): boolean {
-    return this.showTenantSendPaymentEmail() && !this.isTenantAchBilling() && !!this.lastSaved?.hasCardOnFile;
+    return this.showTenantSendPaymentEmail() && !this.isTenantAchBilling() && !!this.paymentMethodsOnFile?.hasCardOnFile;
   }
 
   showTenantChargeBankOnFile(): boolean {
-    return this.showTenantSendPaymentEmail() && this.isTenantAchBilling() && !!this.lastSaved?.hasBankOnFile;
+    return this.showTenantSendPaymentEmail() && this.isTenantAchBilling() && !!this.paymentMethodsOnFile?.hasBankOnFile;
   }
 
   onSendTenantPaymentEmail(): void {
@@ -330,6 +348,7 @@ export class TenantIncidentalsComponent implements OnChanges {
     this.tenantIncidentalsService.saveTenantIncidentals(this.reservationId, request).pipe(take(1), finalize(() => { this.isSaving = false; })).subscribe({
       next: response => {
         this.populate(response);
+        this.loadPaymentMethodsOnFile();
         this.toastr.success('Tenant incidentals saved.', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
         onDone?.(true);
       },

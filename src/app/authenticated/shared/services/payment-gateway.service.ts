@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
 import { PaymentGatewayReportRequest, PaymentGatewaySettlementReportRowResponse, PaymentGatewayTransactionReportRowResponse } from '../../accounting/models/payment-gateway-report.model';
-import { ChargeCardOnFileOptions, ChargeCardOnFileRequest, ChargeCardOnFileResponse, ReservationPaymentLinkResponse } from '../../reservations/models/reservation-model';
+import { ChargeCardOnFileOptions, ChargeCardOnFileRequest, ChargeCardOnFileResponse, PaymentLinkResponse, PaymentMethodsOnFileResponse } from '../models/payment-gateway.model';
 
 /** Card and ACH payments through the office's payment gateway (api/payment-gateway): payment emails, charges on file and the gateway reports. */
 @Injectable({ providedIn: 'root' })
@@ -18,17 +18,22 @@ export class PaymentGatewayService {
    * Emails a payment request to any contact. The link is the contact's; their current (or next) reservation is included
    * when they have one, as a reservation contact or its Tenant Incidentals tenant; otherwise it is card on file only.
    */
-  sendContactPaymentRequestEmail(contactId: string): Observable<ReservationPaymentLinkResponse> {
-    return this.http.post<ReservationPaymentLinkResponse>(this.controller + 'contact/' + contactId + '/payment-request-email', {});
+  sendContactPaymentRequestEmail(contactId: string): Observable<PaymentLinkResponse> {
+    return this.http.post<PaymentLinkResponse>(this.controller + 'contact/' + contactId + '/payment-request-email', {});
   }
 
   /** contactId: the reservation's Tenant Incidentals tenant (the email and saved card are theirs); omit for the reservation's contact. */
-  sendPaymentRequestEmail(reservationId: string, contactId?: string | null): Observable<ReservationPaymentLinkResponse> {
-    return this.http.post<ReservationPaymentLinkResponse>(this.controller + 'reservation/' + reservationId + '/payment-request-email' + this.payerQuery(contactId), {});
+  sendPaymentRequestEmail(reservationId: string, contactId?: string | null): Observable<PaymentLinkResponse> {
+    return this.http.post<PaymentLinkResponse>(this.controller + 'reservation/' + reservationId + '/payment-request-email' + this.payerQuery(contactId), {});
   }
   //#endregion
 
   //#region Charge On File
+  /** Whether the payer has a card and a bank account saved with the gateway; contactId: the reservation's Tenant Incidentals tenant. */
+  getPaymentMethodsOnFile(reservationId: string, contactId?: string | null): Observable<PaymentMethodsOnFileResponse> {
+    return this.http.get<PaymentMethodsOnFileResponse>(this.controller + 'reservation/' + reservationId + '/on-file' + this.payerQuery(contactId));
+  }
+
   /** The payer's chargeable cards (default first, each with its surcharge %) and the balance due before surcharge. */
   /** contactId (optional): the reservation's Tenant Incidentals tenant: their cards, and only their invoices. */
   getChargeCardOnFileOptions(reservationId: string, contactId?: string | null): Observable<ChargeCardOnFileOptions> {
