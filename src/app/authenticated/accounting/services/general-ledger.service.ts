@@ -4,7 +4,7 @@ import { map, Observable } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
 import { MappingService } from '../../../services/mapping.service';
 import { UtilityService } from '../../../services/utility.service';
-import { JournalEntryLineSearchRequest, JournalEntryLineSearchResponse, JournalEntryRequest, JournalEntryResponse, JournalEntrySyncRequest, JournalEntrySyncResult, StartJournalEntrySyncJobResponse, JournalEntrySyncJobStatus, CloseAccountingPeriodRequest, CloseAccountingPeriodResult, OwnerApAgingJournalEntryLineSearchRequest } from '../models/journal-entry.model';
+import { JournalEntryLineSearchRequest, JournalEntryLineSearchResponse, JournalEntryRequest, JournalEntryResponse, StartJournalEntrySyncJobResponse, JournalEntrySyncJobStatus, CloseAccountingPeriodRequest, CloseAccountingPeriodResult, OwnerApAgingJournalEntryLineSearchRequest } from '../models/journal-entry.model';
 import { JournalEntryKind } from '../models/accounting-enum';
 import { CompleteReconcileRequest, SaveReconcileMarksRequest } from '../models/reconcile.model';
 import { ChartOfAccountResponse } from '../models/chart-of-accounts.model';
@@ -225,76 +225,6 @@ export class GeneralLedgerService {
     );
   }
 
-  syncInvoiceJournalEntries(officeIds: number[]): Observable<JournalEntrySyncResult> {
-    return this.http.post<JournalEntrySyncResult>(`${this.controller}journal-entry/sync/invoices`, { officeIds }).pipe(
-      map(result => this.mapJournalEntrySyncResult(result))
-    );
-  }
-
-  clearInvoiceJournalEntries(officeIds: number[]): Observable<JournalEntrySyncResult> {
-    return this.http.post<JournalEntrySyncResult>(`${this.controller}journal-entry/clear/invoices`, { officeIds }).pipe(
-      map(result => this.mapJournalEntrySyncResult(result))
-    );
-  }
-
-  syncBillJournalEntries(officeIds: number[]): Observable<JournalEntrySyncResult> {
-    return this.http.post<JournalEntrySyncResult>(`${this.controller}journal-entry/sync/bills`, { officeIds }).pipe(
-      map(result => this.mapJournalEntrySyncResult(result))
-    );
-  }
-
-  clearBillJournalEntries(officeIds: number[]): Observable<JournalEntrySyncResult> {
-    return this.http.post<JournalEntrySyncResult>(`${this.controller}journal-entry/clear/bills`, { officeIds }).pipe(
-      map(result => this.mapJournalEntrySyncResult(result))
-    );
-  }
-
-  syncReceiptJournalEntries(officeIds: number[]): Observable<JournalEntrySyncResult> {
-    return this.http.post<JournalEntrySyncResult>(`${this.controller}journal-entry/sync/receipts`, { officeIds }).pipe(
-      map(result => this.mapJournalEntrySyncResult(result))
-    );
-  }
-
-  syncWorkOrderJournalEntries(officeIds: number[]): Observable<JournalEntrySyncResult> {
-    return this.http.post<JournalEntrySyncResult>(`${this.controller}journal-entry/sync/work-orders`, { officeIds }).pipe(
-      map(result => this.mapJournalEntrySyncResult(result))
-    );
-  }
-
-  syncPaymentJournalEntries(officeIds: number[]): Observable<JournalEntrySyncResult> {
-    return this.http.post<JournalEntrySyncResult>(`${this.controller}journal-entry/sync/payments`, { officeIds }).pipe(
-      map(result => this.mapJournalEntrySyncResult(result))
-    );
-  }
-
-  syncDepositJournalEntries(officeIds: number[]): Observable<JournalEntrySyncResult> {
-    return this.http.post<JournalEntrySyncResult>(`${this.controller}journal-entry/sync/deposits`, { officeIds }).pipe(
-      map(result => this.mapJournalEntrySyncResult(result))
-    );
-  }
-
-  repairDepositAndTransferSplitLinks(officeIds: number[]): Observable<JournalEntrySyncResult> {
-    return this.http.post<JournalEntrySyncResult>(`${this.controller}journal-entry/sync/split-links`, { officeIds }).pipe(
-      map(result => this.mapJournalEntrySyncResult(result))
-    );
-  }
-
-  syncTransferJournalEntries(officeIds: number[]): Observable<JournalEntrySyncResult> {
-    return this.http.post<JournalEntrySyncResult>(`${this.controller}journal-entry/sync/transfers`, { officeIds }).pipe(
-      map(result => this.mapJournalEntrySyncResult(result))
-    );
-  }
-
-  startTransferJournalEntrySyncJob(officeIds: number[]): Observable<StartJournalEntrySyncJobResponse> {
-    return this.http.post<StartJournalEntrySyncJobResponse>(`${this.controller}journal-entry/sync/transfers/start`, {
-      officeIds
-    }).pipe(
-      map(response => ({
-        jobId: String(response?.jobId ?? '')
-      }))
-    );
-  }
-
   startDocumentLinksRepairJob(officeIds: number[]): Observable<StartJournalEntrySyncJobResponse> {
     return this.http.post<StartJournalEntrySyncJobResponse>(`${this.controller}journal-entry/sync/document-links-repair/start`, {
       officeIds
@@ -325,18 +255,6 @@ export class GeneralLedgerService {
     );
   }
 
-  startAllJournalEntrySyncJob(request: JournalEntrySyncRequest): Observable<StartJournalEntrySyncJobResponse> {
-    return this.http.post<StartJournalEntrySyncJobResponse>(`${this.controller}journal-entry/sync/all/start`, {
-      officeIds: request.officeIds ?? [],
-      startDate: request.startDate ?? null,
-      endDate: request.endDate ?? null
-    }).pipe(
-      map(response => ({
-        jobId: String(response?.jobId ?? '')
-      }))
-    );
-  }
-
   getAllJournalEntrySyncJobStatus(jobId: string): Observable<JournalEntrySyncJobStatus> {
     return this.http.get<JournalEntrySyncJobStatus>(`${this.controller}journal-entry/sync/all/status/${encodeURIComponent(jobId)}`).pipe(
       map(status => ({
@@ -356,28 +274,6 @@ export class GeneralLedgerService {
         }))
       }))
     );
-  }
-
-  clearReceiptJournalEntries(officeIds: number[]): Observable<JournalEntrySyncResult> {
-    return this.http.post<JournalEntrySyncResult>(`${this.controller}journal-entry/clear/receipts`, { officeIds }).pipe(
-      map(result => this.mapJournalEntrySyncResult(result))
-    );
-  }
-
-  clearAllJournalEntries(officeIds: number[]): Observable<JournalEntrySyncResult> {
-    return this.http.post<JournalEntrySyncResult>(`${this.controller}journal-entry/clear/all`, { officeIds }).pipe(
-      map(result => this.mapJournalEntrySyncResult(result))
-    );
-  }
-
-  mapJournalEntrySyncResult(result: JournalEntrySyncResult): JournalEntrySyncResult {
-    return {
-      documentsProcessed: Number(result?.documentsProcessed ?? 0),
-      journalEntriesCreated: Number(result?.journalEntriesCreated ?? 0),
-      journalEntriesSkipped: Number(result?.journalEntriesSkipped ?? 0),
-      journalEntriesDeleted: Number(result?.journalEntriesDeleted ?? 0),
-      errors: result?.errors ?? []
-    };
   }
 
   mapCloseAccountingPeriodResult(result: CloseAccountingPeriodResult | Record<string, unknown>): CloseAccountingPeriodResult {

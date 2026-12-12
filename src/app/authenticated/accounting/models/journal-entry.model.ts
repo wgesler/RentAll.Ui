@@ -442,12 +442,6 @@ export interface JournalEntryLineDetailDisplay {
   creditValue: number;
 }
 
-export interface JournalEntrySyncRequest {
-  officeIds: number[];
-  startDate?: string | null;
-  endDate?: string | null;
-}
-
 export interface JournalEntrySyncResult {
   documentsProcessed: number;
   journalEntriesCreated: number;

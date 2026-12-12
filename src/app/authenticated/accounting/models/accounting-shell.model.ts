@@ -21,28 +21,6 @@ export type AccountingShellOwnerKind =
 
 export type AccountingShellGeneralLedgerKind = 'ledger' | 'recap';
 
-export type JournalEntrySyncProgressKey =
-  | 'invoice'
-  | 'payment'
-  | 'bill'
-  | 'receipt'
-  | 'workOrder'
-  | 'deposit'
-  | 'transfer'
-  | 'departureFee'
-  | 'linenAndTowelFee'
-  | 'retainedEarnings';
-
-export interface JournalEntrySyncProgressRow {
-  key: JournalEntrySyncProgressKey;
-  label: string;
-  total: number;
-  processed: number;
-  skipped: number;
-  errors: number;
-  status: string;
-}
-
 export interface AccountingShellPinnedTopBarState {
   enabled: boolean;
   startDate: string;

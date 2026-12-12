@@ -5,7 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { Subject, skip, take, takeUntil, finalize, firstValueFrom } from 'rxjs';
+import { Subject, skip, take, takeUntil, finalize } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterUrl } from '../../../app.routes';
 import { MaterialModule } from '../../../material.module';
@@ -78,7 +78,7 @@ import { OwnerReportComponent, clearOwnerReportKindCache } from '../owners/owner
 import { OwnerStatementCreateComponent } from '../owners/owner-statement-create/owner-statement-create.component';
 import { OwnerStatementListComponent } from '../owners/owner-statement-list/owner-statement-list.component';
 import { BillReportComponent } from '../vendors/bill-report/bill-report.component';
-import { AccountingShellBankActivityKind, AccountingShellBillsReceiptKind, AccountingShellGeneralLedgerKind, AccountingShellInvoiceKind, AccountingShellNavigationState, AccountingShellOwnerKind, AccountingShellPinnedTopBarState, AccountingShellReportKind, JournalEntrySyncProgressKey, JournalEntrySyncProgressRow } from '../models/accounting-shell.model';
+import { AccountingShellBankActivityKind, AccountingShellBillsReceiptKind, AccountingShellGeneralLedgerKind, AccountingShellInvoiceKind, AccountingShellNavigationState, AccountingShellOwnerKind, AccountingShellPinnedTopBarState, AccountingShellReportKind } from '../models/accounting-shell.model';
 import { JournalEntryRecapComponent } from '../general-ledger/journal-entry-recap/journal-entry-recap.component';
 import { ReconcileComponent } from '../bank/reconcile/reconcile.component';
 import { BeginReconciliationDialogComponent } from '../bank/reconcile/begin-reconciliation-dialog.component';
@@ -94,7 +94,7 @@ import { ChartOfAccountsService } from '../services/chart-of-accounts.service';
 import { ChartOfAccountResponse } from '../models/chart-of-accounts.model';
 import { Class, ClassLabels } from '../models/accounting-enum';
 import { GeneralLedgerService } from '../services/general-ledger.service';
-import { JournalEntryLineSelection, JournalEntryResponse, JournalEntrySyncResult } from '../models/journal-entry.model';
+import { JournalEntryLineSelection, JournalEntryResponse } from '../models/journal-entry.model';
 import { OwnerStatementActivityLinkSelection, OwnerStatementJournalEntryLineSearchRequest, OwnerStatementListViewState, OwnerStatementMonthLineListDisplay, OwnerStatementReportKind } from '../models/owner-statement.model';
 import { OwnerReportDetailsComponent } from '../owners/owner-report-details/owner-report-details.component';
 import { SecurityDepositService } from '../services/security-deposit.service';
@@ -462,11 +462,6 @@ export class AccountingShellComponent implements OnInit, OnDestroy {
   workOrderCreateInstance = 0;
   workOrderCreateReturnToDetail = false;
   chartOfAccounts: ChartOfAccountResponse[] = [];
-  isJournalEntrySyncInProgress = false;
-  syncProgressRows: JournalEntrySyncProgressRow[] = [];
-  showSyncProgressDialog = false;
-  isSyncProgressComplete = false;
-  syncProgressDialogMode: 'all' | 'transfer' = 'all';
   isFinancialReportDrillDownActive = false;
   isFinancialReportJournalEntryDetailActive = false;
   isArAgingDrillDownActive = false;
@@ -4658,175 +4653,6 @@ persistPinnedTopBarIfActive(): void {
     if (this.selectedTabIndex > this.effectiveTabMaxIndex) {
       this.selectedTabIndex = 0;
     }
-  }
-
-  resolveOfficeIdsForJournalEntrySync(): number[] {
-    if (this.selectedOfficeId != null && this.selectedOfficeId > 0) {
-      return [this.selectedOfficeId];
-    }
-
-    return (this.offices || []).map(office => office.officeId).filter(id => id > 0);
-  }
-
-  repairDepositAndTransferSplitLinks(): void {
-    const officeIds = this.resolveOfficeIdsForJournalEntrySync();
-    if (officeIds.length === 0) {
-      this.toastr.warning('Select at least one office before repairing split links.', 'Repair');
-      return;
-    }
-
-    let repairSucceeded = false;
-    this.beginJournalEntrySyncTools();
-    this.generalLedgerService.repairDepositAndTransferSplitLinks(officeIds).pipe(
-      take(1),
-      finalize(() => {
-        this.finishJournalEntrySyncTools();
-        if (repairSucceeded) {
-          this.onJournalEntriesChanged();
-        }
-      })
-    ).subscribe({
-      next: (result) => {
-        repairSucceeded = true;
-        this.showSplitLinkRepairResult(result);
-      },
-      error: (error: HttpErrorResponse) => {
-        this.toastr.error(error?.error ?? 'Unable to repair deposit/transfer split links.', CommonMessage.Error);
-      }
-    });
-  }
-
-  async rebuildTransferJournalEntries(): Promise<void> {
-    const officeIds = this.resolveOfficeIdsForJournalEntrySync();
-    if (officeIds.length === 0) {
-      this.toastr.warning('Select at least one office before rebuilding transfer journal entries.', 'Transfer');
-      return;
-    }
-
-    this.syncProgressDialogMode = 'transfer';
-    this.syncProgressRows = [
-      { key: 'transfer', label: 'Transfers', total: 0, processed: 0, skipped: 0, errors: 0, status: 'Starting' }
-    ];
-    this.showSyncProgressDialog = true;
-    this.isSyncProgressComplete = false;
-    this.beginJournalEntrySyncTools();
-    await this.waitForUiPaint();
-
-    try {
-      const startResponse = await firstValueFrom(this.generalLedgerService.startTransferJournalEntrySyncJob(officeIds));
-      if (!startResponse.jobId) {
-        throw new Error('Transfer rebuild job did not return an ID.');
-      }
-
-      const completed = await this.pollJournalEntrySyncJob(startResponse.jobId);
-      if (completed) {
-        this.onJournalEntriesChanged();
-      }
-      this.toastr.success('Transfer journal entries rebuilt.', 'Transfer');
-    } catch (error) {
-      this.updateJournalEntrySyncProgress('transfer', row => {
-        row.status = 'Failed';
-        row.errors = Math.max(row.errors, 1);
-      });
-      this.showJournalEntrySyncError('Transfer', error);
-    } finally {
-      this.finishJournalEntrySyncTools(true);
-    }
-  }
-
-  showSplitLinkRepairResult(result: JournalEntrySyncResult): void {
-    let message = `${result.documentsProcessed} documents processed`;
-    if (result.errors.length > 0) {
-      message += `. ${result.errors.length} issue(s): ${result.errors.slice(0, 3).join('; ')}`;
-      if (result.errors.length > 3) {
-        message += '...';
-      }
-      this.toastr.warning(message, 'Split links repaired');
-      return;
-    }
-
-    this.toastr.success(message, 'Split links repaired');
-  }
-
-beginJournalEntrySyncTools(): void {
-    this.isJournalEntrySyncInProgress = true;
-    this.cdr.detectChanges();
-  }
-
-finishJournalEntrySyncTools(markSyncProgressComplete: boolean = false): void {
-    this.isJournalEntrySyncInProgress = false;
-    if (markSyncProgressComplete) {
-      this.isSyncProgressComplete = true;
-    }
-    this.cdr.detectChanges();
-  }
-
-  showJournalEntrySyncError(title: string, error: unknown): void {
-    const httpError = error as HttpErrorResponse;
-    const message = typeof httpError?.error === 'string'
-      ? httpError.error
-      : httpError?.message ?? 'Unable to sync journal entries.';
-    this.toastr.error(message, title);
-  }
-
-  closeSyncProgressDialog(): void {
-    if (this.isJournalEntrySyncInProgress) {
-      return;
-    }
-    this.showSyncProgressDialog = false;
-  }
-
-  updateJournalEntrySyncProgress(
-    key: JournalEntrySyncProgressKey,
-    update: (row: JournalEntrySyncProgressRow) => void
-  ): void {
-    const row = this.syncProgressRows.find(item => item.key === key);
-    if (!row) {
-      return;
-    }
-    update(row);
-    this.syncProgressRows = [...this.syncProgressRows];
-  }
-
-  async pollJournalEntrySyncJob(jobId: string): Promise<boolean> {
-    const maxPollCount = 1800; // 15 minutes at 500ms
-    for (let pollCount = 0; pollCount < maxPollCount; pollCount++) {
-      const status = await firstValueFrom(this.generalLedgerService.getAllJournalEntrySyncJobStatus(jobId));
-      const byType = new Map((status.types || []).map(row => [row.type, row]));
-
-      this.syncProgressRows = this.syncProgressRows.map(row => {
-        const update = byType.get(row.key);
-        if (!update) {
-          return row;
-        }
-        return {
-          ...row,
-          label: update.label || row.label,
-          total: update.total,
-          processed: update.processed,
-          skipped: update.skipped,
-          errors: update.errors,
-          status: update.status || row.status
-        };
-      });
-      this.cdr.detectChanges();
-
-      if (status.isCompleted) {
-        return true;
-      }
-
-      await this.wait(500);
-    }
-
-    throw new Error('Sync progress polling timed out.');
-  }
-
-  waitForUiPaint(): Promise<void> {
-    return new Promise(resolve => requestAnimationFrame(() => resolve()));
-  }
-
-  wait(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
   }
 
   get showShellOfficeDropdown(): boolean {
