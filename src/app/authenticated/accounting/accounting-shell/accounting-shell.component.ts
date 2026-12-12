@@ -69,8 +69,8 @@ import { FinancialReportComponent } from '../reports/financial-report/financial-
 import { ArAgingReportComponent } from '../reports/ar-aging-report/ar-aging-report.component';
 import { ApAgingReportComponent } from '../reports/ap-aging-report/ap-aging-report.component';
 import { EscrowReportComponent } from '../reports/escrow-report/escrow-report.component';
-import { NumberReportComponent } from '../reports/number-report/number-report.component';
-import { NumberReportKinds, NumberSettlementStatusOptions, NumberTransactionKindFilter, NumberTransactionKindOptions, NumberTransactionStatusOptions, isNumberReportKind } from '../models/number-report.model';
+import { PaymentGatewayReportComponent } from '../reports/payment-gateway-report/payment-gateway-report.component';
+import { PaymentGatewayReportKinds, NumberSettlementStatusOptions, PaymentGatewayTransactionKindFilter, PaymentGatewayTransactionKindOptions, NumberTransactionStatusOptions, isPaymentGatewayReportKind } from '../models/payment-gateway-report.model';
 import { AR_AGING_DATE_PRESET_OPTIONS, AR_AGING_INTERVAL_OPTIONS, AR_AGING_SORT_BY_OPTIONS, AR_AGING_THROUGH_OPTIONS, ArAgingDatePreset, ArAgingReportFilters, ArAgingSortBy, normalizeArAgingThroughDays, resolveArAgingAsOfDate } from '../models/ar-aging-report.model';
 import { AP_AGING_SORT_BY_OPTIONS, ApAgingReportFilters, ApAgingSortBy, normalizeApAgingThroughDays, resolveApAgingAsOfDate } from '../models/ap-aging-report.model';
 import { RentRollComponent } from '../vendors/rent-roll/rent-roll.component';
@@ -140,7 +140,7 @@ import { getBillingMethods } from '../../reservations/models/reservation-enum';
     ArAgingReportComponent,
     ApAgingReportComponent,
     EscrowReportComponent,
-    NumberReportComponent,
+    PaymentGatewayReportComponent,
     SecurityDepositsListComponent,
     SecurityDepositReportComponent,
     ReconcileAccountReportComponent,
@@ -254,14 +254,14 @@ export class AccountingShellComponent implements OnInit, OnDestroy {
     { kind: 'reconcileAccountSummary', label: 'Reconcile' }
   ];
   // Reports > Number (sub-menu): only for offices that use Number.
-  readonly shellNumberReportMenuOptions = NumberReportKinds;
+  readonly shellPaymentGatewayReportMenuOptions = PaymentGatewayReportKinds;
   readonly shellNumberReportStatusOptions = NumberTransactionStatusOptions;
-  readonly shellNumberReportKindOptions = NumberTransactionKindOptions;
+  readonly shellPaymentGatewayReportKindOptions = PaymentGatewayTransactionKindOptions;
   readonly shellNumberSettlementStatusOptions = NumberSettlementStatusOptions;
   numberSettlementStatus = -1;
   numberReportStatus = -1;
-  numberReportKindFilter: NumberTransactionKindFilter = 'All';
-  numberReportAttentionCount = 0;
+  paymentGatewayReportKindFilter: PaymentGatewayTransactionKindFilter = 'All';
+  paymentGatewayReportAttentionCount = 0;
   selectedInvoiceKind: AccountingShellInvoiceKind = 'invoices';
   paymentsListEngaged = false;
   selectedBillsReceiptKind: AccountingShellBillsReceiptKind = 'bills';
@@ -3174,7 +3174,7 @@ activateBankActivity(kind: AccountingShellBankActivityKind): void {
         this.bootstrapReconcileReportFromAccountDefaults();
         queueMicrotask(() => this.loadReconcileHistoryForSelectedAccount());
       }
-    } else if (isNumberReportKind(kind)) {
+    } else if (isPaymentGatewayReportKind(kind)) {
       // Number reports load themselves from their inputs (office, dates, filters).
       this.isFinancialReportDrillDownActive = false;
       this.isFinancialReportJournalEntryDetailActive = false;
@@ -5336,31 +5336,31 @@ captureOwnerStatementReturnContext(): void {
       && this.selectedReportKind !== 'arAging'
       && !this.isApAgingReportKind(this.selectedReportKind)
       && !this.isReconcileAccountReportActive()
-      && !isNumberReportKind(this.selectedReportKind);
+      && !isPaymentGatewayReportKind(this.selectedReportKind);
   }
 
   /** Reports > Number: office, dates and (Transactions) status and card / ACH filters. */
-  usesNumberReportTitleBarFilters(): boolean {
-    return this.selectedTabIndex === this.tabReports && isNumberReportKind(this.selectedReportKind);
+  usesPaymentGatewayReportTitleBarFilters(): boolean {
+    return this.selectedTabIndex === this.tabReports && isPaymentGatewayReportKind(this.selectedReportKind);
   }
 
-  isNumberReportActive(): boolean {
-    return this.usesNumberReportTitleBarFilters();
+  isPaymentGatewayReportActive(): boolean {
+    return this.usesPaymentGatewayReportTitleBarFilters();
   }
 
-  /** Page title for Reports > Number, e.g. "Number Transactions". */
-  get numberReportTitle(): string {
-    return 'Number ' + (this.shellNumberReportMenuOptions.find(option => option.kind === this.selectedReportKind)?.label ?? '');
+  /** Page title for Reports > Payment Gateway, e.g. "Payment Transactions". */
+  get paymentGatewayReportTitle(): string {
+    return (this.shellPaymentGatewayReportMenuOptions.find(option => option.kind === this.selectedReportKind)?.label ?? '');
   }
 
   /** Sub-title under the Number report title: the date range. */
-  get numberReportSubtitle(): string {
+  get paymentGatewayReportSubtitle(): string {
     const { startDate, endDate } = this.invoiceSearchDateRange;
     return startDate && endDate ? `${this.formatterService.formatDateString(startDate)} - ${this.formatterService.formatDateString(endDate)}` : '';
   }
 
   /** Reports > Number shows when the selected office (or, for All Offices, any office) uses Number. */
-  get showNumberReportsMenu(): boolean {
+  get showPaymentGatewayReportsMenu(): boolean {
     return this.accountingOfficeService.getAllAccountingOfficesValue().some(office =>
       office.paymentIntegrationTypeId === PaymentIntegrationType.Number
       && (this.selectedOfficeId == null || office.officeId === this.selectedOfficeId));
@@ -5374,8 +5374,8 @@ captureOwnerStatementReturnContext(): void {
     this.numberSettlementStatus = Number(value ?? -1);
   }
 
-  onShellNumberReportKindChange(value: number | string | null): void {
-    this.numberReportKindFilter = (value as NumberTransactionKindFilter) || 'All';
+  onShellPaymentGatewayReportKindChange(value: number | string | null): void {
+    this.paymentGatewayReportKindFilter = (value as PaymentGatewayTransactionKindFilter) || 'All';
   }
 
   isReconcileAccountReportActive(): boolean {
@@ -5732,7 +5732,7 @@ captureOwnerStatementReturnContext(): void {
         || report === 'apAging'
         || report === 'reconcileAccountSummary'
         || report === 'reconcileAccountDetail'
-        || isNumberReportKind(report)
+        || isPaymentGatewayReportKind(report)
       ) {
         const reportChanged = this.selectedReportKind !== report;
         this.selectedReportKind = report;

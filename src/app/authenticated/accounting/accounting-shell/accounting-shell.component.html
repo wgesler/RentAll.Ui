@@ -550,7 +550,7 @@
             </app-title-bar-select>
             </div>
           </div>
-        } @else if (hasAccountingFullAccess && usesNumberReportTitleBarFilters()) {
+        } @else if (hasAccountingFullAccess && usesPaymentGatewayReportTitleBarFilters()) {
           <div class="header-title form-titlebar-fields-wrap accounting-shell-titlebar-fields">
             <div class="accounting-shell-titlebar-filters">
             @if (showShellOfficeDropdown) {
@@ -564,7 +564,7 @@
                 (valueChange)="onShellOfficeDropdownChange($event)">
               </app-title-bar-select>
             }
-            @if (selectedReportKind === 'numberTransactions') {
+            @if (selectedReportKind === 'paymentGatewayTransactions') {
               <app-title-bar-select
                 [label]="'Status'"
                 [formFieldClass]="'titlebar-field-ar-aging-interval'"
@@ -578,14 +578,14 @@
               <app-title-bar-select
                 [label]="'Card / ACH'"
                 [formFieldClass]="'titlebar-field-ar-aging-interval'"
-                [value]="numberReportKindFilter"
-                [options]="shellNumberReportKindOptions"
+                [value]="paymentGatewayReportKindFilter"
+                [options]="shellPaymentGatewayReportKindOptions"
                 [showSearchInput]="false"
                 [showInstructionOption]="false"
                 [noResultsText]="'No types match your search'"
-                (valueChange)="onShellNumberReportKindChange($event)">
+                (valueChange)="onShellPaymentGatewayReportKindChange($event)">
               </app-title-bar-select>
-            } @else if (selectedReportKind === 'numberSettlements') {
+            } @else if (selectedReportKind === 'paymentGatewaySettlements') {
               <app-title-bar-select
                 [label]="'Status'"
                 [formFieldClass]="'titlebar-field-ar-aging-interval'"
@@ -1760,17 +1760,17 @@
                     }
                   </button>
                 }
-                @if (showNumberReportsMenu) {
-                  <button mat-menu-item type="button" class="office-menu-item accounting-reports-menu-item" [matMenuTriggerFor]="numberReportsMenu">
-                    <span class="office-menu-label accounting-reports-menu-label">Number</span>
+                @if (showPaymentGatewayReportsMenu) {
+                  <button mat-menu-item type="button" class="office-menu-item accounting-reports-menu-item" [matMenuTriggerFor]="paymentGatewayReportsMenu">
+                    <span class="office-menu-label accounting-reports-menu-label">Payment Gateway</span>
                   </button>
                 }
               </mat-menu>
-              <mat-menu #numberReportsMenu="matMenu" panelClass="accounting-reports-tab-menu">
-                @for (numberOption of shellNumberReportMenuOptions; track numberOption.kind) {
-                  <button mat-menu-item type="button" class="office-menu-item accounting-reports-menu-item" (click)="selectReport(numberOption.kind)">
-                    <span class="office-menu-label accounting-reports-menu-label">{{ numberOption.label }}</span>
-                    @if (selectedTabIndex === tabReports && selectedReportKind === numberOption.kind) {
+              <mat-menu #paymentGatewayReportsMenu="matMenu" panelClass="accounting-reports-tab-menu">
+                @for (paymentGatewayOption of shellPaymentGatewayReportMenuOptions; track paymentGatewayOption.kind) {
+                  <button mat-menu-item type="button" class="office-menu-item accounting-reports-menu-item" (click)="selectReport(paymentGatewayOption.kind)">
+                    <span class="office-menu-label accounting-reports-menu-label">{{ paymentGatewayOption.label }}</span>
+                    @if (selectedTabIndex === tabReports && selectedReportKind === paymentGatewayOption.kind) {
                       <mat-icon class="office-selected-check accounting-reports-menu-check">check</mat-icon>
                     }
                   </button>
@@ -1778,26 +1778,26 @@
               </mat-menu>
             </ng-template>
             @if (selectedTabIndex === tabReports) {
-              @if (isNumberReportActive()) {
+              @if (isPaymentGatewayReportActive()) {
                 <div class="accounting-shell-subview-title accounting-shell-subview-title--stacked">
-                  <span>{{ numberReportTitle }}</span>
-                  @if (numberReportSubtitle) {
-                    <span class="accounting-shell-subview-subtitle">{{ numberReportSubtitle }}</span>
+                  <span>{{ paymentGatewayReportTitle }}</span>
+                  @if (paymentGatewayReportSubtitle) {
+                    <span class="accounting-shell-subview-subtitle">{{ paymentGatewayReportSubtitle }}</span>
                   }
-                  @if (numberReportAttentionCount > 0) {
-                    <span class="accounting-shell-subview-subtitle accounting-shell-subview-subtitle--warning">{{ numberReportAttentionCount }} not matched to a RentAll payment</span>
+                  @if (paymentGatewayReportAttentionCount > 0) {
+                    <span class="accounting-shell-subview-subtitle accounting-shell-subview-subtitle--warning">{{ paymentGatewayReportAttentionCount }} not matched to a RentAll payment</span>
                   }
                 </div>
-                <app-number-report
+                <app-payment-gateway-report
                   [reportKind]="$any(selectedReportKind)"
                   [officeId]="selectedOfficeId"
                   [startDate]="invoiceSearchDateRange.startDate"
                   [endDate]="invoiceSearchDateRange.endDate"
-                  [status]="selectedReportKind === 'numberSettlements' ? numberSettlementStatus : numberReportStatus"
-                  [kindFilter]="numberReportKindFilter"
+                  [status]="selectedReportKind === 'paymentGatewaySettlements' ? numberSettlementStatus : numberReportStatus"
+                  [kindFilter]="paymentGatewayReportKindFilter"
                   [refreshTrigger]="financialReportsRefreshTrigger"
-                  (attentionCountChange)="numberReportAttentionCount = $event">
-                </app-number-report>
+                  (attentionCountChange)="paymentGatewayReportAttentionCount = $event">
+                </app-payment-gateway-report>
               } @else if (selectedReportKind === 'arAging') {
                 <app-ar-aging-report
                   #arAgingReport

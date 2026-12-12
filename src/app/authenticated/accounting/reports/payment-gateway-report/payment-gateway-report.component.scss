@@ -1,11 +1,11 @@
-.number-report-legend-above {
+.payment-gateway-report-legend-above {
   display: flex;
   justify-content: flex-end;
   padding: 0 16px 6px 16px;
 }
 
 // Same look as the reservation board's legend: a colored dot, then the label.
-.number-report-legend {
+.payment-gateway-report-legend {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -35,7 +35,7 @@
   }
 }
 
-.number-report-message {
+.payment-gateway-report-message {
   padding: 1.5rem 1rem;
   color: #555;
 }

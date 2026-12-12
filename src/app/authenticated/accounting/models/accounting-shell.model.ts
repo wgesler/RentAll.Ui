@@ -1,10 +1,10 @@
 import { FinancialReportKind } from './financial-report.model';
-import { NumberReportKind } from './number-report.model';
+import { PaymentGatewayReportKind } from './payment-gateway-report.model';
 import { OwnerStatementReportKind } from './owner-statement.model';
 
 export type AccountingShellInvoiceKind = 'invoices' | 'missingInvoiceReport' | 'preBillingReport' | 'payments';
 
-export type AccountingShellReportKind = FinancialReportKind | 'arAging' | 'apAging' | 'reconcileAccountSummary' | 'reconcileAccountDetail' | NumberReportKind;
+export type AccountingShellReportKind = FinancialReportKind | 'arAging' | 'apAging' | 'reconcileAccountSummary' | 'reconcileAccountDetail' | PaymentGatewayReportKind;
 
 export type AccountingShellBillsReceiptKind = 'bills' | 'receipts' | 'workOrders' | 'rentRoll' | 'payments';
 

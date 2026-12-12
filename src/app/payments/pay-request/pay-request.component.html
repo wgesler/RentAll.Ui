@@ -115,7 +115,7 @@
                   </label>
                   <div class="frame-wrap" [class.frame-locked]="!isCardFormUnlocked">
                     <!-- allow: lets Number's frame return to a localhost pay-response page when testing locally (Chrome blocks public sites from loading local addresses otherwise). -->
-                    <iframe #numberFrame class="number-frame" [src]="cardFormUrl" title="Secure card form" allow="local-network-access"></iframe>
+                    <iframe #cardFrame class="card-frame" [src]="cardFormUrl" title="Secure card form" allow="local-network-access"></iframe>
                   </div>
                   @if (cardSurcharges.length > 0) {
                     <p class="card-surcharge-note">

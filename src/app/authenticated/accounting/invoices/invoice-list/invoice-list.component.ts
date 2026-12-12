@@ -25,6 +25,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ChargeCardDialogComponent, ChargeCardDialogData, ChargeCardDialogResult } from '../../../reservations/charge-card-dialog/charge-card-dialog.component';
 import { ChargeCardResultDialogComponent, ChargeCardResultDialogData } from '../../../reservations/charge-card-result-dialog/charge-card-result-dialog.component';
 import { ReservationService } from '../../../reservations/services/reservation.service';
+import { PaymentGatewayService } from '../../../shared/services/payment-gateway.service';
 import { PropertyService } from '../../../properties/services/property.service';
 import { DataTableComponent } from '../../../shared/data-table/data-table.component';
 import { DataTableFilterActionsDirective } from '../../../shared/data-table/data-table-filter-actions.directive';
@@ -93,6 +94,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   private officeService = inject(OfficeService);
   private terminologyService = inject(TerminologyService);
   private reservationService = inject(ReservationService);
+  private paymentGatewayService = inject(PaymentGatewayService);
   private tenantIncidentalsService = inject(TenantIncidentalsService);
   private propertyService = inject(PropertyService);
   private contactService = inject(ContactService);
@@ -820,8 +822,8 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
         return;
       }
       const charge$ = isAch
-        ? this.reservationService.chargeBankOnFile(reservationId, result.amount, contactId, result.invoiceIds)
-        : this.reservationService.chargeCardOnFile(reservationId, result.amount, result.contactCardId, contactId, result.invoiceIds);
+        ? this.paymentGatewayService.chargeBankOnFile(reservationId, result.amount, contactId, result.invoiceIds)
+        : this.paymentGatewayService.chargeCardOnFile(reservationId, result.amount, result.contactCardId, contactId, result.invoiceIds);
       charge$.pipe(take(1)).subscribe({
         next: (response) => {
           this.openChargeCardResultDialog({ reservationCode: reservation?.reservationCode || '', response, isAch });
@@ -946,8 +948,8 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       return of(toResult({ reservationCode, isAch, errorMessage: `${contactId ? 'The tenant' : 'This reservation'} isn't billed by credit card or ACH. Use Apply Payment.` }));
     }
     const charge$: Observable<ChargeCardOnFileResponse> = isAch
-      ? this.reservationService.chargeBankOnFile(reservationId, amount, contactId, invoiceIds)
-      : this.reservationService.chargeCardOnFile(reservationId, amount, null, contactId, invoiceIds);
+      ? this.paymentGatewayService.chargeBankOnFile(reservationId, amount, contactId, invoiceIds)
+      : this.paymentGatewayService.chargeCardOnFile(reservationId, amount, null, contactId, invoiceIds);
 
     return charge$.pipe(
       map(response => toResult({ reservationCode, response, isAch })),

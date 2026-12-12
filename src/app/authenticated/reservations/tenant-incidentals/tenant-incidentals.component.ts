@@ -38,7 +38,7 @@ export class TenantIncidentalsComponent implements OnChanges {
   /** Tells the reservation whether Tenant Incidentals exists (it shows the Tenant Pays checkboxes). */
   @Output() existsChange = new EventEmitter<boolean>();
   /** The reservation's office takes card / bank payments through Number. */
-  @Input() numberPaymentsEnabled = false;
+  @Input() paymentGatewayEnabled = false;
   /** Send Payment Email to the tenant (contact id), for this reservation. */
   @Output() sendPaymentEmail = new EventEmitter<string>();
   /** Charge the tenant's card (isAch: debit their bank account) for the tenant's invoices. */
@@ -184,7 +184,7 @@ export class TenantIncidentalsComponent implements OnChanges {
 
   /** The saved tenant billing method is Credit Card or ACH Debit, in a Number office. */
   showTenantSendPaymentEmail(): boolean {
-    return this.numberPaymentsEnabled && !!this.savedTenantContactId && isClientPaymentBillingMethod(this.lastSaved?.billingMethodId ?? null);
+    return this.paymentGatewayEnabled && !!this.savedTenantContactId && isClientPaymentBillingMethod(this.lastSaved?.billingMethodId ?? null);
   }
 
   isTenantAchBilling(): boolean {
@@ -192,11 +192,11 @@ export class TenantIncidentalsComponent implements OnChanges {
   }
 
   showTenantChargeCardOnFile(): boolean {
-    return this.showTenantSendPaymentEmail() && !this.isTenantAchBilling() && !!this.lastSaved?.hasNumberCardOnFile;
+    return this.showTenantSendPaymentEmail() && !this.isTenantAchBilling() && !!this.lastSaved?.hasCardOnFile;
   }
 
   showTenantChargeBankOnFile(): boolean {
-    return this.showTenantSendPaymentEmail() && this.isTenantAchBilling() && !!this.lastSaved?.hasNumberBankOnFile;
+    return this.showTenantSendPaymentEmail() && this.isTenantAchBilling() && !!this.lastSaved?.hasBankOnFile;
   }
 
   onSendTenantPaymentEmail(): void {

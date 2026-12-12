@@ -9,33 +9,33 @@ import { AccountingOfficeService } from '../../../organizations/services/account
 import { DataTableComponent } from '../../../shared/data-table/data-table.component';
 import { ColumnSet } from '../../../shared/data-table/models/column-data';
 import { PaymentIntegrationType } from '../../models/accounting-enum';
-import { NumberAchReturnStatusLegend, NumberSettlementStatusLegend, NumberTransactionStatusLegend, NumberReportKind, NumberReportMaxDays, NumberReportRequest, NumberSettlementReportDisplayRow, NumberTransactionKindFilter, NumberTransactionReportDisplayRow } from '../../models/number-report.model';
-import { ReportService } from '../../services/report.service';
+import { NumberAchReturnStatusLegend, NumberSettlementStatusLegend, NumberTransactionStatusLegend, PaymentGatewayReportKind, PaymentGatewayReportMaxDays, PaymentGatewayReportRequest, PaymentGatewaySettlementReportDisplayRow, PaymentGatewayTransactionKindFilter, PaymentGatewayTransactionReportDisplayRow } from '../../models/payment-gateway-report.model';
+import { PaymentGatewayService } from '../../../shared/services/payment-gateway.service';
 
 /**
  * Accounting > Reports > Number: Transactions, ACH Returns and Settlements for one office, read live from Number.
  * The shell's title bar supplies the office, dates and (Transactions) status and card / ACH filters.
  */
 @Component({
-  selector: 'app-number-report',
+  selector: 'app-payment-gateway-report',
   standalone: true,
   imports: [CommonModule, MaterialModule, DataTableComponent],
-  templateUrl: './number-report.component.html',
-  styleUrl: './number-report.component.scss',
+  templateUrl: './payment-gateway-report.component.html',
+  styleUrl: './payment-gateway-report.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class NumberReportComponent implements OnChanges, OnDestroy {
-  @Input() reportKind: NumberReportKind = 'numberTransactions';
+export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
+  @Input() reportKind: PaymentGatewayReportKind = 'paymentGatewayTransactions';
   @Input() officeId: number | null = null;
   @Input() startDate: string | null = null;
   @Input() endDate: string | null = null;
   @Input() status = -1;
-  @Input() kindFilter: NumberTransactionKindFilter = 'All';
+  @Input() kindFilter: PaymentGatewayTransactionKindFilter = 'All';
   @Input() refreshTrigger = 0;
   /** Transactions / ACH Returns: how many rows have no RentAll payment (shown under the page title). */
   @Output() attentionCountChange = new EventEmitter<number>();
 
-  private reportService = inject(ReportService);
+  private paymentGatewayService = inject(PaymentGatewayService);
   private accountingOfficeService = inject(AccountingOfficeService);
   private mappingService = inject(MappingService);
   private formatter = inject(FormatterService);
@@ -43,10 +43,10 @@ export class NumberReportComponent implements OnChanges, OnDestroy {
 
   /** The color key for the report's status column (Transactions: Number status; ACH Returns: resolved or not; Settlements: approved or failed). */
   get statusLegend(): { statuses: string[]; label: string; color: string }[] {
-    return this.reportKind === 'numberAchReturns' ? NumberAchReturnStatusLegend : this.reportKind === 'numberSettlements' ? NumberSettlementStatusLegend : NumberTransactionStatusLegend;
+    return this.reportKind === 'paymentGatewayAchReturns' ? NumberAchReturnStatusLegend : this.reportKind === 'paymentGatewaySettlements' ? NumberSettlementStatusLegend : NumberTransactionStatusLegend;
   }
-  transactionRows: NumberTransactionReportDisplayRow[] = [];
-  settlementRows: NumberSettlementReportDisplayRow[] = [];
+  transactionRows: PaymentGatewayTransactionReportDisplayRow[] = [];
+  settlementRows: PaymentGatewaySettlementReportDisplayRow[] = [];
   isLoading = false;
   /** Why the report can't run, or Number's error. */
   message: string | null = null;
@@ -103,11 +103,11 @@ export class NumberReportComponent implements OnChanges, OnDestroy {
   }
 
   get isSettlements(): boolean {
-    return this.reportKind === 'numberSettlements';
+    return this.reportKind === 'paymentGatewaySettlements';
   }
 
   get noDataMessage(): string {
-    return this.reportKind === 'numberAchReturns' ? 'No ACH returns for these dates.' : this.isSettlements ? 'No settlement batches for these dates.' : 'No Number transactions for these dates.';
+    return this.reportKind === 'paymentGatewayAchReturns' ? 'No ACH returns for these dates.' : this.isSettlements ? 'No settlement batches for these dates.' : 'No Number transactions for these dates.';
   }
 
   /** Transactions / ACH Returns: rows with no RentAll payment (or a deleted one) that need a look. */
@@ -119,7 +119,7 @@ export class NumberReportComponent implements OnChanges, OnDestroy {
     const rows: { amountValue: number }[] = this.isSettlements ? this.settlementRows : this.transactionRows;
     const total = rows.reduce((sum, row) => sum + row.amountValue, 0);
     const totals: { [columnName: string]: string } = { amount: '$' + this.formatter.currency(total) };
-    if (this.reportKind === 'numberTransactions') {
+    if (this.reportKind === 'paymentGatewayTransactions') {
       totals['surcharge'] = '$' + this.formatter.currency(this.transactionRows.reduce((sum, row) => sum + row.surchargeValue, 0));
     }
     if (this.isSettlements) {
@@ -141,7 +141,7 @@ export class NumberReportComponent implements OnChanges, OnDestroy {
       return;
     }
 
-    const request: NumberReportRequest = { officeId: this.officeId!, startDate: this.startDate!, endDate: this.endDate!, status: this.status, kind: this.kindFilter };
+    const request: PaymentGatewayReportRequest = { officeId: this.officeId!, startDate: this.startDate!, endDate: this.endDate!, status: this.status, kind: this.kindFilter };
     this.isLoading = true;
     this.cdr.markForCheck();
     const done = () => {
@@ -154,14 +154,14 @@ export class NumberReportComponent implements OnChanges, OnDestroy {
     };
 
     if (this.isSettlements) {
-      this.loadSubscription = this.reportService.getNumberSettlements(request).pipe(take(1), map(rows => rows.map(row => this.mappingService.mapNumberSettlementReportRow(row))), finalize(done)).subscribe({
+      this.loadSubscription = this.paymentGatewayService.getPaymentGatewaySettlements(request).pipe(take(1), map(rows => rows.map(row => this.mappingService.mapPaymentGatewaySettlementReportRow(row))), finalize(done)).subscribe({
         next: rows => this.settlementRows = rows,
         error: onError
       });
       return;
     }
-    const rows$ = this.reportKind === 'numberAchReturns' ? this.reportService.getNumberAchReturns(request) : this.reportService.getNumberTransactions(request);
-    this.loadSubscription = rows$.pipe(take(1), map(rows => rows.map(row => this.mappingService.mapNumberTransactionReportRow(row))), finalize(done)).subscribe({
+    const rows$ = this.reportKind === 'paymentGatewayAchReturns' ? this.paymentGatewayService.getPaymentGatewayAchReturns(request) : this.paymentGatewayService.getPaymentGatewayTransactions(request);
+    this.loadSubscription = rows$.pipe(take(1), map(rows => rows.map(row => this.mappingService.mapPaymentGatewayTransactionReportRow(row))), finalize(done)).subscribe({
       next: rows => {
         this.transactionRows = rows;
         this.attentionCountChange.emit(this.attentionCount);
@@ -186,8 +186,8 @@ export class NumberReportComponent implements OnChanges, OnDestroy {
     if (!(days > 0)) {
       return 'The end date must be on or after the start date.';
     }
-    if (days > NumberReportMaxDays) {
-      return `Choose a date range of ${NumberReportMaxDays} days or less (Number is read live).`;
+    if (days > PaymentGatewayReportMaxDays) {
+      return `Choose a date range of ${PaymentGatewayReportMaxDays} days or less (Number is read live).`;
     }
     return null;
   }

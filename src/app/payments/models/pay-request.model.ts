@@ -1,4 +1,4 @@
-/** What the pay-request page shows (GET api/reservation/external/pay-request/{token}). */
+/** What the pay-request page shows (GET api/payment-gateway/external/pay-request/{token}). */
 export interface PayRequestResponse {
   reservationCode: string;
   organizationName: string;
@@ -22,7 +22,7 @@ export interface PayRequestFormResponse {
   formUrl: string;
 }
 
-/** What happened with Number's result (GET api/reservation/external/pay-response/{token}?TXID=..&CID=..). */
+/** What happened with Number's result (GET api/payment-gateway/external/pay-response/{token}?TXID=..&CID=..). */
 export interface PayResponseResponse {
   saved: boolean;
   consentId: number;

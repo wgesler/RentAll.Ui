@@ -1140,7 +1140,7 @@
                     <app-tenant-incidentals
                       (existsChange)="onTenantIncidentalsExistsChange($event)"
                       (removed)="onTenantIncidentalsRemoved()"
-                      [numberPaymentsEnabled]="isNumberPaymentOffice()"
+                      [paymentGatewayEnabled]="isPaymentGatewayOffice()"
                       (sendPaymentEmail)="onTenantSendPaymentEmail($event)"
                       (chargeOnFile)="onTenantChargeOnFile($event)"
                       [reservationId]="reservationId"

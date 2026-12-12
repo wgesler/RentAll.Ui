@@ -59,6 +59,7 @@ import { Currency, InvoiceMethod, PaymentIntegrationType, getCurrencies, getInvo
 import { AdditionalContactRow, ExtraFeeLineDisplay, ExtraFeeLineRequest, ReservationListResponse, ReservationLoadedContext, ReservationNotificationContext, ReservationNotificationFormValue, ReservationRequest, ReservationResponse, ValidationProblemDetails } from '../models/reservation-model';
 import { LeaseReloadService } from '../services/lease-reload.service';
 import { ReservationService } from '../services/reservation.service';
+import { PaymentGatewayService } from '../../shared/services/payment-gateway.service';
 import { RentHistoryDisplay, RentHistoryResponse } from '../models/rent-history.model';
 import { UserGroups } from '../../users/models/user-enums';
 import { UserResponse } from '../../users/models/user.model';
@@ -88,6 +89,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
 
   private cdr = inject(ChangeDetectorRef);
   private reservationService = inject(ReservationService);
+  private paymentGatewayService = inject(PaymentGatewayService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
@@ -177,7 +179,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     if (!reservationId || reservationId === 'new' || !tenantContactId) {
       return;
     }
-    this.reservationService.sendPaymentRequestEmail(reservationId, tenantContactId).pipe(take(1)).subscribe({
+    this.paymentGatewayService.sendPaymentRequestEmail(reservationId, tenantContactId).pipe(take(1)).subscribe({
       next: () => this.toastr.success('Payment request email sent to the tenant.', CommonMessage.Success, { timeOut: CommonTimeouts.Success }),
       error: (err: HttpErrorResponse) => {
         const body = err?.error as { message?: string; Message?: string } | string | null;
@@ -1057,11 +1059,11 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     if (!isClientPaymentBillingMethod(billingMethodId)) {
       return false;
     }
-    return this.isNumberPaymentOffice();
+    return this.isPaymentGatewayOffice();
   }
 
   /** The reservation's office takes card / bank payments through Number. */
-  isNumberPaymentOffice(): boolean {
+  isPaymentGatewayOffice(): boolean {
     const officeId = this.selectedOffice?.officeId ?? this.form?.get('officeId')?.value;
     if (!officeId) {
       return false;
@@ -1082,7 +1084,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       return;
     }
 
-    this.reservationService.sendPaymentRequestEmail(reservationId).pipe(take(1)).subscribe({
+    this.paymentGatewayService.sendPaymentRequestEmail(reservationId).pipe(take(1)).subscribe({
       next: () => this.toastr.success('Payment request email sent.', CommonMessage.Success),
       error: (err: HttpErrorResponse) => {
         const body = err?.error as { message?: string; Message?: string } | string | null;
@@ -1094,14 +1096,14 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
 
   isChargingCard = false;
 
-  /** Number office, billed by card, and Number has saved a card for this reservation. */
+  /** Number office, billed by card, and the reservation's contact has a card saved with Number. */
   showChargeCardOnFile(): boolean {
-    return this.showSendPaymentEmail() && !this.isAchBilling() && !!this.reservation?.hasNumberCardOnFile;
+    return this.showSendPaymentEmail() && !this.isAchBilling() && !!this.reservation?.hasCardOnFile;
   }
 
   /** Number office, billed by ACH Debit, and the tenant has a bank account saved with Number. */
   showChargeBankOnFile(): boolean {
-    return this.showSendPaymentEmail() && this.isAchBilling() && !!this.reservation?.hasNumberBankOnFile;
+    return this.showSendPaymentEmail() && this.isAchBilling() && !!this.reservation?.hasBankOnFile;
   }
 
   isAchBilling(): boolean {
@@ -1146,8 +1148,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       this.isChargingCard = true;
       this.markViewForCheck();
       const charge$ = isAch
-        ? this.reservationService.chargeBankOnFile(reservationId, result.amount, contactId, result.invoiceIds)
-        : this.reservationService.chargeCardOnFile(reservationId, result.amount, result.contactCardId, contactId, result.invoiceIds);
+        ? this.paymentGatewayService.chargeBankOnFile(reservationId, result.amount, contactId, result.invoiceIds)
+        : this.paymentGatewayService.chargeCardOnFile(reservationId, result.amount, result.contactCardId, contactId, result.invoiceIds);
       charge$.pipe(take(1), finalize(() => {
         this.isChargingCard = false;
         this.markViewForCheck();

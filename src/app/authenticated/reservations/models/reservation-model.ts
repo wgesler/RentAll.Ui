@@ -119,8 +119,8 @@ export interface ReservationResponse {
   unitTenantCode?: string | null;
   garageCode?: string | null;
   currentInvoiceNo: number;
-  hasNumberCardOnFile?: boolean;
-  hasNumberBankOnFile?: boolean;
+  hasCardOnFile?: boolean;
+  hasBankOnFile?: boolean;
   billingMethodId: number;
   prorateTypeId: number;
   billingTypeId: number;

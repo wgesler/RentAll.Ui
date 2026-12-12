@@ -6,7 +6,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { take } from 'rxjs';
 import { MaterialModule } from '../../../material.module';
 import { ChargeCardInvoiceDue, ChargeCardOption } from '../models/reservation-model';
-import { ReservationService } from '../services/reservation.service';
+import { PaymentGatewayService } from '../../shared/services/payment-gateway.service';
 
 export interface ChargeCardDialogData {
   reservationId: string;
@@ -37,7 +37,7 @@ export class ChargeCardDialogComponent implements OnInit {
   protected data = inject<ChargeCardDialogData>(MAT_DIALOG_DATA);
   private dialogRef = inject<MatDialogRef<ChargeCardDialogComponent, ChargeCardDialogResult | undefined>>(MatDialogRef);
   private fb = inject(FormBuilder);
-  private reservationService = inject(ReservationService);
+  private paymentGatewayService = inject(PaymentGatewayService);
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
 
@@ -60,7 +60,7 @@ export class ChargeCardDialogComponent implements OnInit {
     this.form.get('invoiceIds')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.setAmountFromSelectedInvoices());
 
     // Cards and invoices both come from the options call; ACH uses only the invoices.
-    this.reservationService.getChargeCardOnFileOptions(this.data.reservationId, this.data.contactId).pipe(take(1)).subscribe({
+    this.paymentGatewayService.getChargeCardOnFileOptions(this.data.reservationId, this.data.contactId).pipe(take(1)).subscribe({
       next: options => {
         if (!this.data.isAch) {
           this.cards = options?.cards ?? [];

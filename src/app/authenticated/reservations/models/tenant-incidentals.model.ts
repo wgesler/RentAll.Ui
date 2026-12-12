@@ -11,6 +11,6 @@ export interface TenantIncidentalsResponse extends TenantIncidentalsRequest {
   reservationId: string;
   tenantContactName?: string | null;
   /** The tenant has a card / bank account saved with Number. */
-  hasNumberCardOnFile?: boolean;
-  hasNumberBankOnFile?: boolean;
+  hasCardOnFile?: boolean;
+  hasBankOnFile?: boolean;
 }

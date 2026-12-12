@@ -70,7 +70,7 @@ export class PayRequestComponent implements OnInit, OnDestroy {
   get isCardFormUnlocked(): boolean {
     return this.cardAuthorized;
   }
-  @ViewChild('numberFrame') numberFrame?: ElementRef<HTMLIFrameElement>;
+  @ViewChild('cardFrame') cardFrame?: ElementRef<HTMLIFrameElement>;
 
   // ACH Debit form. The numbers are sent once to the API (then Number) and never stored on this page.
   ach: PayRequestAchRequest = { routingNumber: '', accountNumber: '', confirmAccountNumber: '', accountType: BankAccountType.PersonalChecking, nameOnAccount: '', bankName: '', authorized: false };
@@ -263,7 +263,7 @@ export class PayRequestComponent implements OnInit, OnDestroy {
 
   /** The pay-response page in the Number frame reports the saved result here. Only messages from that frame count. */
   handleMessage(event: MessageEvent): void {
-    const fromOurFrame = !!this.numberFrame && event.source === this.numberFrame.nativeElement.contentWindow;
+    const fromOurFrame = !!this.cardFrame && event.source === this.cardFrame.nativeElement.contentWindow;
     if (!fromOurFrame && event.origin !== window.location.origin) {
       return;
     }

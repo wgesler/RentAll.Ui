@@ -10,7 +10,7 @@ export class PayRequestService {
   private configService = inject(ConfigService);
   // Bypass the auth interceptors: these calls are anonymous.
   private rawHttp = new HttpClient(inject(HttpBackend));
-  private readonly controller = this.configService.config().apiUrl + 'reservation/external/';
+  private readonly controller = this.configService.config().apiUrl + 'payment-gateway/external/';
   // One Number card form per payment link per page: every caller shares the same request and its result.
   private readonly cardForms = new Map<string, Observable<PayRequestFormResponse>>();
 

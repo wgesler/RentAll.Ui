@@ -1,10 +1,10 @@
 <ng-template #reportContext>
   @if (statusLegend.length) {
-    <div class="number-report-legend" aria-label="Number status color legend">
+    <div class="payment-gateway-report-legend" aria-label="Number status color legend">
       @for (entry of statusLegend; track entry.label) {
-        <span class="number-report-legend__item">
-          <span class="number-report-legend__dot" [style.backgroundColor]="entry.color" aria-hidden="true"></span>
-          <span class="number-report-legend__code" [style.color]="entry.color">{{ entry.statuses.join(' / ') }}</span>
+        <span class="payment-gateway-report-legend__item">
+          <span class="payment-gateway-report-legend__dot" [style.backgroundColor]="entry.color" aria-hidden="true"></span>
+          <span class="payment-gateway-report-legend__code" [style.color]="entry.color">{{ entry.statuses.join(' / ') }}</span>
           <span>{{ entry.label }}</span>
         </span>
       }
@@ -19,7 +19,7 @@
   </div>
 } @else if (message) {
   <div class="mat list-layout-standard dbg-band-main">
-    <div class="number-report-message">{{ message }}</div>
+    <div class="payment-gateway-report-message">{{ message }}</div>
   </div>
 } @else {
   <div class="mat list-layout-standard dbg-band-main">
@@ -37,15 +37,15 @@
           [itemsPerPage]="100"
           [totalsRow]="settlementRows.length ? totalsRow : undefined"
           [noDataMessage]="noDataMessage">
-          <div dataTableAboveTable class="number-report-legend-above">
+          <div dataTableAboveTable class="payment-gateway-report-legend-above">
             <ng-container [ngTemplateOutlet]="reportContext" />
           </div>
         </app-data-table>
       } @else {
         <app-data-table
-          [tableName]="reportKind === 'numberAchReturns' ? 'number-ach-returns' : 'number-transactions'"
+          [tableName]="reportKind === 'paymentGatewayAchReturns' ? 'number-ach-returns' : 'number-transactions'"
           [data]="transactionRows"
-          [columns]="reportKind === 'numberAchReturns' ? achReturnColumns : transactionColumns"
+          [columns]="reportKind === 'paymentGatewayAchReturns' ? achReturnColumns : transactionColumns"
           [hasColumnIndex]="true"
           [hasFilter]="true"
           [hasToggleTop]="false"
@@ -54,7 +54,7 @@
           [itemsPerPage]="100"
           [totalsRow]="transactionRows.length ? totalsRow : undefined"
           [noDataMessage]="noDataMessage">
-          <div dataTableAboveTable class="number-report-legend-above">
+          <div dataTableAboveTable class="payment-gateway-report-legend-above">
             <ng-container [ngTemplateOutlet]="reportContext" />
           </div>
         </app-data-table>

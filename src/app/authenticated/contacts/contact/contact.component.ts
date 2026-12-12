@@ -24,7 +24,7 @@ import { PropertyListResponse } from '../../properties/models/property.model';
 import { EntityType, getContactTypes, getEntityType, OwnerType, getOwnerTypes, VendorType, getVendorTypes, getTermTypes, TermType, getFederalTaxTypes, getOwnerDocumentTypes, getOwnerIdTypes, getPropertyManagerTypes } from '../models/contact-enum';
 import { ChargeGrouping, InvoiceMethod, getChargeGroupings, getInvoiceMethods } from '../../accounting/models/accounting-enum';
 import { getProrateTypes, ProrateType } from '../../reservations/models/reservation-enum';
-import { ReservationService } from '../../reservations/services/reservation.service';
+import { PaymentGatewayService } from '../../shared/services/payment-gateway.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ContactBankRequest, ContactCardRequest, ContactCardResponse, ContactRequest, ContactResponse, W9ExtractResponse } from '../models/contact.model';
 import { FileDetails } from '../../documents/models/document.model';
@@ -86,7 +86,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
 
   private contactService = inject(ContactService);
   private contactCardService = inject(ContactCardService);
-  private reservationService = inject(ReservationService);
+  private paymentGatewayService = inject(PaymentGatewayService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
@@ -2569,7 +2569,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     }
     this.isSendingPaymentEmail = true;
     this.markViewForCheck();
-    this.reservationService.sendContactPaymentRequestEmail(contactId).pipe(take(1), finalize(() => {
+    this.paymentGatewayService.sendContactPaymentRequestEmail(contactId).pipe(take(1), finalize(() => {
       this.isSendingPaymentEmail = false;
       this.markViewForCheck();
     })).subscribe({

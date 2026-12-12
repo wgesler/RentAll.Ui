@@ -74,7 +74,7 @@ import { ReservationHistoryRateRow } from '../authenticated/reservations/models/
 import { MaintenanceListDisplay, PropertyMaintenance } from '../authenticated/shared/models/mixed-models';
 import { WorkOrderAmountService } from '../authenticated/maintenance/services/work-order-amount.service';
 import { TerminologyService } from '../authenticated/organizations/services/terminology.service';
-import { NumberAchReturnStatusLegend, NumberSettlementStatusLegend, NumberSettlementReportDisplayRow, NumberSettlementReportRowResponse, NumberTransactionReportDisplayRow, NumberTransactionReportRowResponse, getNumberTransactionStatusColor } from '../authenticated/accounting/models/number-report.model';
+import { NumberAchReturnStatusLegend, NumberSettlementStatusLegend, PaymentGatewaySettlementReportDisplayRow, PaymentGatewaySettlementReportRowResponse, PaymentGatewayTransactionReportDisplayRow, PaymentGatewayTransactionReportRowResponse, getNumberTransactionStatusColor } from '../authenticated/accounting/models/payment-gateway-report.model';
 import { FormatterService } from './formatter-service';
 import { UtilityService } from './utility.service';
 
@@ -11909,7 +11909,7 @@ formatArAgingPrintableBucketAmount(value: number | null | undefined): string {
 
   //#region Number Reports
   /** Number transaction (card or ACH) to its report row, with the RentAll payment recorded for it. */
-  mapNumberTransactionReportRow(raw: NumberTransactionReportRowResponse): NumberTransactionReportDisplayRow {
+  mapPaymentGatewayTransactionReportRow(raw: PaymentGatewayTransactionReportRowResponse): PaymentGatewayTransactionReportDisplayRow {
     const amountValue = Number(raw.amount) || 0;
     const surchargeValue = Number(raw.surcharge) || 0;
     const accountType = this.mapNumberAccountType(raw.cardType);
@@ -11944,7 +11944,7 @@ formatArAgingPrintableBucketAmount(value: number | null | undefined): string {
   }
 
   /** Number settlement batch to its report row. */
-  mapNumberSettlementReportRow(raw: NumberSettlementReportRowResponse): NumberSettlementReportDisplayRow {
+  mapPaymentGatewaySettlementReportRow(raw: PaymentGatewaySettlementReportRowResponse): PaymentGatewaySettlementReportDisplayRow {
     const amountValue = Number(raw.amount) || 0;
     // Number's batch code: "A" is approved (settled); anything else did not settle.
     const approved = (raw.code || '').trim().toUpperCase() === 'A';

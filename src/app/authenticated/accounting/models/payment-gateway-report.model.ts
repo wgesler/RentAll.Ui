@@ -1,14 +1,14 @@
-/** Accounting > Reports > Number: what Number (EasyPay) processed for an office, read live from Number. */
-export type NumberReportKind = 'numberTransactions' | 'numberAchReturns' | 'numberSettlements';
+/** Accounting > Reports > Payment Gateway: what the office's payment gateway processed, read live from the gateway. */
+export type PaymentGatewayReportKind = 'paymentGatewayTransactions' | 'paymentGatewayAchReturns' | 'paymentGatewaySettlements';
 
-export const NumberReportKinds: { kind: NumberReportKind; label: string }[] = [
-  { kind: 'numberTransactions', label: 'Transactions' },
-  { kind: 'numberAchReturns', label: 'ACH Returns' },
-  { kind: 'numberSettlements', label: 'Settlements' }
+export const PaymentGatewayReportKinds: { kind: PaymentGatewayReportKind; label: string }[] = [
+  { kind: 'paymentGatewayTransactions', label: 'Payment Transactions' },
+  { kind: 'paymentGatewayAchReturns', label: 'ACH Returns' },
+  { kind: 'paymentGatewaySettlements', label: 'Settlements' }
 ];
 
-export function isNumberReportKind(kind: string | null | undefined): kind is NumberReportKind {
-  return NumberReportKinds.some(option => option.kind === kind);
+export function isPaymentGatewayReportKind(kind: string | null | undefined): kind is PaymentGatewayReportKind {
+  return PaymentGatewayReportKinds.some(option => option.kind === kind);
 }
 
 /** Number's transaction status codes (query variable B). */
@@ -59,26 +59,26 @@ export function getNumberTransactionStatusColor(status: string | null | undefine
   return (NumberTransactionStatusLegend.find(entry => entry.statuses.includes(code)) ?? NumberTransactionStatusLegend[NumberTransactionStatusLegend.length - 1]).color;
 }
 
-export type NumberTransactionKindFilter = 'All' | 'Card' | 'ACH';
+export type PaymentGatewayTransactionKindFilter = 'All' | 'Card' | 'ACH';
 
-export const NumberTransactionKindOptions: { value: NumberTransactionKindFilter; label: string }[] = [
+export const PaymentGatewayTransactionKindOptions: { value: PaymentGatewayTransactionKindFilter; label: string }[] = [
   { value: 'All', label: 'All' },
   { value: 'Card', label: 'Card' },
   { value: 'ACH', label: 'ACH' }
 ];
 
 /** The reports read Number live: keep a run to 31 days. */
-export const NumberReportMaxDays = 31;
+export const PaymentGatewayReportMaxDays = 31;
 
-export interface NumberReportRequest {
+export interface PaymentGatewayReportRequest {
   officeId: number;
   startDate: string;
   endDate: string;
   status?: number;
-  kind?: NumberTransactionKindFilter;
+  kind?: PaymentGatewayTransactionKindFilter;
 }
 
-export interface NumberTransactionReportRowResponse {
+export interface PaymentGatewayTransactionReportRowResponse {
   txId: number;
   kind: string;
   txType: string | null;
@@ -107,7 +107,7 @@ export interface NumberTransactionReportRowResponse {
   invoiceCodes: string | null;
 }
 
-export interface NumberSettlementReportRowResponse {
+export interface PaymentGatewaySettlementReportRowResponse {
   id: number;
   batchNo: number;
   amount: number;
@@ -122,7 +122,7 @@ export interface NumberSettlementReportRowResponse {
 }
 
 /** A Transactions / ACH Returns table row. */
-export interface NumberTransactionReportDisplayRow {
+export interface PaymentGatewayTransactionReportDisplayRow {
   txId: string;
   kind: string;
   txType: string;
@@ -152,7 +152,7 @@ export interface NumberTransactionReportDisplayRow {
 }
 
 /** A Settlements table row. */
-export interface NumberSettlementReportDisplayRow {
+export interface PaymentGatewaySettlementReportDisplayRow {
   batchNo: string;
   createdOn: string;
   finishedOn: string;

@@ -7,10 +7,6 @@ import { AuthService } from '../../../services/auth.service';
 import { ConfigService } from '../../../services/config.service';
 import { MixedMappingService } from '../../../services/mixed-mapping.service';
 import {
-  ChargeCardOnFileOptions,
-  ChargeCardOnFileRequest,
-  ChargeCardOnFileResponse,
-  ReservationPaymentLinkResponse,
   ReservationCodeResponse,
   ReservationListResponse,
   ReservationActiveStateResponse,
@@ -277,46 +273,6 @@ export class ReservationService {
 
   applyReservationRentChange(request: ApplyReservationRentChangeRequest): Observable<RentHistoryResponse[]> {
     return this.http.post<RentHistoryResponse[]>(this.controller + 'rent-history/apply-rent-change', request);
-  }
-
-  createPaymentLink(reservationId: string): Observable<ReservationPaymentLinkResponse> {
-    return this.http.post<ReservationPaymentLinkResponse>(this.controller + reservationId + '/payment-link', {});
-  }
-
-  /**
-   * Emails a payment request to any contact. The link is the contact's; their current (or next) reservation is included
-   * when they have one, as a reservation contact or its Tenant Incidentals tenant; otherwise it is card on file only.
-   */
-  sendContactPaymentRequestEmail(contactId: string): Observable<ReservationPaymentLinkResponse> {
-    return this.http.post<ReservationPaymentLinkResponse>(this.controller + 'contact/' + contactId + '/payment-request-email', {});
-  }
-
-  /** contactId: the reservation's Tenant Incidentals tenant (the email and saved card are theirs); omit for the reservation's contact. */
-  sendPaymentRequestEmail(reservationId: string, contactId?: string | null): Observable<ReservationPaymentLinkResponse> {
-    const query = contactId ? `?contactId=${encodeURIComponent(contactId)}` : '';
-    return this.http.post<ReservationPaymentLinkResponse>(this.controller + reservationId + '/payment-request-email' + query, {});
-  }
-
-  /** The tenant's chargeable cards (default first, each with its surcharge %) and the balance due before surcharge. */
-  /** contactId (optional): the reservation's Tenant Incidentals tenant: their cards, and only their invoices. */
-  getChargeCardOnFileOptions(reservationId: string, contactId?: string | null): Observable<ChargeCardOnFileOptions> {
-    return this.http.get<ChargeCardOnFileOptions>(this.controller + reservationId + '/charge-card-on-file/options' + this.payerQuery(contactId));
-  }
-
-  chargeCardOnFile(reservationId: string, amount: number, contactCardId?: number | null, contactId?: string | null, invoiceIds?: string[] | null): Observable<ChargeCardOnFileResponse> {
-    const request: ChargeCardOnFileRequest = { amount, contactCardId: contactCardId ?? null, invoiceIds: invoiceIds ?? null };
-    return this.http.post<ChargeCardOnFileResponse>(this.controller + reservationId + '/charge-card-on-file' + this.payerQuery(contactId), request);
-  }
-
-  /** ACH Debit: debits the tenant's bank account saved with Number. Same request and response as the card charge. */
-  chargeBankOnFile(reservationId: string, amount: number, contactId?: string | null, invoiceIds?: string[] | null): Observable<ChargeCardOnFileResponse> {
-    const request: ChargeCardOnFileRequest = { amount, invoiceIds: invoiceIds ?? null };
-    return this.http.post<ChargeCardOnFileResponse>(this.controller + reservationId + '/charge-bank-on-file' + this.payerQuery(contactId), request);
-  }
-
-  /** ?contactId=… for a Tenant Incidentals tenant paying their own invoices; empty for the reservation's contact. */
-  private payerQuery(contactId?: string | null): string {
-    return contactId ? `?contactId=${encodeURIComponent(contactId)}` : '';
   }
 
   /** Rebuilds Accounting.Billed for active reservations in the selected offices (Missing Invoice report). */
