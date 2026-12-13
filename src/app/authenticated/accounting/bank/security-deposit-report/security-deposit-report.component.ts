@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -49,11 +49,9 @@ import { SecurityDepositReportHtmlBuilderService, SecurityDepositReportPrintCont
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SecurityDepositReportComponent extends BaseDocumentComponent implements OnInit, OnChanges, OnDestroy {
-  @Input() shellMode = true;
   @Input() reservationIdInput: string | null = null;
   @Input() officeIdInput: number | null = null;
   @Input() securityDepositReturnDateInput: string | null = null;
-  @Output() backEvent = new EventEmitter<void>();
 
   @ViewChild('previewIframe') previewIframe?: ElementRef<HTMLIFrameElement>;
 
@@ -605,10 +603,6 @@ export class SecurityDepositReportComponent extends BaseDocumentComponent implem
     return `SecurityDeposit_${reservationCode}_${dateStamp}.${extension}`;
   }
 
-  onBack(): void {
-    this.backEvent.emit();
-  }
-  
   markViewForCheck(): void {
     this.cdr.markForCheck();
   }

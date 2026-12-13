@@ -19,6 +19,7 @@
           </span>
           <div class="form-titlebar-actions-wrap uniform-gap">
             <button mat-raised-button type="button" color="accent" (click)="back()" class="text-nowrap flex-shrink-0">
+              <mat-icon>close</mat-icon>
               Cancel
             </button>
             <button mat-raised-button type="button" color="primary" (click)="saveContact()" class="text-nowrap flex-shrink-0">
@@ -705,7 +706,7 @@
                             <div class="owner-document-actions">
                               <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="documentFrontFileInput.click()"><mat-icon>upload</mat-icon> Upload</button>
                               @if (documentFrontFileName || documentFrontPath) {
-                                <button type="button" color="accent" mat-raised-button (click)="removeOwnerDocument('front')">Delete</button>
+                                <button type="button" color="accent" mat-raised-button (click)="removeOwnerDocument('front')"><mat-icon>delete</mat-icon>Delete</button>
                               }
                             </div>
                           </div>
@@ -722,7 +723,7 @@
                             <div class="owner-document-actions">
                               <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="documentBackFileInput.click()"><mat-icon>upload</mat-icon> Upload</button>
                               @if (documentBackFileName || documentBackPath) {
-                                <button type="button" color="accent" mat-raised-button (click)="removeOwnerDocument('back')">Delete</button>
+                                <button type="button" color="accent" mat-raised-button (click)="removeOwnerDocument('back')"><mat-icon>delete</mat-icon>Delete</button>
                               }
                             </div>
                           </div>
@@ -749,7 +750,7 @@
                             <div class="owner-document-actions">
                               <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="w9FileInput.click()"><mat-icon>upload</mat-icon> Upload</button>
                               @if (w9FileName || w9Path) {
-                                <button type="button" color="accent" mat-raised-button (click)="removeW9Form()">Delete</button>
+                                <button type="button" color="accent" mat-raised-button (click)="removeW9Form()"><mat-icon>delete</mat-icon>Delete</button>
                               }
                             </div>
                             <input #w9FileInput type="file" (change)="onW9FileSelected($event)" class="file-input-hidden" />
@@ -827,7 +828,7 @@
                               <div class="owner-document-actions">
                                 <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="w9FileInput.click()"><mat-icon>upload</mat-icon> Upload</button>
                                 @if (w9FileName || w9Path) {
-                                  <button type="button" color="accent" mat-raised-button (click)="removeW9Form()">Delete</button>
+                                  <button type="button" color="accent" mat-raised-button (click)="removeW9Form()"><mat-icon>delete</mat-icon>Delete</button>
                                 }
                               </div>
                               <input #w9FileInput type="file" (change)="onW9FileSelected($event)" class="file-input-hidden" />
@@ -864,7 +865,7 @@
                               <div class="owner-document-actions">
                                 <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="insuranceFileInput.click()"><mat-icon>upload</mat-icon> Upload</button>
                                 @if (insuranceFileName || insurancePath) {
-                                  <button type="button" color="accent" mat-raised-button (click)="removeInsuranceForm()">Delete</button>
+                                  <button type="button" color="accent" mat-raised-button (click)="removeInsuranceForm()"><mat-icon>delete</mat-icon>Delete</button>
                                 }
                               </div>
                               <input #insuranceFileInput type="file" (change)="onInsuranceFileSelected($event)" class="file-input-hidden" />

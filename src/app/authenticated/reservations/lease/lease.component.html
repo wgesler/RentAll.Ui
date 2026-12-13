@@ -4,9 +4,9 @@
     <p>Loading lease...</p>
   </div>
 } @else {
-  <div class="lease-container" [class.lease-shell-mode]="shellMode">
-    <form [formGroup]="form" class="lease-form" [class.lease-form--shell-bands]="shellMode">
-      <div class="property-tab-actions-band" [class.lease-inline-actions]="!shellMode">
+  <div class="lease-container lease-shell-mode">
+    <form [formGroup]="form" class="lease-form lease-form--shell-bands">
+      <div class="property-tab-actions-band">
         <div class="property-tab-actions-band__row">
           <div class="table-filter-actions-group form-titlebar-actions-wrap uniform-gap">
             @if (isEditMode) {
@@ -110,7 +110,7 @@
               frameborder="0">
             </iframe>
           </div>
-        } @else if (shellMode && openInViewOnTabSelect && isPreviewRefreshPending()) {
+        } @else if (openInViewOnTabSelect && isPreviewRefreshPending()) {
           <div class="loading-container preview-loading-container">
             <mat-spinner [diameter]="40"></mat-spinner>
             <p>Loading preview...</p>

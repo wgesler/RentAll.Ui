@@ -59,7 +59,7 @@
                   Upload
                 </button>
                 @if (fileName) {
-                  <button type="button" color="accent" mat-raised-button (click)="removeDocument()">Delete</button>
+                  <button type="button" color="accent" mat-raised-button (click)="removeDocument()"><mat-icon>delete</mat-icon>Delete</button>
                   <span class="text-sm">{{ fileName }}</span>
                 }
                 <input #stateFormFileInput type="file" id="stateFormFileUpload" name="stateFormFileUpload" (change)="uploadDocument($event)" style="display: none;" />
@@ -101,9 +101,11 @@
               <h3 class="pt-2">HTML</h3>
               <div class="flex items-center gap-3 flex-wrap mb-3">
                 <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="stateFormHtmlInput.click()">
+                  <mat-icon>upload</mat-icon>
                   Load HTML File
                 </button>
                 <button type="button" color="accent" mat-raised-button (click)="viewRawHtml()" [disabled]="!form.get('formAsHtml')?.value">
+                  <mat-icon>code</mat-icon>
                   View Raw HTML
                 </button>
                 <input #stateFormHtmlInput type="file" accept=".html,.htm,text/html" (change)="loadHtmlFile($event)" style="display: none;" />

@@ -5,7 +5,7 @@
   </div>
 } @else if (!isServiceError) {
   <div class="flex content-card-wrap justify-center" fxLayout="row wrap">
-    <section class="content-card" [class.reservation-shell-mode]="shellMode">
+    <section class="content-card reservation-shell-mode">
       <div class="flex justify-between items-center gap-3 bg-slate-300 rounded-t-lg py-0 pl-8 pr-4 property-titlebar">
         <div class="flex items-center flex-wrap py-4">
           <span class="flex flex-column items-center gap-3 flex-shrink-0">
@@ -63,8 +63,8 @@
             @if (form) {
             <div class="mat">
             </div>
-            <form [formGroup]="form" (ngSubmit)="saveReservation()" [ngClass]="shellMode ? 'info-form mb-8 reservation-shell-form form-hide-error-text' : 'info-form mb-8 pt-5 form-hide-error-text'">
-            <div class="property-tab-actions-band" [class.reservation-inline-actions]="!shellMode">
+            <form [formGroup]="form" (ngSubmit)="saveReservation()" class="info-form mb-8 reservation-shell-form form-hide-error-text">
+            <div class="property-tab-actions-band">
               <div class="property-tab-actions-band__row flex justify-end gap-2 uniform-gap">
                 <div class="table-filter-actions-group form-titlebar-actions-wrap uniform-gap">
                   <button
@@ -380,7 +380,7 @@
                 <div class="col-span-1 flex items-center justify-end reservation-add-contact-action-cell">
                   @if (canAddAdditionalContactRow) {
                     <button mat-raised-button type="button" color="primary" (click)="addAdditionalContactRow()">
-                      + Add Contact
+                      <mat-icon>add</mat-icon>Add Contact
                     </button>
                   }
                 </div>
@@ -1014,6 +1014,7 @@
                 <span class="text-lg font-medium">Extra Fee Lines</span>
                 <button mat-raised-button type="button" color="accent" (click)="addExtraFeeLine()" 
                   class="text-nowrap flex-shrink-0">
+                  <mat-icon>add</mat-icon>
                   Add Extra Fee
                 </button>
               </div>
@@ -1176,6 +1177,7 @@
                         <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0"
                           [disabled]="isSavingRentHistoryAction"
                           (click)="initializeRentHistory()">
+                          <mat-icon>history</mat-icon>
                           Initialize Rent History
                         </button>
                       } @else {

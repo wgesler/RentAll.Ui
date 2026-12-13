@@ -1,7 +1,7 @@
 @if (isMissingDraft) {
   <div class="mobile-issue-missing">
     <p>Inspection issues are no longer available.</p>
-    <button mat-raised-button type="button" color="accent" (click)="back()">Back</button>
+    <button mat-raised-button type="button" color="accent" (click)="back()"><mat-icon>arrow_back</mat-icon>Back</button>
   </div>
 } @else {
   <div class="mobile-issue-page">
@@ -22,7 +22,7 @@
     <div class="mobile-issue-list-wrap">
       @if (hasRemovedIssues) {
         <div class="mobile-issue-restore-bar">
-          <button mat-stroked-button type="button" color="primary" (click)="restoreRemovedIssues()">
+          <button mat-raised-button type="button" color="primary" (click)="restoreRemovedIssues()">
             <mat-icon>undo</mat-icon>
             Restore removed issues
           </button>

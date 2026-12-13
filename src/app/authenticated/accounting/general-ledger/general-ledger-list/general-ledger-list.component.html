@@ -227,6 +227,7 @@
                   id="make-deposit-button"
                   class="text-nowrap flex-shrink-0 whitespace-nowrap items-center flex gap-1"
                   (click)="openMakeDepositDialog()">
+                  <mat-icon>account_balance</mat-icon>
                   Make Deposit
                 </button>
                 @if (showDepositForm) {
@@ -282,6 +283,7 @@
                       (click)="submitDeposit()"
                       [disabled]="!isDepositFormValid || isSubmittingDeposit"
                       class="whitespace-nowrap items-center flex gap-1">
+                      <mat-icon>check</mat-icon>
                       Submit
                     </button>
                     <button
@@ -290,6 +292,7 @@
                       color="accent"
                       (click)="cancelDepositForm()"
                       class="whitespace-nowrap items-center flex gap-1">
+                      <mat-icon>close</mat-icon>
                       Cancel
                     </button>
                   </div>
@@ -307,6 +310,7 @@
                   id="make-transfer-button"
                   class="text-nowrap flex-shrink-0 whitespace-nowrap items-center flex gap-1"
                   (click)="openMakeTransferDialog()">
+                  <mat-icon>sync_alt</mat-icon>
                   Make Transfer
                 </button>
                 @if (showTransferForm) {
@@ -341,6 +345,7 @@
                       (click)="submitTransfer()"
                       [disabled]="!isTransferFormValid || isSubmittingTransfer"
                       class="whitespace-nowrap items-center flex gap-1">
+                      <mat-icon>check</mat-icon>
                       Submit
                     </button>
                     <button
@@ -349,6 +354,7 @@
                       color="accent"
                       (click)="cancelTransferForm()"
                       class="whitespace-nowrap items-center flex gap-1">
+                      <mat-icon>close</mat-icon>
                       Cancel
                     </button>
                   </div>

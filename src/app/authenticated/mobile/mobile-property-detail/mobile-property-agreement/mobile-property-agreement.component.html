@@ -226,7 +226,7 @@
         <div class="mobile-property-agreement-upload-actions">
           <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="openAgreementW9FilePicker()"><mat-icon>upload</mat-icon> Upload</button>
           @if (agreementW9FileName || agreementW9FileDataUrl) {
-            <button type="button" color="accent" mat-raised-button (click)="removeAgreementW9()">Delete</button>
+            <button type="button" color="accent" mat-raised-button (click)="removeAgreementW9()"><mat-icon>delete</mat-icon>Delete</button>
           }
           <input #agreementW9FileInput type="file" (change)="onAgreementW9FileSelected($event)" class="file-input-hidden" />
         </div>
@@ -260,7 +260,7 @@
         <div class="mobile-property-agreement-upload-actions">
           <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="openAgreementInsuranceFilePicker()"><mat-icon>upload</mat-icon> Upload</button>
           @if (agreementInsuranceFileName || agreementInsuranceFileDataUrl) {
-            <button type="button" color="accent" mat-raised-button (click)="removeAgreementInsurance()">Delete</button>
+            <button type="button" color="accent" mat-raised-button (click)="removeAgreementInsurance()"><mat-icon>delete</mat-icon>Delete</button>
           }
           <input #agreementInsuranceFileInput type="file" (change)="onAgreementInsuranceFileSelected($event)" class="file-input-hidden" />
         </div>
@@ -288,7 +288,7 @@
         <div class="mobile-property-agreement-upload-actions">
           <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="agreementDocFileInput.click()"><mat-icon>upload</mat-icon> Upload</button>
           @if (agreementDocFileName || agreementDocFileDataUrl) {
-            <button type="button" color="accent" mat-raised-button (click)="removeAgreementDoc()">Delete</button>
+            <button type="button" color="accent" mat-raised-button (click)="removeAgreementDoc()"><mat-icon>delete</mat-icon>Delete</button>
           }
           <input #agreementDocFileInput type="file" (change)="onAgreementDocFileSelected($event)" class="file-input-hidden" />
         </div>

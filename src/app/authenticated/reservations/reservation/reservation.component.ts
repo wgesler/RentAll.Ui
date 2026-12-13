@@ -7,7 +7,7 @@ import { ChargeCardDialogComponent, ChargeCardDialogData, ChargeCardDialogResult
 import { ChargeCardResultDialogComponent, ChargeCardResultDialogData } from '../charge-card-result-dialog/charge-card-result-dialog.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { BehaviorSubject, EMPTY, Subject, catchError, concatMap, filter, finalize, firstValueFrom, forkJoin, from, map, of, pairwise, skip, startWith, switchMap, take, takeUntil, tap, toArray } from 'rxjs';
+import { BehaviorSubject, Subject, catchError, concatMap, filter, finalize, firstValueFrom, from, map, of, pairwise, startWith, switchMap, take, takeUntil, tap, toArray } from 'rxjs';
 import { InvoiceService } from '../../accounting/services/invoice.service';
 import { RouterUrl } from '../../../app.routes';
 import { CanComponentDeactivate } from '../../../guards/can-deactivate-guard';
@@ -79,7 +79,6 @@ import { TenantIncidentalsComponent } from '../tenant-incidentals/tenant-inciden
 })
 
 export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanComponentDeactivate {
-  @Input() shellMode: boolean = false;
   @Input() shellOfficeOptions: SearchableSelectOption[] | null = null;
   @Input() reservationIdInput: string | null = null;
   @Output() addModeScopeResolved = new EventEmitter<{ officeId: number | null; propertyId: string | null }>();
@@ -467,18 +466,6 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     this.terminologyService.terminologies$.pipe(takeUntil(this.destroy$)).subscribe(() => this.applyAgentFieldLabel());
     this.applyAgentFieldLabel();
 
-    this.globalSelectionService.getSelectedOfficeId$().pipe(skip(1), takeUntil(this.destroy$)).subscribe(officeId => {
-      if (this.shellMode || this.offices.length === 0 || !this.isAddMode) {
-        return;
-      }
-      this.resolveOfficeScope(officeId);
-      if (this.selectedOffice) {
-        this.loadCostCodes();
-      }
-      this.filterPropertiesByOffice();
-    });
-
-
     this.buildForm();
     this.applyReservationIdFromContext();
     this.setupFormHandlers();
@@ -486,30 +473,6 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     this.loadAgents();
     this.loadHousekeepingUsers();
 
-    this.officeService.areOfficesLoaded().pipe(filter(loaded => loaded === true), take(1)).subscribe(() => {
-      this.route.queryParams.pipe(take(1)).subscribe(queryParams => {
-        if (!this.shellMode && queryParams['officeId'] && this.isAddMode && this.offices.length > 0) {
-          const officeId = parseInt(queryParams['officeId'], 10);
-          if (!isNaN(officeId)) {
-            this.resolveOfficeScope(officeId);
-            if (this.selectedOffice) {
-              this.loadCostCodes();
-              this.filterPropertiesByOffice();
-            }
-          }
-        } else if (!this.shellMode && this.isAddMode && this.offices.length > 0) {
-          const globalOfficeId = this.globalOfficeId;
-          if (globalOfficeId != null) {
-            this.resolveOfficeScope(globalOfficeId);
-            if (this.selectedOffice) {
-              this.loadCostCodes();
-              this.filterPropertiesByOffice();
-            }
-          }
-        }
-      });
-    });
-    
     this.itemsToLoad$.pipe(filter(items => items.size === 0), take(1)).subscribe(() => {
       if (this.isAddMode) {
         this.applyAddModePrefillFromQueryParams();
@@ -523,7 +486,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['reservationIdInput'] && this.shellMode && !changes['reservationIdInput'].firstChange) {
+    if (changes['reservationIdInput'] && !changes['reservationIdInput'].firstChange) {
       this.applyReservationIdFromContext();
       if (!this.isAddMode && this.isPageReady) {
         this.loadReservation();
@@ -532,17 +495,15 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   }
 
   applyReservationIdFromContext(): void {
-    if (this.shellMode) {
-      const inputId = (this.reservationIdInput || '').trim();
-      if (inputId) {
-        this.reservationId = inputId;
-        this.isAddMode = inputId === 'new';
-        this.applyAddModeScopeValidators();
-        if (this.isAddMode) {
-          this.prepareAddModeDefaults();
-        }
-        return;
+    const inputId = (this.reservationIdInput || '').trim();
+    if (inputId) {
+      this.reservationId = inputId;
+      this.isAddMode = inputId === 'new';
+      this.applyAddModeScopeValidators();
+      if (this.isAddMode) {
+        this.prepareAddModeDefaults();
       }
+      return;
     }
 
     const routeId = this.route.snapshot.paramMap.get('id');
@@ -581,14 +542,12 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
         this.populateForm();
         this.loadRentHistories();
         this.loadPaymentMethodsOnFile();
-        if (this.shellMode) {
-          this.reservationLoaded.emit({
-            officeId: response.officeId ?? null,
-            propertyId: response.propertyId ?? null,
-            reservationId: response.reservationId,
-            reservationStatusId: response.reservationStatusId
-          });
-        }
+        this.reservationLoaded.emit({
+          officeId: response.officeId ?? null,
+          propertyId: response.propertyId ?? null,
+          reservationId: response.reservationId,
+          reservationStatusId: response.reservationStatusId
+        });
       },
       error: () => {
         if (!this.reservation) {
@@ -1213,12 +1172,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
             this.loadCostCodes();
           }
           this.filterPropertiesByOffice();
-          if (!this.shellMode && this.isAddMode && this.offices.length === 1 && !this.selectedOffice) {
-            this.resolveOfficeScope(this.offices[0].officeId);
-            this.loadCostCodes();
-          } else {
-            this.syncOfficeIdToForm();
-          }
+          this.syncOfficeIdToForm();
         });
       },
       error: () => {
@@ -1290,7 +1244,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
         this.syncOfficeIdToForm();
         this.updateContactsByReservationType();
         this.syncAgentSelectionWithOfficeScope();
-        if (this.shellMode && this.isAddMode) {
+        if (this.isAddMode) {
           this.addModeScopeResolved.emit({
             officeId: property.officeId ?? null,
             propertyId: id

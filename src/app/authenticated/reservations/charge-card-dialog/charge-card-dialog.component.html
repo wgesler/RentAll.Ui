@@ -67,8 +67,8 @@
     <div class="charge-card-dialog-actions">
       <span></span>
       <div class="charge-card-dialog-actions-right">
-        <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0" (click)="onCancel()">Cancel</button>
-        <button mat-raised-button type="button" color="primary" class="text-nowrap flex-shrink-0" [disabled]="isLoadingCards || (!data.isAch && !selectedCard)" (click)="onConfirm()">{{ data.isAch ? 'Debit' : 'Charge' }}</button>
+        <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0" (click)="onCancel()"><mat-icon>close</mat-icon>Cancel</button>
+        <button mat-raised-button type="button" color="primary" class="text-nowrap flex-shrink-0" [disabled]="isLoadingCards || (!data.isAch && !selectedCard)" (click)="onConfirm()"><mat-icon>payments</mat-icon>{{ data.isAch ? 'Debit' : 'Charge' }}</button>
       </div>
     </div>
   </mat-dialog-content>

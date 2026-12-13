@@ -108,9 +108,10 @@
   <mat-divider></mat-divider>
 
   <div class="docusign-signers-dialog__actions">
-    <button mat-raised-button type="button" color="accent" (click)="cancel()">Cancel</button>
+    <button mat-raised-button type="button" color="accent" (click)="cancel()"><mat-icon>close</mat-icon>Cancel</button>
     @if (!data.noSignersConfigured) {
       <button mat-raised-button type="button" color="primary" [disabled]="!canConfirm" (click)="confirm()">
+        <mat-icon>check</mat-icon>
         Continue to DocuSign
       </button>
     }

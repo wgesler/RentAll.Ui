@@ -42,9 +42,9 @@
           </div>
           <div class="datatable-search-wrap__actions mobile-view-full">
             <div class="table-filter-actions-group form-titlebar-actions-wrap uniform-gap">
-              <button mat-raised-button type="button" color="primary" (click)="markAll()">Mark All</button>
-              <button mat-raised-button type="button" color="primary" (click)="unmarkAll()">Unmark All</button>
-              <button mat-raised-button type="button" color="accent" (click)="openColumnsDialog()">Columns</button>
+              <button mat-raised-button type="button" color="primary" (click)="markAll()"><mat-icon>done_all</mat-icon>Mark All</button>
+              <button mat-raised-button type="button" color="primary" (click)="unmarkAll()"><mat-icon>remove_done</mat-icon>Unmark All</button>
+              <button mat-raised-button type="button" color="accent" (click)="openColumnsDialog()"><mat-icon>view_column</mat-icon>Columns</button>
             </div>
           </div>
         </div>
@@ -202,7 +202,7 @@
         </div>
       </div>
       <div class="reconcile-summary__right">
-        <button mat-raised-button type="button" color="accent" class="reconcile-modify-btn" (click)="onModify()">Modify</button>
+        <button mat-raised-button type="button" color="accent" class="reconcile-modify-btn" (click)="onModify()"><mat-icon>edit</mat-icon>Modify</button>
         <div class="reconcile-summary__right-fields">
           <div class="reconcile-summary__row">
             <span class="reconcile-summary__label">Service Charge:</span>
@@ -234,16 +234,17 @@
     </div>
     <div class="reconcile-footer-actions">
       <button
-        mat-flat-button
+        mat-raised-button
         type="button"
         color="primary"
         class="reconcile-now-btn"
         [disabled]="!canReconcileNow"
         [matTooltip]="canReconcileNow ? 'Complete reconciliation' : (!isDifferenceZero ? 'Cleared balance must match ending balance' : 'Account and statement date are required')"
         (click)="onReconcileNow()">
+        <mat-icon>task_alt</mat-icon>
         Reconcile Now
       </button>
-      <button mat-raised-button type="button" color="accent" class="reconcile-leave-btn" [disabled]="isSavingReconcile" (click)="onLeave()">Leave</button>
+      <button mat-raised-button type="button" color="accent" class="reconcile-leave-btn" [disabled]="isSavingReconcile" (click)="onLeave()"><mat-icon>arrow_back</mat-icon>Leave</button>
     </div>
   }
 </div>

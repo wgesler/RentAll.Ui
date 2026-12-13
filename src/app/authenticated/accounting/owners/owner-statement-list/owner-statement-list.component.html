@@ -132,9 +132,11 @@
                     </div>
                   </div>
                   <button mat-raised-button type="button" color="primary" (click)="submitPayment()" [disabled]="!isPaymentFormValid || isPayingOwners" class="whitespace-nowrap items-center flex gap-1">
+                    <mat-icon>check</mat-icon>
                     Submit
                   </button>
                   <button mat-raised-button type="button" color="accent" (click)="cancelPaymentForm()" class="whitespace-nowrap items-center flex gap-1">
+                    <mat-icon>close</mat-icon>
                     Cancel
                   </button>
                 </div>

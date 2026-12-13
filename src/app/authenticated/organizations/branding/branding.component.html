@@ -60,9 +60,11 @@
                 }
                 <div class="flex flex-col gap-2">
                   <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="expandedLogoUploadInput.click()">
+                    <mat-icon>upload</mat-icon>
                     Choose Image
                   </button>
                   <button type="button" color="accent" mat-raised-button (click)="removeLogo()">
+                    <mat-icon>delete</mat-icon>
                     Delete Image
                   </button>
                 </div>
@@ -71,14 +73,17 @@
               <img class="object-contain max-w-xs max-h-44" alt="Brand Logo" [src]="logoPath" />
               <div class="flex flex-col gap-2 ml-4">
                 <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="expandedLogoUploadInput.click()">
+                  <mat-icon>upload</mat-icon>
                   Choose Image
                 </button>
                 <button type="button" color="accent" mat-raised-button (click)="removeLogo()">
+                  <mat-icon>delete</mat-icon>
                   Delete Image
                 </button>
               </div>
             } @else {
               <button class="myfilebrowser mb-3 mr-2" type="button" color="primary" mat-raised-button (click)="expandedLogoUploadInput.click()">
+                <mat-icon>upload</mat-icon>
                 Choose Image
               </button>
             }
@@ -102,9 +107,11 @@
                 }
                 <div class="flex flex-col gap-2">
                   <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="collapsedLogoUploadInput.click()">
+                    <mat-icon>upload</mat-icon>
                     Choose Image
                   </button>
                   <button type="button" color="accent" mat-raised-button (click)="removeCollapsedLogo()">
+                    <mat-icon>delete</mat-icon>
                     Delete Image
                   </button>
                 </div>
@@ -113,14 +120,17 @@
               <img class="object-contain max-w-xs max-h-44" alt="Collapsed Brand Logo" [src]="collapsedLogoPath" />
               <div class="flex flex-col gap-2 ml-4">
                 <button class="myfilebrowser" type="button" color="primary" mat-raised-button (click)="collapsedLogoUploadInput.click()">
+                  <mat-icon>upload</mat-icon>
                   Choose Image
                 </button>
                 <button type="button" color="accent" mat-raised-button (click)="removeCollapsedLogo()">
+                  <mat-icon>delete</mat-icon>
                   Delete Image
                 </button>
               </div>
             } @else {
               <button class="myfilebrowser mb-3 mr-2" type="button" color="primary" mat-raised-button (click)="collapsedLogoUploadInput.click()">
+                <mat-icon>upload</mat-icon>
                 Choose Image
               </button>
             }

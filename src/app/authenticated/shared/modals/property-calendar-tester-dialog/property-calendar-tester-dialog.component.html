@@ -5,6 +5,7 @@
       Property Calendar Tester
     </span>
     <button mat-raised-button mat-dialog-close type="button" color="accent" id="close-calendar-tester-dialog" class="text-nowrap flex-shrink-0">
+      <mat-icon>close</mat-icon>
       Close
     </button>
   </div>
@@ -17,6 +18,7 @@
           <input matInput formControlName="url" placeholder="Paste property subscription URL" />
         </mat-form-field>
         <button mat-raised-button type="button" color="primary" (click)="runTest()" [disabled]="isLoading || form.invalid">
+          <mat-icon>play_arrow</mat-icon>
           Test
         </button>
       </div>

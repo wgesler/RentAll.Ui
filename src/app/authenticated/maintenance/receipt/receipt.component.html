@@ -204,7 +204,7 @@
                           (focus)="onUsdAmountFocus($event)" (input)="onUsdAmountInput($event)" (blur)="onUsdAmountBlur()" (keydown.enter)="onUsdAmountBlur()">
                       </mat-form-field>
                       @if (isConversionEditable) {
-                        <button type="button" mat-stroked-button color="primary" class="receipt-conversion-refresh" (click)="onRefreshExchangeRateClick()">
+                        <button type="button" mat-raised-button color="primary" class="receipt-conversion-refresh" (click)="onRefreshExchangeRateClick()">
                           <mat-icon>refresh</mat-icon>
                           Today's Rate
                         </button>
@@ -267,7 +267,7 @@
                           (focus)="onUsdAmountFocus($event)" (input)="onUsdAmountInput($event)" (blur)="onUsdAmountBlur()" (keydown.enter)="onUsdAmountBlur()">
                       </mat-form-field>
                       @if (isConversionEditable) {
-                        <button type="button" mat-stroked-button color="primary" class="receipt-conversion-refresh" (click)="onRefreshExchangeRateClick()">
+                        <button type="button" mat-raised-button color="primary" class="receipt-conversion-refresh" (click)="onRefreshExchangeRateClick()">
                           <mat-icon>refresh</mat-icon>
                           Today's Rate
                         </button>
@@ -482,6 +482,7 @@
                         (click)="promoteReceiptDraft()"
                         [disabled]="isPromotingReceiptDraft || isDraftPromoted"
                         class="text-nowrap flex-shrink-0">
+                        <mat-icon>receipt_long</mat-icon>
                         {{ isPromotingReceiptDraft ? 'Promoting...' : 'Promote to Receipt' }}
                       </button>
                     }
@@ -610,7 +611,7 @@
                         (focus)="onUsdAmountFocus($event)" (input)="onUsdAmountInput($event)" (blur)="onUsdAmountBlur()" (keydown.enter)="onUsdAmountBlur()">
                     </mat-form-field>
                     @if (isConversionEditable) {
-                      <button type="button" mat-stroked-button color="primary" class="receipt-conversion-refresh" (click)="onRefreshExchangeRateClick()">
+                      <button type="button" mat-raised-button color="primary" class="receipt-conversion-refresh" (click)="onRefreshExchangeRateClick()">
                         <mat-icon>refresh</mat-icon>
                         Today's Rate
                       </button>

@@ -114,7 +114,6 @@
           @if (selectedTabIndex === 0) {
             <app-reservation
               #reservationSection
-              [shellMode]="true"
               [reservationIdInput]="routeReservationId"
               [shellOfficeOptions]="officeOptions"
               (addModeScopeResolved)="onAddModeScopeResolved($event)"
@@ -143,7 +142,6 @@
               [propertyId]="selectedPropertyId"
               [officeId]="displayOfficeId"
               [lockOfficeSelection]="true"
-              [shellMode]="true"
               [openInViewOnTabSelect]="true"
               [hideEditButtonInViewMode]="true"
               (officeIdChange)="reservationSection?.onLeaseOfficeIdChange($event)">
@@ -169,7 +167,6 @@
               @for (instance of [previewAllInvoiceEditorInstance]; track instance) {
                 <app-invoice
                   #previewAllInvoiceEditor
-                  [shellMode]="true"
                   [shellCreateInPlace]="true"
                   [invoiceIdInput]="'new'"
                   [prefetchedInvoice]="previewAllInvoiceDraft"
@@ -195,7 +192,6 @@
             } @else if (activeInvoiceId) {
               @for (instance of [invoiceDetailInstance]; track instance) {
                 <app-invoice
-                  [shellMode]="true"
                   [embedDocumentPreviewInShell]="true"
                   [invoiceIdInput]="activeInvoiceId"
                   [officeIdInput]="displayOfficeId"

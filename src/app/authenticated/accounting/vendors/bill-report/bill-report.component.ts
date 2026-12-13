@@ -39,7 +39,6 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
   @Input() companyName = '';
   @Input() startDate: Date | string | null = null;
   @Input() endDate: Date | string | null = null;
-  @Input() shellMode = false;
   @Output() backEvent = new EventEmitter<void>();
 
   @ViewChild('previewIframe') previewIframe?: ElementRef<HTMLIFrameElement>;

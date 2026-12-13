@@ -57,7 +57,7 @@
     <div class="check-layout-editor-dialog-actions">
       <span></span>
       <div class="check-layout-editor-dialog-actions-right">
-        <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0" [disabled]="isSaving" (click)="onCancel()">Cancel</button>
+        <button mat-raised-button type="button" color="accent" class="text-nowrap flex-shrink-0" [disabled]="isSaving" (click)="onCancel()"><mat-icon>close</mat-icon>Cancel</button>
         <button
           mat-raised-button
           color="primary"
@@ -65,6 +65,7 @@
           class="text-nowrap flex-shrink-0"
           (click)="onSave()"
           [disabled]="isLoading || isSaving || !templateHtml">
+          <mat-icon>save</mat-icon>
           @if (isSaving) {
             Saving…
           } @else {

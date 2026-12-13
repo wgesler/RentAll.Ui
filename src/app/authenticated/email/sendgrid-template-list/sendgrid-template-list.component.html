@@ -28,6 +28,7 @@
         </mat-form-field>
         <button mat-raised-button type="button" color="primary" class="text-nowrap flex-shrink-0"
           [disabled]="row.isSaving || !isDirty(row)" (click)="save(row)">
+          <mat-icon>save</mat-icon>
           {{ row.isSaving ? 'Saving...' : 'Save' }}
         </button>
         <button mat-icon-button type="button" [color]="row.saved ? 'warn' : 'accent'" aria-label="Remove template"

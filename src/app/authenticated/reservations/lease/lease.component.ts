@@ -60,7 +60,6 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
   @Input() propertyId: string = '';
   @Input() officeId: number | null = null;
   @Input() lockOfficeSelection: boolean = false;
-  @Input() shellMode: boolean = false;
   @Input() openInViewOnTabSelect: boolean = false;
   @Input() hideEditButtonInViewMode: boolean = false;
   @Output() officeIdChange = new EventEmitter<number | null>();
@@ -160,19 +159,15 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
 
   //#region Lease
   ngOnInit(): void {
-    if (this.shellMode && this.openInViewOnTabSelect) {
+    if (this.openInViewOnTabSelect) {
       this.utilityService.addLoadItem(this.itemsToLoad$, 'previewHtml');
     }
 
     this.itemsToLoad$.pipe(filter(items => items.size === 0), take(1)).subscribe(() => {
       this.isPageReady = true;
-      if (this.shellMode) {
-        this.generatePreviewIframe();
-        if (this.openInViewOnTabSelect) {
-          this.switchToViewModeFromTabSelection();
-        }
-      } else {
-        this.getLease();
+      this.generatePreviewIframe();
+      if (this.openInViewOnTabSelect) {
+        this.switchToViewModeFromTabSelection();
       }
       this.cdr.markForCheck();
     });
@@ -186,11 +181,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
     this.loadAccountingOffices();
     this.loadBuildings();
     this.loadReservations();
-    if (!this.shellMode) {
-      this.loadReservation();
-      this.loadProperty();
-      this.loadLeaseInformation();
-    } else if (this.officeId != null && this.propertyId) {
+    if (this.officeId != null && this.propertyId) {
       this.applyShellScopeFromInputs();
       if (this.openInViewOnTabSelect) {
         this.switchToViewModeFromTabSelection();
@@ -210,7 +201,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
       this.applyOfficeSelectionLockState();
     }
 
-    if (this.shellMode && (changes['officeId'] || changes['propertyId'] || changes['reservationId'])) {
+    if (changes['officeId'] || changes['propertyId'] || changes['reservationId']) {
       this.applyShellScopeFromInputs();
       if (changes['officeId']) {
         this.loadEmailHtml();
@@ -326,7 +317,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
          this.propertyHtml = response ?? null;
          this.invalidateCachedPropertyHtmlFiles();
          this.generatePreviewIframe();
-         if (this.shellMode && this.openInViewOnTabSelect) {
+         if (this.openInViewOnTabSelect) {
            this.switchToViewModeFromTabSelection();
          }
          this.cdr.markForCheck();
@@ -537,7 +528,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
         this.syncSelectedOfficeFromContext();
         this.loadContact();
         this.generatePreviewIframe();
-        if (this.shellMode && this.openInViewOnTabSelect) {
+        if (this.openInViewOnTabSelect) {
           this.switchToViewModeFromTabSelection();
         }
         this.cdr.markForCheck();
@@ -702,7 +693,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
 
   /** Shell lease tab and merged reservation preview must not reuse edit-mode local drafts. */
   shouldBypassStoredDraft(): boolean {
-    return (this.shellMode && this.openInViewOnTabSelect) || !!this.form?.get('selectedReservationId')?.value;
+    return this.openInViewOnTabSelect || !!this.form?.get('selectedReservationId')?.value;
   }
 
   clearStoredLeaseDraft(): void {
@@ -720,7 +711,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
     const normalizedHtml = htmlToRender || '';
     this.form.patchValue({ lease: normalizedHtml }, { emitEvent: false });
 
-    const forceShellViewPreview = this.shellMode && this.openInViewOnTabSelect && !!this.form.get('selectedReservationId')?.value;
+    const forceShellViewPreview = this.openInViewOnTabSelect && !!this.form.get('selectedReservationId')?.value;
     if (forceShellViewPreview) {
       this.isEditMode = false;
     }
@@ -797,14 +788,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
           if (!this.officesInitialized) {
             this.officesInitialized = true;
           }
-          if (this.shellMode) {
-            this.applyShellScopeFromInputs();
-          } else {
-            this.syncSelectedOfficeFromContext();
-            if (this.selectedReservation && this.form.get('selectedReservationId')?.value) {
-              this.generatePreviewIframe();
-            }
-          }
+          this.applyShellScopeFromInputs();
         });
       },
       error: () => {
@@ -897,26 +881,6 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
         this.reservations = [];
         this.availableReservations = [];
       }
-    });
-  }
-
-  loadReservation(): void {
-    if (!this.reservationId || this.reservationId === 'new') {
-      this.syncNoticeToVacateAvailability();
-      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservation');
-      return;
-    }
-    
-    this.reservationService.getReservationByGuid(this.reservationId).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservation'); })).subscribe({
-      next: (reservation: ReservationResponse) => {
-        this.selectedReservation = reservation;
-        this.syncNoticeToVacateAvailability();
-        this.form.patchValue({ selectedReservationId: reservation.reservationId });
-        this.syncSelectedOfficeFromContext();
-        this.loadContact();
-        this.generatePreviewIframe();
-      },
-      error: () => {}
     });
   }
 
@@ -1904,7 +1868,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
   //#region Html Processing
   /** Shell lease tab waits for property HTML before generating or clearing preview. */
   isShellPropertyHtmlPending(): boolean {
-    return this.shellMode && !!this.propertyId && !this.debuggingHtml && !this.propertyHtml;
+    return !!this.propertyId && !this.debuggingHtml && !this.propertyHtml;
   }
 
   isPreviewRefreshPending(): boolean {
@@ -1912,7 +1876,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
   }
 
   holdPreviewRefreshUntilReady(): void {
-    if (this.shellMode && this.openInViewOnTabSelect) {
+    if (this.openInViewOnTabSelect) {
       this.utilityService.addLoadItem(this.itemsToLoad$, 'previewHtml');
     }
   }

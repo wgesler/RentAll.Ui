@@ -5,8 +5,8 @@
       You have draft receipts waiting for your completion. Go there now?
     </p>
     <div class="pending-receipt-drafts-prompt__actions">
-      <button mat-raised-button type="button" color="accent" (click)="dismissed.emit()">No</button>
-      <button mat-raised-button type="button" color="primary" (click)="confirmed.emit()">Yes</button>
+      <button mat-raised-button type="button" color="accent" (click)="dismissed.emit()"><mat-icon>close</mat-icon>No</button>
+      <button mat-raised-button type="button" color="primary" (click)="confirmed.emit()"><mat-icon>check</mat-icon>Yes</button>
     </div>
   </div>
 </div>

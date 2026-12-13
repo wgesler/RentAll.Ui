@@ -3,76 +3,6 @@
   
   <div class="flex content-card-wrap justify-center" fxLayout="row wrap">
     <section class="content-card">
-      @if (!shellMode) {
-        <div class="flex justify-between items-center gap-3 bg-slate-200 rounded-t-lg py-0 pl-8 pr-4">
-          <div class="flex items-center flex-wrap py-4">
-            <span class="flex flex-column items-center gap-3 flex-shrink-0">
-              <mat-icon class="flex-shrink-0">account_balance</mat-icon>
-              <span class="flex-shrink-0 text-xl font-medium">
-                {{ isPaymentMode ? 'Apply Payment' : (isAddMode ? 'Add Invoice' : 'Edit Invoice') }}
-              </span>
-            </span>
-            @if (form) {
-              <div class="header-title form-titlebar-fields-wrap">
-                <app-title-bar-select
-                  [label]="'Office'"
-                  [formFieldClass]="getInvoiceOfficeFieldClass()"
-                  [value]="form.get('officeId')?.value ?? null"
-                  [options]="officeTitleBarOptions"
-                  [disabled]="!isAddMode"
-                  [nullOptionLabel]="'Select Office'"
-                  [noResultsText]="'No offices match your search'"
-                  (valueChange)="onTitleBarOfficeChange($event)">
-                </app-title-bar-select>
-
-                <div class="invoice-titlebar-reservation-wrap">
-                  <app-title-bar-select
-                    [label]="'Reservation'"
-                    [formFieldClass]="'titlebar-field-reservation'"
-                    [value]="form.get('reservationId')?.value ?? null"
-                    [options]="reservationTitleBarOptions"
-                    [disabled]="!isAddMode"
-                    [nullOptionLabel]="'Select Reservation'"
-                    [noResultsText]="'No reservations match your search'"
-                    (valueChange)="onTitleBarReservationChange($event)">
-                  </app-title-bar-select>
-                  @if (showReservationInfoIcon) {
-                    <button
-                      type="button"
-                      mat-icon-button
-                      class="invoice-reservation-info-btn"
-                      [matTooltip]="reservationInfoTooltip"
-                      matTooltipClass="invoice-reservation-info-tooltip"
-                      aria-label="Reservation details">
-                      <mat-icon fontIcon="info"></mat-icon>
-                    </button>
-                  }
-                </div>
-
-                <mat-form-field appearance="outline" class="titlebar-field-invoice-no">
-                  <mat-label>Invoice No</mat-label>
-                  <input matInput [value]="invoiceCodeDisplay" readonly [disabled]="true">
-                </mat-form-field>
-              </div>
-            }
-          </div>
-          <div class="flex gap-2">
-            <button mat-raised-button type="button" color="accent" id="back-button" (click)="back()"
-              class="text-nowrap flex-shrink-0">
-              <mat-icon>arrow_back</mat-icon>
-              Back
-            </button>
-            @if (isPaymentMode) {
-              <button mat-raised-button type="button" color="primary" id="save-button" (click)="onPrimaryAction()"
-                class="text-nowrap flex-shrink-0" [disabled]="isSaveDisabled">
-                <mat-icon>{{ primaryActionLabel === 'View' ? 'visibility' : 'save' }}</mat-icon>
-                {{ primaryActionLabel }}
-              </button>
-            }
-          </div>
-        </div>
-      }
-        
       <mat-card>
         <form [formGroup]="form" (ngSubmit)="saveInvoice()" class="info-form mb-8 form-standard-top-padding">
             <div class="grid grid-cols-4 form-standard-grid">
@@ -158,12 +88,14 @@
                       }
                       <button mat-raised-button type="button" color="accent" (click)="addLedgerLine()" 
                         class="text-nowrap flex-shrink-0">
+                        <mat-icon>add</mat-icon>
                         {{ isAddMode ? 'Add Charge' : 'Add Line' }}
                       </button>
                       @if (isAddMode) {
                         <button mat-raised-button type="button" color="accent" (click)="generateLedgerLines()" 
                           class="text-nowrap flex-shrink-0"
                           [disabled]="!form.get('startDate')?.value || !form.get('endDate')?.value">
+                          <mat-icon>playlist_add</mat-icon>
                           Get Charges
                         </button>
                       }

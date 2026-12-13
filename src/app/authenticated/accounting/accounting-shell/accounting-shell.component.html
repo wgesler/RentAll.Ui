@@ -944,7 +944,6 @@
               @for (instance of [invoiceDetailInstance]; track instance) {
                 <app-invoice
                   #accountingInvoiceEditor
-                  [shellMode]="true"
                   [embedDocumentPreviewInShell]="true"
                   [invoiceIdInput]="activeInvoiceId"
                   [prefetchedInvoice]="selectedInvoice"
@@ -982,7 +981,6 @@
                   @for (instance of [missingInvoiceEditorInstance]; track instance) {
                     <app-invoice
                       #missingInvoiceEditor
-                      [shellMode]="true"
                       [shellCreateInPlace]="true"
                       [invoiceIdInput]="'new'"
                       [prefetchedInvoice]="missingInvoiceDraft"
@@ -1008,7 +1006,6 @@
                   @for (instance of [preBillingInvoiceEditorInstance]; track instance) {
                     <app-invoice
                       #preBillingInvoiceEditor
-                      [shellMode]="true"
                       [shellCreateInPlace]="true"
                       [invoiceIdInput]="'new'"
                       [prefetchedInvoice]="preBillingInvoiceDraft"
@@ -1147,8 +1144,7 @@
                     [receiptIds]="billsReportReceiptIds"
                     [companyName]="selectedOrganizationName || ''"
                     [startDate]="startDate"
-                    [endDate]="endDate"
-                    [shellMode]="true">
+                    [endDate]="endDate">
                   </app-bill-report>
                 } @else {
                   <app-receipts-list
@@ -1472,11 +1468,9 @@
                 @if (showSecurityDepositReport && securityDepositReportContext) {
                   @for (instance of [securityDepositReportInstance]; track instance) {
                     <app-security-deposit-report
-                      [shellMode]="true"
                       [reservationIdInput]="securityDepositReportContext.reservationId"
                       [officeIdInput]="securityDepositReportContext.officeId ?? null"
-                      [securityDepositReturnDateInput]="securityDepositReportContext.securityDepositReturnDate ?? null"
-                      (backEvent)="onSecurityDepositReportBack()">
+                      [securityDepositReturnDateInput]="securityDepositReportContext.securityDepositReturnDate ?? null">
                     </app-security-deposit-report>
                   }
                 } @else if (showGeneralLedgerDetail && activeJournalEntryId) {
@@ -1654,8 +1648,7 @@
               } @else if (selectedOwnerKind === 'ownerStatements') {
                 @if (selectedOwnerStatementMonthLine) {
                   <app-owner-statement-create
-                    [line]="selectedOwnerStatementMonthLine"
-                    [shellMode]="true">
+                    [line]="selectedOwnerStatementMonthLine">
                   </app-owner-statement-create>
                 } @else {
                   <app-owner-statement-list

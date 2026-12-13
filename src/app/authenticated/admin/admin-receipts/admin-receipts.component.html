@@ -1,5 +1,6 @@
 <div class="admin-receipt-toolbar">
   <button mat-raised-button type="button" color="primary" [disabled]="!selectedReceiptId || !selectedPath || isMatching" (click)="match()">
+    <mat-icon>swap_horiz</mat-icon>
     {{ isMatching ? 'Switching...' : 'Switch' }}
   </button>
 </div>

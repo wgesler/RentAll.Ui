@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material/dialog';
 import { GenericModalComponent } from '../../../shared/modals/generic/generic-modal.component';
@@ -45,7 +45,6 @@ import { CostCodesService } from '../../services/cost-codes.service';
 
 export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
 
-  @Input() shellMode: boolean = false;
   @Input() embedDocumentPreviewInShell = false;
   @Input() invoiceIdInput: string | null = null;
   @Input() officeIdInput: number | null = null;
@@ -78,7 +77,6 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
   private currencyDisplayService = inject(CurrencyDisplayService);
   private dialog = inject(MatDialog);
 
-  globalOfficeId: number | null = null;
   invoiceId: string;
   invoice: InvoiceResponse;
   form: FormGroup;
@@ -124,7 +122,6 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     isActive: boolean;
   } | null = null;
 
-  routeInvoiceId: string | null = null;
   contextReady: boolean = false;
   lastContextKey: string | null = null;
   activeInvoiceLoadId = 0;
@@ -137,12 +134,6 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['invoice']));
   destroy$ = new Subject<void>();
-
-  constructor() {
-    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
-      this.globalOfficeId = officeId;
-    });
-  }
 
   //#region Invoice
   ngOnInit(): void {
@@ -157,7 +148,6 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     this.applyDepositTermLabels();
     this.isPaymentMode = false;
     this.organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
-    this.routeInvoiceId = this.route.snapshot.paramMap.get('id');
     const initialInvoiceId = this.resolveInvoiceContextId();
     this.isAddMode = initialInvoiceId === 'new';
     if (initialInvoiceId) {
@@ -193,13 +183,6 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
         this.filterCostCodes();
       }
     });
-
-    this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((paramMap: ParamMap) => {
-      this.routeInvoiceId = paramMap.get('id');
-      if (this.contextReady && !this.shellMode) {
-        this.initializeInvoiceContext(false);
-      }
-    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -207,12 +190,11 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
 
-    if (changes['shellMode'] || changes['invoiceIdInput']) {
+    if (changes['invoiceIdInput']) {
       this.initializeInvoiceContext(false);
     }
 
     if (this.isAddMode && (
-      changes['shellMode'] ||
       changes['invoiceIdInput'] ||
       changes['officeIdInput'] ||
       changes['reservationIdInput'] ||
@@ -233,11 +215,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       return this.invoiceIdInput;
     }
 
-    if (this.shellMode) {
-      return null;
-    }
-
-    return this.routeInvoiceId;
+    return null;
   }
 
   initializeInvoiceContext(force: boolean = false): void {
@@ -250,8 +228,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       contextInvoiceId,
       this.officeIdInput ?? '',
       this.reservationIdInput ?? '',
-      this.companyIdInput ?? '',
-      this.shellMode ? 'shell' : 'route'
+      this.companyIdInput ?? ''
     ].join('|');
 
     if (!force && this.lastContextKey === contextKey) {
@@ -296,18 +273,6 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
 
   processQueryParams(queryParams: Record<string, unknown> = this.route.snapshot.queryParams): void {
     this.applyPrefilledInvoiceContext(queryParams);
-
-    if (this.isAddMode && this.offices.length > 0 && this.form && !this.form.get('officeId')?.value && !this.shellMode) {
-      const globalOfficeId = this.globalOfficeId;
-      if (globalOfficeId != null) {
-        this.resolveOfficeScope(globalOfficeId);
-        if (this.selectedOffice) {
-          this.form.get('officeId')?.setValue(this.selectedOffice.officeId, { emitEvent: false });
-          this.updateAvailableReservations();
-          this.filterCostCodes();
-        }
-      }
-    }
   }
 
   applyPrefilledInvoiceContext(queryParams: Record<string, unknown> = this.route.snapshot.queryParams): void {
@@ -563,7 +528,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     const officeIdToUse = this.selectedOffice?.officeId || invoiceToUse.officeId || formValue?.officeId;
     const reservationIdToUse = this.selectedReservation?.reservationId || invoiceToUse.reservationId || formValue?.reservationId;
 
-    if (this.shellMode && this.embedDocumentPreviewInShell) {
+    if (this.embedDocumentPreviewInShell) {
       this.previewEvent.emit({
         invoiceId: invoiceToUse.invoiceId,
         invoiceCode: invoiceToUse.invoiceCode ?? null,
@@ -576,9 +541,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     }
 
     const queryParams = this.route.snapshot.queryParams;
-    const originReturnTo = this.shellMode
-      ? 'reservation'
-      : (queryParams['returnTo'] || 'accounting');
+    const originReturnTo = 'reservation';
     const params: string[] = [
       'returnTo=invoice-edit',
       `originReturnTo=${encodeURIComponent(originReturnTo)}`
@@ -1193,7 +1156,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
 
         if (isCreating) {
           const finishCreate = (): void => {
-            if (this.shellMode && this.shellCreateInPlace) {
+            if (this.shellCreateInPlace) {
               this.invoiceCreated.emit(savedInvoice);
               return;
             }

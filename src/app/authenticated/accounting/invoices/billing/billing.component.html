@@ -113,10 +113,12 @@
                   <button mat-raised-button type="button" color="accent" (click)="generateLedgerLines()"
                     class="text-nowrap flex-shrink-0"
                     [disabled]="!form.get('startDate')?.value || !form.get('endDate')?.value">
+                    <mat-icon>playlist_add</mat-icon>
                     {{ isAddMode ? 'Get Charges' : 'Get Lines' }}
                   </button>
                   <button mat-raised-button type="button" color="accent" (click)="addLedgerLine()"
                     class="text-nowrap flex-shrink-0">
+                    <mat-icon>add</mat-icon>
                     {{ isAddMode ? 'Add Charge' : 'Add Line' }}
                   </button>
                   @if (isAddMode) {

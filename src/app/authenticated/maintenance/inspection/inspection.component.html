@@ -91,6 +91,7 @@
         @if (!isReadonlyMode) {
           @if (errorsCount > 0) {
             <button mat-raised-button color="accent" type="button" class="text-nowrap flex-shrink-0" (click)="openIssuesDialog()">
+              <mat-icon>report_problem</mat-icon>
               Issues
             </button>
           }
@@ -101,7 +102,7 @@
             </button>
           }
           @if (isTemplateMode) {
-            <button mat-raised-button color="primary" type="button" class="text-nowrap flex-shrink-0" (click)="resetChecklist()">Reset</button>
+            <button mat-raised-button color="primary" type="button" class="text-nowrap flex-shrink-0" (click)="resetChecklist()"><mat-icon>restart_alt</mat-icon>Reset</button>
           }
           <button mat-raised-button color="primary" type="button" class="text-nowrap flex-shrink-0" [disabled]="isSavingInProgress" (click)="saveChecklistData(false)">
             <mat-icon>save</mat-icon>
@@ -113,6 +114,7 @@
           </button>
           @if (!isTemplateMode && canSubmitInspection) {
             <button mat-raised-button color="accent" type="button" class="text-nowrap flex-shrink-0" [disabled]="isSavingInProgress" (click)="saveChecklistData(true)">
+              <mat-icon>check</mat-icon>
               Submit
             </button>
           }

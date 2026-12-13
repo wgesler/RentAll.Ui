@@ -1,7 +1,7 @@
 @if (isMissingDraft) {
   <div class="mobile-email-missing">
     <p>Email draft is no longer available.</p>
-    <button mat-raised-button type="button" color="accent" (click)="backToMobile()">Back</button>
+    <button mat-raised-button type="button" color="accent" (click)="backToMobile()"><mat-icon>arrow_back</mat-icon>Back</button>
   </div>
 } @else {
   <div class="mobile-email-page">
@@ -56,7 +56,7 @@
             @if (!isViewOnly) {
               <div class="email-attachments-actions">
                 <input #additionalAttachmentInput type="file" class="email-attachment-file-input" multiple (change)="onAdditionalAttachmentsSelected($event)" />
-                <button mat-stroked-button type="button" color="primary" class="text-nowrap flex-shrink-0" [disabled]="isSending || !canAddMoreAttachments" (click)="additionalAttachmentInput.click()">
+                <button mat-raised-button type="button" color="primary" class="text-nowrap flex-shrink-0" [disabled]="isSending || !canAddMoreAttachments" (click)="additionalAttachmentInput.click()">
                   <mat-icon>attach_file</mat-icon>
                   Add Files
                 </button>

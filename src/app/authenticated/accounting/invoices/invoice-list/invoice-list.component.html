@@ -111,6 +111,7 @@
                 </mat-slide-toggle>
               }
               <button mat-raised-button type="button" color="accent" id="apply-payment-button" (click)="openApplyPaymentDialog()" class="whitespace-nowrap items-center flex gap-1">
+                <mat-icon>payments</mat-icon>
                 Apply Payment
               </button>
               @if (showProcessPaymentButton) {
@@ -189,9 +190,11 @@
                     </div>
                   </div>
                   <button mat-raised-button type="button" color="primary" (click)="submitPayment()" [disabled]="!isPaymentFormValid || isSubmittingPayment" class="whitespace-nowrap items-center flex gap-1">
+                    <mat-icon>check</mat-icon>
                     Submit
                   </button>
                   <button mat-raised-button type="button" color="accent" (click)="cancelPaymentForm()" class="whitespace-nowrap items-center flex gap-1">
+                    <mat-icon>close</mat-icon>
                     Cancel
                   </button>
                 </div>

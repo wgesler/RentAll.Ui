@@ -40,7 +40,6 @@
     @if (activeInvoiceId) {
       <app-invoice
         #drillDownInvoiceEditor
-        [shellMode]="true"
         [invoiceIdInput]="activeInvoiceId"
         [prefetchedInvoice]="selectedInvoice"
         [officeIdInput]="activeInvoiceOfficeId"

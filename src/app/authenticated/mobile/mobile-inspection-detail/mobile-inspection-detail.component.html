@@ -83,10 +83,10 @@
 
       <div class="mobile-inspection-action-buttons">
         @if (errorsCount > 0) {
-          <button mat-raised-button color="accent" type="button" (click)="openIssuesDialog()">Issues</button>
+          <button mat-raised-button color="accent" type="button" (click)="openIssuesDialog()"><mat-icon>report_problem</mat-icon>Issues</button>
         }
         @if (isTemplateMode) {
-          <button mat-raised-button color="primary" type="button" (click)="resetChecklist()">Reset</button>
+          <button mat-raised-button color="primary" type="button" (click)="resetChecklist()"><mat-icon>restart_alt</mat-icon>Reset</button>
           <button mat-raised-button color="primary" type="button" [disabled]="isSavingInProgress" (click)="saveInspection()">
             <mat-icon>save</mat-icon>
             Save
@@ -109,7 +109,7 @@
             Email
           </button>
           @if (canSubmitInspection) {
-            <button mat-raised-button color="accent" type="button" [disabled]="isSavingInProgress" (click)="saveChecklistData(true)">Submit</button>
+            <button mat-raised-button color="accent" type="button" [disabled]="isSavingInProgress" (click)="saveChecklistData(true)"><mat-icon>check</mat-icon>Submit</button>
           }
         }
       </div>
