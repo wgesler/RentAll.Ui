@@ -84,6 +84,7 @@ export class MaintenanceShellComponent implements OnInit, OnDestroy, CanComponen
   private rentRollBillService = inject(RentRollBillService);
   private toastr = inject(ToastrService);
 
+  globalOfficeId: number | null = null;
   property: PropertyResponse | null = null;
   routePropertyId: string | null = null;
   isPropertyLoading = false;
@@ -197,6 +198,9 @@ export class MaintenanceShellComponent implements OnInit, OnDestroy, CanComponen
   destroy$ = new Subject<void>();
 
   constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
     this.applyPinnedDateRangeFromStorage();
     this.syncMaintenanceSearchRequests();
   }
@@ -370,7 +374,7 @@ export class MaintenanceShellComponent implements OnInit, OnDestroy, CanComponen
               this.applyPageOfficeScope(this.offices[0].officeId);
             } else {
               this.applyOfficeFromGlobal(
-                this.selectedOfficeId ?? this.globalSelectionService.getSelectedOfficeIdValue()
+                this.selectedOfficeId ?? this.globalOfficeId
               );
             }
           } else if (this.selectedOfficeId != null) {
@@ -1033,7 +1037,7 @@ applyPageOfficeChangeEffects(): void {
     if (this.isReceiptsOrWorkOrdersListTab()) {
       this.clearPropertyForListTab();
       this.skipNextOfficeChange = true;
-      this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+      this.applyOfficeFromGlobal(this.globalOfficeId);
     }
   }
 
@@ -1048,7 +1052,7 @@ applyPageOfficeChangeEffects(): void {
     this.showReceiptDraftDetail = false;
     this.clearPropertyForListTab();
     this.skipNextOfficeChange = true;
-    this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+    this.applyOfficeFromGlobal(this.globalOfficeId);
     this.cdr.markForCheck();
     return true;
   }
@@ -1076,7 +1080,7 @@ applyPageOfficeChangeEffects(): void {
         || (this.showRentRollTab && nextTabIndex === this.rentRollTabIndex)) {
         this.clearPropertyForListTab();
         this.skipNextOfficeChange = true;
-        this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+        this.applyOfficeFromGlobal(this.globalOfficeId);
       } else if (nextTabIndex === 0 || nextTabIndex === 1) {
         this.refreshActiveTabFromTitleBar();
       }

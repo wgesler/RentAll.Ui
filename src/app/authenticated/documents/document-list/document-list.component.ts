@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import {BehaviorSubject, Subject, finalize, skip, take, takeUntil} from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { MappingService } from '../../../services/mapping.service';
 import { AuthService } from '../../../services/auth.service';
@@ -21,8 +21,8 @@ import { DataTableComponent } from '../../shared/data-table/data-table.component
 import { DataTableFilterActionsDirective } from '../../shared/data-table/data-table-filter-actions.directive';
 import { ColumnSet } from '../../shared/data-table/models/column-data';
 import { TitleBarSelectComponent } from '../../shared/titlebar-select/titlebar-select.component';
-import { DocumentType, getDocumentTypes } from '../models/document.enum';
-import { EmailType } from '../../email/models/email.enum';
+import { DocumentType, getDocumentTypes } from '../models/document-enum';
+import { EmailType } from '../../email/models/email-enum';
 import { EmailCreateDraftService } from '../../email/services/email-create-draft.service';
 import { DocumentGetRequest, DocumentListDisplay, DocumentResponse } from '../models/document.model';
 import { DocumentService } from '../services/document.service';
@@ -794,7 +794,7 @@ resolveOfficeIdsForRequest(): number[] {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOffices(): void {
     if (this.source === 'documents' || this.source === 'maintenance') {
       this.officeService.ensureOfficesLoaded(this.organizationId || '').pipe(take(1)).subscribe({
@@ -893,7 +893,7 @@ resolveOfficeIdsForRequest(): number[] {
   loadCompanies(): void {
     this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
       next: () => {
-        this.contactService.getAllCompanyContacts().pipe(take(1)).subscribe({
+        this.contactService.getAllCompanyContacts().pipe(takeUntil(this.destroy$)).subscribe({
           next: (contacts) => {
             this.companies = contacts || [];
             this.filterCompanies();

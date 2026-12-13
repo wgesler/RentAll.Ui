@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { PdfThumbnailService } from '../../../services/pdf-thumbnail.service';
@@ -20,7 +20,7 @@ import { PropertyCodeResponse } from '../../properties/models/property.model';
 import { PropertyService } from '../../properties/services/property.service';
 import { ReservationCodeResponse } from '../../reservations/models/reservation-model';
 import { ReservationService } from '../../reservations/services/reservation.service';
-import { DocumentType, getDocumentTypes } from '../models/document.enum';
+import { DocumentType, getDocumentTypes } from '../models/document-enum';
 import { DocumentRequest, DocumentResponse } from '../models/document.model';
 import { DocumentService } from '../services/document.service';
 
@@ -223,7 +223,7 @@ export class DocumentComponent implements OnInit, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOffices(): void {
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe(() => {
       this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe(offices => {

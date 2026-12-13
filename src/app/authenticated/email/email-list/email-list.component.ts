@@ -4,17 +4,17 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { MappingService } from '../../../services/mapping.service';
 import { AuthService } from '../../../services/auth.service';
-import { skip, BehaviorSubject, Subject, finalize, switchMap, take, takeUntil } from 'rxjs';
+import { skip, BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
 import { EmailGetRequest, EmailListDisplay, EmailResponse } from '../models/email.model';
 import { EmailService } from '../services/email.service';
 import { EmailCreateDraftService } from '../services/email-create-draft.service';
 import { DataTableComponent } from '../../shared/data-table/data-table.component';
 import { ColumnSet } from '../../shared/data-table/models/column-data';
-import { DocumentType } from '../../documents/models/document.enum';
+import { DocumentType } from '../../documents/models/document-enum';
 import { OfficeResponse } from '../../organizations/models/office.model';
 import { GlobalSelectionService } from '../../organizations/services/global-selection.service';
 import { OfficeService } from '../../organizations/services/office.service';
@@ -24,7 +24,7 @@ import { UtilityService } from '../../../services/utility.service';
 import { ContactResponse } from '../../contacts/models/contact.model';
 import { ContactService } from '../../contacts/services/contact.service';
 import { TitleBarSelectComponent } from '../../shared/titlebar-select/titlebar-select.component';
-import { EmailType, getEmailTypes } from '../models/email.enum';
+import { EmailType, getEmailTypes } from '../models/email-enum';
 
 @Component({
   selector: 'app-email-list',
@@ -68,6 +68,7 @@ export class EmailListComponent implements OnInit, OnDestroy, OnChanges {
   private globalSelectionService = inject(GlobalSelectionService);
   private cdr = inject(ChangeDetectorRef);
  
+  globalOfficeId: number | null = null;
   emails: EmailListDisplay[] = [];
   allEmails: EmailListDisplay[] = [];
 
@@ -100,6 +101,12 @@ export class EmailListComponent implements OnInit, OnDestroy, OnChanges {
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['emails', 'companies']));
   destroy$ = new Subject<void>();
 
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
+
   //#region Email-List
   ngOnInit(): void {
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
@@ -114,7 +121,7 @@ export class EmailListComponent implements OnInit, OnDestroy, OnChanges {
     if (this.officeId !== null && this.officeId !== undefined) {
       this.selectedOfficeId = this.officeId;
     } else if (this.source === 'emails') {
-      this.selectedOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+      this.selectedOfficeId = this.globalOfficeId;
     }
 
     if (this.reservationId !== null && this.reservationId !== undefined && this.reservationId !== '') {
@@ -230,7 +237,7 @@ export class EmailListComponent implements OnInit, OnDestroy, OnChanges {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOffices(): void {
     this.officeService.ensureOfficesLoaded(this.organizationId || '').pipe(take(1)).subscribe({
       next: () => {
@@ -359,18 +366,19 @@ export class EmailListComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   loadCompanies(): void {
-    this.contactService.ensureContactsLoaded().pipe(take(1), switchMap(() => this.contactService.getAllCompanyContacts().pipe(take(1))), finalize(() => {
-      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'companies');
-      this.markViewForCheck();
-    })).subscribe({
-      next: contacts => {
-        this.companyContacts = contacts || [];
-        this.filterCompanies();
-        this.markViewForCheck();
+    this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.contactService.getAllCompanyContacts().pipe(takeUntil(this.destroy$)).subscribe(contacts => {
+          this.companyContacts = contacts || [];
+          this.filterCompanies();
+          this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'companies');
+          this.markViewForCheck();
+        });
       },
       error: () => {
         this.companyContacts = [];
         this.availableCompanyContacts = [];
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'companies');
         this.markViewForCheck();
       }
     });

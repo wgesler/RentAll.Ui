@@ -14,7 +14,7 @@ import {
   hasAccountingFullAccess,
   hasAccountingNavAccess
 } from '../authenticated/shared/access/role-access';
-import { StorageKey } from '../enums/storage-keys.enum';
+import { StorageKey } from '../enums/storage-keys-enum';
 import { AuthResponse } from '../public/login/models/auth-response';
 import { JwtContainer, JwtUser } from '../public/login/models/jwt';
 import { LoginRequest } from '../public/login/models/login-request';

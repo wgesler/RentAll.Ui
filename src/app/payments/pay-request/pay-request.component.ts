@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { take } from 'rxjs';
-import { BankAccountType, getBankAccountTypes } from '../../authenticated/organizations/models/bank-account-type-enum';
+import { BankAccountType, getBankAccountTypes } from '../../authenticated/organizations/models/organization-enum';
 import { MaterialModule } from '../../material.module';
 import { UtilityService } from '../../services/utility.service';
 import { PayMethodChoice, PayRequestAchRequest, PayRequestAchResponse, PayRequestResponse, PayResponseMessage, PayResponseMessageType, PayResponseResponse } from '../models/pay-request.model';

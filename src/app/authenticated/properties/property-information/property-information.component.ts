@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, 
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { DocumentHtmlService } from '../../../services/document-html.service';
@@ -201,7 +201,7 @@ export class PropertyInformationComponent implements OnInit, OnDestroy, OnChange
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOffices(): void {
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe(() => {
       this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe(offices => {

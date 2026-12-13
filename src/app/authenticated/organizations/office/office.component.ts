@@ -4,7 +4,7 @@ import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, 
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Observable, Subject, catchError, filter, finalize, map, of, switchMap, take, takeUntil } from 'rxjs';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { CommonService } from '../../../services/common.service';
@@ -16,10 +16,9 @@ import { CostCodesResponse } from '../../accounting/models/cost-codes.model';
 import { CostCodesService } from '../../accounting/services/cost-codes.service';
 import { UserRequest, UserResponse } from '../../users/models/user.model';
 import { UserService } from '../../users/services/user.service';
-import { FeatureType, IRSMethodType, OrganizationType, getIRSMethodTypes } from '../models/organization-enum';
+import { FeatureType, IRSMethodType, OrganizationType, getIRSMethodTypes, getQbClassTypes, getQbNameTypes } from '../models/organization-enum';
 import { FeatureResponse } from '../models/organization-feature.model';
 import { OfficeCostCodeKey, OfficeRequest, OfficeResponse } from '../models/office.model';
-import { getQbClassTypes, getQbNameTypes } from '../models/qb-type-enum';
 import { OrganizationFeatureService } from '../services/organization-feature.service';
 import { OrganizationService } from '../services/organization.service';
 import { OfficeService } from '../services/office.service';
@@ -384,7 +383,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadStates(): void {
     const cachedStates = this.commonService.getStatesValue();
     if (cachedStates && cachedStates.length > 0) {

@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { Subject, finalize, switchMap, take, takeUntil } from 'rxjs';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { MappingService } from '../../../services/mapping.service';
@@ -65,6 +65,7 @@ export class MobileTicketDetailComponent implements OnInit, OnChanges, OnDestroy
   private toastr = inject(ToastrService);
   private cdr = inject(ChangeDetectorRef);
 
+  globalOfficeId: number | null = null;
   ticket: TicketResponse | null = null;
   fields: MobileListField[] = [];
   notes: MobileTicketNoteDisplay[] = [];
@@ -94,6 +95,12 @@ export class MobileTicketDetailComponent implements OnInit, OnChanges, OnDestroy
 
   isPageReady = false;
   destroy$ = new Subject<void>();
+
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
 
   //#region Mobile-Ticket-Detail
   get isAddMode(): boolean {
@@ -491,7 +498,7 @@ export class MobileTicketDetailComponent implements OnInit, OnChanges, OnDestroy
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadTicket(): void {
     const ticketId = this.ticketId.trim();
     this.isPageReady = false;
@@ -694,7 +701,7 @@ export class MobileTicketDetailComponent implements OnInit, OnChanges, OnDestroy
   }
 
   resolveInitialAddOfficeId(): number {
-    const globalOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+    const globalOfficeId = this.globalOfficeId;
     if (globalOfficeId != null && globalOfficeId > 0) {
       return globalOfficeId;
     }

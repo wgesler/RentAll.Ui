@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { RouterUrl } from '../../app.routes';
-import { DocumentType } from '../documents/models/document.enum';
-import { EmailType } from '../email/models/email.enum';
+import { DocumentType } from '../documents/models/document-enum';
+import { EmailType } from '../email/models/email-enum';
 import { EmailCreateDraftService } from '../email/services/email-create-draft.service';
 import { inlineIssuePhotoSources } from '../email/utils/inline-email-issue-photos';
 import { ChecklistIssueEntry, ChecklistIssuesDialogData } from '../maintenance/models/inspection.model';

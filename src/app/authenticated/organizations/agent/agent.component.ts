@@ -4,7 +4,7 @@ import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnIni
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, filter, finalize, take, takeUntil } from 'rxjs';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { FormatterService } from '../../../services/formatter-service';
@@ -44,6 +44,7 @@ export class AgentComponent implements OnInit, OnDestroy, OnChanges {
   private mappingService = inject(MappingService);
   private utilityService = inject(UtilityService);
 
+  globalOfficeId: number | null = null;
   agentCodeLabel = 'Agent Code';
   agentCodeRequiredText = 'Agent Code is required';
   routeAgentId: string | null = null;
@@ -59,6 +60,12 @@ export class AgentComponent implements OnInit, OnDestroy, OnChanges {
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['agent']));
   destroy$ = new Subject<void>();
+
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
 
   //#region Agent
   ngOnInit(): void {
@@ -170,7 +177,7 @@ export class AgentComponent implements OnInit, OnDestroy, OnChanges {
   }
   //#endregion
   
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOffices(): void {
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe(() => {
       this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe(offices => {
@@ -192,7 +199,7 @@ export class AgentComponent implements OnInit, OnDestroy, OnChanges {
     if (!this.isAddMode || !this.form) {
       return;
     }
-    const scopedOfficeId = this.officeId ?? this.globalSelectionService.getSelectedOfficeIdValue();
+    const scopedOfficeId = this.officeId ?? this.globalOfficeId;
     const defaultOffice = this.utilityService.resolveSelectedOfficeById(this.offices, scopedOfficeId);
     if (defaultOffice) {
       this.form.patchValue({
@@ -301,7 +308,7 @@ export class AgentComponent implements OnInit, OnDestroy, OnChanges {
 
   //#region Utility Methods
   agentLabelOfficeId(): number | null {
-    return this.officeId ?? this.globalSelectionService.getSelectedOfficeIdValue();
+    return this.officeId ?? this.globalOfficeId;
   }
 
   applyAgentLabels(): void {

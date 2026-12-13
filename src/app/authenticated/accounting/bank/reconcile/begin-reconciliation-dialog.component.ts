@@ -6,7 +6,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Subject, catchError, debounceTime, filter, finalize, of, switchMap, takeUntil } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MaterialModule } from '../../../../material.module';
-import { CommonMessage } from '../../../../enums/common-message.enum';
+import { CommonMessage } from '../../../../enums/common-message-enum';
 import { FormatterService } from '../../../../services/formatter-service';
 import { MappingService } from '../../../../services/mapping.service';
 import { UtilityService } from '../../../../services/utility.service';

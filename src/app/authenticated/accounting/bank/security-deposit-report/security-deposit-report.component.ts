@@ -16,10 +16,10 @@ import { environment } from '../../../../../environments/environment';
 import { ContactResponse } from '../../../contacts/models/contact.model';
 import { EntityType } from '../../../contacts/models/contact-enum';
 import { ContactService } from '../../../contacts/services/contact.service';
-import { DocumentType } from '../../../documents/models/document.enum';
+import { DocumentType } from '../../../documents/models/document-enum';
 import { GenerateDocumentFromHtmlDto } from '../../../documents/models/document.model';
 import { DocumentReloadService } from '../../../documents/services/document-reload.service';
-import { EmailType } from '../../../email/models/email.enum';
+import { EmailType } from '../../../email/models/email-enum';
 import { EmailHtmlResponse } from '../../../email/models/email-html.model';
 import { EmailCreateDraftService } from '../../../email/services/email-create-draft.service';
 import { EmailHtmlService } from '../../../email/services/email-html.service';
@@ -144,7 +144,7 @@ export class SecurityDepositReportComponent extends BaseDocumentComponent implem
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadContacts(): void {
     this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
       next: contacts => {
@@ -273,7 +273,7 @@ export class SecurityDepositReportComponent extends BaseDocumentComponent implem
   }
 
   loadOffices(): void {
-    this.officeService.getAllOffices().pipe(take(1)).subscribe({
+    this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe({
       next: offices => {
         this.offices = offices || [];
         this.selectedOffice = this.offices.find(office => Number(office.officeId) === Number(this.officeId)) || null;
@@ -288,7 +288,7 @@ export class SecurityDepositReportComponent extends BaseDocumentComponent implem
   loadAccountingOffices(): void {
     this.accountingOfficeService.ensureAccountingOfficesLoaded().pipe(take(1)).subscribe({
       next: () => {
-        this.accountingOfficeService.getAllAccountingOffices().pipe(take(1)).subscribe(accountingOffices => {
+        this.accountingOfficeService.getAllAccountingOffices().pipe(takeUntil(this.destroy$)).subscribe(accountingOffices => {
           this.accountingOffices = accountingOffices || [];
           this.selectedAccountingOffice = this.accountingOffices.find(office => Number(office.officeId) === Number(this.officeId)) || null;
           this.updateAccountingOfficeLogo();

@@ -5,14 +5,14 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, finalize, Observable, Subject, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { UtilityService } from '../../../services/utility.service';
 import { EntityType } from '../../contacts/models/contact-enum';
 import { ContactResponse } from '../../contacts/models/contact.model';
-import { DocumentType } from '../../documents/models/document.enum';
+import { DocumentType } from '../../documents/models/document-enum';
 import { GenerateDocumentFromHtmlDto } from '../../documents/models/document.model';
-import { EmailType } from '../../email/models/email.enum';
+import { EmailType } from '../../email/models/email-enum';
 import { EmailCreateDraftService } from '../../email/services/email-create-draft.service';
 import { OfficeResponse } from '../../organizations/models/office.model';
 import { OrganizationResponse } from '../../organizations/models/organization.model';
@@ -354,7 +354,7 @@ htmlNeedsTokenReplacement(html: string): boolean {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOrganization(): void {
     this.ownersService.getOrganizationByContext(null).pipe(take(1),finalize(() => {
         this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'organization');

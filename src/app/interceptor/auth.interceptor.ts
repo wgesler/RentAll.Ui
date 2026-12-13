@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpInterceptorFn, HttpReq
 import { inject } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, EMPTY, Observable, catchError, filter, finalize, switchMap, take, throwError } from 'rxjs';
-import { CommonMessage } from '../enums/common-message.enum';
+import { CommonMessage } from '../enums/common-message-enum';
 import { AuthResponse } from '../public/login/models/auth-response';
 import { AuthService } from '../services/auth.service';
 import { LoadingBarService } from '../services/loading-bar.service';

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { finalize, firstValueFrom, take } from 'rxjs';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
 import { InvoiceResponse } from '../../accounting/models/invoice.model';
@@ -90,7 +90,7 @@ export class GeneralErrorLogListComponent implements OnInit, OnChanges, OnDestro
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadGeneralErrorLogs(emitCallback = false): void {
     this.isLoading = true;
     this.errorMessage = null;

@@ -15,7 +15,7 @@ import { ReservationCodeResponse } from '../../reservations/models/reservation-m
 import { ReservationService } from '../../reservations/services/reservation.service';
 import { SearchableSelectOption } from '../../shared/models/searchable-select.model';
 import { TitleBarSelectComponent } from '../../shared/titlebar-select/titlebar-select.component';
-import { DocumentType, getDocumentTypes } from '../models/document.enum';
+import { DocumentType, getDocumentTypes } from '../models/document-enum';
 import { DocumentGetRequest } from '../models/document.model';
 import { DocumentListComponent } from '../document-list/document-list.component';
 
@@ -43,6 +43,7 @@ export class DocumentsShellComponent implements OnInit, OnDestroy {
   private propertyService = inject(PropertyService);
   private reservationService = inject(ReservationService);
 
+  globalOfficeId: number | null = null;
   clearPinsEventName = 'rentall-clear-pins';
   pinnedDateRangeStorageKeyPrefix = 'rentall-documents-shell-pinned-dates';
 
@@ -72,7 +73,7 @@ export class DocumentsShellComponent implements OnInit, OnDestroy {
     }
     this.dateRangePinned = false;
     this.clearPinnedDateRangeStorage();
-    this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+    this.applyOfficeFromGlobal(this.globalOfficeId);
     this.selectedReservationId = null;
     this.applyPageOfficeChangeEffects();
   };
@@ -80,6 +81,9 @@ export class DocumentsShellComponent implements OnInit, OnDestroy {
   destroy$ = new Subject<void>();
 
   constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
     this.applyPinnedDateRangeFromStorage();
     this.syncDocumentRequest();
   }
@@ -301,7 +305,7 @@ persistPinnedTopBarIfActive(): void {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOffices(): void {
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe({
       next: () => {
@@ -312,7 +316,7 @@ persistPinnedTopBarIfActive(): void {
             if (this.dateRangePinned) {
               this.applyPageOfficeScope(this.selectedOfficeId);
             } else {
-              this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+              this.applyOfficeFromGlobal(this.globalOfficeId);
             }
           } else if (this.dateRangePinned && this.selectedOfficeId != null) {
             this.applyPageOfficeScope(this.selectedOfficeId);
@@ -408,7 +412,7 @@ resolveOfficeIdsForRequest(): number[] {
     }
     this.clearPinnedDateRangeStorage();
     this.setDefaultDateRange();
-    this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+    this.applyOfficeFromGlobal(this.globalOfficeId);
     this.selectedDocumentTypeId = null;
     this.selectedReservationId = null;
     this.applyPageOfficeChangeEffects();

@@ -7,14 +7,14 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Observable, Subject, filter, finalize, firstValueFrom, map, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../../app.routes';
-import { CommonMessage } from '../../../../enums/common-message.enum';
+import { CommonMessage } from '../../../../enums/common-message-enum';
 import { MaterialModule } from '../../../../material.module';
 import { FormatterService } from '../../../../services/formatter-service';
 import { MappingService } from '../../../../services/mapping.service';
 import { UtilityService } from '../../../../services/utility.service';
-import { DocumentType } from '../../../documents/models/document.enum';
+import { DocumentType } from '../../../documents/models/document-enum';
 import { GenerateDocumentFromHtmlDto } from '../../../documents/models/document.model';
-import { EmailType } from '../../../email/models/email.enum';
+import { EmailType } from '../../../email/models/email-enum';
 import { EmailCreateDraftService } from '../../../email/services/email-create-draft.service';
 import { DocumentReloadService } from '../../../documents/services/document-reload.service';
 import { AccountingOfficeResponse } from '../../../organizations/models/accounting-office.model';
@@ -249,7 +249,7 @@ export class BillingCreateComponent extends BaseDocumentComponent implements OnI
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   applyOrganizationsFromCache(organizations: OrganizationResponse[]): void {
     this.organizations = (organizations || []).filter(o => o.isActive);
     const currentUserOrganizationId = this.authService.getUser()?.organizationId || null;

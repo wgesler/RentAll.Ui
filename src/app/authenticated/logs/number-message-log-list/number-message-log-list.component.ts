@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
 import { finalize, take } from 'rxjs';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
 import { MappingService } from '../../../services/mapping.service';
@@ -96,7 +96,7 @@ export class NumberMessageLogListComponent implements OnInit, OnChanges, OnDestr
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadNumberMessageLogs(emitCallback = false): void {
     this.isLoading = true;
     this.errorMessage = null;

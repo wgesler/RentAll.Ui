@@ -9,7 +9,7 @@ import { GenericModalComponent } from '../../../shared/modals/generic/generic-mo
 import { GenericModalData } from '../../../shared/modals/generic/models/generic-modal-data';
 import { BehaviorSubject, Subject, finalize, map, of, skip, switchMap, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../../app.routes';
-import { CommonMessage, CommonTimeouts } from '../../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../../enums/common-message-enum';
 import { MaterialModule } from '../../../../material.module';
 import { AuthService } from '../../../../services/auth.service';
 import { FormatterService } from '../../../../services/formatter-service';
@@ -78,6 +78,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
   private currencyDisplayService = inject(CurrencyDisplayService);
   private dialog = inject(MatDialog);
 
+  globalOfficeId: number | null = null;
   invoiceId: string;
   invoice: InvoiceResponse;
   form: FormGroup;
@@ -136,6 +137,12 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['invoice']));
   destroy$ = new Subject<void>();
+
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
 
   //#region Invoice
   ngOnInit(): void {
@@ -291,7 +298,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     this.applyPrefilledInvoiceContext(queryParams);
 
     if (this.isAddMode && this.offices.length > 0 && this.form && !this.form.get('officeId')?.value && !this.shellMode) {
-      const globalOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+      const globalOfficeId = this.globalOfficeId;
       if (globalOfficeId != null) {
         this.resolveOfficeScope(globalOfficeId);
         if (this.selectedOffice) {
@@ -1330,7 +1337,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
   loadCompanyContacts(): void {
     this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
       next: () => {
-        this.contactService.getAllCompanyContacts().pipe(take(1)).subscribe({
+        this.contactService.getAllCompanyContacts().pipe(takeUntil(this.destroy$)).subscribe({
           next: (contacts) => {
             this.companyContacts = contacts || [];
             this.updateAvailableReservations();

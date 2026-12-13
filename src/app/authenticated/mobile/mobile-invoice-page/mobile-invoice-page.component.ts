@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, finalize, firstValueFrom, take, takeUntil } from 'rxjs';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
 import { UtilityService } from '../../../services/utility.service';
@@ -104,7 +104,7 @@ export class MobileInvoicePageComponent implements OnInit, OnChanges, OnDestroy 
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadInvoice(): void {
     const invoiceId = this.invoiceId.trim();
     this.invoice = null;

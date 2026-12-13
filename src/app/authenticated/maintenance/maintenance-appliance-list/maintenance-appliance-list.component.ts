@@ -9,7 +9,7 @@ import { ImageViewDialogComponent } from '../../shared/modals/image-view-dialog/
 import { ImageViewDialogData } from '../../shared/modals/image-view-dialog/image-view-dialog-data';
 import { ApplianceEditRow, ApplianceRequest, ApplianceResponse } from '../models/appliance.model';
 import { ToastrService } from 'ngx-toastr';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { UtilityService, ImageOptimizationFailedError } from '../../../services/utility.service';
 
 @Component({

@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
 import { Subject, finalize, from, of, switchMap, takeUntil } from 'rxjs';
-import { CommonMessage } from '../../../../enums/common-message.enum';
+import { CommonMessage } from '../../../../enums/common-message-enum';
 import { MaterialModule } from '../../../../material.module';
 import { PdfThumbnailService } from '../../../../services/pdf-thumbnail.service';
 import { CheckHtmlService } from '../../../accounting/services/check-html.service';

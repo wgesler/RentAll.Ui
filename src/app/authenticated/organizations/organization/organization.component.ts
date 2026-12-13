@@ -7,7 +7,7 @@ import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, filter, finalize, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { CommonService } from '../../../services/common.service';
@@ -275,7 +275,7 @@ export class OrganizationComponent implements OnInit, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadStates(): void {
     const cachedStates = this.commonService.getStatesValue();
     if (cachedStates && cachedStates.length > 0) {

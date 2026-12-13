@@ -4,11 +4,11 @@ import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } 
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
 import { catchError, finalize, forkJoin, of, Subject, take, takeUntil } from 'rxjs';
-import { CommonMessage } from '../../../../enums/common-message.enum';
+import { CommonMessage } from '../../../../enums/common-message-enum';
 import { MaterialModule } from '../../../../material.module';
 import { AuthService } from '../../../../services/auth.service';
 import { UtilityService } from '../../../../services/utility.service';
-import { EmailType } from '../../../email/models/email.enum';
+import { EmailType } from '../../../email/models/email-enum';
 import { AlertRequest } from '../../../email/models/alert.model';
 import { AlertService } from '../../../email/services/alert.service';
 import { mapManualEmailRecipients } from '../../../email/utils/send-document-email';
@@ -164,7 +164,7 @@ export class AddAlertDialogComponent implements OnInit, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadDialogData(): void {
     const user = this.authService.getUser();
     const organizationId = String(user?.organizationId || '').trim();

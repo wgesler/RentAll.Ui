@@ -20,7 +20,7 @@ import { Clipboard } from '@angular/cdk/clipboard';
 import { BehaviorSubject, Subject, firstValueFrom } from 'rxjs';
 import { catchError, finalize, take, takeUntil } from 'rxjs/operators';
 import { ToastrService } from 'ngx-toastr';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { UtilityService, ImageOptimizationFailedError } from '../../../services/utility.service';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';

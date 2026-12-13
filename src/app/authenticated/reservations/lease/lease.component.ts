@@ -16,10 +16,10 @@ import { UtilityService } from '../../../services/utility.service';
 import { EntityType } from '../../contacts/models/contact-enum';
 import { ContactResponse } from '../../contacts/models/contact.model';
 import { ContactService } from '../../contacts/services/contact.service';
-import { DocumentType } from '../../documents/models/document.enum';
+import { DocumentType } from '../../documents/models/document-enum';
 import { GenerateDocumentFromHtmlDto } from '../../documents/models/document.model';
 import { EmailHtmlResponse } from '../../email/models/email-html.model';
-import { EmailType } from '../../email/models/email.enum';
+import { EmailType } from '../../email/models/email-enum';
 import { EmailHtmlService } from '../../email/services/email-html.service';
 import { EmailCreateDraftService } from '../../email/services/email-create-draft.service';
 import { BuildingResponse } from '../../organizations/models/building.model';
@@ -764,7 +764,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
   }
   //#endregion
 
-   //#region Data Loading Methods 
+   //#region Data Load Methods
   loadContacts(): void {
     this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
       next: (contacts) => {

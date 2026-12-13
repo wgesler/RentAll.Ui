@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import {BehaviorSubject, Observable, Subject, EMPTY, catchError, concatMap, finalize, forkJoin, from, map, of, switchMap, take, takeUntil, toArray} from 'rxjs';
 import { RouterUrl } from '../../../../app.routes';
-import { CommonMessage } from '../../../../enums/common-message.enum';
+import { CommonMessage } from '../../../../enums/common-message-enum';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MaterialModule } from '../../../../material.module';
 import { AuthService } from '../../../../services/auth.service';
@@ -45,7 +45,7 @@ import { InvoiceDocumentService } from '../../services/invoice-document.service'
 import { InvoiceIifExportService } from '../../services/invoice-iif-export.service';
 import { JournalEntryService } from '../../services/journal-entry.service';
 import { CurrencyDisplayService } from '../../services/currency-display.service';
-import { QbClassType, QbNameType } from '../../../organizations/models/qb-type-enum';
+import { QbClassType, QbNameType } from '../../../organizations/models/organization-enum';
 import { getTenantInvoiceContactId } from '../../../email/utils/tenant-invoice-recipient';
 import { TenantIncidentalsResponse } from '../../../reservations/models/tenant-incidentals.model';
 import { TenantIncidentalsService } from '../../../reservations/services/tenant-incidentals.service';
@@ -109,6 +109,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   private cdr = inject(ChangeDetectorRef);
   private currencyDisplayService = inject(CurrencyDisplayService);
   
+  contacts: ContactResponse[] = [];
   panelOpenState: boolean = true;
   showInactive: boolean = false;
   readonly showPaidStorageKey = 'rentall-invoice-list-show-paid';
@@ -232,6 +233,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
 
   //#region Invoice-List
   ngOnInit(): void {
+    this.loadContacts();
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
       this.isPageReady = items.size === 0;
       this.markViewForCheck();
@@ -1584,7 +1586,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
               const reservation = reservationsById.get(invoice.reservationId || '');
               const property = reservation?.propertyId ? propertyById.get(reservation.propertyId) : undefined;
               const office = officesById.get(invoice.officeId);
-              const contacts = this.contactService.getAllContactsValue();
+              const contacts = this.contacts;
               const contact = reservation?.contactId
                 ? contacts.find(c => c.contactId === reservation.contactId) ?? null
                 : null;
@@ -1651,6 +1653,16 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   //#endregion
 
   //#region Data Load Items
+  loadContacts(): void {
+    this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.contactService.getAllContacts().pipe(takeUntil(this.destroy$)).subscribe(contacts => {
+          this.contacts = contacts || [];
+        });
+      }
+    });
+  }
+
   loadOffices(): void {
     const organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
     this.officeService.ensureOfficesLoaded(organizationId).pipe(take(1)).subscribe(() => {

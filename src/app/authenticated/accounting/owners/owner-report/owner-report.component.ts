@@ -86,7 +86,7 @@ export class OwnerReportComponent implements OnInit, OnChanges, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   clearOwnerReportData(): void {
     this.ownerReports = [];
     this.ownerReportOfficeGroups = [];

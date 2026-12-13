@@ -8,7 +8,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { BehaviorSubject, EMPTY, Subject, catchError, concatMap, finalize, forkJoin, from, map, merge, of, switchMap, take, takeUntil, toArray } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { RouterUrl } from '../../../../app.routes';
-import { CommonMessage } from '../../../../enums/common-message.enum';
+import { CommonMessage } from '../../../../enums/common-message-enum';
 import { AuthService } from '../../../../services/auth.service';
 import { MaterialModule } from '../../../../material.module';
 import { FormatterService } from '../../../../services/formatter-service';

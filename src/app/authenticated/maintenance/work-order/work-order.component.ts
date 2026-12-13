@@ -93,6 +93,7 @@ export class WorkOrderComponent implements OnInit, OnChanges, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   private journalEntryService = inject(JournalEntryService);
 
+  globalOfficeId: number | null = null;
   parseInt = parseInt;
   noReceiptOptionValue = 0;
   inventoryItemOptionValue = -1;
@@ -142,6 +143,9 @@ export class WorkOrderComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
     const fb = inject(FormBuilder);
     const authService = inject(AuthService);
     const workOrderService = inject(WorkOrderService);
@@ -168,7 +172,7 @@ export class WorkOrderComponent implements OnInit, OnChanges, OnDestroy {
       );
       this.isAddMode = this.workOrderId === 'new';
 
-      this.selectedGlobalOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+      this.selectedGlobalOfficeId = this.globalOfficeId;
       this.globalSelectionService.getSelectedOfficeId$().pipe(skip(1), takeUntil(this.destroy$)).subscribe(officeId => {
         this.selectedGlobalOfficeId = officeId;
       });

@@ -1,4 +1,4 @@
-import { StorageKey } from '../../enums/storage-keys.enum';
+import { StorageKey } from '../../enums/storage-keys-enum';
 import { StorageService } from '../../services/storage.service';
 
 export function isUsingMobileDevice(storageService: StorageService): boolean {

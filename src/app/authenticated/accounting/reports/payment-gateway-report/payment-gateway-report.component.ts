@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject } from '@angular/core';
-import { Subscription, finalize, map, take } from 'rxjs';
+import { Subject, Subscription, finalize, map, take, takeUntil } from 'rxjs';
 import { MaterialModule } from '../../../../material.module';
 import { FormatterService } from '../../../../services/formatter-service';
 import { MappingService } from '../../../../services/mapping.service';
 import { AccountingOfficeService } from '../../../organizations/services/accounting-office.service';
+import { AccountingOfficeResponse } from '../../../organizations/models/accounting-office.model';
 import { DataTableComponent } from '../../../shared/data-table/data-table.component';
 import { ColumnSet } from '../../../shared/data-table/models/column-data';
 import { PaymentIntegrationType } from '../../models/accounting-enum';
@@ -51,6 +52,8 @@ export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
   /** Why the report can't run, or Number's error. */
   message: string | null = null;
   loadSubscription: Subscription | null = null;
+  accountingOffices: AccountingOfficeResponse[] = [];
+  destroy$ = new Subject<void>();
 
   readonly transactionColumns: ColumnSet = {
     txId: { displayAs: 'Tx No', maxWidth: '13ch', sortType: 'natural', wrap: false },
@@ -92,6 +95,10 @@ export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
     settleResponse: { displayAs: 'Number Response' }
   };
 
+  constructor() {
+    this.loadAccountingOffices();
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['reportKind'] || changes['officeId'] || changes['startDate'] || changes['endDate'] || changes['status'] || changes['kindFilter'] || changes['refreshTrigger']) {
       this.loadReport();
@@ -100,6 +107,19 @@ export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     this.loadSubscription?.unsubscribe();
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  loadAccountingOffices(): void {
+    this.accountingOfficeService.ensureAccountingOfficesLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.accountingOfficeService.getAllAccountingOffices().pipe(takeUntil(this.destroy$)).subscribe(accountingOffices => {
+          this.accountingOffices = accountingOffices || [];
+          this.cdr.markForCheck();
+        });
+      }
+    });
   }
 
   get isSettlements(): boolean {
@@ -175,7 +195,7 @@ export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
     if (!this.officeId) {
       return 'Choose an office that uses Number.';
     }
-    const accountingOffice = this.accountingOfficeService.getAllAccountingOfficesValue().find(office => office.officeId === this.officeId);
+    const accountingOffice = this.accountingOffices.find(office => office.officeId === this.officeId);
     if (accountingOffice && accountingOffice.paymentIntegrationTypeId !== PaymentIntegrationType.Number) {
       return 'This office does not use Number.';
     }

@@ -1,8 +1,8 @@
 import { PrintStyleOptions } from '../../../services/document-html.service';
 import { ContactResponse } from '../../contacts/models/contact.model';
-import { DocumentType } from '../../documents/models/document.enum';
+import { DocumentType } from '../../documents/models/document-enum';
 import { FileDetails } from '../../documents/models/document.model';
-import { EmailType } from '../../email/models/email.enum';
+import { EmailType } from '../../email/models/email-enum';
 
 export interface DocumentConfig {
   previewIframeHtml: string;

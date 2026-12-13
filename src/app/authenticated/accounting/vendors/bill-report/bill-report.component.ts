@@ -12,10 +12,10 @@ import { MappingService } from '../../../../services/mapping.service';
 import { UtilityService } from '../../../../services/utility.service';
 import { ContactResponse } from '../../../contacts/models/contact.model';
 import { ContactService } from '../../../contacts/services/contact.service';
-import { DocumentType } from '../../../documents/models/document.enum';
+import { DocumentType } from '../../../documents/models/document-enum';
 import { GenerateDocumentFromHtmlDto } from '../../../documents/models/document.model';
 import { DocumentReloadService } from '../../../documents/services/document-reload.service';
-import { EmailType } from '../../../email/models/email.enum';
+import { EmailType } from '../../../email/models/email-enum';
 import { EmailCreateDraftService } from '../../../email/services/email-create-draft.service';
 import { EmailHtmlService } from '../../../email/services/email-html.service';
 import { ReceiptResponse } from '../../../maintenance/models/receipt.model';
@@ -76,6 +76,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
 
   constructor() {
     super();
+    this.loadContacts();
     this.currencyDisplayService.getShowInUsd$().pipe(takeUntil(this.destroy$)).subscribe(showInUsd => {
       const changed = this.showInUsd !== showInUsd;
       this.showInUsd = showInUsd;
@@ -94,6 +95,16 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     if ((changes['startDate'] || changes['endDate']) && this.bills.length > 0) {
       this.renderReport();
     }
+  }
+
+  loadContacts(): void {
+    this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.contactService.getAllContacts().pipe(takeUntil(this.destroy$)).subscribe(contacts => {
+          this.contacts = contacts || [];
+        });
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -256,7 +267,6 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     }).pipe(take(1), takeUntil(this.destroy$)).subscribe({
       next: result => {
         this.offices = result.offices || [];
-        this.contacts = this.contactService.getAllContactsValue() || [];
         const loaded = new Map((result.receipts || []).filter((bill): bill is ReceiptResponse => !!bill).map(bill => [bill.receiptId, bill]));
         this.bills = receiptIds.map(id => loaded.get(id)).filter((bill): bill is ReceiptResponse => !!bill);
         this.loadFailed = this.bills.length === 0;

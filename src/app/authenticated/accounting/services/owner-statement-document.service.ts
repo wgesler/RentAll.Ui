@@ -8,7 +8,7 @@ import { DocumentExportService } from '../../../services/document-export.service
 import { DocumentHtmlService } from '../../../services/document-html.service';
 import { ContactResponse } from '../../contacts/models/contact.model';
 import { ContactService } from '../../contacts/services/contact.service';
-import { DocumentType } from '../../documents/models/document.enum';
+import { DocumentType } from '../../documents/models/document-enum';
 import { GenerateDocumentFromHtmlDto } from '../../documents/models/document.model';
 import { DocumentService } from '../../documents/services/document.service';
 import { AccountingOfficeResponse } from '../../organizations/models/accounting-office.model';

@@ -11,7 +11,7 @@ import { BehaviorSubject, EMPTY, Subject, catchError, concatMap, filter, finaliz
 import { InvoiceService } from '../../accounting/services/invoice.service';
 import { RouterUrl } from '../../../app.routes';
 import { CanComponentDeactivate } from '../../../guards/can-deactivate-guard';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { CommonService } from '../../../services/common.service';
@@ -27,9 +27,9 @@ import { EntityType } from '../../contacts/models/contact-enum';
 import { ContactResponse } from '../../contacts/models/contact.model';
 import { NewContactDialogService } from '../../shared/contacts/new-contact-dialog.service';
 import { ContactService } from '../../contacts/services/contact.service';
-import { DocumentType } from '../../documents/models/document.enum';
+import { DocumentType } from '../../documents/models/document-enum';
 import { EmailRequest } from '../../email/models/email.model';
-import { EmailType } from '../../email/models/email.enum';
+import { EmailType } from '../../email/models/email-enum';
 import { EmailHtmlService } from '../../email/services/email-html.service';
 import { EmailCreateDraftService } from '../../email/services/email-create-draft.service';
 import { EmailService } from '../../email/services/email.service';
@@ -122,6 +122,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   private invoiceService = inject(InvoiceService);
   private terminologyService = inject(TerminologyService);
 
+  globalOfficeId: number | null = null;
   ManagementFeeType = ManagementFeeType;
   form: FormGroup;
   isSubmitting: boolean = false;
@@ -443,6 +444,12 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['reservation']));
   destroy$ = new Subject<void>();
 
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
+
   //#region Reservation
   ngOnInit(): void {
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
@@ -491,7 +498,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
             }
           }
         } else if (!this.shellMode && this.isAddMode && this.offices.length > 0) {
-          const globalOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+          const globalOfficeId = this.globalOfficeId;
           if (globalOfficeId != null) {
             this.resolveOfficeScope(globalOfficeId);
             if (this.selectedOffice) {
@@ -1656,7 +1663,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
 
   //#region Form Response Methods
   applyAgentFieldLabel(): void {
-    const officeId = this.selectedOffice?.officeId ?? this.globalSelectionService.getSelectedOfficeIdValue();
+    const officeId = this.selectedOffice?.officeId ?? this.globalOfficeId;
     this.agentFieldLabel = this.terminologyService.labelFor('Agent', officeId);
     this.selectAgentLabel = this.terminologyService.replaceAgent('Select Agent', officeId);
     this.agentRequiredText = this.terminologyService.replaceAgent('Agent is required', officeId);
@@ -1666,7 +1673,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   }
 
   applyDepositTypeLabels(): void {
-    const officeId = this.selectedOffice?.officeId ?? this.globalSelectionService.getSelectedOfficeIdValue();
+    const officeId = this.selectedOffice?.officeId ?? this.globalOfficeId;
     this.availableDepositTypes = getDepositTypes().map(type => ({
       ...type,
       label: this.terminologyService.applyDepositTerms(type.label, officeId)
@@ -2566,7 +2573,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     const reservationTypeId = this.form.get('reservationTypeId')?.value ?? null as number | null;
    
     const currentStatusId = Number(this.form.get('reservationStatusId')?.value);
-    const officeId = this.selectedOffice?.officeId ?? this.globalSelectionService.getSelectedOfficeIdValue();
+    const officeId = this.selectedOffice?.officeId ?? this.globalOfficeId;
     const withTerm = (statuses: { value: number, label: string }[]) => statuses.map(status => ({
       value: status.value,
       label: this.terminologyService.labelFor(getReservationStatus(status.value), officeId)

@@ -75,7 +75,7 @@ export class OwnerReportDetailsComponent implements OnInit, OnChanges, OnDestroy
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadLines(): void {
     if (this.escrowRequest) {
       this.loadEscrowLines();

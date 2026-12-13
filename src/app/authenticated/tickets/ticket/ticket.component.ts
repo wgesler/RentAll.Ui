@@ -6,7 +6,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, EMPTY, Subject, catchError, concatMap, defer, finalize, firstValueFrom, take, takeUntil, tap } from 'rxjs';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { ImageOptimizationFailedError, UtilityService } from '../../../services/utility.service';
@@ -1182,7 +1182,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOffices(): void {
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe({
       next: () => {

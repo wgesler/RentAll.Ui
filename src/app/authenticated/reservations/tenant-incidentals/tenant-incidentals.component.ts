@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
-import { finalize, take } from 'rxjs';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { Subject, Subscription, finalize, take, takeUntil } from 'rxjs';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { UtilityService } from '../../../services/utility.service';
 import { FormatterService } from '../../../services/formatter-service';
@@ -32,7 +32,7 @@ import { PaymentGatewayService } from '../../shared/services/payment-gateway.ser
   templateUrl: './tenant-incidentals.component.html',
   styleUrl: './tenant-incidentals.component.scss'
 })
-export class TenantIncidentalsComponent implements OnChanges {
+export class TenantIncidentalsComponent implements OnChanges, OnDestroy {
   @Input() reservationId: string | null = null;
   @Input() officeId: number | null = null;
   @Input() defaultBillingTypeId: number | null = null;
@@ -70,6 +70,8 @@ export class TenantIncidentalsComponent implements OnChanges {
   form: FormGroup = this.buildForm();
   tenantContacts: ContactResponse[] = [];
   tenantContactOptions: SearchableSelectOption[] = [];
+  tenantContactsSubscription?: Subscription;
+  destroy$ = new Subject<void>();
 
   //#region Lifecycle
   ngOnChanges(changes: SimpleChanges): void {
@@ -78,6 +80,11 @@ export class TenantIncidentalsComponent implements OnChanges {
     } else if (changes['officeId']) {
       this.loadTenantContacts();
     }
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
   //#endregion
 
@@ -154,7 +161,9 @@ export class TenantIncidentalsComponent implements OnChanges {
 
   /** Like the reservation's Contact Name: "New Tenant" at the top, then the Tenant contacts for the reservation's office only. */
   loadTenantContacts(selectContactId: string | null = null): void {
-    this.contactService.getAllContacts().pipe(take(1)).subscribe({
+    let pendingSelectContactId = selectContactId;
+    this.tenantContactsSubscription?.unsubscribe();
+    this.tenantContactsSubscription = this.contactService.getAllContacts().pipe(takeUntil(this.destroy$)).subscribe({
       next: contacts => {
         this.tenantContacts = (contacts || []).filter(c =>
           c.entityTypeId === EntityType.Tenant && this.utilityService.contactHasOfficeAccess(c, this.officeId));
@@ -164,8 +173,9 @@ export class TenantIncidentalsComponent implements OnChanges {
             .map(c => ({ value: c.contactId, label: this.getContactLabel(c) }))
             .sort((a, b) => a.label.localeCompare(b.label))
         ];
-        if (selectContactId) {
-          this.onTenantContactChange(selectContactId);
+        if (pendingSelectContactId && this.tenantContacts.some(c => c.contactId === pendingSelectContactId)) {
+          this.onTenantContactChange(pendingSelectContactId);
+          pendingSelectContactId = null;
         }
       },
       error: () => {

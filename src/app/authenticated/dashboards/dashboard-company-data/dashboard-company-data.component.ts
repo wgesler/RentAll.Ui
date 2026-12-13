@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, catchError, concatMap, filter, finalize, firstValueFrom, map, of, take, takeUntil } from 'rxjs';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { FormatterService } from '../../../services/formatter-service';
 import { MixedMappingService } from '../../../services/mixed-mapping.service';
 import { MaintenanceListResponse, MaintenanceListUserDropdownCell } from '../../maintenance/models/maintenance.model';
 import { AgentResponse } from '../../organizations/models/agent.model';
-import { TrackerContextType } from '../../organizations/models/tracker-enum';
+import { TrackerContextType } from '../../organizations/models/organization-enum';
 import { TrackerConfigurationDefinitionResponse, TrackerConfigurationResponse } from '../../organizations/models/tracker.model';
 import { AgentService } from '../../organizations/services/agent.service';
 import { TerminologyService } from '../../organizations/services/terminology.service';
@@ -40,6 +40,7 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
   private toastr = inject(ToastrService);
   private companyDataService = inject(DashboardCompanyDataService);
 
+  globalOfficeId: number | null = null;
   housekeepingById = new Map<string, string>();
   carpetById = new Map<string, string>();
   inspectorById = new Map<string, string>();
@@ -170,6 +171,13 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
 
   override itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['activeReservations', 'propertyMaintenanceList', 'cleaners', 'carpetUsers', 'inspectors', 'trackerConfiguration']));
 
+  constructor() {
+    super();
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
+
   //#region Dashboard-Company-Data
   override ngOnInit(): void {
     this.companyDataService.reset();
@@ -245,14 +253,14 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
       },
       error: () => {
         this.offices = [];
-        this.resolveOfficeScope(this.globalSelectionService.getSelectedOfficeIdValue());
+        this.resolveOfficeScope(this.globalOfficeId);
         this.publishOfficeUiSnapshot(false);
       }
     });
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   protected override onAfterRecomputeBackendData(userAssignedId: string | null): void {
     void userAssignedId;
     this.buildMonthlyCommissions();

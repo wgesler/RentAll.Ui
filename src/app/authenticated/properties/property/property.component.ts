@@ -8,7 +8,7 @@ import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Observable, Subject, catchError, distinctUntilChanged, filter, finalize, forkJoin, map, of, skip, switchMap, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
 import { CanComponentDeactivate } from '../../../guards/can-deactivate-guard';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { CommonService } from '../../../services/common.service';
@@ -135,6 +135,7 @@ export class PropertyComponent implements OnInit, OnChanges, AfterViewInit, OnDe
   private partnerService = inject(PartnerService);
   private documentHtmlService = inject(DocumentHtmlService);
 
+  globalOfficeId: number | null = null;
   EntityType = EntityType;
   propertyCodeDefaultPrompt = 'Enter Code';
   propertyLeaseTypeOptions = getPropertyLeaseTypes();
@@ -214,6 +215,12 @@ export class PropertyComponent implements OnInit, OnChanges, AfterViewInit, OnDe
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['regions', 'areas', 'buildings']));
   destroy$ = new Subject<void>();
+
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
 
   get isOwnerMode(): boolean {
     return this.isInOwnerMode && !this.disableOwnerModeLayout;
@@ -1705,7 +1712,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
     const resRaw = this.form.get('reservationId')?.value ?? this.selectedReservationId;
     const codeRaw = this.form.get('propertyCode')?.value;
     this.titleBarContextChange.emit({
-      globalOfficeId: this.selectedOffice?.officeId ?? this.globalSelectionService.getSelectedOfficeIdValue() ?? null,
+      globalOfficeId: this.selectedOffice?.officeId ?? this.globalOfficeId ?? null,
       officeId: officeRaw == null || officeRaw === '' ? null : Number(officeRaw),
       reservationId: resRaw == null || resRaw === '' ? null : String(resRaw),
       propertyCode: codeRaw == null || codeRaw === undefined ? null : (String(codeRaw).trim() === '' ? null : String(codeRaw).trim())
@@ -2132,7 +2139,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   applyCurrentReservationId(reservationId: string | null | undefined): void {
     const id = String(reservationId ?? '').trim();
     this.currentReservationId = !id || id === '00000000-0000-0000-0000-000000000000' ? null : id;
@@ -2178,7 +2185,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
           this.showOfficeDropdown = this.offices.length > 1;
           if (!this.shellMode) {
             this.resolveOfficeScope(
-              this.isAddMode ? this.globalSelectionService.getSelectedOfficeIdValue() : null
+              this.isAddMode ? this.globalOfficeId : null
             );
           } else if (!this.isAddMode && this.property?.officeId) {
             this.resolveOfficeScope(this.property.officeId);

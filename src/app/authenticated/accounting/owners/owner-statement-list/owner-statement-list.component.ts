@@ -7,7 +7,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, concatMap, finalize, from, take, takeUntil } from 'rxjs';
-import { CommonMessage } from '../../../../enums/common-message.enum';
+import { CommonMessage } from '../../../../enums/common-message-enum';
 import { MaterialModule } from '../../../../material.module';
 import { CommonService } from '../../../../services/common.service';
 import { FormatterService } from '../../../../services/formatter-service';
@@ -636,7 +636,7 @@ export class OwnerStatementListComponent implements OnInit, OnChanges, OnDestroy
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOrganization(): void {
     const cachedOrganization = this.commonService.getOrganizationValue();
     if (cachedOrganization?.name) {

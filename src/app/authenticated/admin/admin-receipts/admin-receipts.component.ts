@@ -3,7 +3,7 @@ import { Component, Input, OnChanges, SimpleChanges, inject } from '@angular/cor
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
 import { take } from 'rxjs';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { PdfThumbnailService } from '../../../services/pdf-thumbnail.service';
 import { MaterialModule } from '../../../material.module';
 import { ImageViewDialogComponent } from '../../shared/modals/image-view-dialog/image-view-dialog.component';

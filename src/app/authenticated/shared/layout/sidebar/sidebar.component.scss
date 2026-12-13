@@ -4,8 +4,8 @@ mat-sidenav-container {
 }
 
 mat-sidenav {
-  background-color: var(--color-heading) !important;
-  box-shadow: 2px 1px 1px var(--color-shadow), 0 1px 3px var(--color-shadow);
+  background-color: var(--color-sidebar) !important;
+  box-shadow: 2px 1px 1px var(--color-sidebar-shadow), 0 1px 3px var(--color-sidebar-shadow);
   padding-top: 0;
   text-align: center;
   overflow-y: auto;
@@ -39,10 +39,10 @@ mat-sidenav {
     color: var(--color-text-inverse);
     padding: 20px 12px;
     min-height: 54px;
-    text-shadow: -1px 1px 1px var(--color-text-strong);
+    text-shadow: -1px 1px 1px var(--color-sidebar-text-shadow);
 
     &:hover {
-      background-color: var(--color-hover);
+      background-color: var(--color-sidebar-hover);
     }
     
     & mat-icon {
@@ -58,7 +58,7 @@ mat-sidenav {
       height: 24px;
       margin: 0 auto 4px auto;
       color: var(--color-text-inverse);
-      filter: drop-shadow(-1px 1px 1px var(--color-text-strong));
+      filter: drop-shadow(-1px 1px 1px var(--color-sidebar-text-shadow));
     }
     & span  {
       text-align:center;

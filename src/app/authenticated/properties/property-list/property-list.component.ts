@@ -9,13 +9,14 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import {BehaviorSubject, Subject, filter, finalize, skip, take, takeUntil} from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { MappingService } from '../../../services/mapping.service';
 import { UtilityService } from '../../../services/utility.service';
 import { AuthService } from '../../../services/auth.service';
 import { EntityType } from '../../contacts/models/contact-enum';
 import { ContactService } from '../../contacts/services/contact.service';
+import { ContactResponse } from '../../contacts/models/contact.model';
 import { OfficeResponse } from '../../organizations/models/office.model';
 import { GlobalSelectionService } from '../../organizations/services/global-selection.service';
 import { OfficeService } from '../../organizations/services/office.service';
@@ -77,6 +78,8 @@ export class PropertyListComponent implements OnInit, OnDestroy, OnChanges {
   private partnerService = inject(PartnerService);
   private cdr = inject(ChangeDetectorRef);
   
+  globalOfficeId: number | null = null;
+  contacts: ContactResponse[] = [];
   panelOpenState: boolean = true;
   propertyListFilterIndex: PropertyListFilterToggleValue = PropertyListFilterIndex.Active;
   hasPartnerIntegration = false;
@@ -132,8 +135,15 @@ export class PropertyListComponent implements OnInit, OnDestroy, OnChanges {
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['properties', 'officeScope']));
   destroy$ = new Subject<void>();
 
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
+
   //#region Property-List
   ngOnInit(): void {
+    this.loadContacts();
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
       this.isPageReady = items.size === 0;
       this.markViewForCheck();
@@ -146,7 +156,7 @@ export class PropertyListComponent implements OnInit, OnDestroy, OnChanges {
     this.userId = this.user?.userId || '';
     this.organizationId = this.user?.organizationId?.trim() ?? '';
     this.hasPartnerIntegration = this.authService.hasPartnerIntegrationAccess();
-    this.pageOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+    this.pageOfficeId = this.globalOfficeId;
 
     const officeIdParam = this.route.snapshot.queryParams['officeId'];
     if (officeIdParam != null && String(officeIdParam).trim() !== '') {
@@ -583,6 +593,21 @@ showPropertyCalendarUrlDialog(
   //#endregion
 
   //#region Contact Display Methods
+  loadContacts(): void {
+    this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.contactService.getAllContacts().pipe(takeUntil(this.destroy$)).subscribe(contacts => {
+          this.contacts = contacts || [];
+          if (this.allProperties.length > 0) {
+            this.allProperties = this.applyPropertyContactDisplayNames(this.allProperties);
+            this.applyFilters();
+            this.markViewForCheck();
+          }
+        });
+      }
+    });
+  }
+
   getPropertyLeaseTypeListLabel(propertyLeaseTypeId: number): string {
     if (Number(propertyLeaseTypeId) === PropertyLeaseType.PropertyManagement) {
       return 'Management';
@@ -593,8 +618,7 @@ showPropertyCalendarUrlDialog(
 
   applyPropertyContactDisplayNames(rows: PropertyListDisplayRow[]): PropertyListDisplayRow[] {
     const vendorContactsById = new Map(
-      this.contactService
-        .getAllContactsValue()
+      this.contacts
         .filter(contact => contact.entityTypeId === EntityType.Vendor)
         .map(contact => [this.utilityService.normalizeId(contact.contactId), contact])
     );

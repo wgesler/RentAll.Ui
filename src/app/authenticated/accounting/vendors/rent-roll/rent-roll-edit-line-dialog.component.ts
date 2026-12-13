@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { take } from 'rxjs';
+import { Subject, Subscription, take, takeUntil } from 'rxjs';
 import { MaterialModule } from '../../../../material.module';
 import { SearchableSelectComponent } from '../../../shared/searchable-select/searchable-select.component';
 import { SearchableSelectOption } from '../../../shared/models/searchable-select.model';
@@ -32,7 +32,7 @@ import { Currency, getCurrencies, getCurrencySymbol } from '../../models/account
   templateUrl: './rent-roll-edit-line-dialog.component.html',
   styleUrl: './rent-roll-edit-line-dialog.component.scss'
 })
-export class RentRollEditLineDialogComponent {
+export class RentRollEditLineDialogComponent implements OnDestroy {
   protected data = inject<RentRollEditLineDialogData>(MAT_DIALOG_DATA);
   private dialogRef = inject<MatDialogRef<RentRollEditLineDialogComponent, RentRollEditLineDialogResult | undefined>>(MatDialogRef);
   private fb = inject(FormBuilder);
@@ -59,8 +59,12 @@ export class RentRollEditLineDialogComponent {
   propertyOfficeById = new Map<string, number>();
   allPropertyCodes: PropertyCodeResponse[] = [];
   bankCardLoadId = 0;
+  contacts: ContactResponse[] = [];
+  chartOfAccountsSubscription?: Subscription;
+  destroy$ = new Subject<void>();
 
   constructor() {
+    this.loadContacts();
     const data = this.data;
 
     this.form = this.fb.group({
@@ -279,11 +283,6 @@ export class RentRollEditLineDialogComponent {
       return;
     }
 
-    const cached = this.accountingOfficeService.getAllAccountingOfficesValue();
-    if (cached.length > 0) {
-      this.applyBankCardOptions(cached, officeId);
-    }
-
     this.accountingOfficeService.ensureAccountingOfficesLoaded().pipe(take(1)).subscribe(offices => {
       if (loadId !== this.bankCardLoadId) {
         return;
@@ -379,7 +378,7 @@ export class RentRollEditLineDialogComponent {
 
     this.officeService.ensureOfficesLoaded(organizationId).pipe(take(1)).subscribe({
       next: () => {
-        this.officeService.getAllOffices().pipe(take(1)).subscribe({
+        this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe({
           next: offices => {
             this.officeOptions = (offices || [])
               .filter(office => office.organizationId === organizationId && office.isActive)
@@ -403,7 +402,7 @@ export class RentRollEditLineDialogComponent {
   loadPropertyOptions(): void {
     this.propertyService.ensurePropertyCodesLoaded().pipe(take(1)).subscribe({
       next: () => {
-        this.propertyService.getAllPropertyCodes().pipe(take(1)).subscribe({
+        this.propertyService.getAllPropertyCodes().pipe(takeUntil(this.destroy$)).subscribe({
           next: (properties: PropertyCodeResponse[]) => {
             this.allPropertyCodes = properties || [];
             this.propertyOfficeById = new Map<string, number>();
@@ -450,11 +449,21 @@ export class RentRollEditLineDialogComponent {
     }
   }
 
+  loadContacts(): void {
+    this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.contactService.getAllContacts().pipe(takeUntil(this.destroy$)).subscribe(contacts => {
+          this.contacts = contacts || [];
+        });
+      }
+    });
+  }
+
   loadVendorOptions(preferredVendorId?: string | null): void {
     this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
       next: () => {
         const officeId = this.selectedOfficeId();
-        const vendors = (this.contactService.getAllContactsValue() || [])
+        const vendors = this.contacts
           .filter(contact => contact.entityTypeId === EntityType.Vendor)
           .filter(contact => !!officeId && this.utilityService.contactHasOfficeAccess(contact, officeId));
         this.vendorById = new Map<string, ContactResponse>();
@@ -507,7 +516,8 @@ export class RentRollEditLineDialogComponent {
     }
 
     this.chartOfAccountsService.ensureChartOfAccountsLoaded().pipe(take(1)).subscribe(() => {
-      this.chartOfAccountsService.getAllChartOfAccounts().pipe(take(1)).subscribe(accounts => {
+      this.chartOfAccountsSubscription?.unsubscribe();
+      this.chartOfAccountsSubscription = this.chartOfAccountsService.getAllChartOfAccounts().pipe(takeUntil(this.destroy$)).subscribe(accounts => {
         this.chartOfAccountOptions = (accounts || [])
           .filter(account => account.officeId === officeId)
           .map(account => ({
@@ -517,5 +527,10 @@ export class RentRollEditLineDialogComponent {
           .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }));
       });
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

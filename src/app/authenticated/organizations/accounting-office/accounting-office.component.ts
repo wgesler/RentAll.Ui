@@ -6,7 +6,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, AbstractControl, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, EMPTY, Observable, Subject, catchError, filter, finalize, forkJoin, map, of, switchMap, take, takeUntil, tap, throwError } from 'rxjs';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { CommonService } from '../../../services/common.service';
@@ -16,11 +16,10 @@ import { UtilityService, ImageOptimizationFailedError } from '../../../services/
 import { FileDetails } from '../../../shared/models/fileDetails';
 import { fileValidator } from '../../../validators/file-validator';
 import { AccountingOfficeRequest, AccountingOfficeResponse, ReopenHardClosedPostingStatusRequest, ResyncAccountingOfficePostingStatusRequest } from '../models/accounting-office.model';
-import { FeatureType, OrganizationType } from '../models/organization-enum';
+import { FeatureType, OrganizationType, getCardTypes } from '../models/organization-enum';
 import { OrganizationFeatureService } from '../services/organization-feature.service';
 import { OrganizationService } from '../services/organization.service';
 import { BankAccountRequest, BankAccountResponse, BankCardRequest, BankCardResponse } from '../models/bank.model';
-import { getCardTypes } from '../models/card-type-enum';
 import { AccountType, PaymentIntegrationType, PaymentIntegrationTypeLabels } from '../../accounting/models/accounting-enum';
 import { CostCodesResponse } from '../../accounting/models/cost-codes.model';
 import { OfficeResponse } from '../models/office.model';
@@ -429,7 +428,7 @@ parseOfficeId(id: string | number | null): number | null {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   resolveOrganizationId(): string {
     return (this.organizationId || this.accountingOffice?.organizationId || this.authService.getUser()?.organizationId || '').trim();
   }

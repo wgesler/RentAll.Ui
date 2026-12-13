@@ -108,7 +108,7 @@ export class MobileWorkOrderDetailComponent extends WorkOrderComponent implement
       topBarPinned: false,
       pageOfficeId: this.mobileSelectedOfficeId,
       offices: this.getMobileOfficeOptions(),
-      globalOfficeId: this.mobileGlobalSelectionService.getSelectedOfficeIdValue()
+      globalOfficeId: this.globalOfficeId
     });
     this.officeId = this.mobileSelectedOfficeId;
 
@@ -268,7 +268,7 @@ export class MobileWorkOrderDetailComponent extends WorkOrderComponent implement
     if (this.getMobileOfficeOptions().length === 1) {
       this.applyPageOfficeScope(this.getMobileOfficeOptions()[0].officeId);
     } else {
-      this.applyOfficeFromGlobal(this.mobileGlobalSelectionService.getSelectedOfficeIdValue());
+      this.applyOfficeFromGlobal(this.globalOfficeId);
     }
 
     this.applyMobileOfficeChangeEffects(undefined);

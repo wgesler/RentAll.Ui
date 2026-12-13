@@ -8,7 +8,7 @@ import { CommonService } from '../../../../services/common.service';
 import { FormatterService } from '../../../../services/formatter-service';
 import { MappingService } from '../../../../services/mapping.service';
 import { UtilityService } from '../../../../services/utility.service';
-import { DocumentType } from '../../../documents/models/document.enum';
+import { DocumentType } from '../../../documents/models/document-enum';
 import { GenerateDocumentFromHtmlDto } from '../../../documents/models/document.model';
 import { DocumentReloadService } from '../../../documents/services/document-reload.service';
 import { ColumnSet } from '../../../shared/data-table/models/column-data';

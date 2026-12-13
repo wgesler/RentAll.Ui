@@ -106,7 +106,7 @@ export class MobileDashboardOwnerComponent implements OnInit, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadCurrentUser(userId: string): void {
     this.userService.getUserByGuid(userId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'currentUser'))).subscribe({
       next: (userResponse: UserResponse) => {

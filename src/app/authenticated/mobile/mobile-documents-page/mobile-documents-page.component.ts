@@ -84,7 +84,7 @@ export class MobileDocumentsPageComponent implements OnInit, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadDocuments(): void {
     this.resolveOfficeIds().pipe(take(1), switchMap(officeIds => officeIds.length === 0 ? of([] as DocumentResponse[]) : this.documentService.getDocuments({ officeIds }).pipe(take(1))), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'documents'))).subscribe({
       next: documents => {

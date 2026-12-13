@@ -5,7 +5,7 @@ import { ToastrService } from 'ngx-toastr';
 import { take } from 'rxjs';
 import { MaterialModule } from '../../../material.module';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { ContactListComponent } from '../../contacts/contact-list/contact-list.component';
 import { EntityType } from '../../contacts/models/contact-enum';
 import { OwnersService } from '../services/owners.service';

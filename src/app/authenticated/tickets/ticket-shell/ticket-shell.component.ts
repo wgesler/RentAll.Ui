@@ -94,6 +94,7 @@ export class TicketShellComponent implements OnInit, OnDestroy, CanComponentDeac
   private utilityService = inject(UtilityService);
   private cdr = inject(ChangeDetectorRef);
 
+  globalOfficeId: number | null = null;
   myTicketListSectionRef?: TicketListComponent;
   otherTicketListSectionRef?: TicketListComponent;
   closedTicketListSectionRef?: TicketListComponent;
@@ -135,6 +136,12 @@ export class TicketShellComponent implements OnInit, OnDestroy, CanComponentDeac
 
   destroy$ = new Subject<void>();
 
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
+
   //#region Ticket-Shell
   ngOnInit(): void {
     this.isAdmin = this.authService.canViewRentAllTickets();
@@ -174,7 +181,7 @@ export class TicketShellComponent implements OnInit, OnDestroy, CanComponentDeac
       this.currentTicketId = id;
       this.selectedTabIndex = this.lastListTabIndex;
       if (!id && hadDetailRoute) {
-        this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+        this.applyOfficeFromGlobal(this.globalOfficeId);
         this.cdr.markForCheck();
       }
     });
@@ -517,7 +524,7 @@ export class TicketShellComponent implements OnInit, OnDestroy, CanComponentDeac
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadCurrentUserAgentId(): void {
     const currentUserId = this.currentUserId;
     if (!currentUserId) {
@@ -554,7 +561,7 @@ export class TicketShellComponent implements OnInit, OnDestroy, CanComponentDeac
             if (this.offices.length === 1) {
               this.applyPageOfficeScope(this.offices[0].officeId);
             } else {
-              this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+              this.applyOfficeFromGlobal(this.globalOfficeId);
             }
           }
           this.syncFiltersToList();
@@ -753,7 +760,7 @@ export class TicketShellComponent implements OnInit, OnDestroy, CanComponentDeac
     this.selectedPropertyCodeFallback = null;
     this.selectedReservationCodeFallback = null;
     this.selectedOfficeNameFallback = null;
-    this.applyPageOfficeScope(this.globalSelectionService.getSelectedOfficeIdValue());
+    this.applyPageOfficeScope(this.globalOfficeId);
     this.resolveOfficeScope(this.selectedOfficeId);
     this.refreshPropertyScope();
     this.refreshReservationScope();

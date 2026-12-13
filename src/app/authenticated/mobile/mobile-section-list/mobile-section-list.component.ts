@@ -263,7 +263,7 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadProperties(): void {
     const userId = this.authService.getUser()?.userId?.trim() ?? '';
     if (!userId) {
@@ -388,10 +388,7 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   private loadAccountingOffices() {
-    return this.accountingOfficeService.ensureAccountingOfficesLoaded().pipe(
-      take(1),
-      switchMap(() => this.accountingOfficeService.getAllAccountingOffices().pipe(take(1)))
-    );
+    return this.accountingOfficeService.ensureAccountingOfficesLoaded().pipe(take(1));
   }
 
   private mapMobileReceiptRow(

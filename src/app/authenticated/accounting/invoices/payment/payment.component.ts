@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
-import { BehaviorSubject, Observable, Subject, finalize, forkJoin, map, of, switchMap, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, Subscription, finalize, forkJoin, map, of, switchMap, take, takeUntil } from 'rxjs';
 import { FormatterService } from '../../../../services/formatter-service';
 import { MaterialModule } from '../../../../material.module';
 import { AuthService } from '../../../../services/auth.service';
@@ -28,6 +28,7 @@ import { PaymentService } from '../../services/payment.service';
 import { OwnerReportsCacheService } from '../../services/owner-reports-cache.service';
 import { ReportService } from '../../services/report.service';
 import { ContactService } from '../../../contacts/services/contact.service';
+import { ContactResponse } from '../../../contacts/models/contact.model';
 import { AccountingOfficeService } from '../../../organizations/services/accounting-office.service';
 import { PropertyListResponse } from '../../../properties/models/property.model';
 
@@ -69,6 +70,8 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
   private toastr = inject(ToastrService);
   private cdr = inject(ChangeDetectorRef);
 
+  bankAccountsSubscription?: Subscription;
+  contacts: ContactResponse[] = [];
   form: FormGroup;
   isAddMode = false;
   isSubmitting = false;
@@ -193,6 +196,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
 
   //#region Payment
   ngOnInit(): void {
+    this.loadContacts();
     this.organizationId = this.authService.getUser()?.organizationId || '';
     this.buildForm();
     this.applyPaymentKindFormRules();
@@ -1291,6 +1295,16 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
   //#endregion
 
   //#region Data Load Methods
+  loadContacts(): void {
+    this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.contactService.getAllContacts().pipe(takeUntil(this.destroy$)).subscribe(contacts => {
+          this.contacts = contacts || [];
+        });
+      }
+    });
+  }
+
   loadPayment(refreshOnly = false): void {
     if (this.isAddMode || !this.paymentId) {
       this.clearPaymentLoading();
@@ -1434,7 +1448,8 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     this.chartOfAccountsService.ensureChartOfAccountsLoaded().pipe(take(1)).subscribe(() => {
-      this.chartOfAccountsService.getAllChartOfAccounts().pipe(take(1)).subscribe({
+      this.bankAccountsSubscription?.unsubscribe();
+      this.bankAccountsSubscription = this.chartOfAccountsService.getAllChartOfAccounts().pipe(takeUntil(this.destroy$)).subscribe({
         next: (accounts: ChartOfAccountResponse[]) => {
           this.officeChartOfAccounts = (accounts || []).filter(account => account.officeId === officeId);
           this.bankAccountOptions = this.officeChartOfAccounts
@@ -1500,7 +1515,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.chartOfAccountsService.ensureChartOfAccountsLoaded().pipe(take(1), takeUntil(this.destroy$)).subscribe(() => {
-      this.chartOfAccountsService.getAllChartOfAccounts().pipe(take(1), takeUntil(this.destroy$)).subscribe({
+      this.chartOfAccountsService.getAllChartOfAccounts().pipe(takeUntil(this.destroy$)).subscribe({
         next: accounts => {
           this.officeChartOfAccounts = (accounts || []).filter(account => Number(account.officeId) === officeId);
           this.refreshOwnerApAllocationLabel();
@@ -1848,7 +1863,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
 
     const vendorId = (bill.vendorId || '').trim();
     if (vendorId.length > 0) {
-      const vendor = this.contactService.getAllContactsValue().find(
+      const vendor = this.contacts.find(
         contact => String(contact.contactId || '').trim().toLowerCase() === vendorId.toLowerCase()
       );
       const vendorLabel = vendor ? this.utilityService.getVendorDropdownLabel(vendor).trim() : '';

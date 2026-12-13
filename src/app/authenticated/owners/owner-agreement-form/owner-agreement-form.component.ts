@@ -7,7 +7,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, finalize, Observable, Subject, of, take, takeUntil, switchMap, catchError, map } from 'rxjs';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { RouterUrl } from '../../../app.routes';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
@@ -15,9 +15,9 @@ import { MappingService } from '../../../services/mapping.service';
 import { UtilityService } from '../../../services/utility.service';
 import { ContactResponse } from '../../contacts/models/contact.model';
 import { EntityType } from '../../contacts/models/contact-enum';
-import { DocumentType } from '../../documents/models/document.enum';
+import { DocumentType } from '../../documents/models/document-enum';
 import { GenerateDocumentFromHtmlDto } from '../../documents/models/document.model';
-import { EmailType } from '../../email/models/email.enum';
+import { EmailType } from '../../email/models/email-enum';
 import { EmailCreateDraftService } from '../../email/services/email-create-draft.service';
 import { OfficeResponse } from '../../organizations/models/office.model';
 import { TerminologyService } from '../../organizations/services/terminology.service';
@@ -385,7 +385,7 @@ export class OwnerAgreementFormComponent extends BaseDocumentComponent implement
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadPublicContext(): void {
     const token = String(this.token || '').trim();
     if (!token) {

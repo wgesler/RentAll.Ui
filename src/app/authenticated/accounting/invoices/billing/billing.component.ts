@@ -6,7 +6,7 @@ import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, EMPTY, Subject, filter, finalize, switchMap, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../../app.routes';
-import { CommonMessage, CommonTimeouts } from '../../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../../enums/common-message-enum';
 import { MaterialModule } from '../../../../material.module';
 import { AuthService } from '../../../../services/auth.service';
 import { FormatterService } from '../../../../services/formatter-service';
@@ -59,6 +59,7 @@ export class BillingComponent implements OnInit, OnDestroy {
   private terminologyService = inject(TerminologyService);
   private globalSelectionService = inject(GlobalSelectionService);
 
+  globalOfficeId: number | null = null;
   invoiceId: string;
   invoice: InvoiceResponse;
   form: FormGroup;
@@ -87,6 +88,12 @@ export class BillingComponent implements OnInit, OnDestroy {
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['organizations']));
   destroy$ = new Subject<void>();
+
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
 
   //#region Invoice
   ngOnInit(): void {
@@ -642,7 +649,7 @@ export class BillingComponent implements OnInit, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOrganizations(): void {
     this.organizationService.getOrganizations().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'organizations'))).subscribe({
       next: (organizations) => {
@@ -1324,7 +1331,7 @@ recomputeLedgerLineNumbers(): void {
   }
 
   applyDepositTermLabels(): void {
-    const officeId = this.invoice?.officeId ?? this.globalSelectionService.getSelectedOfficeIdValue();
+    const officeId = this.invoice?.officeId ?? this.globalOfficeId;
     this.transactionTypes = TransactionTypeLabels.map(type => ({
       ...type,
       label: this.terminologyService.applyDepositTerms(type.label, officeId)

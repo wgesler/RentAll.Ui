@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, catchError, distinctUntilChanged, filter, finalize, forkJoin, interval, map, of, skip, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { FormatterService } from '../../../services/formatter-service';
@@ -82,6 +82,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   private formatterService = inject(FormatterService);
   private cdr = inject(ChangeDetectorRef);
 
+  globalOfficeId: number | null = null;
   clearPinsEventName = 'rentall-clear-pins';
 
   boardAddressMaxChars = 23;
@@ -179,6 +180,12 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
 
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['colors', 'reservations', 'properties', 'officeScope']));
   destroy$ = new Subject<void>();
+
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
 
   //#region Reservation-Board
   ngOnInit(): void {
@@ -363,7 +370,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   }
   //#endregion
   
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadContacts(): void {
     this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
       next: () => {
@@ -643,7 +650,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
     } else {
       this.clearStickyDateRangeStorage();
       this.setDefaultDateRange();
-      this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+      this.applyOfficeFromGlobal(this.globalOfficeId);
       this.lastLoadedOfficeId = null;
       this.loadReservations(true);
       this.loadBoardProperties();

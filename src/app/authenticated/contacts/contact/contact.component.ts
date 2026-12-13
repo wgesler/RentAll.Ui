@@ -7,7 +7,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, filter, finalize, forkJoin, of, skip, switchMap, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { CommonService } from '../../../services/common.service';
@@ -30,8 +30,7 @@ import { ContactBankRequest, ContactCardRequest, ContactCardResponse, ContactReq
 import { FileDetails } from '../../documents/models/document.model';
 import { ContactService } from '../services/contact.service';
 import { ContactCardService } from '../services/contact-card.service';
-import { getBankAccountTypes } from '../../organizations/models/bank-account-type-enum';
-import { getCardTypes } from '../../organizations/models/card-type-enum';
+import { getBankAccountTypes, getCardTypes } from '../../organizations/models/organization-enum';
 import { PdfThumbnailService } from '../../../services/pdf-thumbnail.service';
 import { UserService } from '../../users/services/user.service';
 import { UserRequest, UserResponse } from '../../users/models/user.model';
@@ -104,6 +103,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
   private pdfThumbnailService = inject(PdfThumbnailService);
   private userService = inject(UserService);
   private cdr = inject(ChangeDetectorRef);
+  globalOfficeId: number | null = null;
   private dialogData? = inject<{
     preloadedContact?: ContactResponse;
     entityTypeId?: number;
@@ -207,6 +207,12 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['contact']));
   destroy$ = new Subject<void>();
+
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
 
   //#region Contacts
   ngAfterViewChecked(): void {
@@ -361,15 +367,6 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     
     if (this.offices && this.offices.length > 0) {
       this.applyFormValuesFromQueryParams();
-    } else {
-      // Otherwise wait for offices to load
-      this.officeService.areOfficesLoaded().pipe(filter(loaded => loaded === true), take(1)).subscribe(() => {
-        this.officeService.getAllOffices().pipe(take(1)).subscribe(offices => {
-          this.offices = offices || [];
-          this.availableOffices = this.mappingService.mapOfficesToDropdown(this.offices);
-          this.applyFormValuesFromQueryParams();
-        });
-      });
     }
   }
   
@@ -388,7 +385,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
         this.form.patchValue({ officeAccess: [office.officeId], officeId: office.officeId }, patchOptions);
       }
     } else if (this.isAddMode) {
-      const globalOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+      const globalOfficeId = this.globalOfficeId;
       if (globalOfficeId != null) {
         const office = this.offices.find(o => o.officeId === globalOfficeId);
         if (office) {
@@ -1295,7 +1292,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
   }
 
   filterPropertiesByGlobalOffice(): void {
-    const officeId = this.globalSelectionService.getSelectedOfficeIdValue();
+    const officeId = this.globalOfficeId;
     const list = (this.allProperties || []);
     const filtered = officeId != null ? list.filter(p => p.officeId === officeId) : list;
     this.availablePropertyCodes = filtered.map(p => ({
@@ -1404,7 +1401,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       const currentDefaultOffice = this.form.get('officeId')?.value;
       const hasCurrentDefaultOffice = this.availableDefaultOffices.some(office => office.value === currentDefaultOffice);
       if (!hasCurrentDefaultOffice) {
-        const globalOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+        const globalOfficeId = this.globalOfficeId;
         const fallbackOfficeId = globalOfficeId ?? this.availableDefaultOffices[0]?.value ?? null;
         this.form.get('officeId')?.setValue(fallbackOfficeId, { emitEvent: false });
       }
@@ -1497,7 +1494,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadStates(): void {
     const cachedStates = this.commonService.getStatesValue();
     if (cachedStates && cachedStates.length > 0) {

@@ -62,6 +62,7 @@ export class ReservationShellComponent implements OnInit, OnDestroy, CanComponen
   private utilityService = inject(UtilityService);
   private mappingService = inject(MappingService);
 
+  globalOfficeId: number | null = null;
   selectedTabIndex: number = 0;
   selectedOfficeId: number | null = null;
   selectedOffice: OfficeResponse | null = null;
@@ -99,12 +100,18 @@ export class ReservationShellComponent implements OnInit, OnDestroy, CanComponen
 
   destroy$ = new Subject<void>();
 
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
+
   //#region Reservation-Shell
   ngOnInit(): void {
     this.organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
     this.isAdmin = this.authService.isAdmin();
     this.hasLeasingAccess = this.authService.hasLeasingAccess();
-    this.selectedOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+    this.selectedOfficeId = this.globalOfficeId;
 
     this.globalSelectionService.getSelectedOfficeId$().pipe(skip(1), takeUntil(this.destroy$)).subscribe(officeId => {
       this.applyOfficeFromGlobal(officeId);
@@ -635,7 +642,7 @@ export class ReservationShellComponent implements OnInit, OnDestroy, CanComponen
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOffices(): void {
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe({
       next: () => {

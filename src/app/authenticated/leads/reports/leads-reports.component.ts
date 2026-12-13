@@ -149,7 +149,7 @@ export class LeadsReportsComponent implements OnInit, OnChanges, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadRentalLeads(): void {
     this.leadsService.getRentalLeads().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'rental-leads'))).subscribe({
       next: rows => {

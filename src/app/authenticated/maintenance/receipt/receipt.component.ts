@@ -6,7 +6,7 @@ import { RouterUrl } from '../../../app.routes';
 import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
 import { FileDetails } from '../../documents/models/document.model';
 import { FormatterService } from '../../../services/formatter-service';
@@ -88,6 +88,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
   private router = inject(Router);
   private journalEntryService = inject(JournalEntryService);
   private currencyDisplayService = inject(CurrencyDisplayService);
+  contacts: ContactResponse[] = [];
   currencyOptions = getCurrencies();
   showInUsd = false;
   refreshExchangeRate = false;
@@ -984,7 +985,8 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
   loadVendors(): void {
     this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
       next: () => {
-        this.contactService.getAllContacts().pipe(takeUntil(this.destroy$)).subscribe(() => {
+        this.contactService.getAllContacts().pipe(takeUntil(this.destroy$)).subscribe(contacts => {
+          this.contacts = contacts || [];
           this.cdr.markForCheck();
         });
       },
@@ -1712,7 +1714,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
     if (!vendorId) {
       return null;
     }
-    const vendor = this.contactService.getAllContactsValue().find(contact => String(contact.contactId || '').trim() === vendorId);
+    const vendor = this.contacts.find(contact => String(contact.contactId || '').trim() === vendorId);
     return vendor?.paymentTermsId ?? null;
   }
 
@@ -3138,8 +3140,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
   //#region Vendor Methods
   get vendorContactsForOffice(): ContactResponse[] {
     if (this.isAllOfficesShellScope()) {
-      return this.contactService
-        .getAllContactsValue()
+      return this.contacts
         .filter(contact => contact.entityTypeId === EntityType.Vendor);
     }
 
@@ -3148,8 +3149,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
       return [];
     }
 
-    return this.contactService
-      .getAllContactsValue()
+    return this.contacts
       .filter(contact =>
         contact.entityTypeId === EntityType.Vendor
         && this.utilityService.contactHasOfficeAccess(contact, officeId));

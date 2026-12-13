@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { inject } from '@angular/core';
+import { DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
 import { take } from 'rxjs';
@@ -9,6 +10,7 @@ import { GenerateDocumentFromHtmlDto } from '../documents/models/document.model'
 import { AuthService } from '../../services/auth.service';
 import { GlobalSelectionService } from '../organizations/services/global-selection.service';
 import { OfficeService } from '../organizations/services/office.service';
+import { OfficeResponse } from '../organizations/models/office.model';
 import { DocuSignService } from '../email/services/docusign.service';
 import { EmailService } from '../email/services/email.service';
 import { DocumentService } from '../documents/services/document.service';
@@ -29,8 +31,11 @@ export abstract class BaseDocumentComponent {
   private readonly docuSignGlobalSelectionService = inject(GlobalSelectionService);
   private readonly docuSignOfficeService = inject(OfficeService);
   private readonly dialog = inject(MatDialog);
+  private readonly docuSignDestroyRef = inject(DestroyRef);
 
   isSendingDocuSign = false;
+  docuSignOffices: OfficeResponse[] = [];
+  docuSignGlobalOfficeId: number | null = null;
 
   get hasDocuSignAccess(): boolean {
     return this.authService.hasDocuSignAccess();
@@ -38,6 +43,15 @@ export abstract class BaseDocumentComponent {
 
   get canUseDocuSign(): boolean {
     return this.authService.canUseDocuSign();
+  }
+
+  constructor() {
+    this.docuSignOfficeService.getAllOffices().pipe(takeUntilDestroyed(this.docuSignDestroyRef)).subscribe(offices => {
+      this.docuSignOffices = offices || [];
+    });
+    this.docuSignGlobalSelectionService.getSelectedOfficeId$().pipe(takeUntilDestroyed(this.docuSignDestroyRef)).subscribe(officeId => {
+      this.docuSignGlobalOfficeId = officeId;
+    });
   }
 
   protected abstract getDocumentConfig(): DocumentConfig;
@@ -271,12 +285,12 @@ export abstract class BaseDocumentComponent {
 resolveDocuSignCredentials(officeId: number | null): { userId: string | null; apiAccountId: string | null; baseUri: string | null } {
     const docuSignUserId = this.authService.getUser()?.docuSignUserId?.trim() || null;
 
-    const resolvedOfficeId = officeId ?? this.docuSignGlobalSelectionService.getSelectedOfficeIdValue();
+    const resolvedOfficeId = officeId ?? this.docuSignGlobalOfficeId;
     if (!resolvedOfficeId) {
       return { userId: docuSignUserId, apiAccountId: null, baseUri: null };
     }
 
-    const office = this.docuSignOfficeService.getAllOfficesValue().find(o => o.officeId === resolvedOfficeId);
+    const office = this.docuSignOffices.find(o => o.officeId === resolvedOfficeId);
     return {
       userId: docuSignUserId,
       apiAccountId: office?.docuSignApiAccountId?.trim() || null,

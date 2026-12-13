@@ -49,6 +49,7 @@ export class EmailsShellComponent implements OnInit, OnDestroy {
   private propertyService = inject(PropertyService);
   private reservationService = inject(ReservationService);
 
+  globalOfficeId: number | null = null;
   clearPinsEventName = 'rentall-clear-pins';
   pinnedDateRangeStorageKeyPrefix = 'rentall-emails-shell-pinned-dates';
 
@@ -82,7 +83,7 @@ export class EmailsShellComponent implements OnInit, OnDestroy {
     }
     this.dateRangePinned = false;
     this.clearPinnedDateRangeStorage();
-    this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+    this.applyOfficeFromGlobal(this.globalOfficeId);
     this.refreshPropertyOptions();
     this.refreshReservationOptions();
   };
@@ -90,6 +91,9 @@ export class EmailsShellComponent implements OnInit, OnDestroy {
   destroy$ = new Subject<void>();
 
   constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
     // Before child lists bind @Input date range — ngOnInit is too late (first search can omit dates).
     this.applyPinnedDateRangeFromStorage();
     if (!this.startDate && !this.endDate) {
@@ -285,7 +289,7 @@ persistPinnedTopBarIfActive(): void {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOffices(): void {
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe({
       next: () => {
@@ -296,7 +300,7 @@ persistPinnedTopBarIfActive(): void {
             if (this.dateRangePinned) {
               this.applyShellOfficeScope();
             } else {
-              this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+              this.applyOfficeFromGlobal(this.globalOfficeId);
             }
           } else if (this.dateRangePinned) {
             this.applyShellOfficeScope();
@@ -505,7 +509,7 @@ persistPinnedTopBarIfActive(): void {
     }
     this.clearPinnedDateRangeStorage();
     this.setDefaultDateRange();
-    this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+    this.applyOfficeFromGlobal(this.globalOfficeId);
     this.selectedEmailTypeId = null;
     this.refreshPropertyOptions();
     this.refreshReservationOptions();

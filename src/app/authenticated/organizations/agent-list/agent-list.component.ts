@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import {BehaviorSubject, finalize, skip, take, Subject, takeUntil} from 'rxjs';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { MappingService } from '../../../services/mapping.service';
@@ -45,6 +45,7 @@ export class AgentListComponent implements OnInit, OnChanges, OnDestroy {
   private utilityService = inject(UtilityService);
   private cdr = inject(ChangeDetectorRef);
 
+  globalOfficeId: number | null = null;
   deleteAgentTitle = 'Delete Agent';
   deleteAgentMessage = 'Are you sure you want to delete this agent?';
   showInactive: boolean = false;
@@ -67,6 +68,12 @@ export class AgentListComponent implements OnInit, OnChanges, OnDestroy {
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['agents', 'officeScope']));
   destroy$ = new Subject<void>();
+
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
 
   //#region Agent-List
   ngOnInit(): void {
@@ -140,7 +147,7 @@ export class AgentListComponent implements OnInit, OnChanges, OnDestroy {
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe(() => {
       this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe(allOffices => {
         this.offices = this.globalSelectionService.filterOfficeListForUser(allOffices || []);
-        this.resolveOfficeScope(this.useGlobalOfficeSelection ? this.globalSelectionService.getSelectedOfficeIdValue() : this.officeId);
+        this.resolveOfficeScope(this.useGlobalOfficeSelection ? this.globalOfficeId : this.officeId);
         this.markViewForCheck();
       });
     });

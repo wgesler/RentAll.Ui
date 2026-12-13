@@ -5,7 +5,7 @@ import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, 
 import { Router, RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { finalize, map, of, switchMap, take } from 'rxjs';
-import { StorageKey } from '../../enums/storage-keys.enum';
+import { StorageKey } from '../../enums/storage-keys-enum';
 import { MaterialModule } from '../../material.module';
 import { GlobalSelectionService } from '../../authenticated/organizations/services/global-selection.service';
 import { OrganizationFeatureService } from '../../authenticated/organizations/services/organization-feature.service';

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Even
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { Subject, finalize, map, of, switchMap, take, takeUntil } from 'rxjs';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { CommonService } from '../../../services/common.service';
@@ -339,7 +339,7 @@ export class MobilePropertyDetailComponent implements OnInit, OnChanges, OnDestr
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadProperty(): void {
     const propertyId = this.propertyId.trim();
     this.isPageReady = false;

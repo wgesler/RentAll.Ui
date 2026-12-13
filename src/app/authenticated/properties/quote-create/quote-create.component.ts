@@ -10,10 +10,10 @@ import { environment } from '../../../../environments/environment';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
 import { UtilityService } from '../../../services/utility.service';
-import { DocumentType } from '../../documents/models/document.enum';
+import { DocumentType } from '../../documents/models/document-enum';
 import { GenerateDocumentFromHtmlDto } from '../../documents/models/document.model';
 import { DocumentReloadService } from '../../documents/services/document-reload.service';
-import { EmailType } from '../../email/models/email.enum';
+import { EmailType } from '../../email/models/email-enum';
 import { EmailCreateDraftService } from '../../email/services/email-create-draft.service';
 import { AccountingOfficeResponse } from '../../organizations/models/accounting-office.model';
 import { OfficeResponse } from '../../organizations/models/office.model';
@@ -62,6 +62,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
   private leadsService = inject(LeadsService);
   private cdr = inject(ChangeDetectorRef);
 
+  globalOfficeId: number | null = null;
   quoteSnapshotQueryKeys = { preparedForName: 'qpfn', quoteEmail: 'qem', agentName: 'qag', quoteValidFor: 'qvf'};
 
   form: FormGroup;
@@ -93,6 +94,9 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
 
   constructor() {
     super();
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
     this.form = this.buildForm();
   }
 
@@ -101,7 +105,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
     this.organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(() => this.syncPageReadyFromLoadItems());
 
-    this.headerOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+    this.headerOfficeId = this.globalOfficeId;
     this.globalSelectionService.getSelectedOfficeId$().pipe(skip(1), takeUntil(this.destroy$)).subscribe(officeId => {
       if (this.firstPropertyOfficeId === null) {
         this.headerOfficeId = officeId;
@@ -361,7 +365,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOffices(): void {
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe({
       next: () => {
@@ -416,7 +420,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
       this.firstPropertyOfficeId = null;
     } else if (this.firstPropertyOfficeId != null && !this.propertyListingLinks.some(link => link.officeId === this.firstPropertyOfficeId)) {
       this.firstPropertyOfficeId = this.propertyListingLinks[0]?.officeId ?? null;
-      this.headerOfficeId = this.firstPropertyOfficeId ?? this.globalSelectionService.getSelectedOfficeIdValue();
+      this.headerOfficeId = this.firstPropertyOfficeId ?? this.globalOfficeId;
       this.applyHeaderOfficeSelection();
     }
     this.refreshQuoteDocumentPreview();
@@ -501,7 +505,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
         return next;
       });
       this.firstPropertyOfficeId = this.propertyListingLinks[0]?.officeId ?? null;
-      this.headerOfficeId = this.firstPropertyOfficeId ?? this.globalSelectionService.getSelectedOfficeIdValue();
+      this.headerOfficeId = this.firstPropertyOfficeId ?? this.globalOfficeId;
       this.applyHeaderOfficeSelection();
     }).finally(() => {
       this.isLoadingLinks = false;

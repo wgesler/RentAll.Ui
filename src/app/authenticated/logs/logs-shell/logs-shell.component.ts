@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
-import { finalize, forkJoin, take } from 'rxjs';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Subject, finalize, forkJoin, take, takeUntil } from 'rxjs';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { OfficeResponse } from '../../organizations/models/office.model';
@@ -52,7 +52,7 @@ import { LogService } from '../services/log.service';
     TitleBarSelectComponent
   ]
 })
-export class LogsShellComponent implements OnInit {
+export class LogsShellComponent implements OnInit, OnDestroy {
   private logService = inject(LogService);
   private authService = inject(AuthService);
   private officeService = inject(OfficeService);
@@ -77,6 +77,8 @@ export class LogsShellComponent implements OnInit {
     return this.selectedTabIndex === 7;
   }
 
+  destroy$ = new Subject<void>();
+
   get healthOfficeOptions(): SearchableSelectOption[] {
     return this.healthOffices.map(office => ({
       value: office.officeId,
@@ -92,7 +94,7 @@ export class LogsShellComponent implements OnInit {
 
     this.officeService.ensureOfficesLoaded(organizationId).pipe(take(1)).subscribe({
       next: () => {
-        this.officeService.getAllOffices().pipe(take(1)).subscribe(offices => {
+        this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe(offices => {
           this.healthOffices = (offices || []).filter(office => office.isActive !== false);
           if (this.selectedHealthOfficeId != null && !this.healthOffices.some(office => office.officeId === this.selectedHealthOfficeId)) {
             this.selectedHealthOfficeId = null;
@@ -232,6 +234,11 @@ export class LogsShellComponent implements OnInit {
   //#endregion
 
   //#region Utility Methods
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   backActiveTabDetail(): void {
     switch (this.selectedTabIndex) {
       case 0:

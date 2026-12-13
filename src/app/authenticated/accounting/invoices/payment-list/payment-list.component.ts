@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, EMPTY, Subject, finalize, merge, switchMap, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../../app.routes';
-import { CommonMessage } from '../../../../enums/common-message.enum';
+import { CommonMessage } from '../../../../enums/common-message-enum';
 import { MaterialModule } from '../../../../material.module';
 import { AuthService } from '../../../../services/auth.service';
 import { FormatterService } from '../../../../services/formatter-service';
@@ -391,13 +391,15 @@ export class PaymentListComponent implements OnInit, OnChanges, OnDestroy {
     this.utilityService.addLoadItem(this.itemsToLoad$, 'companies');
     this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
       next: () => {
-        this.contactService.getAllCompanyContacts().pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'companies'); })).subscribe({
+        this.contactService.getAllCompanyContacts().pipe(takeUntil(this.destroy$)).subscribe({
           next: (contacts) => {
+            this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'companies');
             this.companyContacts = contacts || [];
             this.syncSelectedCompanyContact();
             this.markViewForCheck();
           },
           error: () => {
+            this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'companies');
             this.companyContacts = [];
             this.markViewForCheck();
           }

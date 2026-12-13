@@ -1,4 +1,4 @@
-import { TrackerContextType } from './tracker-enum';
+import { TrackerContextType } from './organization-enum';
 
 export interface TrackerContextResponse {
   trackerContextId: TrackerContextType;

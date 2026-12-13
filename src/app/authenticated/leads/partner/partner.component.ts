@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { FormatterService } from '../../../services/formatter-service';
@@ -269,7 +269,7 @@ export class PartnerComponent implements OnInit, OnChanges, OnDestroy {
   loadOffices(): void {
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe({
       next: () => {
-        this.officeService.getAllOffices().pipe(take(1)).subscribe({
+        this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe({
           next: offices => {
             this.offices = offices || [];
             this.resolveOfficeScope(this.officeId);

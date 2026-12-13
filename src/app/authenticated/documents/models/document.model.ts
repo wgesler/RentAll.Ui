@@ -1,4 +1,4 @@
-import { DocumentType } from './document.enum';
+import { DocumentType } from './document-enum';
 
 export interface FileDetails {
   size?: number;

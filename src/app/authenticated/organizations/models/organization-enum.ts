@@ -134,3 +134,207 @@ export function getIRSMethodTypes(): { value: number; label: string }[] {
     }));
 }
 //#endregion
+
+//#region BankAccountType
+export enum BankAccountType {
+  Unknown = 0,
+  PersonalChecking = 1,
+  PersonalSavings = 2,
+  BusinessChecking = 3,
+  BusinessSavings = 4
+}
+
+export function getBankAccountTypes(): { value: number; label: string }[] {
+  return [
+    { value: BankAccountType.PersonalChecking, label: 'Personal checking' },
+    { value: BankAccountType.PersonalSavings, label: 'Personal savings' },
+    { value: BankAccountType.BusinessChecking, label: 'Business checking' },
+    { value: BankAccountType.BusinessSavings, label: 'Business savings' }
+  ];
+}
+//#endregion
+
+//#region CardType
+export enum CardType {
+  Visa = 0,
+  MasterCard = 1,
+  Discover = 2,
+  AmericanExpress = 3,
+  Diners = 4
+}
+
+export function getCardTypes(): { value: number; label: string }[] {
+  return [
+    { value: CardType.Visa, label: 'Visa' },
+    { value: CardType.MasterCard, label: 'MasterCard' },
+    { value: CardType.Discover, label: 'Discover' },
+    { value: CardType.AmericanExpress, label: 'AmericanExpress' },
+    { value: CardType.Diners, label: 'Diners' }
+  ];
+}
+//#endregion
+
+//#region QbNameType
+export enum QbNameType {
+  Unselected = 0,
+  CorporationCodeName = 1,
+  CodeBoardName = 2
+}
+
+export function getQbNameType(qbNameTypeId: number | undefined | null): string {
+  if (qbNameTypeId === undefined || qbNameTypeId === null) {
+    return '';
+  }
+
+  const typeMap: { [key: number]: string } = {
+    [QbNameType.Unselected]: 'Unselected',
+    [QbNameType.CorporationCodeName]: 'CorporationCodeName',
+    [QbNameType.CodeBoardName]: 'CodeBoardName'
+  };
+
+  return typeMap[qbNameTypeId] || '';
+}
+
+export function getQbNameTypes(): { value: number; label: string }[] {
+  return Object.keys(QbNameType)
+    .filter(key => isNaN(Number(key)))
+    .map(key => ({
+      value: QbNameType[key as keyof typeof QbNameType],
+      label: getQbNameType(QbNameType[key as keyof typeof QbNameType])
+    }));
+}
+
+export function getQbNameTypeLabel(qbNameTypeId: number, qbNameTypes?: { value: number; label: string }[]): string {
+  if (qbNameTypes && qbNameTypes.length > 0) {
+    const found = qbNameTypes.find(t => t.value === qbNameTypeId);
+    return found?.label || getQbNameType(qbNameTypeId);
+  }
+  return getQbNameType(qbNameTypeId) || 'Unknown';
+}
+//#endregion
+
+//#region QbClassType
+export enum QbClassType {
+  Unselected = 0,
+  CityProperty = 1,
+  OfficeProperty = 2,
+  Property = 3
+}
+
+export function getQbClassType(qbClassTypeId: number | undefined | null): string {
+  if (qbClassTypeId === undefined || qbClassTypeId === null) {
+    return '';
+  }
+
+  const typeMap: { [key: number]: string } = {
+    [QbClassType.Unselected]: 'Unselected',
+    [QbClassType.CityProperty]: 'CityProperty',
+    [QbClassType.OfficeProperty]: 'OfficeProperty',
+    [QbClassType.Property]: 'Property'
+  };
+
+  return typeMap[qbClassTypeId] || '';
+}
+
+export function getQbClassTypes(): { value: number; label: string }[] {
+  return Object.keys(QbClassType)
+    .filter(key => isNaN(Number(key)))
+    .map(key => ({
+      value: QbClassType[key as keyof typeof QbClassType],
+      label: getQbClassType(QbClassType[key as keyof typeof QbClassType])
+    }));
+}
+
+export function getQbClassTypeLabel(qbClassTypeId: number, qbClassTypes?: { value: number; label: string }[]): string {
+  if (qbClassTypes && qbClassTypes.length > 0) {
+    const found = qbClassTypes.find(t => t.value === qbClassTypeId);
+    return found?.label || getQbClassType(qbClassTypeId);
+  }
+  return getQbClassType(qbClassTypeId) || 'Unknown';
+}
+//#endregion
+
+//#region TrackerContextType
+export enum TrackerContextType {
+  Unknown = 0,
+  ReservationArrival = 1,
+  ReservationDeparture = 2,
+  PropertyOnline = 3,
+  PropertyOffline = 4,
+  PropertyThirdPartyOnline = 5,
+  PropertyThirdPartyOffline = 6,
+  PropertyDirectOnline = 7,
+  PropertyDirectOffline = 8
+}
+
+export function toTrackerContextType(value: number | string | null | undefined): TrackerContextType {
+  const normalized = typeof value === 'string' ? Number(value) : value;
+  switch (normalized) {
+    case TrackerContextType.ReservationArrival:
+      return TrackerContextType.ReservationArrival;
+    case TrackerContextType.ReservationDeparture:
+      return TrackerContextType.ReservationDeparture;
+    case TrackerContextType.PropertyOnline:
+      return TrackerContextType.PropertyOnline;
+    case TrackerContextType.PropertyOffline:
+      return TrackerContextType.PropertyOffline;
+    case TrackerContextType.PropertyThirdPartyOnline:
+      return TrackerContextType.PropertyThirdPartyOnline;
+    case TrackerContextType.PropertyThirdPartyOffline:
+      return TrackerContextType.PropertyThirdPartyOffline;
+    case TrackerContextType.PropertyDirectOnline:
+      return TrackerContextType.PropertyDirectOnline;
+    case TrackerContextType.PropertyDirectOffline:
+      return TrackerContextType.PropertyDirectOffline;
+    default:
+      return TrackerContextType.Unknown;
+  }
+}
+
+export function getTrackerContextType(trackerContextId: number | undefined): string {
+  if (trackerContextId === undefined || trackerContextId === null) return '';
+
+  const contextType = toTrackerContextType(trackerContextId);
+  const contextMap: { [key: number]: string } = {
+    [TrackerContextType.ReservationArrival]: 'Reservation Arrival',
+    [TrackerContextType.ReservationDeparture]: 'Reservation Departure',
+    [TrackerContextType.PropertyOnline]: 'PM Online',
+    [TrackerContextType.PropertyOffline]: 'PM Offline',
+    [TrackerContextType.PropertyThirdPartyOnline]: '3rd Party Online',
+    [TrackerContextType.PropertyThirdPartyOffline]: '3rd Party Offline',
+    [TrackerContextType.PropertyDirectOnline]: 'Direct Online',
+    [TrackerContextType.PropertyDirectOffline]: 'Direct Offline'
+  };
+
+  return contextMap[contextType] || '';
+}
+
+export function getTrackerContextCode(trackerContextId: number | undefined): string {
+  const contextType = toTrackerContextType(trackerContextId);
+  const codeMap: { [key: number]: string } = {
+    [TrackerContextType.ReservationArrival]: 'ReservationArrival',
+    [TrackerContextType.ReservationDeparture]: 'ReservationDeparture',
+    [TrackerContextType.PropertyOnline]: 'PropertyOnline',
+    [TrackerContextType.PropertyOffline]: 'PropertyOffline',
+    [TrackerContextType.PropertyThirdPartyOnline]: 'PropertyThirdPartyOnline',
+    [TrackerContextType.PropertyThirdPartyOffline]: 'PropertyThirdPartyOffline',
+    [TrackerContextType.PropertyDirectOnline]: 'PropertyDirectOnline',
+    [TrackerContextType.PropertyDirectOffline]: 'PropertyDirectOffline'
+  };
+
+  return codeMap[contextType] || '';
+}
+
+export function getTrackerContextTypes(): { value: number; label: string }[] {
+  return [
+    { value: TrackerContextType.ReservationArrival, label: getTrackerContextType(TrackerContextType.ReservationArrival) },
+    { value: TrackerContextType.ReservationDeparture, label: getTrackerContextType(TrackerContextType.ReservationDeparture) },
+    { value: TrackerContextType.PropertyOnline, label: getTrackerContextType(TrackerContextType.PropertyOnline) },
+    { value: TrackerContextType.PropertyOffline, label: getTrackerContextType(TrackerContextType.PropertyOffline) },
+    { value: TrackerContextType.PropertyThirdPartyOnline, label: getTrackerContextType(TrackerContextType.PropertyThirdPartyOnline) },
+    { value: TrackerContextType.PropertyThirdPartyOffline, label: getTrackerContextType(TrackerContextType.PropertyThirdPartyOffline) },
+    { value: TrackerContextType.PropertyDirectOnline, label: getTrackerContextType(TrackerContextType.PropertyDirectOnline) },
+    { value: TrackerContextType.PropertyDirectOffline, label: getTrackerContextType(TrackerContextType.PropertyDirectOffline) }
+  ];
+}
+//#endregion

@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { skip, BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { MappingService } from '../../../services/mapping.service';
@@ -59,6 +59,7 @@ export class AlertListComponent implements OnInit, OnChanges, OnDestroy {
   private globalSelectionService = inject(GlobalSelectionService);
   private cdr = inject(ChangeDetectorRef);
 
+  globalOfficeId: number | null = null;
   alerts: AlertListDisplay[] = [];
   allAlerts: AlertListDisplay[] = [];
   alertsById = new Map<string, AlertResponse>();
@@ -90,6 +91,12 @@ export class AlertListComponent implements OnInit, OnChanges, OnDestroy {
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['alerts']));
   destroy$ = new Subject<void>();
 
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
+
   //#region Alert-List
   ngOnInit(): void {
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
@@ -103,7 +110,7 @@ export class AlertListComponent implements OnInit, OnChanges, OnDestroy {
     if (this.officeId !== null && this.officeId !== undefined) {
       this.selectedOfficeId = this.officeId;
     } else if (this.source === 'alerts') {
-      this.selectedOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+      this.selectedOfficeId = this.globalOfficeId;
     }
     if (this.reservationId !== null && this.reservationId !== undefined && this.reservationId !== '') {
       this.selectedReservationId = this.reservationId;
@@ -176,15 +183,17 @@ export class AlertListComponent implements OnInit, OnChanges, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadContacts(): void {
     this.contactService.ensureContactsLoaded().pipe(take(1), finalize(() => {
       this.markViewForCheck();
     })).subscribe({
       next: () => {
-        this.contacts = this.contactService.getAllContactsValue() || [];
-        this.filterReservations();
-        this.markViewForCheck();
+        this.contactService.getAllContacts().pipe(takeUntil(this.destroy$)).subscribe(contacts => {
+          this.contacts = contacts || [];
+          this.filterReservations();
+          this.markViewForCheck();
+        });
       },
       error: () => {
         this.contacts = [];

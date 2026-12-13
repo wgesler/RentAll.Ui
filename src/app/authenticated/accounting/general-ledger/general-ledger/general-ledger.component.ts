@@ -4,7 +4,7 @@ import { ErrorStateMatcher } from '@angular/material/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroupDirective, FormsModule, NgForm, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
-import { CommonMessage } from '../../../../enums/common-message.enum';
+import { CommonMessage } from '../../../../enums/common-message-enum';
 import { BehaviorSubject, EMPTY, Subject, catchError, finalize, of, switchMap, take, takeUntil } from 'rxjs';
 import { AuthService } from '../../../../services/auth.service';
 import { MaterialModule } from '../../../../material.module';
@@ -1423,7 +1423,7 @@ export class GeneralLedgerComponent implements OnInit, OnDestroy, OnChanges {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadReferenceData(): void {
     if (!this.organizationId) {
       return;

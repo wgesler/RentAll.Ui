@@ -5,7 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
 import { Subject, finalize, take, takeUntil } from 'rxjs';
 import { MaterialModule } from '../../../../material.module';
-import { CommonMessage } from '../../../../enums/common-message.enum';
+import { CommonMessage } from '../../../../enums/common-message-enum';
 import { FormatterService } from '../../../../services/formatter-service';
 import { UtilityService } from '../../../../services/utility.service';
 import { getPostingStatusLabel } from '../../models/accounting-enum';
@@ -155,7 +155,7 @@ export class JournalEntryPostingDialogComponent implements OnInit, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   tryLoadPeriodEntries(): void {
     const startDate = this.resolveDateControlValue('startDate');
     const endDate = this.resolveDateControlValue('endDate');

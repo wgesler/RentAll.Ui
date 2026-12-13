@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { Subject, finalize, map, of, switchMap, take, takeUntil } from 'rxjs';
 import { Currency, InvoiceMethod, normalizeInvoiceMethodId } from '../../accounting/models/accounting-enum';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { MappingService } from '../../../services/mapping.service';
@@ -276,7 +276,7 @@ export class MobileReservationDetailComponent implements OnInit, OnChanges, OnDe
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadReservation(): void {
     const reservationId = this.reservationId.trim();
     this.isPageReady = false;
@@ -345,7 +345,7 @@ export class MobileReservationDetailComponent implements OnInit, OnChanges, OnDe
             return of({ property, office: null as OfficeResponse | null });
           }
           return this.officeService.ensureOfficesLoaded(organizationIdForOffice).pipe(
-            switchMap(() => this.officeService.getAllOffices().pipe(take(1))),
+            take(1),
             map(offices => ({
               property,
               office: (offices || []).find(office => office.officeId === resolvedOfficeId) ?? null

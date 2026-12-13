@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { RouterUrl } from '../../../app.routes';
 import { MaterialModule } from '../../../material.module';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { DocumentHtmlService } from '../../../services/document-html.service';
 import { ImageOptimizationFailedError, UtilityService } from '../../../services/utility.service';
 import { FileDetails } from '../../documents/models/document.model';

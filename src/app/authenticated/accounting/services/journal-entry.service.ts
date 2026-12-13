@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
 import { Observable, map, of, switchMap } from 'rxjs';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { AuthService } from '../../../services/auth.service';
 import { UserGroupInput, getUserGroupNumbers } from '../../shared/access/role-access';
 import { GenericModalComponent } from '../../shared/modals/generic/generic-modal.component';

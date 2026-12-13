@@ -3,7 +3,7 @@ import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, inject } from '
 import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, skip, take, takeUntil } from 'rxjs';
+import { Subject, Subscription, skip, take, takeUntil } from 'rxjs';
 import { CanComponentDeactivate } from '../../../guards/can-deactivate-guard';
 import { MaterialModule } from '../../../material.module';
 import { RouterUrl } from '../../../app.routes';
@@ -67,6 +67,8 @@ export class PropertyShellComponent implements OnInit, AfterViewInit, OnDestroy,
   private utilityService = inject(UtilityService);
   private dashboardNavigation = inject(DashboardNavigationService);
 
+  shellReservationContactsSubscription?: Subscription;
+  globalOfficeId: number | null = null;
   hasManagementAccess = false;
 
   selectedTabIndex = 0;
@@ -88,6 +90,12 @@ export class PropertyShellComponent implements OnInit, AfterViewInit, OnDestroy,
   shellReservationOptions: SearchableSelectOption[] = [];
   isAdminUser = false;
   destroy$ = new Subject<void>();
+
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
 
   //#region Property-Shell
   ngOnInit(): void {
@@ -367,7 +375,8 @@ syncLetterTabToTitleBarReservation(
 
     this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
       next: () => {
-        this.contactService.getAllContacts().pipe(take(1)).subscribe(contacts => {
+        this.shellReservationContactsSubscription?.unsubscribe();
+        this.shellReservationContactsSubscription = this.contactService.getAllContacts().pipe(takeUntil(this.destroy$)).subscribe(contacts => {
           this.shellReservationOptions = filtered.map(r => ({
             value: r.reservationId,
             label: this.utilityService.getReservationDropdownLabel(r, (contacts || []).find(c => c.contactId === r.contactId) ?? null)
@@ -423,7 +432,7 @@ loadOffices(): void {
         initialOfficeId = parsed;
       }
     } else {
-      const globalOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+      const globalOfficeId = this.globalOfficeId;
       if (globalOfficeId != null && this.offices.some(office => office.officeId === globalOfficeId)) {
         initialOfficeId = globalOfficeId;
       }

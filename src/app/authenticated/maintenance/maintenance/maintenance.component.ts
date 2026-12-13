@@ -4,7 +4,7 @@ import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angul
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, concatMap, defaultIfEmpty, finalize, from, Subject, switchMap, take, takeUntil } from 'rxjs';
 import { MaterialModule } from '../../../material.module';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { AuthService } from '../../../services/auth.service';
 import { MaintenanceApplianceListComponent } from '../maintenance-appliance-list/maintenance-appliance-list.component';
 import { ApplianceRequest, ApplianceResponse } from '../models/appliance.model';
@@ -232,7 +232,7 @@ export class MaintenanceComponent implements OnInit, OnDestroy, OnChanges {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadMaintenance(): void {
     const propertyId = this.property?.propertyId;
     if (!propertyId) {

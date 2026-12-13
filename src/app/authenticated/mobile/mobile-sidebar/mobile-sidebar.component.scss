@@ -12,8 +12,8 @@ mat-sidenav-container {
 }
 
 mat-sidenav {
-  background-color: var(--color-heading) !important;
-  box-shadow: 2px 1px 1px var(--color-shadow), 0 1px 3px var(--color-shadow);
+  background-color: var(--color-sidebar) !important;
+  box-shadow: 2px 1px 1px var(--color-sidebar-shadow), 0 1px 3px var(--color-sidebar-shadow);
   padding-top: 0;
   text-align: center;
   overflow-y: auto;
@@ -59,10 +59,10 @@ mat-sidenav {
     background: linear-gradient(
       90deg,
       transparent 0%,
-      var(--color-surface-glass) 50%,
+      var(--color-sidebar-shimmer) 50%,
       transparent 100%
     );
-    box-shadow: 0 0 6px var(--color-surface-glass);
+    box-shadow: 0 0 6px var(--color-sidebar-glow-soft);
   }
 
   & .mobile-sidebar-capture-divider-gem {
@@ -70,8 +70,8 @@ mat-sidenav {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, var(--color-surface) 0%, var(--color-surface-translucent) 45%, var(--color-surface-glass) 100%);
-    box-shadow: 0 0 8px var(--color-surface-glass);
+    background: radial-gradient(circle at 35% 35%, var(--color-surface) 0%, var(--color-sidebar-glow-mid) 45%, var(--color-surface-glass) 100%);
+    box-shadow: 0 0 8px var(--color-sidebar-glow);
   }
 
   & .mat-list-item-content-open {
@@ -84,10 +84,10 @@ mat-sidenav {
     color: var(--color-text-inverse);
     padding: 13px 5px;
     min-height: 48px;
-    text-shadow: -1px 1px 1px var(--color-text-strong);
+    text-shadow: -1px 1px 1px var(--color-sidebar-text-shadow);
 
     &:hover {
-      background-color: var(--color-hover);
+      background-color: var(--color-sidebar-hover);
     }
 
     & mat-icon {

@@ -3,7 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, take } from 'rxjs';
-import { CommonMessage } from '../../enums/common-message.enum';
+import { CommonMessage } from '../../enums/common-message-enum';
 import { AuthService } from '../../services/auth.service';
 import { ImageOptimizationFailedError, UtilityService } from '../../services/utility.service';
 import { ReceiptExtractResponse } from '../maintenance/models/receipt.model';

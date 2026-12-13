@@ -43,6 +43,7 @@ export class PropertyReservationHistoryComponent implements OnInit, OnChanges, O
   private terminologyService = inject(TerminologyService);
   private globalSelectionService = inject(GlobalSelectionService);
 
+  globalOfficeId: number | null = null;
   reservations: ReservationListResponse[] = [];
   tableData: ReservationHistoryDisplayRow[] = [];
   expandedReservations = new Set<string>();
@@ -79,6 +80,12 @@ export class PropertyReservationHistoryComponent implements OnInit, OnChanges, O
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['reservations']));
   destroy$ = new Subject<void>();
 
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
+
   //#region Property Reservation History
   ngOnInit(): void {
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
@@ -93,7 +100,7 @@ export class PropertyReservationHistoryComponent implements OnInit, OnChanges, O
   }
 
   applyAgentColumnLabel(): void {
-    const label = this.terminologyService.labelFor('Agent', this.globalSelectionService.getSelectedOfficeIdValue());
+    const label = this.terminologyService.labelFor('Agent', this.globalOfficeId);
     this.displayedColumns = {
       ...this.displayedColumns,
       agentCode: { ...this.displayedColumns['agentCode'], displayAs: label }
@@ -114,7 +121,7 @@ export class PropertyReservationHistoryComponent implements OnInit, OnChanges, O
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadReservations(): void {
     const propertyId = String(this.propertyId || '').trim();
     this.utilityService.addLoadItem(this.itemsToLoad$, 'reservations');

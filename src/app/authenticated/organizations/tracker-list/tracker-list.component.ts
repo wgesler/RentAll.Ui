@@ -4,12 +4,12 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import {BehaviorSubject, finalize, take, Subject, takeUntil} from 'rxjs';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { MappingService } from '../../../services/mapping.service';
 import { UtilityService } from '../../../services/utility.service';
 import { OfficeResponse } from '../models/office.model';
-import { TrackerContextType, getTrackerContextTypes, toTrackerContextType } from '../models/tracker-enum';
+import { TrackerContextType, getTrackerContextTypes, toTrackerContextType } from '../models/organization-enum';
 import {
   TrackerConfigurationResponse,
   TrackerDefinitionListDisplay,

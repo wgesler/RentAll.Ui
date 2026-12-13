@@ -29,6 +29,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
   private globalSelectionService = inject(GlobalSelectionService);
   private utilityService = inject(UtilityService);
 
+  globalOfficeId: number | null = null;
   clearPinsEventName = 'rentall-clear-pins';
   pinnedTopBarStorageKeyPrefix = 'rentall-admin-shell-pinned-dates';
 
@@ -58,6 +59,12 @@ export class AdminShellComponent implements OnInit, OnDestroy {
   };
 
   destroy$ = new Subject<void>();
+
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
 
   get organizationOptions(): SearchableSelectOption[] {
     return this.organizations.map(organization => ({
@@ -189,7 +196,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
     this.endDate = today;
     this.startDate = new Date(today.getFullYear(), today.getMonth(), 1);
     this.organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
-    this.selectedOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+    this.selectedOfficeId = this.globalOfficeId;
   }
 
   toggleDateRangePin(): void {

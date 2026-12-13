@@ -105,7 +105,7 @@ export class BillingShellComponent implements OnInit, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOrganizations(): void {
     this.organizationListService.getOrganizations().pipe(takeUntil(this.destroy$)).subscribe(organizations => {
       this.organizations = (organizations || []).filter(o => o.organizationId !== this.currentUserOrganizationId);

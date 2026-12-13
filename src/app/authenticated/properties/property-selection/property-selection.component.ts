@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, catchError, debounceTime, filter, finalize, forkJoin, map, of, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { CommonService } from '../../../services/common.service';
@@ -48,6 +48,7 @@ export class PropertySelectionComponent implements OnInit, OnDestroy {
   private globalSelectionService = inject(GlobalSelectionService);
   private propertySelectionFilterService = inject(PropertySelectionFilterService);
 
+  globalOfficeId: number | null = null;
   clearPinsEventName = 'rentall-clear-pins';
   form: FormGroup;
   isSubmitting: boolean = false;
@@ -77,6 +78,12 @@ export class PropertySelectionComponent implements OnInit, OnDestroy {
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['selection', 'lookups']));
   destroy$ = new Subject<void>();
+
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
 
   //#region Property-Selection
   ngOnInit(): void {
@@ -178,7 +185,7 @@ export class PropertySelectionComponent implements OnInit, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadStates(): void {
     const cachedStates = this.commonService.getStatesValue();
     if (cachedStates && cachedStates.length > 0) {
@@ -248,7 +255,7 @@ export class PropertySelectionComponent implements OnInit, OnDestroy {
   }
 
   applyOfficeFilterToLookups(): void {
-    const officeId = this.globalSelectionService.getSelectedOfficeIdValue();
+    const officeId = this.globalOfficeId;
     if (officeId == null) {
       this.regions = [...this.allRegionsByOrg];
       this.areas = [...this.allAreasByOrg];

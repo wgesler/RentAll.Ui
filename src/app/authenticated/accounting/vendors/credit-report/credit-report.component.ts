@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { BehaviorSubject, EMPTY, Subject, switchMap, take, takeUntil } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
-import { CommonMessage } from '../../../../enums/common-message.enum';
+import { CommonMessage } from '../../../../enums/common-message-enum';
 import { MaterialModule } from '../../../../material.module';
 import { FileDetails } from '../../../documents/models/document.model';
 import { AuthService } from '../../../../services/auth.service';
@@ -98,7 +98,7 @@ export class CreditReportComponent implements OnInit, OnChanges, OnDestroy {
 
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   processFile(fileDetails: FileDetails | null): void {
     const organizationId = (this.organizationId || this.authService.getUser()?.organizationId || '').trim();
     if (!fileDetails?.file || !organizationId) {

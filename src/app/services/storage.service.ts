@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { StorageKey } from '../enums/storage-keys.enum';
+import { StorageKey } from '../enums/storage-keys-enum';
 
 @Injectable({
     providedIn: 'root'

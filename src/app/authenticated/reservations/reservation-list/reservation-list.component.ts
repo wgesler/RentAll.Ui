@@ -7,14 +7,14 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import {BehaviorSubject, Subject, filter, finalize, firstValueFrom, map, skip, take, takeUntil} from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { FormatterService } from '../../../services/formatter-service';
 import { MappingService } from '../../../services/mapping.service';
 import { UtilityService } from '../../../services/utility.service';
 import { EmailRequest } from '../../email/models/email.model';
-import { EmailType } from '../../email/models/email.enum';
+import { EmailType } from '../../email/models/email-enum';
 import { EmailService } from '../../email/services/email.service';
 import { OfficeResponse } from '../../organizations/models/office.model';
 import { GlobalSelectionService } from '../../organizations/services/global-selection.service';
@@ -70,6 +70,7 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
   private invoiceService = inject(InvoiceService);
   private cdr = inject(ChangeDetectorRef);
   
+  globalOfficeId: number | null = null;
   panelOpenState: boolean = true;
   showInactive: boolean = false;
   allReservations: ReservationListDisplay[] = [];
@@ -125,6 +126,12 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['reservations', 'properties', 'officeScope']));
   destroy$ = new Subject<void>();
 
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
+
   //#region Reservation List
   ngOnInit(): void {
     this.user = this.authService.getUser();
@@ -135,7 +142,7 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
     this.canEditBillingMethod = getUserGroupNumbers(this.user?.userGroups as Array<string | number> | undefined)
       .some(group => [UserGroups.SuperAdmin, UserGroups.Admin, UserGroups.Accounting, UserGroups.AccountingAdmin].includes(group));
     this.updateDisplayedColumns();
-    this.pageOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+    this.pageOfficeId = this.globalOfficeId;
 
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
       this.isPageReady = items.size === 0;

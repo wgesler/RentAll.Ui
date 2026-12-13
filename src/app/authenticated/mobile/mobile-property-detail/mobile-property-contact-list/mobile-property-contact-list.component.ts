@@ -2,8 +2,8 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
-import { Subject, finalize, forkJoin, of, switchMap, take } from 'rxjs';
-import { CommonMessage, CommonTimeouts } from '../../../../enums/common-message.enum';
+import { Subject, finalize, forkJoin, of, take } from 'rxjs';
+import { CommonMessage, CommonTimeouts } from '../../../../enums/common-message-enum';
 import { MaterialModule } from '../../../../material.module';
 import { AuthService } from '../../../../services/auth.service';
 import { MappingService } from '../../../../services/mapping.service';
@@ -129,7 +129,6 @@ export class MobilePropertyContactListComponent implements OnInit, OnChanges, On
     this.markViewForCheck();
     this.contactService.ensureContactsLoaded().pipe(
       take(1),
-      switchMap(() => this.contactService.getAllContacts().pipe(take(1))),
       finalize(() => {
         this.isLoading = false;
         this.markViewForCheck();

@@ -90,7 +90,7 @@ export class MobileMaintenanceDetailComponent extends MaintenanceComponent imple
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   private loadMobileProperty(): void {
     const propertyId = this.propertyId.trim();
     this.isMobilePageReady = false;

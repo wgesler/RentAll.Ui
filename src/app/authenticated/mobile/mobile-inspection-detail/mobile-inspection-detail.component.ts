@@ -226,7 +226,7 @@ export class MobileInspectionDetailComponent extends InspectionComponent impleme
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   private loadMobileProperty(): void {
     const propertyId = this.propertyId.trim();
     this.isMobilePageReady = false;

@@ -174,7 +174,7 @@ export class MobileLeasePageComponent implements OnInit, OnChanges, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadReservationList(): void {
     this.reservationService.getReservationList().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'lease'))).subscribe({
       next: reservations => {

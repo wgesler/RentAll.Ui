@@ -4,7 +4,7 @@ import { Component, Input, OnDestroy, OnInit, inject, ChangeDetectorRef } from '
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Observable, finalize, map, take } from 'rxjs';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { BrandingService } from '../../../services/branding.service';
 import { AuthService } from '../../../services/auth.service';

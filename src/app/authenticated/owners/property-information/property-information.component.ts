@@ -8,7 +8,7 @@ import { PropertyComponent } from '../../properties/property/property.component'
 import { PropertyInformationResponse } from '../../properties/models/property-information.model';
 import { PublicOwnerFormResponse, PublicOwnerFormSubmitRequest } from '../../leads/models/owner-form-share.model';
 import { OwnerInventoryInformationRequest } from '../../leads/models/owner-inventory-information.model';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { UtilityService } from '../../../services/utility.service';
 import { FormatterService } from '../../../services/formatter-service';
 import { AuthService } from '../../../services/auth.service';

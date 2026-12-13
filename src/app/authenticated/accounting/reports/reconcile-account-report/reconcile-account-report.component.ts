@@ -8,7 +8,7 @@ import { CommonService } from '../../../../services/common.service';
 import { FormatterService } from '../../../../services/formatter-service';
 import { MappingService } from '../../../../services/mapping.service';
 import { UtilityService } from '../../../../services/utility.service';
-import { DocumentType } from '../../../documents/models/document.enum';
+import { DocumentType } from '../../../documents/models/document-enum';
 import { GenerateDocumentFromHtmlDto } from '../../../documents/models/document.model';
 import { DocumentReloadService } from '../../../documents/services/document-reload.service';
 import { OfficeResponse } from '../../../organizations/models/office.model';
@@ -284,7 +284,7 @@ export class ReconcileAccountReportComponent extends BaseDocumentComponent imple
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOrganization(): void {
     const cachedOrganization = this.commonService.getOrganizationValue();
     if (cachedOrganization?.name) {

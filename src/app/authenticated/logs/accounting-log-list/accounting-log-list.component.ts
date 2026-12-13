@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { finalize, take } from 'rxjs';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
 import { PropertyListResponse } from '../../properties/models/property.model';
@@ -88,7 +88,7 @@ export class AccountingLogListComponent implements OnInit, OnChanges, OnDestroy 
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadAccountingLogs(emitCallback = false): void {
     this.isLoading = true;
     this.errorMessage = null;

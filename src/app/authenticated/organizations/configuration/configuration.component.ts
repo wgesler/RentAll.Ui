@@ -102,6 +102,7 @@ export class ConfigurationComponent implements OnInit, OnDestroy {
   private globalSelectionService = inject(GlobalSelectionService);
   private terminologyService = inject(TerminologyService);
 
+  globalOfficeId: number | null = null;
   expandedSections = {offices: false, accountingOffices: false, partners: false, agents: false, regions: false, terminology: false, area: false, building: false, chartOfAccounts: false, costCodes: false, color: false, trackers: false, stateForms: false, email: false };
   agentsPanelTitle = 'Agents';
   isEditingAgent: boolean = false;
@@ -155,13 +156,19 @@ export class ConfigurationComponent implements OnInit, OnDestroy {
 
   destroy$ = new Subject<void>();
 
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
+
   //#region Configuration
   ngOnInit(): void {
     // Set that we're in settings context
     this.navigationContext.setIsInSettingsContext(true);
     const user = this.authService.getUser();
     this.currentUserOrganizationId = user?.organizationId || null;
-    this.selectedCostCodesOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+    this.selectedCostCodesOfficeId = this.globalOfficeId;
 
     this.isSuperAdmin = this.authService.hasRole(UserGroups.SuperAdmin);
     this.isPartnerAdmin = this.authService.hasRole(UserGroups.PartnerAdmin);
@@ -189,7 +196,7 @@ export class ConfigurationComponent implements OnInit, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOrganizations(): void {
     this.organizationService.getOrganizations().pipe(take(1)).subscribe({
       next: (organizations) => {
@@ -319,7 +326,7 @@ refreshSettingsOfficeScopedLists(): void {
     this.accountingOfficeId = null;
     this.copyAccountingOfficeData = null;
     this.settingsOfficesInitialized = false;
-    this.selectedCostCodesOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+    this.selectedCostCodesOfficeId = this.globalOfficeId;
     this.loadSettingsOffices();
     this.loadPartnerSettings();
   }

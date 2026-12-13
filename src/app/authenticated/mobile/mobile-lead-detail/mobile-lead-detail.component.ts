@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../../../material.module';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { GeneralLeadFormClosed } from '../../leads/models/lead-general.model';
 import { OwnerLeadFormClosed } from '../../leads/models/lead-owner.model';
 import { PartnerLeadFormClosed } from '../../leads/models/lead-partner.model';

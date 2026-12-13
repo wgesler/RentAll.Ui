@@ -65,6 +65,7 @@ export class LeadsShellComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private utilityService = inject(UtilityService);
 
+  globalOfficeId: number | null = null;
   selectedTabIndex = 0;
   organizationId = '';
   selectedOfficeId: number | null = null;
@@ -97,6 +98,12 @@ export class LeadsShellComponent implements OnInit, OnDestroy {
   initialOfficeScopeApplied = false;
 
   destroy$ = new Subject<void>();
+
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
 
   //#region Leads-Shell
   ngOnInit(): void {
@@ -522,7 +529,7 @@ applyPageOfficeScope(officeId: number | null): void {
   }
 
   restoreTitleBarOfficeFromGlobalSelection(): void {
-    this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+    this.applyOfficeFromGlobal(this.globalOfficeId);
   }
 
 propagateOfficeToLeadLists(): void {
@@ -611,7 +618,7 @@ clearOfficeTitleBarErrorIfValid(): void {
             if (this.offices.length === 1) {
               this.applyPageOfficeScope(this.offices[0].officeId);
             } else {
-              this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+              this.applyOfficeFromGlobal(this.globalOfficeId);
             }
           }
           this.cdr.markForCheck();

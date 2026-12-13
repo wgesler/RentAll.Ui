@@ -6,7 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Observable, Subject, finalize, forkJoin, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { CommonService } from '../../../services/common.service';
@@ -70,6 +70,7 @@ export class UserComponent implements OnInit, OnChanges, OnDestroy {
   private mappingService = inject(MappingService);
   private utilityService = inject(UtilityService);
   private propertyService = inject(PropertyService);
+  globalOfficeId: number | null = null;
   private dialogData? = inject<UserDialogData>(MAT_DIALOG_DATA, { optional: true });
   private dialogRef = inject<MatDialogRef<UserComponent>>(MatDialogRef, { optional: true });
 
@@ -117,6 +118,9 @@ export class UserComponent implements OnInit, OnChanges, OnDestroy {
   destroy$ = new Subject<void>();
 
   constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
     const dialogData = this.dialogData;
 
     // Check if component is opened in a dialog
@@ -478,7 +482,7 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOrganizations(): void {
     if (this.isCurrentUserSuperAdmin) {
       this.organizationService.getOrganizations().pipe(take(1)).subscribe({
@@ -638,7 +642,7 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
   }
 
   applyAgentFieldLabel(): void {
-    this.agentFieldLabel = this.terminologyService.labelFor('Agent', this.globalSelectionService.getSelectedOfficeIdValue());
+    this.agentFieldLabel = this.terminologyService.labelFor('Agent', this.globalOfficeId);
     this.applyAgentGroupLabel();
   }
 

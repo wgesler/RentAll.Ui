@@ -177,7 +177,7 @@ export class JournalEntryRecapComponent implements OnInit, OnChanges, OnDestroy 
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadRecapLines(): void {
     const officeIds = this.officeId != null && this.officeId > 0 ? [this.officeId] : [];
     if (officeIds.length === 0) {

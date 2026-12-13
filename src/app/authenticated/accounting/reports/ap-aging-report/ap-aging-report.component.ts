@@ -8,7 +8,7 @@ import { CommonService } from '../../../../services/common.service';
 import { FormatterService } from '../../../../services/formatter-service';
 import { MappingService } from '../../../../services/mapping.service';
 import { UtilityService } from '../../../../services/utility.service';
-import { DocumentType } from '../../../documents/models/document.enum';
+import { DocumentType } from '../../../documents/models/document-enum';
 import { GenerateDocumentFromHtmlDto } from '../../../documents/models/document.model';
 import { DocumentReloadService } from '../../../documents/services/document-reload.service';
 import { ColumnSet } from '../../../shared/data-table/models/column-data';
@@ -17,7 +17,9 @@ import { DocumentConfig, DownloadConfig } from '../../../shared/models/base-docu
 import { OfficeResponse } from '../../../organizations/models/office.model';
 import { OfficeService } from '../../../organizations/services/office.service';
 import { AccountingOfficeService } from '../../../organizations/services/accounting-office.service';
+import { AccountingOfficeResponse } from '../../../organizations/models/accounting-office.model';
 import { ContactService } from '../../../contacts/services/contact.service';
+import { ContactResponse } from '../../../contacts/models/contact.model';
 import { PropertyListResponse, PropertyResponse } from '../../../properties/models/property.model';
 import { PropertyService } from '../../../properties/services/property.service';
 import { ReceiptResponse } from '../../../maintenance/models/receipt.model';
@@ -85,6 +87,8 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
   private documentReloadService = inject(DocumentReloadService);
   private cdr = inject(ChangeDetectorRef);
 
+  accountingOffices: AccountingOfficeResponse[] = [];
+  contacts: ContactResponse[] = [];
   override toastr: ToastrService;
   noDataMessage = 'No open payables for the selected filters and as-of date.';
   reportDataLoadKey = 'reportData';
@@ -154,6 +158,8 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
 
   //#region AP-Aging-Report
   ngOnInit(): void {
+    this.loadAccountingOffices();
+    this.loadContacts();
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
       this.isPageReady = items.size === 0;
       this.markViewForCheck();
@@ -197,7 +203,27 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
+  loadAccountingOffices(): void {
+    this.accountingOfficeService.ensureAccountingOfficesLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.accountingOfficeService.getAllAccountingOffices().pipe(takeUntil(this.destroy$)).subscribe(accountingOffices => {
+          this.accountingOffices = accountingOffices || [];
+        });
+      }
+    });
+  }
+
+  loadContacts(): void {
+    this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.contactService.getAllContacts().pipe(takeUntil(this.destroy$)).subscribe(contacts => {
+          this.contacts = contacts || [];
+        });
+      }
+    });
+  }
+
   loadOrganization(): void {
     const cachedOrganization = this.commonService.getOrganizationValue();
     if (cachedOrganization?.name) {
@@ -221,7 +247,7 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
 
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe({
       next: () => {
-        this.officeService.getAllOffices().pipe(take(1), takeUntil(this.destroy$)).subscribe({
+        this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe({
           next: offices => {
             this.offices = (offices || []).filter(office => office.organizationId === this.organizationId && office.isActive);
             this.loadReportSourceData();
@@ -302,7 +328,7 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
       switchMap(() => this.chartOfAccountsService.ensureChartOfAccountsLoaded().pipe(take(1))),
       switchMap(() => this.contactService.ensureContactsLoaded().pipe(take(1))),
       switchMap(() => {
-        const contacts = this.contactService.getAllContactsValue();
+        const contacts = this.contacts;
         this.contactNameByContactId = this.mappingService.buildContactDisplayNameById(contacts);
         this.paymentTermsByContactId = new Map<string, number | null>(
           contacts
@@ -371,7 +397,7 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
   /** Default A/P from accounting office (vendor payables — not Owner A/P). */
   resolveStandardApAccountIds(officeId: number): number[] {
     const accountIds = new Set<number>();
-    const accountingOffice = this.accountingOfficeService.getAllAccountingOfficesValue()
+    const accountingOffice = this.accountingOffices
       .find(office => Number(office.officeId) === officeId);
     const configuredAccountId = Number(accountingOffice?.defaultActPayableAccountId ?? 0);
     if (configuredAccountId > 0) {
@@ -420,7 +446,7 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
         })
       )),
       switchMap(() => {
-        const contacts = this.contactService.getAllContactsValue();
+        const contacts = this.contacts;
         this.contactNameByContactId = this.mappingService.buildContactDisplayNameById(contacts);
         this.paymentTermsByContactId = new Map<string, number | null>(
           contacts
@@ -463,7 +489,7 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
   resolveOwnerApAccountIds(officeId: number): number[] {
     const accountIds = new Set<number>();
 
-    const accountingOffice = this.accountingOfficeService.getAllAccountingOfficesValue()
+    const accountingOffice = this.accountingOffices
       .find(office => Number(office.officeId) === officeId);
     const configuredAccountId = Number(accountingOffice?.defaultOwnActPayableAccountId ?? 0);
     if (configuredAccountId > 0) {

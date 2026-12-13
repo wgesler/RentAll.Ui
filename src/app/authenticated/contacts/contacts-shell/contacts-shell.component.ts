@@ -42,6 +42,7 @@ export class ContactsShellComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
 
+  globalOfficeId: number | null = null;
   EntityType = EntityType;
   selectedTabIndex: number = 0;
   isPartnerAdmin = false;
@@ -64,6 +65,12 @@ export class ContactsShellComponent implements OnInit, OnDestroy {
   formTabIndex: number | null = null;
 
   destroy$ = new Subject<void>();
+
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
 
   //#region Contacts
   ngOnInit(): void {
@@ -204,7 +211,7 @@ export class ContactsShellComponent implements OnInit, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOffices(): void {
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe(() => {
       this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe(allOffices => {
@@ -220,7 +227,7 @@ export class ContactsShellComponent implements OnInit, OnDestroy {
             this.resolveOfficeScope(this.offices[0].officeId);
             didSetInitialOffice = true;
           } else if (this.selectedOfficeId == null) {
-            const globalOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+            const globalOfficeId = this.globalOfficeId;
             if (globalOfficeId !== null && this.offices.some(office => office.officeId === globalOfficeId)) {
               this.resolveOfficeScope(globalOfficeId);
               didSetInitialOffice = true;

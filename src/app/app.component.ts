@@ -67,6 +67,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private appDeployVersionService = inject(AppDeployVersionService);
 
+  globalOfficeId: number | null = null;
   title = 'RentAll.Ui';
   organizationId: string = '';
   isLoggedIn: Observable<boolean> = this.authService.getIsLoggedIn$();
@@ -79,6 +80,12 @@ export class AppComponent implements OnInit, OnDestroy {
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['states', 'dailyQuote', 'organizations', 'branding']));
   destroy$ = new Subject<void>();
+
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
 
   ngOnInit(): void {
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
@@ -217,7 +224,7 @@ export class AppComponent implements OnInit, OnDestroy {
           map(({ features }) => {
             this.globalSelectionService.reconcileGlobalOfficeWithAvailableOffices(activeOffices);
             const templateOfficeId = activeOffices.length > 1
-              ? this.globalSelectionService.getSelectedOfficeIdValue()
+              ? this.globalOfficeId
               : null;
             this.emailHtmlService.ensureEmailHtmlLoaded(this.organizationId, templateOfficeId).pipe(take(1)).subscribe();
             return features || [];

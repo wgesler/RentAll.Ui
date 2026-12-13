@@ -6,7 +6,7 @@ import { Observable, Subject, Subscription, catchError, combineLatest, concatMap
 import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../../../material.module';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { EntityType } from '../../contacts/models/contact-enum';
 import { OfficeResponse } from '../../organizations/models/office.model';
 import { PropertyListResponse } from '../../properties/models/property.model';
@@ -61,6 +61,7 @@ export class OwnerShellComponent implements OnInit, OnDestroy {
   private toastr = inject(ToastrService);
   private cdr = inject(ChangeDetectorRef);
 
+  globalOfficeId: number | null = null;
   newPropertyOptionValue = 'new';
   allStatesCode = 'XX';
   ownerEntityTypeId = EntityType.Owner;
@@ -111,12 +112,18 @@ export class OwnerShellComponent implements OnInit, OnDestroy {
 
   destroy$ = new Subject<void>();
 
+  constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
+  }
+
   //#region Owner-Shell
   ngOnInit(): void {
     this.navigationContextService.setIsInOwnerMode(false);
     this.applyOwnerAuthorization(resolveOwnerAuthorization({}, this.authService));
     this.selectedTabIndex = 0;
-    this.selectedOfficeId = this.globalSelectionService.getSelectedOfficeIdValue();
+    this.selectedOfficeId = this.globalOfficeId;
     this.setupOfficeDropdownReactions();
     this.loadOffices();
     combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(takeUntil(this.destroy$)).subscribe(([paramMap, queryParamMap]) => {
@@ -427,7 +434,7 @@ export class OwnerShellComponent implements OnInit, OnDestroy {
             this.applyPageOfficeScope(this.offices[0].officeId);
           } else {
             this.applyOfficeFromGlobal(
-              this.selectedOfficeId ?? this.globalSelectionService.getSelectedOfficeIdValue()
+              this.selectedOfficeId ?? this.globalOfficeId
             );
           }
         } else if (this.selectedOfficeId != null && this.offices.some(office => office.officeId === this.selectedOfficeId)) {
@@ -823,7 +830,7 @@ applyOwnerLeadAddressSeedFromPublicForm(token: string): void {
 
   //#region Utility Methods
   onBackToOwnerList(): void {
-    this.applyPageOfficeScope(this.globalSelectionService.getSelectedOfficeIdValue());
+    this.applyPageOfficeScope(this.globalOfficeId);
     void this.router.navigateByUrl(RouterUrl.OwnerShell);
   }
 

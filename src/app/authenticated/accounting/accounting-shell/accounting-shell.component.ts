@@ -12,13 +12,14 @@ import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { FormatterService } from '../../../services/formatter-service';
 import { UtilityService } from '../../../services/utility.service';
-import { CommonMessage } from '../../../enums/common-message.enum';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { OrganizationResponse } from '../../organizations/models/organization.model';
 import { OrganizationService } from '../../organizations/services/organization.service';
 import { OfficeResponse } from '../../organizations/models/office.model';
 import { GlobalSelectionService } from '../../organizations/services/global-selection.service';
 import { OfficeService } from '../../organizations/services/office.service';
 import { AccountingOfficeService } from '../../organizations/services/accounting-office.service';
+import { AccountingOfficeResponse } from '../../organizations/models/accounting-office.model';
 import { ContactResponse } from '../../contacts/models/contact.model';
 import { EntityType } from '../../contacts/models/contact-enum';
 import { ContactService } from '../../contacts/services/contact.service';
@@ -199,6 +200,8 @@ export class AccountingShellComponent implements OnInit, OnDestroy {
   private dialog = inject(MatDialog);
   private cdr = inject(ChangeDetectorRef);
 
+  globalOfficeId: number | null = null;
+  accountingOffices: AccountingOfficeResponse[] = [];
   static reconcileSetupDialogBodyClass = 'accounting-reconcile-setup-dialog-open';
   clearPinsEventName = 'rentall-clear-pins';
 
@@ -493,12 +496,16 @@ export class AccountingShellComponent implements OnInit, OnDestroy {
   }
 
   constructor() {
+    this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
+      this.globalOfficeId = officeId;
+    });
     this.syncInvoiceSearchDateRange();
     this.syncBillsSearchRequest();
   }
 
   //#region Accounting
   ngOnInit(): void {
+    this.loadAccountingOffices();
     this.hasManagementAccess = this.authService.hasAccessToManagement();
     window.addEventListener(this.clearPinsEventName, this.onClearPins);
     this.userId = this.authService.getUser()?.userId || '';
@@ -589,7 +596,7 @@ export class AccountingShellComponent implements OnInit, OnDestroy {
         this.selectedTabIndex = 0;
       }
       if (!invoiceId && hadDetailRoute) {
-        this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+        this.applyOfficeFromGlobal(this.globalOfficeId);
         this.cdr.markForCheck();
       }
     });
@@ -4340,7 +4347,7 @@ persistPinnedTopBarIfActive(): void {
       return;
     }
     this.clearPinnedDateRangeStorage();
-    this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+    this.applyOfficeFromGlobal(this.globalOfficeId);
     this.publishDateRangeState();
   }
 
@@ -4721,7 +4728,7 @@ persistPinnedTopBarIfActive(): void {
     const today = new Date();
     const anchor = new Date(today.getFullYear(), today.getMonth(), 1);
     const accountingStart = this.accountingOfficeService.getEarliestAccountingStartDate(
-      this.accountingOfficeService.getAllAccountingOfficesValue(),
+      this.accountingOffices,
       this.preBillingOfficeIds?.length ? this.preBillingOfficeIds : undefined
     );
 
@@ -5187,7 +5194,7 @@ captureOwnerStatementReturnContext(): void {
 
   /** Reports > Number shows when the selected office (or, for All Offices, any office) uses Number. */
   get showPaymentGatewayReportsMenu(): boolean {
-    return this.accountingOfficeService.getAllAccountingOfficesValue().some(office =>
+    return this.accountingOffices.some(office =>
       office.paymentIntegrationTypeId === PaymentIntegrationType.Number
       && (this.selectedOfficeId == null || office.officeId === this.selectedOfficeId));
   }
@@ -5845,7 +5852,7 @@ captureOwnerStatementReturnContext(): void {
       : undefined;
 
     return this.accountingOfficeService.getEarliestAccountingStartDate(
-      this.accountingOfficeService.getAllAccountingOfficesValue(),
+      this.accountingOffices,
       officeIds
     );
   }
@@ -6191,6 +6198,17 @@ navigateAccountingShellListUrl(queryParams: Record<string, string | null> = {}):
   //#endregion
 
   //#region Data Load Methods
+  loadAccountingOffices(): void {
+    this.accountingOfficeService.ensureAccountingOfficesLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.accountingOfficeService.getAllAccountingOffices().pipe(takeUntil(this.destroy$)).subscribe(accountingOffices => {
+          this.accountingOffices = accountingOffices || [];
+          this.cdr.markForCheck();
+        });
+      }
+    });
+  }
+
   loadOffices(): void {
     if (!this.organizationId) {
       return;
@@ -6206,7 +6224,7 @@ navigateAccountingShellListUrl(queryParams: Record<string, string | null> = {}):
 
           if (!this.initialOfficeScopeApplied) {
             this.initialOfficeScopeApplied = true;
-            this.applyOfficeFromGlobal(this.globalSelectionService.getSelectedOfficeIdValue());
+            this.applyOfficeFromGlobal(this.globalOfficeId);
             if (this.showOwnerReportGoButton) {
               this.ensureOwnerReportGoDefaultCriteria();
             }

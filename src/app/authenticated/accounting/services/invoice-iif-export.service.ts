@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { QbClassType, QbNameType } from '../../organizations/models/qb-type-enum';
+import { QbClassType, QbNameType } from '../../organizations/models/organization-enum';
 import { TransactionType } from '../models/accounting-enum';
 import { ChartOfAccountResponse } from '../models/chart-of-accounts.model';
 import { CostCodesResponse } from '../models/cost-codes.model';

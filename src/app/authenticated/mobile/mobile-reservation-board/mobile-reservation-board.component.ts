@@ -258,7 +258,7 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadColors(): void {
     this.colorService.getColors().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'colors'))).subscribe({
       next: colors => {

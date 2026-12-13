@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Observable, Subject, catchError, finalize, map, of, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
 import { MappingService } from '../../../services/mapping.service';
@@ -67,6 +67,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
   private chartOfAccountsService = inject(ChartOfAccountsService);
   private newContactDialogService = inject(NewContactDialogService);
 
+  contacts: ContactResponse[] = [];
   ManagementFeeType = ManagementFeeType;
   OwnerPaymentType = OwnerPaymentType;
   ownerPaymentTypeOptions = getOwnerPaymentTypes();
@@ -398,8 +399,8 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
   loadVendorOptions(): void {
     this.contactService.ensureContactsLoaded().pipe(take(1), takeUntil(this.destroy$)).subscribe({
       next: () => {
-        this.refreshVendorOptions();
-        this.contactService.getAllContacts().pipe(takeUntil(this.destroy$)).subscribe(() => {
+        this.contactService.getAllContacts().pipe(takeUntil(this.destroy$)).subscribe(contacts => {
+          this.contacts = contacts || [];
           this.refreshVendorOptions();
         });
       },
@@ -411,7 +412,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
 
   refreshVendorOptions(): void {
     const officeId = this.resolveAgreementOfficeId();
-    const contacts = (this.contactService.getAllContactsValue() || [])
+    const contacts = this.contacts
       .filter(contact => contact.entityTypeId === EntityType.Vendor)
       .filter(contact => officeId == null || this.utilityService.contactHasOfficeAccess(contact, officeId));
 

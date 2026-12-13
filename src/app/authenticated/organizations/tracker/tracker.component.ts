@@ -4,12 +4,12 @@ import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnIni
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Observable, Subject, concatMap, filter, finalize, from, map, of, take, takeUntil, toArray } from 'rxjs';
-import { CommonMessage, CommonTimeouts } from '../../../enums/common-message.enum';
+import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { MappingService } from '../../../services/mapping.service';
 import { OfficeResponse } from '../models/office.model';
-import { TrackerContextType, getTrackerContextTypes, toTrackerContextType } from '../models/tracker-enum';
+import { TrackerContextType, getTrackerContextTypes, toTrackerContextType } from '../models/organization-enum';
 import { TrackerDefinitionListDisplay, TrackerDefinitionOptionRequest, TrackerDefinitionOptionResponse, TrackerDefinitionRequest, TrackerOptionEditorRow } from '../models/tracker.model';
 import { OfficeService } from '../services/office.service';
 import { TrackerService } from '../services/tracker.service';
@@ -170,7 +170,7 @@ export class TrackerComponent implements OnInit, OnDestroy, OnChanges {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   loadOffices(): void {
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe(() => {
       this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe(offices => {

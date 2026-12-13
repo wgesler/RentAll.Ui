@@ -419,7 +419,7 @@ export class DocumentHealthComponent implements OnInit, OnDestroy {
   }
   //#endregion
 
-  //#region Data Loading Methods
+  //#region Data Load Methods
   runCheck(key: HealthCheckKey): Observable<DocumentHealthResult> {
     const officeIds = this.getOfficeIdsForRequest();
     switch (key) {
