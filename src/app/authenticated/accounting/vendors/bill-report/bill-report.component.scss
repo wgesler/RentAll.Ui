@@ -7,7 +7,7 @@
   display: flex;
   justify-content: center;
   overflow: auto;
-  background-color: #f5f5f5;
+  background-color: var(--color-surface-muted);
 }
 
 .document-preview-iframe {
@@ -15,5 +15,5 @@
   min-width: 8.5in;
   min-height: 11in;
   margin: 0 auto;
-  background-color: #f5f5f5;
+  background-color: var(--color-surface-muted);
 }

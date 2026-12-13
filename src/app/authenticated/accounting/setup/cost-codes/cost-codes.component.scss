@@ -8,7 +8,7 @@
   
   p {
     margin-top: 1rem;
-    color: #666;
+    color: var(--color-text-muted);
   }
 }
 
@@ -38,20 +38,20 @@
   cursor: not-allowed;
   
   &::placeholder {
-    color: #999;
+    color: var(--color-text-disabled);
   }
 }
 
 .cost-code-required-field .mdc-notched-outline__leading,
 .cost-code-required-field .mdc-notched-outline__trailing {
-  border-color: #dc2626 !important;
+  border-color: var(--color-danger) !important;
 }
 
 .cost-code-required-field .mdc-notched-outline__notch {
   border-left-color: transparent !important;
-  border-right-color: #dc2626 !important;
-  border-top-color: #dc2626 !important;
-  border-bottom-color: #dc2626 !important;
+  border-right-color: var(--color-danger) !important;
+  border-top-color: var(--color-danger) !important;
+  border-bottom-color: var(--color-danger) !important;
 }
 
 .cost-code-required-field .mdc-floating-label,
@@ -59,7 +59,7 @@
 .cost-code-required-field .mat-mdc-select-placeholder,
 .cost-code-required-field .mat-mdc-form-field-required-marker,
 .cost-code-required-field .mat-mdc-select-arrow {
-  color: #dc2626 !important;
+  color: var(--color-danger) !important;
 }
 
 // Remove Material's disabled form field wrapper background

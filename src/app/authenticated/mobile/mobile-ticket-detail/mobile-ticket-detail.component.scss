@@ -11,7 +11,7 @@
   justify-content: center;
   gap: 0.75rem;
   padding: 2rem 1rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .mobile-ticket-page {
@@ -32,7 +32,7 @@
   width: 100%;
   font-size: 1rem;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--color-text);
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -66,7 +66,7 @@
 
 .mobile-ticket-communication-status-box {
   margin: 0 0 0.25rem;
-  border: 1px solid var(--mat-sys-outline, #cbd5e1);
+  border: 1px solid var(--mat-sys-outline, var(--color-border));
   border-radius: 6px;
   box-sizing: border-box;
   padding: 8px 12px 12px;
@@ -76,7 +76,7 @@
   font-size: 13px;
   font-weight: 400;
   line-height: 1.2;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--color-text-secondary);
   margin: 0 0 0.35rem;
 }
 
@@ -175,11 +175,11 @@
   position: relative;
   width: 100%;
   margin-bottom: 10px;
-  border: 1px solid rgba(0, 0, 0, 0.38);
+  border: 1px solid var(--color-border-strong);
   border-radius: 4px;
   padding: 10px 10px 8px;
   box-sizing: border-box;
-  background: #fff;
+  background: var(--color-surface);
   overflow: visible;
 }
 
@@ -190,8 +190,8 @@
   padding: 0 4px;
   font-size: 12px;
   line-height: 1;
-  color: rgba(0, 0, 0, 0.6);
-  background: #fff;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
 }
 
 .mobile-ticket-description-input {
@@ -212,13 +212,13 @@
   font: inherit;
   font-size: 13px;
   line-height: 1.25;
-  color: #1e293b;
+  color: var(--color-text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: break-word;
   background-color: transparent;
   background-image:
-    linear-gradient(135deg, transparent 0 42%, #94a3b8 42% 46%, transparent 46% 54%, #94a3b8 54% 58%, transparent 58% 66%, #94a3b8 66% 70%, transparent 70%);
+    linear-gradient(135deg, transparent 0 42%, var(--color-border-strong) 42% 46%, transparent 46% 54%, var(--color-border-strong) 54% 58%, transparent 58% 66%, var(--color-border-strong) 66% 70%, transparent 70%);
   background-repeat: no-repeat;
   background-position: calc(100% - 2px) calc(100% - 2px);
   background-size: 12px 12px;
@@ -229,13 +229,13 @@
 }
 
 .mobile-ticket-description-field:focus-within {
-  border-color: var(--brand-primary-color, #1976d2);
+  border-color: var(--brand-primary-color);
   border-width: 2px;
   padding: 9px 9px 7px;
 }
 
 .mobile-ticket-description-field:focus-within .mobile-ticket-description-label {
-  color: var(--brand-primary-color, #1976d2);
+  color: var(--brand-primary-color);
 }
 
 .mobile-ticket-description-input::-webkit-scrollbar {
@@ -254,24 +254,24 @@
 .mobile-ticket-comments-header {
   font-size: 1rem;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--color-text);
   margin-bottom: 0.25rem;
 }
 
 .mobile-ticket-comment {
   padding: 0.5rem 0;
-  border-bottom: 1px solid rgba(112, 112, 112, 0.27);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .mobile-ticket-comment-meta {
   font-size: 11px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--color-text-muted);
   margin-bottom: 0.2rem;
 }
 
 .mobile-ticket-comment-note {
   font-size: 13px;
-  color: #1e293b;
+  color: var(--color-text);
   white-space: pre-wrap;
 }

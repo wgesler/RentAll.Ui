@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: center;
   padding: 3rem;
-  color: #666;
+  color: var(--color-text-muted);
   text-align: center;
 }
 
@@ -29,7 +29,7 @@
 
   p {
     margin-top: 1rem;
-    color: #666;
+    color: var(--color-text-muted);
   }
 }
 
@@ -37,7 +37,7 @@
   font-size: 40px;
   width: 40px;
   height: 40px;
-  color: #dc2626;
+  color: var(--color-danger);
 }
 
 ::ng-deep .standard-action-btn {
@@ -72,11 +72,11 @@
     height: 18px;
     font-size: 18px;
     line-height: 18px;
-    color: rgba(15, 23, 42, 0.55);
+    color: var(--color-text-muted);
   }
 
   &.maintenance-shell-date-pin-btn--active .mat-icon {
-    color: var(--mat-sys-secondary, #e91e63);
+    color: var(--mat-sys-secondary, var(--color-schedule-pink));
   }
 }
 
@@ -88,7 +88,7 @@
 ::ng-deep .work-order-required-field .mdc-notched-outline__leading,
 ::ng-deep .work-order-required-field .mdc-notched-outline__notch,
 ::ng-deep .work-order-required-field .mdc-notched-outline__trailing {
-  border-color: #dc2626 !important;
+  border-color: var(--color-danger) !important;
 }
 
 ::ng-deep .work-order-required-field .mdc-floating-label,
@@ -96,6 +96,6 @@
 ::ng-deep .work-order-required-field .mat-mdc-select-placeholder,
 ::ng-deep .work-order-required-field .mat-mdc-form-field-required-marker,
 ::ng-deep .work-order-required-field .mat-mdc-select-arrow {
-  color: #dc2626 !important;
+  color: var(--color-danger) !important;
 }
 

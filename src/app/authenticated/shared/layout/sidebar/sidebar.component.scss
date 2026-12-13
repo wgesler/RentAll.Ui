@@ -4,14 +4,14 @@ mat-sidenav-container {
 }
 
 mat-sidenav {
-  background-color: #1c2c3f !important;
-  box-shadow: 2px 1px 1px rgb(0 0 0 / 10%), 0 1px 3px rgb(0 0 0 / 10%);
+  background-color: var(--color-heading) !important;
+  box-shadow: 2px 1px 1px var(--color-shadow), 0 1px 3px var(--color-shadow);
   padding-top: 0;
   text-align: center;
   overflow-y: auto;
 
   & .mat-list-text, .mat-icon {
-    color: white !important;
+    color: var(--color-text-inverse) !important;
   }
 
   /* Default mat-icon clips overflow; dense glyphs (e.g. hub) look cut off in the sidenav. */
@@ -24,8 +24,8 @@ mat-sidenav {
     margin-top: 80px;
   }
   & .active-list-item {
-    border-left: 4px solid rgba(255,255,255,1);
-    background-color: rgba(255,255,255,0.15);
+    border-left: 4px solid var(--color-surface);
+    background-color: var(--color-surface-glass);
     font-weight: 600;
   }
 
@@ -36,19 +36,19 @@ mat-sidenav {
     flex-wrap: wrap;
     position: relative;
     box-sizing: border-box;
-    color: #FFFFFF;
+    color: var(--color-text-inverse);
     padding: 20px 12px;
     min-height: 54px;
-    text-shadow: -1px 1px 1px #000000;
+    text-shadow: -1px 1px 1px var(--color-text-strong);
 
     &:hover {
-      background-color: rgba(143, 141, 141, 0.08);
+      background-color: var(--color-hover);
     }
     
     & mat-icon {
       display: block;
       margin: 0 auto 4px auto;
-      color: #fff !important;
+      color: var(--color-text-inverse) !important;
       overflow: visible;
       line-height: 1;
     }
@@ -57,8 +57,8 @@ mat-sidenav {
       width: 24px;
       height: 24px;
       margin: 0 auto 4px auto;
-      color: #fff;
-      filter: drop-shadow(-1px 1px 1px #000000);
+      color: var(--color-text-inverse);
+      filter: drop-shadow(-1px 1px 1px var(--color-text-strong));
     }
     & span  {
       text-align:center;
@@ -72,8 +72,8 @@ mat-sidenav {
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background-color: var(--mat-sys-error, #dc2626);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.75);
+      background-color: var(--mat-sys-error, var(--color-danger));
+      box-shadow: 0 0 0 1px var(--color-surface-translucent);
       pointer-events: none;
     }
   }
@@ -118,5 +118,5 @@ mat-sidenav-content {
   font-family: Poppins;
   font-size: 0.9em !important;
   font-weight: 500;
-  color: #FFFFFF;
+  color: var(--color-text-inverse);
 }

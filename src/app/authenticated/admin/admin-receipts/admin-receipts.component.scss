@@ -17,9 +17,9 @@
 
 .admin-receipt-panel {
   min-width: 0;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .admin-receipt-panel h3 {
@@ -44,7 +44,7 @@
 
 .admin-receipt-head {
   padding: 0 1rem 0.35rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -54,8 +54,8 @@
   width: 100%;
   text-align: left;
   border: 0;
-  border-top: 1px solid #e2e8f0;
-  background: #fff;
+  border-top: 1px solid var(--color-surface-strong);
+  background: var(--color-surface);
   cursor: pointer;
 }
 
@@ -66,7 +66,7 @@
 .admin-receipt-icon {
   display: flex;
   justify-content: center;
-  color: #334155;
+  color: var(--color-text);
 }
 
 .admin-receipt-available {
@@ -77,12 +77,12 @@
 
 .admin-receipt-row.selected,
 .admin-receipt-thumb.selected {
-  background: #e4edf6;
+  background: var(--color-info-surface);
 }
 
 .admin-receipt-row small,
 .admin-receipt-empty {
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .admin-receipt-thumbs {
@@ -94,7 +94,7 @@
 
 .admin-receipt-thumb {
   width: 8.5rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 8px;
   padding: 0.4rem;
 }
@@ -107,7 +107,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
 }
 
 .admin-receipt-thumb span {
@@ -129,12 +129,12 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0 1rem 1rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .admin-receipt-current img {
   width: 100%;
   max-height: 18rem;
   object-fit: contain;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
 }

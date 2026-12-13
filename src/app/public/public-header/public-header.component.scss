@@ -23,7 +23,7 @@
     min-width: 0;
     max-width: 100%;
     object-fit: contain;
-    filter: brightness(1.26) saturate(1.16) drop-shadow(0 0 6px rgba(255, 255, 255, 0.32));
+    filter: brightness(1.26) saturate(1.16) drop-shadow(0 0 6px var(--color-surface-glass));
     margin-left: 1px;
     transform: translateY(-3px);
 }
@@ -45,7 +45,7 @@
         transition: background-color 0.15s ease;
 
         &:hover {
-            background-color: rgba(255, 255, 255, 0.14);
+            background-color: var(--color-surface-glass);
         }
 
         &.active {

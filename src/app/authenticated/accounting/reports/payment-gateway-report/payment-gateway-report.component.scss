@@ -13,7 +13,7 @@
   gap: 6px 14px;
   font-size: 12px;
   font-weight: 500;
-  color: rgba(0, 0, 0, 0.78);
+  color: var(--color-text-secondary);
 
   &__item {
     display: inline-flex;
@@ -27,7 +27,7 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    border: 1px solid rgba(15, 23, 42, 0.28);
+    border: 1px solid var(--color-border);
   }
 
   &__code {
@@ -37,5 +37,5 @@
 
 .payment-gateway-report-message {
   padding: 1.5rem 1rem;
-  color: #555;
+  color: var(--color-text-secondary);
 }

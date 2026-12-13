@@ -8,7 +8,7 @@ html {
 
 body{
     font-family: 'Lato', sans-serif;
-    color: #888;
+    color: var(--color-text-muted);
     margin: 0;
    
 }
@@ -20,7 +20,7 @@ body{
     text-align: center;
     background-repeat: no-repeat;
     background-position: center bottom -418px;
-    background-color: #fff;
+    background-color: var(--color-surface);
 }
 
 .fof{
@@ -35,29 +35,29 @@ body{
 	  animation: type .5s alternate infinite;
 }
 .fof h1 {
-    color: #1951fc;
+    color: var(--color-link);
     font-size: 100px;
 }
 h3 {
     font-size: 26px;
-    color: #444548;
+    color: var(--color-text);
     text-transform: uppercase;
     margin: 20px;
 }
 p {
-    color: #aeb1c8;
+    color: var(--color-text-disabled);
     font-size: 20px;
 }
 button.btn.btn-primary {
     padding: 12px 36px;
-    background: #1951fc;
-    border: 1px solid #1951fc;
-    color: #fff;
+    background: var(--color-link);
+    border: 1px solid var(--color-link);
+    color: var(--color-text-inverse);
     font-size: 16px;
     border-radius: 2px;
     margin-top: 20px;
 }
 @keyframes type{
-	  from{box-shadow: inset -3px 0px 0px #888;}
+	  from{box-shadow: inset -3px 0px 0px var(--color-text-muted);}
 	  to{box-shadow: inset -3px 0px 0px transparent;}
 }

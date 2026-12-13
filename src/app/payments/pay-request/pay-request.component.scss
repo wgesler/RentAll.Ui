@@ -1,13 +1,13 @@
 // Payment request page, styled like the payment email: dark bars, centered logo, grey info bar, grey footer.
 // Colors are variables so a company's own copy only has to change these.
 :host {
-  --pay-bar-color: #212121;
-  --pay-accent-color: #3f51b5;
-  --pay-page-background: #f2f2f2;
-  --pay-panel-background: #eeeeee;
-  --pay-border-color: #e0e0e0;
-  --pay-text-color: #212121;
-  --pay-muted-color: #666666;
+  --pay-bar-color: var(--color-text-strong);
+  --pay-accent-color: var(--brand-primary-color);
+  --pay-page-background: var(--color-surface-muted);
+  --pay-panel-background: var(--color-surface-muted);
+  --pay-border-color: var(--color-surface-strong);
+  --pay-text-color: var(--color-text-strong);
+  --pay-muted-color: var(--color-text-muted);
 
   display: block;
   min-height: var(--app-vh);
@@ -21,12 +21,12 @@
 .pay-card {
   max-width: 640px;
   margin: 0 auto;
-  background: #ffffff;
+  background: var(--color-surface);
   color: var(--pay-text-color);
   border: 1px solid var(--pay-border-color);
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 8px var(--color-shadow-soft);
 }
 
 .bar {
@@ -132,7 +132,7 @@
   height: 22px;
   border-radius: 50%;
   background: var(--pay-accent-color);
-  color: #ffffff;
+  color: var(--color-text-inverse);
   font-size: 12px;
 }
 
@@ -149,7 +149,7 @@
 
     &.selected {
       border-color: var(--pay-accent-color);
-      background: color-mix(in srgb, var(--pay-accent-color) 6%, white);
+      background: color-mix(in srgb, var(--pay-accent-color) 6%, var(--color-surface));
     }
   }
 
@@ -174,7 +174,7 @@
   border: 1px solid var(--pay-border-color);
   border-radius: 8px;
   padding: 12px;
-  background: #f1f3f5;
+  background: var(--color-surface-muted);
 }
 
 // Fits Number's whole card form (name, zip, email, card number, expiration and CVV, save-card box, Save Card button)
@@ -196,18 +196,18 @@
   font-weight: 500;
 
   &.success {
-    background: #e8f5e9;
-    color: #2e7d32;
+    background: var(--color-success-surface);
+    color: var(--color-success);
   }
 
   &.error {
-    background: #fdecea;
-    color: #c62828;
+    background: var(--color-danger-surface);
+    color: var(--color-danger);
   }
 }
 
 .muted { color: var(--pay-muted-color); margin: 0; }
-.error { color: #c62828; }
+.error { color: var(--color-danger); }
 
 .note {
   display: flex;
@@ -322,7 +322,7 @@
     border-radius: 6px;
     font-size: 15px;
     color: var(--pay-text-color);
-    background: #ffffff;
+    background: var(--color-surface);
 
     &:focus {
       outline: none;
@@ -331,7 +331,7 @@
     }
 
     &.valid {
-      border-color: #2e7d32;
+      border-color: var(--color-success);
     }
   }
 }
@@ -376,7 +376,7 @@
 }
 
 .field-error {
-  color: #c62828;
+  color: var(--color-danger);
   font-size: 12px;
 }
 
@@ -384,7 +384,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #2e7d32;
+  color: var(--color-success);
   font-size: 12px;
 }
 

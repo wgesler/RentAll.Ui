@@ -22,10 +22,10 @@
 :host ::ng-deep .ticket-shell-office-invalid .mdc-notched-outline__leading,
 :host ::ng-deep .ticket-shell-office-invalid .mdc-notched-outline__notch,
 :host ::ng-deep .ticket-shell-office-invalid .mdc-notched-outline__trailing {
-  border-color: var(--mat-sys-error, #b3261e) !important;
+  border-color: var(--mat-sys-error, var(--color-danger)) !important;
 }
 
 :host ::ng-deep .ticket-shell-office-invalid .mdc-floating-label,
 :host ::ng-deep .ticket-shell-office-invalid .mat-mdc-select-value-text {
-  color: var(--mat-sys-error, #b3261e) !important;
+  color: var(--mat-sys-error, var(--color-danger)) !important;
 }

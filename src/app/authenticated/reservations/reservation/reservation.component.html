@@ -1114,10 +1114,10 @@
                           <td class="text-right" style="width: 50px;">
                             <button mat-icon-button type="button" (click)="removeExtraFeeLine(i)" 
                               class="delete-ledger-line-btn" 
-                              style="color: #ae1f66;"
+                              color="accent"
                               tabindex="-1"
                               matTooltip="Remove this extra fee line">
-                              <mat-icon style="color: #ae1f66;">close</mat-icon>
+                              <mat-icon>close</mat-icon>
                             </button>
                           </td>
                         </tr>
@@ -1246,12 +1246,12 @@
                               <td class="text-right" style="width: 50px;">
                                 <button mat-icon-button type="button"
                                   class="delete-ledger-line-btn"
-                                  style="color: #ae1f66;"
+                                  color="accent"
                                   tabindex="-1"
                                   [disabled]="rentHistory.isSaving || rentHistory.isDeleting || isSavingRentHistoryAction"
                                   (click)="deleteRentHistoryRow(i)"
                                   matTooltip="Remove this rent history record">
-                                  <mat-icon style="color: #ae1f66;">close</mat-icon>
+                                  <mat-icon>close</mat-icon>
                                 </button>
                               </td>
                             </tr>

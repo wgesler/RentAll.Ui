@@ -17,7 +17,7 @@
   flex-direction: column;
   width: 100vw;
   max-width: 100vw;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .mobile-receipt-preview-sub-titlebar {
@@ -33,7 +33,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  background: #f5f6f8;
+  background: var(--color-surface-muted);
   display: flex;
   align-items: stretch;
   justify-content: center;
@@ -45,7 +45,7 @@
   height: 100%;
   min-height: 100%;
   border: 0;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .mobile-receipt-preview-image {
@@ -63,7 +63,7 @@
   justify-content: center;
   gap: 0.75rem;
   padding: 2rem 1rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .mobile-receipt-page {
@@ -84,7 +84,7 @@
   width: 100%;
   font-size: 1rem;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--color-text);
   line-height: 1.2;
 }
 
@@ -236,7 +236,7 @@
   .mdc-notched-outline .mdc-notched-outline__leading,
   .mdc-notched-outline .mdc-notched-outline__notch,
   .mdc-notched-outline .mdc-notched-outline__trailing {
-    border-color: #dc2626 !important;
+    border-color: var(--color-danger) !important;
   }
 }
 
@@ -250,11 +250,11 @@
 
 .mobile-receipt-split-summary-label {
   font-weight: 600;
-  color: #424242;
+  color: var(--color-text);
 }
 
 .mobile-receipt-split-summary-value.split-total-invalid {
-  color: #d32f2f;
+  color: var(--color-danger);
 }
 
 .mobile-receipt-splits {
@@ -284,10 +284,10 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  border: 1px solid rgba(112, 112, 112, 0.27);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   padding: 0 0 0.25rem;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .mobile-receipt-split-card app-searchable-select.mobile-receipt-field {
@@ -311,7 +311,7 @@
 .mobile-receipt-split-no {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #424242;
+  color: var(--color-text);
   line-height: 1;
 }
 
@@ -330,18 +330,18 @@
 }
 
 :host ::ng-deep .mobile-receipt-work-order-input--missing {
-  color: #dc2626 !important;
+  color: var(--color-danger) !important;
   text-decoration: underline;
 }
 
 :host ::ng-deep .mobile-receipt-work-order-input--real {
-  color: #1d4ed8 !important;
+  color: var(--color-link) !important;
   text-decoration: underline;
 }
 
 .mobile-receipt-split-error,
 .mobile-receipt-file-error {
-  color: #d32f2f;
+  color: var(--color-danger);
   font-size: 0.875rem;
 }
 
@@ -353,7 +353,7 @@
 }
 
 .mobile-receipt-image--invalid .mobile-receipt-field-invalid-label {
-  color: #d32f2f;
+  color: var(--color-danger);
 }
 
 .mobile-receipt-image-row {
@@ -367,7 +367,7 @@
   max-width: 100%;
   max-height: 7rem;
   object-fit: contain;
-  border: 1px solid rgba(112, 112, 112, 0.27);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   cursor: pointer;
 }
@@ -378,7 +378,7 @@
   justify-content: center;
   width: 8rem;
   height: 7rem;
-  background: #f1f5f9;
+  background: var(--color-surface-muted);
 }
 
 .mobile-receipt-file-name {
@@ -398,5 +398,5 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }

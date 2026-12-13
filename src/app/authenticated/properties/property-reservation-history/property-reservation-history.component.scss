@@ -12,7 +12,7 @@
 
   p {
     margin-top: 20px;
-    color: #666;
+    color: var(--color-text-muted);
   }
 }
 
@@ -23,25 +23,25 @@
 .detail-lines-wrapper {
   margin: 0 80px 0 40px;
   padding: 12px 0 12px 24px;
-  background-color: #f9f9f9;
-  border-left: 2px solid #e0e0e0;
+  background-color: var(--color-surface-muted);
+  border-left: 2px solid var(--color-surface-strong);
 
   table {
     width: 100%;
     border-collapse: collapse;
-    background-color: white;
+    background-color: var(--color-surface);
 
     thead th {
-      background-color: #d0d0d0;
-      border-bottom: 1px solid #bbb;
+      background-color: var(--color-border);
+      border-bottom: 1px solid var(--color-border-strong);
       font-weight: 500;
-      color: #333;
+      color: var(--color-text);
       padding: 6px 8px;
     }
 
     tbody td {
       padding: 6px 8px;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid var(--color-surface-muted);
     }
   }
 }
@@ -50,7 +50,7 @@
   cursor: pointer;
 
   &:hover {
-    background-color: #f3f3f3;
+    background-color: var(--color-surface-muted);
   }
 }
 
@@ -59,11 +59,11 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 0;
-  color: #555;
+  color: var(--color-text-secondary);
 }
 
 .no-lines {
   margin: 0;
   padding: 0.5rem 0;
-  color: #666;
+  color: var(--color-text-muted);
 }

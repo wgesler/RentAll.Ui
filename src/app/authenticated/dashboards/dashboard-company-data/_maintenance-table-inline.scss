@@ -1,6 +1,6 @@
 /* Keep provider date/dropdown cells row-height compact. */
 $maintenance-list-row-text-size: 12px;
-$maintenance-list-row-text-color: #707070;
+$maintenance-list-row-text-color: var(--color-text-muted);
 $maintenance-list-row-text-weight: 400;
 
 :host ::ng-deep td.mat-cell.mat-column-cleaner,

@@ -4,7 +4,7 @@
 
 :host ::ng-deep td.mat-cell.mat-column-leadAttentionDot,
 :host ::ng-deep td.mat-mdc-cell.mat-column-leadAttentionDot {
-  color: #dc2626;
+  color: var(--color-danger);
   font-size: 1rem;
   font-weight: 700;
 }
@@ -19,7 +19,7 @@
   .mat-mdc-select-min-line,
   .mat-mdc-select-value,
   .mat-mdc-select-value-text {
-    color: #1d4ed8 !important;
+    color: var(--color-link) !important;
     text-decoration: underline;
     font-size: inherit !important;
     line-height: inherit !important;

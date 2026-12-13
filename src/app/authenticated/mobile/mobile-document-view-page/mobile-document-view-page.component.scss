@@ -10,7 +10,7 @@
   display: flex;
   justify-content: center;
   padding: 2rem 1rem;
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 
 .mobile-document-email-row {
@@ -25,6 +25,6 @@
   width: 100%;
   min-height: calc(100dvh - var(--mobile-header-height, 64px) - var(--mobile-sub-titlebar-height, 52px) - 3rem);
   border: 0;
-  background: #fff;
+  background: var(--color-surface);
   object-fit: contain;
 }

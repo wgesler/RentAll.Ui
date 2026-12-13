@@ -16,13 +16,13 @@
 
   p {
     margin-top: 1rem;
-    color: #666;
+    color: var(--color-text-muted);
   }
 }
 
 .owner-statement-empty-msg {
   margin: 1.5rem;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--color-text-secondary);
   text-align: center;
 }
 
@@ -147,7 +147,7 @@
   display: block;
   width: 100%;
   padding: 1.25rem 0 2rem;
-  color: rgba(15, 23, 42, 0.72);
+  color: var(--color-text-secondary);
   text-align: center;
 
   p {
@@ -201,9 +201,9 @@
   min-width: 0;
   overflow-x: auto;
   overflow-y: visible;
-  border: 1px solid rgba(15, 23, 42, 0.12);
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
-  background: #fff;
+  background: var(--color-surface);
   -webkit-overflow-scrolling: touch;
 }
 
@@ -233,8 +233,8 @@
   text-align: left;
   font-weight: 600;
   padding: 0.5rem 0.85rem;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.12);
-  background: rgba(241, 245, 249, 0.98);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-strong);
 }
 
 .owner-statement-table thead th.owner-statement-col-amount {
@@ -277,9 +277,9 @@
 
 .owner-statement-table tbody td {
   padding: 0.45rem 0.85rem;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
-  background-color: #fff;
+  background-color: var(--color-surface);
 }
 
 .owner-statement-table thead th:first-child,
@@ -294,9 +294,9 @@
 
 .owner-statement-row-office td {
   font-weight: 600;
-  background-color: #faf6ef !important;
-  border-top: 1px solid rgba(15, 23, 42, 0.12);
-  border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+  background-color: var(--color-warning-surface) !important;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .owner-statement-row-property td {
@@ -310,8 +310,8 @@
 
 .owner-statement-table tbody tr.owner-statement-row-property-activity > td {
   font-weight: 400;
-  background-color: #f8fafc !important;
-  color: rgba(15, 23, 42, 0.9);
+  background-color: var(--color-surface-muted) !important;
+  color: var(--color-text);
   vertical-align: top;
 }
 
@@ -340,7 +340,7 @@
   background: transparent;
   padding: 0;
   margin: 0;
-  color: #1d4ed8;
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
@@ -440,18 +440,18 @@
 }
 
 .owner-statement-amount-link--active {
-  color: #1d4ed8;
+  color: var(--color-link);
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .owner-statement-amount-link--unpaid-due {
-  color: #dc2626;
+  color: var(--color-danger);
 }
 
 .owner-statement-amount-link--unpaid-due.owner-statement-amount-link--active {
-  color: #dc2626;
+  color: var(--color-danger);
 }
 
 .owner-statement-col-working-capital {
@@ -517,23 +517,23 @@
 .owner-statement-label--owner-clickable {
   cursor: pointer;
   text-decoration: underline;
-  text-decoration-color: rgba(15, 23, 42, 0.25);
+  text-decoration-color: var(--color-border);
   text-underline-offset: 2px;
 }
 
 .owner-statement-label--owner-clickable:hover {
-  text-decoration-color: rgba(15, 23, 42, 0.6);
+  text-decoration-color: var(--color-border-strong);
 }
 
 .owner-statement-label--owner-active {
-  color: #1d4ed8;
+  color: var(--color-link);
 }
 
 .owner-statement-drill-down {
   margin-top: 0.75rem;
-  border: 1px solid rgba(15, 23, 42, 0.12);
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
-  background: #fff;
+  background: var(--color-surface);
   padding: 0.75rem;
 }
 
@@ -557,12 +557,12 @@
 
 .owner-statement-drill-down-subtitle {
   font-size: 0.75rem;
-  color: rgba(15, 23, 42, 0.68);
+  color: var(--color-text-secondary);
 }
 
 .owner-statement-drill-down-state {
   font-size: 0.85rem;
-  color: rgba(15, 23, 42, 0.72);
+  color: var(--color-text-secondary);
   padding: 0.5rem 0.25rem;
 }
 
@@ -580,14 +580,14 @@
   text-align: left;
   font-weight: 600;
   padding: 0.3rem 0.5rem;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.12);
-  background: rgba(241, 245, 249, 0.98);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-strong);
   white-space: nowrap;
 }
 
 .owner-statement-drill-down-table tbody td {
   padding: 0.2rem 0.5rem;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
 }
 

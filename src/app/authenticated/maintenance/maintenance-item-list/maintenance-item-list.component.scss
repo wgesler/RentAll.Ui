@@ -14,13 +14,13 @@
 }
 
 .maintenance-item-empty {
-  color: rgba(0, 0, 0, 0.7);
+  color: var(--color-text-secondary);
   font-style: italic;
 }
 
 .maintenance-item-lines-wrap {
   width: 100%;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -35,13 +35,13 @@
   th,
   td {
     text-align: left;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--color-surface-strong);
     padding: 5px 7px !important;
     vertical-align: middle;
   }
 
   th {
-    background-color: #f5f5f5;
+    background-color: var(--color-surface-muted);
     font-weight: 500;
     white-space: nowrap;
   }
@@ -74,7 +74,7 @@
   }
 
   tbody tr:hover {
-    background-color: #fafafa;
+    background-color: var(--color-surface-muted);
   }
 
   tbody tr:last-child td {
@@ -84,9 +84,9 @@
 
 .editable-input {
   width: 100%;
-  border: 1px solid var(--mat-sys-outline, #cbd5e1) !important;
+  border: 1px solid var(--mat-sys-outline, var(--color-border)) !important;
   border-radius: 4px;
-  background: var(--mat-sys-surface, #fff) !important;
+  background: var(--mat-sys-surface, var(--color-surface)) !important;
   font-size: 14px !important;
   line-height: 1.25;
   height: 28px;
@@ -95,17 +95,17 @@
 
   &:focus {
     outline: none;
-    border-color: var(--mat-sys-primary, #1976d2) !important;
+    border-color: var(--mat-sys-primary, var(--color-link)) !important;
   }
 
 }
 
 .editable-input.input-invalid {
-  border-color: #d32f2f !important;
+  border-color: var(--color-danger) !important;
 }
 
 .editable-input.input-invalid:focus {
-  border-color: #d32f2f !important;
+  border-color: var(--color-danger) !important;
 }
 
 .name-input {
@@ -131,13 +131,13 @@
   padding: 0 6px;
   gap: 2px;
   box-sizing: border-box;
-  border: 1px solid var(--mat-sys-outline, #cbd5e1);
+  border: 1px solid var(--mat-sys-outline, var(--color-border));
   border-radius: 4px;
-  background: var(--mat-sys-surface, #fff);
+  background: var(--mat-sys-surface, var(--color-surface));
 }
 
 .maintenance-item-date-field:focus-within {
-  border-color: var(--mat-sys-primary, #1976d2);
+  border-color: var(--mat-sys-primary, var(--color-link));
 }
 
 .maintenance-item-date-field .date-input {
@@ -168,7 +168,7 @@
   justify-content: center;
   padding: 0;
   cursor: pointer;
-  color: rgba(0, 0, 0, 0.62);
+  color: var(--color-text-secondary);
 }
 
 .maintenance-item-date-toggle-btn mat-icon {
@@ -179,7 +179,7 @@
 
 .maintenance-item-date-field.input-invalid,
 .maintenance-item-date-field.input-invalid:focus-within {
-  border-color: #d32f2f;
+  border-color: var(--color-danger);
 }
 
 .maintenance-status-checkbox {
@@ -191,22 +191,22 @@
 }
 
 :host ::ng-deep .maintenance-status-checkbox--red .mdc-checkbox__background {
-  background-color: #d32f2f !important;
-  border-color: #d32f2f !important;
+  background-color: var(--color-danger) !important;
+  border-color: var(--color-danger) !important;
 }
 
 :host ::ng-deep .maintenance-status-checkbox--yellow .mdc-checkbox__background {
-  background-color: #f59e0b !important;
-  border-color: #f59e0b !important;
+  background-color: var(--color-warning) !important;
+  border-color: var(--color-warning) !important;
 }
 
 :host ::ng-deep .maintenance-status-checkbox--green .mdc-checkbox__background {
-  background-color: #2e7d32 !important;
-  border-color: #2e7d32 !important;
+  background-color: var(--color-success) !important;
+  border-color: var(--color-success) !important;
 }
 
 :host ::ng-deep .maintenance-status-checkbox .mdc-checkbox__checkmark {
-  color: #fff !important;
+  color: var(--color-text-inverse) !important;
 }
 
 .months-input {

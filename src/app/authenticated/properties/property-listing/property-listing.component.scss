@@ -19,9 +19,9 @@
   row-gap: 0;
   padding: 16px;
   margin-bottom: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+  background: linear-gradient(180deg, var(--color-surface-muted) 0%, var(--color-surface) 100%);
   align-items: start;
 }
 
@@ -48,18 +48,18 @@
 
 .listing-subtitle {
   margin-top: 4px;
-  color: rgba(0, 0, 0, 0.64);
+  color: var(--color-text-secondary);
 }
 
 .listing-inline-views {
   margin-top: 8px;
   font-size: inherit;
-  color: rgba(0, 0, 0, 0.64);
+  color: var(--color-text-secondary);
 }
 
 .listing-inline-views__label {
   font-weight: 400;
-  color: rgba(0, 0, 0, 0.85);
+  color: var(--color-text);
   margin-right: 4px;
 }
 
@@ -100,7 +100,7 @@
   margin-left: 6px;
   border: 0;
   background: none;
-  color: #0f4fa8;
+  color: var(--color-link);
   text-decoration: underline;
   cursor: pointer;
   font-weight: 600;
@@ -110,14 +110,14 @@
   min-width: 170px;
   border-radius: 8px;
   padding: 12px;
-  background-color: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
   text-align: right;
 }
 
 .listing-rate-card__label {
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--color-text-secondary);
 }
 
 .listing-rate-card__value {
@@ -128,7 +128,7 @@
 .listing-rate-card__secondary {
   margin-top: 4px;
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.7);
+  color: var(--color-text-secondary);
 }
 
 .listing-hero__actions {
@@ -144,8 +144,8 @@
 }
 
 .listing-highlights {
-  border-top: 1px solid rgba(0, 0, 0, 0.15);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
   padding: 14px 0;
   margin-bottom: 12px;
 }
@@ -168,10 +168,10 @@
 }
 
 .listing-highlights-side-panel {
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 12px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .listing-highlights-side-panel__items {
@@ -237,7 +237,7 @@
   font-size: 16px;
   width: 16px;
   height: 16px;
-  color: rgba(0, 0, 0, 0.72);
+  color: var(--color-text-secondary);
 }
 
 .listing-amenity-icons-wrap {
@@ -267,7 +267,7 @@
 
 .listing-details-empty {
   font-size: 13px;
-  color: rgba(0, 0, 0, 0.65);
+  color: var(--color-text-secondary);
 }
 
 .listing-upload-action {
@@ -294,7 +294,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.45);
+  background: var(--color-surface-glass);
   pointer-events: none;
 }
 
@@ -313,10 +313,10 @@
 
 .listing-photo-card {
   position: relative;
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   overflow: hidden;
-  background: #fff;
+  background: var(--color-surface);
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
@@ -336,12 +336,12 @@
 
 .listing-photo-card.cdk-drag-placeholder {
   opacity: 0.35;
-  border: 1px dashed rgba(15, 79, 168, 0.55);
+  border: 1px dashed var(--color-info-border);
 }
 
 .listing-photo-card.cdk-drag-preview {
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(15, 79, 168, 0.55);
+  box-shadow: 0 8px 20px var(--color-shadow-strong);
+  border: 1px solid var(--color-info-border);
 }
 
 .listing-photo-card__img {
@@ -362,8 +362,8 @@
   height: 28px;
   border: 0;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.65);
-  color: #fff;
+  background: var(--color-overlay);
+  color: var(--color-text-inverse);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -385,11 +385,11 @@
 }
 
 .listing-empty-state {
-  border: 1px dashed rgba(0, 0, 0, 0.25);
+  border: 1px dashed var(--color-border);
   border-radius: 8px;
   padding: 12px;
   margin-bottom: 12px;
-  color: rgba(0, 0, 0, 0.65);
+  color: var(--color-text-secondary);
 }
 
 @media (max-width: 900px) {

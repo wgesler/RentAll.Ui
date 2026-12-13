@@ -71,7 +71,7 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
   @Input() hasActionsCopy: boolean = false;
   @Input() hasActionsLink: boolean = false;
   @Input() linkActionTooltip: string = 'Copy Owner Link';
-  @Input() linkActionColor: string = '#FF9800';
+  @Input() linkActionColor: string = 'var(--color-action-orange)';
   @Input() hasActionsUser: boolean = false;
   @Input() hasActionsRental: boolean = false;
   @Input() hasActionsOwner: boolean = false;
@@ -82,7 +82,7 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
   @Input() deleteConfirmMessage: string = 'Are you sure you want to delete this item?';
   @Input() hasActionsDownload: boolean = false;
   @Input() downloadActionTooltip: string = 'Download';
-  @Input() downloadActionColor: string = '#7E69B4';
+  @Input() downloadActionColor: string = 'var(--color-action-purple)';
   @Input() hasActionsEdit: boolean = false;
   @Input() hasActionsLock: boolean = false;
   @Input() hasActionsPayable: boolean = false;
@@ -95,17 +95,17 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
   @Input() hasActionsInvoice: boolean = false;
   @Input() hasActionsSkip: boolean = false;
   @Input() skipActionTooltip: string = 'Skip';
-  @Input() skipActionColor: string = '#FDD835';
+  @Input() skipActionColor: string = 'var(--color-action-yellow)';
   @Input() hasActionsInfo: boolean = false;
   @Input() userActionTooltip: string = 'Create User';
-  @Input() userActionColor: string = '#7B1FA2';
+  @Input() userActionColor: string = 'var(--color-action-violet)';
   @Input() invoiceActionTooltip: string = 'Invoices';
-  @Input() invoiceActionColor: string = '#2E7D32';
-  @Input() payableActionColor: string = '#4CAF50';
+  @Input() invoiceActionColor: string = 'var(--color-action-green-dark)';
+  @Input() payableActionColor: string = 'var(--color-action-green)';
   @Input() payableActionTooltip: string = 'Create Bill & Pay';
   @Input() transferActionTooltip: string = 'Transfer To Business Bank';
-  @Input() infoActionColor: string = '#1E88E5';
-  @Input() copyActionColor: string = '#2196F3';
+  @Input() infoActionColor: string = 'var(--color-action-blue-medium)';
+  @Input() copyActionColor: string = 'var(--color-action-blue)';
   @Input() infoTooltipClass: string = 'invoice-reservation-info-tooltip';
   /** When true (default), info action uses the filled letter-i badge at list size. */
   @Input() infoIconLarge: boolean = true;
@@ -154,7 +154,7 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
   @Input() detailRowContext: any;
   @Input() includeDetailRowHeader: boolean = true;
   @Input() rowColorColumn?: string; // Name of hidden column that contains row color
-  @Input() defaultRowColor: string = '#fafafa'; // Default row color (light grey)
+  @Input() defaultRowColor: string = 'var(--color-surface-muted)'; // Default row color (light grey)
   @Input() expandAllCallback?: (expanded: boolean) => void; // Callback for expand/collapse all
   @Input() isAllExpanded?: boolean = false; // Track if all rows are expanded
   @Input() isManualApplyMode?: boolean = false; // For manual payment application mode
@@ -381,10 +381,10 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
 
     const columnName = column.name || '';
     if (this.totalsRowAlerts?.[columnName]) {
-      return '#d32f2f';
+      return 'var(--color-danger)';
     }
 
-    return '#333';
+    return 'var(--color-text)';
   }
 
   isApplyAmountOverDue(item: PurposefulAny): boolean {
@@ -1608,39 +1608,39 @@ normalizeFilterValue(value: unknown): string {
   setActions(): void {
     this.buttons = [];
     const placeInfoBeforeDelete = this.tableName === 'receipts-list';
-    const viewButton: ButtonData = {name: 'view', callback: (event, rowItem) => this.emitViewEvent(event, rowItem), color: '#FF9800', tooltip: 'View', tooltipPosition: 'before', icon: 'visibility', suspendOnUpdate: false};
+    const viewButton: ButtonData = {name: 'view', callback: (event, rowItem) => this.emitViewEvent(event, rowItem), color: 'var(--color-action-orange)', tooltip: 'View', tooltipPosition: 'before', icon: 'visibility', suspendOnUpdate: false};
     if (this.hasActionsView && this.tableName === 'security-deposits-list') this.buttons.push(viewButton);
     if (this.hasActionsLock)     this.buttons.push({name: 'lock', callback: (event, rowItem) => this.emitLockEvent(event, rowItem), color: 'accent', tooltip: 'Locked', tooltipPosition: 'before', icon: 'lock', suspendOnUpdate: true});
-    if (this.hasActionsCamera)   this.buttons.push({name: 'camera', callback: (event, rowItem) => this.emitCameraEvent(event, rowItem), color: '#2196F3', tooltip: 'Open Document', tooltipPosition: 'before', icon: 'photo_camera', suspendOnUpdate: false});
-    if (this.hasActionsEdit)     this.buttons.push({name: 'edit', callback: (event, rowItem) => this.emitEditEvent(event, rowItem), color: '#7E69B4', tooltip: 'Edit', tooltipPosition: 'before', icon: 'edit', suspendOnUpdate: false});
-    if (this.hasActionsInspect)  this.buttons.push({name: 'inspect', callback: (event, rowItem) => this.emitInspectEvent(event, rowItem), color: '#4CAF50', tooltip: 'Open Inspection', tooltipPosition: 'before', icon: 'search', suspendOnUpdate: false});
-    if (this.hasActionsCalendar) this.buttons.push({name: 'calendar', callback: (event, rowItem) => this.emitCalendarEvent(event, rowItem), color: '#00897B', tooltip: 'Calendar', tooltipPosition: 'before', icon: 'calendar_month', suspendOnUpdate: false});
-    if (this.hasActionsQuote)    this.buttons.push({name: 'quote', callback: (event, rowItem) => this.emitQuoteEvent(event, rowItem), color: '#2E7D32', tooltip: 'Generate Quote', tooltipPosition: 'before', icon: 'request_quote', suspendOnUpdate: false});
+    if (this.hasActionsCamera)   this.buttons.push({name: 'camera', callback: (event, rowItem) => this.emitCameraEvent(event, rowItem), color: 'var(--color-action-blue)', tooltip: 'Open Document', tooltipPosition: 'before', icon: 'photo_camera', suspendOnUpdate: false});
+    if (this.hasActionsEdit)     this.buttons.push({name: 'edit', callback: (event, rowItem) => this.emitEditEvent(event, rowItem), color: 'var(--color-action-purple)', tooltip: 'Edit', tooltipPosition: 'before', icon: 'edit', suspendOnUpdate: false});
+    if (this.hasActionsInspect)  this.buttons.push({name: 'inspect', callback: (event, rowItem) => this.emitInspectEvent(event, rowItem), color: 'var(--color-action-green)', tooltip: 'Open Inspection', tooltipPosition: 'before', icon: 'search', suspendOnUpdate: false});
+    if (this.hasActionsCalendar) this.buttons.push({name: 'calendar', callback: (event, rowItem) => this.emitCalendarEvent(event, rowItem), color: 'var(--color-action-teal)', tooltip: 'Calendar', tooltipPosition: 'before', icon: 'calendar_month', suspendOnUpdate: false});
+    if (this.hasActionsQuote)    this.buttons.push({name: 'quote', callback: (event, rowItem) => this.emitQuoteEvent(event, rowItem), color: 'var(--color-action-green-dark)', tooltip: 'Generate Quote', tooltipPosition: 'before', icon: 'request_quote', suspendOnUpdate: false});
     if (this.hasActionsCopy)     this.buttons.push({name: 'copy', callback: (event, rowItem) => this.emitCopyEvent(event, rowItem), color: this.copyActionColor, tooltip: 'Copy', tooltipPosition: 'before', icon: 'file_copy', suspendOnUpdate: false});
     if (this.hasActionsLink)     this.buttons.push({name: 'link', callback: (event, rowItem) => this.emitLinkEvent(event, rowItem), color: this.linkActionColor, tooltip: this.linkActionTooltip, tooltipPosition: 'before', icon: 'link', suspendOnUpdate: false});
     if (this.hasActionsUser)     this.buttons.push({name: 'user', callback: (event, rowItem) => this.emitUserEvent(event, rowItem), color: this.userActionColor, tooltip: this.userActionTooltip, tooltipPosition: 'before', icon: 'person_add', suspendOnUpdate: false});
-    if (this.hasActionsRental)   this.buttons.push({name: 'rental', callback: (event, rowItem) => this.emitRentalEvent(event, rowItem), color: '#1976D2', tooltip: 'Convert to Rental Lead', tooltipPosition: 'before', icon: 'home_work', suspendOnUpdate: false});
-    if (this.hasActionsOwner)    this.buttons.push({name: 'owner', callback: (event, rowItem) => this.emitOwnerEvent(event, rowItem), color: '#7B1FA2', tooltip: 'Convert Lead to Owner', tooltipPosition: 'before', icon: 'person', suspendOnUpdate: false});
-    if (this.hasActionsPartner)  this.buttons.push({name: 'partner', callback: (event, rowItem) => this.emitPartnerEvent(event, rowItem), color: '#00897B', tooltip: 'Convert Lead to Partner', tooltipPosition: 'before', icon: 'handshake', suspendOnUpdate: false});
+    if (this.hasActionsRental)   this.buttons.push({name: 'rental', callback: (event, rowItem) => this.emitRentalEvent(event, rowItem), color: 'var(--color-action-blue-dark)', tooltip: 'Convert to Rental Lead', tooltipPosition: 'before', icon: 'home_work', suspendOnUpdate: false});
+    if (this.hasActionsOwner)    this.buttons.push({name: 'owner', callback: (event, rowItem) => this.emitOwnerEvent(event, rowItem), color: 'var(--color-action-violet)', tooltip: 'Convert Lead to Owner', tooltipPosition: 'before', icon: 'person', suspendOnUpdate: false});
+    if (this.hasActionsPartner)  this.buttons.push({name: 'partner', callback: (event, rowItem) => this.emitPartnerEvent(event, rowItem), color: 'var(--color-action-teal)', tooltip: 'Convert Lead to Partner', tooltipPosition: 'before', icon: 'handshake', suspendOnUpdate: false});
     if (this.hasActionsPayable)  this.buttons.push({name: 'payable', callback: (event, rowItem) => this.emitPayableEvent(event, rowItem), color: this.payableActionColor, tooltip: this.payableActionTooltip, tooltipPosition: 'before', icon: 'attach_money', suspendOnUpdate: false});
-    if (this.hasActionsCharge)   this.buttons.push({name: 'charge', callback: (event, rowItem) => this.emitChargeEvent(event, rowItem), color: '#0F6E56', tooltip: 'Process Payment', tooltipPosition: 'before', icon: 'credit_card', suspendOnUpdate: false});
-    if (this.hasActionsTransfer) this.buttons.push({name: 'transfer', callback: (event, rowItem) => this.emitTransferEvent(event, rowItem), color: '#1565C0', tooltip: this.transferActionTooltip, tooltipPosition: 'before', icon: 'sync_alt', suspendOnUpdate: false});
-    if (this.hasActionsUndo)    this.buttons.push({name: 'undo', callback: (event, rowItem) => this.emitUndoEvent(event, rowItem), color: '#E65100', tooltip: 'Undo', tooltipPosition: 'before', icon: 'replay_circle_filled', suspendOnUpdate: false});
+    if (this.hasActionsCharge)   this.buttons.push({name: 'charge', callback: (event, rowItem) => this.emitChargeEvent(event, rowItem), color: 'var(--color-action-teal-dark)', tooltip: 'Process Payment', tooltipPosition: 'before', icon: 'credit_card', suspendOnUpdate: false});
+    if (this.hasActionsTransfer) this.buttons.push({name: 'transfer', callback: (event, rowItem) => this.emitTransferEvent(event, rowItem), color: 'var(--color-action-navy)', tooltip: this.transferActionTooltip, tooltipPosition: 'before', icon: 'sync_alt', suspendOnUpdate: false});
+    if (this.hasActionsUndo)    this.buttons.push({name: 'undo', callback: (event, rowItem) => this.emitUndoEvent(event, rowItem), color: 'var(--color-action-orange-dark)', tooltip: 'Undo', tooltipPosition: 'before', icon: 'replay_circle_filled', suspendOnUpdate: false});
     if (this.hasActionsInvoice)  this.buttons.push({name: 'invoice', callback: (event, rowItem) => this.emitInvoiceEvent(event, rowItem), color: this.invoiceActionColor, tooltip: this.invoiceActionTooltip, tooltipPosition: 'before', icon: 'receipt_long', suspendOnUpdate: false});
     if (this.hasActionsInfo && !placeInfoBeforeDelete) this.buttons.push({name: 'info', callback: (event, rowItem) => this.emitInfoEvent(event, rowItem), color: this.infoActionColor, tooltip: 'Info', tooltipPosition: 'before', icon: 'info', suspendOnUpdate: false});
     if (this.hasActionsView && this.tableName !== 'security-deposits-list') this.buttons.push(viewButton);
-    if (this.hasActionsEmail)    this.buttons.push({name: 'email', callback: (event, rowItem) => this.emitEmailEvent(event, rowItem), color: '#4CAF50', tooltip: 'Email', tooltipPosition: 'before', icon: 'mail', suspendOnUpdate: false});
-    if (this.hasActionsPrint)    this.buttons.push({name: 'print', callback: (event, rowItem) => this.emitPrintEvent(event, rowItem), color: '#2196F3', tooltip: 'Print', tooltipPosition: 'before', icon: 'print', suspendOnUpdate: false});
-    if (this.hasActionsRestore)  this.buttons.push({name: 'restore', callback: (event, rowItem) => this.emitRestoreEvent(event, rowItem), color: '#A64D79', tooltip: 'Restore', tooltipPosition: 'before', icon: 'restore', suspendOnUpdate: false});
-    if (this.hasActionsCheckAll) this.buttons.push({name: 'checkAll', callback: (event, rowItem) => this.emitCheckAllEvent(event, rowItem), color: '#2E7D32', tooltip: 'Check All', tooltipPosition: 'before', icon: 'done', suspendOnUpdate: false});
-    if (this.hasActionsClearTracking) this.buttons.push({name: 'clearTracking', callback: (event, rowItem) => this.emitClearTrackingEvent(event, rowItem), color: '#1E88E5', tooltip: 'Clear Tracking', tooltipPosition: 'before', icon: 'restart_alt', suspendOnUpdate: false});
-    if (this.hasActionsSave)     this.buttons.push({name: 'save', callback: (event, rowItem) => this.emitSaveEvent(event, rowItem), color: '#93C47D', tooltip: 'Save', tooltipPosition: 'after', icon: 'save', suspendOnUpdate: false});
+    if (this.hasActionsEmail)    this.buttons.push({name: 'email', callback: (event, rowItem) => this.emitEmailEvent(event, rowItem), color: 'var(--color-action-green)', tooltip: 'Email', tooltipPosition: 'before', icon: 'mail', suspendOnUpdate: false});
+    if (this.hasActionsPrint)    this.buttons.push({name: 'print', callback: (event, rowItem) => this.emitPrintEvent(event, rowItem), color: 'var(--color-action-blue)', tooltip: 'Print', tooltipPosition: 'before', icon: 'print', suspendOnUpdate: false});
+    if (this.hasActionsRestore)  this.buttons.push({name: 'restore', callback: (event, rowItem) => this.emitRestoreEvent(event, rowItem), color: 'var(--color-action-mauve)', tooltip: 'Restore', tooltipPosition: 'before', icon: 'restore', suspendOnUpdate: false});
+    if (this.hasActionsCheckAll) this.buttons.push({name: 'checkAll', callback: (event, rowItem) => this.emitCheckAllEvent(event, rowItem), color: 'var(--color-action-green-dark)', tooltip: 'Check All', tooltipPosition: 'before', icon: 'done', suspendOnUpdate: false});
+    if (this.hasActionsClearTracking) this.buttons.push({name: 'clearTracking', callback: (event, rowItem) => this.emitClearTrackingEvent(event, rowItem), color: 'var(--color-action-blue-medium)', tooltip: 'Clear Tracking', tooltipPosition: 'before', icon: 'restart_alt', suspendOnUpdate: false});
+    if (this.hasActionsSave)     this.buttons.push({name: 'save', callback: (event, rowItem) => this.emitSaveEvent(event, rowItem), color: 'var(--color-action-green-light)', tooltip: 'Save', tooltipPosition: 'after', icon: 'save', suspendOnUpdate: false});
     if (this.hasActionsFix)      this.buttons.push({name: 'fix', callback: (event, rowItem) => this.emitFixEvent(event, rowItem), color: 'primary', tooltip: 'Fix', tooltipPosition: 'before', icon: 'build', suspendOnUpdate: true});
     if (this.hasActionsDownload) this.buttons.push({name: 'download', callback: (event, rowItem) => this.emitDownloadEvent(event, rowItem), color: this.downloadActionColor, tooltip: this.downloadActionTooltip, tooltipPosition: 'after', icon: 'download', suspendOnUpdate: false});
     if (this.hasActionsInfo && placeInfoBeforeDelete) this.buttons.push({name: 'info', callback: (event, rowItem) => this.emitInfoEvent(event, rowItem), color: this.infoActionColor, tooltip: 'Info', tooltipPosition: 'before', icon: 'info', suspendOnUpdate: false});
     if (this.hasActionsSkip) this.buttons.push({name: 'skip', callback: (event, rowItem) => this.emitSkipEvent(event, rowItem), color: this.skipActionColor, tooltip: this.skipActionTooltip, tooltipPosition: 'before', icon: 'event_busy', suspendOnUpdate: false});
-    if (this.hasActionsDelete)   this.buttons.push({name: 'delete', callback: (event, rowItem) => this.emitDeleteEvent(event, rowItem), color: '#FA6868', tooltip: 'Delete', tooltipPosition: 'after', icon: 'delete', suspendOnUpdate: false});
-    if (this.hasActionsCancel)   this.buttons.push({name: 'cancel', callback: (event, rowItem) => this.emitCancelEvent(event, rowItem), color: '#3F51B5', tooltip: 'Cancel', tooltipPosition: 'after', icon: 'cancel', suspendOnUpdate: false});
+    if (this.hasActionsDelete)   this.buttons.push({name: 'delete', callback: (event, rowItem) => this.emitDeleteEvent(event, rowItem), color: 'var(--color-action-red)', tooltip: 'Delete', tooltipPosition: 'after', icon: 'delete', suspendOnUpdate: false});
+    if (this.hasActionsCancel)   this.buttons.push({name: 'cancel', callback: (event, rowItem) => this.emitCancelEvent(event, rowItem), color: 'var(--color-action-indigo)', tooltip: 'Cancel', tooltipPosition: 'after', icon: 'cancel', suspendOnUpdate: false});
   }
 
   setTableTools(): void {

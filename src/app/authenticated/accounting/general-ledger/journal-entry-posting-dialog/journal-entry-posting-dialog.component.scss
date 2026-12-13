@@ -30,22 +30,22 @@
 
 .journal-entry-posting-dialog__instruction {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.875rem;
   line-height: 1.4;
 }
 
 .journal-entry-posting-dialog__instruction-label {
   font-weight: 600;
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 
 .journal-entry-posting-dialog__instruction--active {
-  color: #334155;
+  color: var(--color-text);
 }
 
 .journal-entry-posting-dialog__instruction--active .journal-entry-posting-dialog__instruction-label {
-  color: #1e293b;
+  color: var(--color-text);
 }
 
 .journal-entry-posting-dialog__date-fields {
@@ -60,7 +60,7 @@
 
 .journal-entry-posting-dialog__status {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .journal-entry-posting-dialog__table-wrap {
@@ -81,7 +81,7 @@
 .journal-entry-posting-dialog__table th,
 .journal-entry-posting-dialog__table td {
   padding: 0.3rem 0.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-surface-strong);
   text-align: left;
   vertical-align: middle;
   white-space: nowrap;
@@ -106,26 +106,26 @@
 .journal-entry-posting-dialog__table th {
   position: sticky;
   top: 0;
-  background: #fff;
-  color: #334155;
+  background: var(--color-surface);
+  color: var(--color-text);
   font-weight: 600;
   font-size: 11px;
 }
 
 ::ng-deep .journal-entry-posting-dialog__date-field--error .mdc-notched-outline__leading,
 ::ng-deep .journal-entry-posting-dialog__date-field--error .mdc-notched-outline__trailing {
-  border-color: #dc2626 !important;
+  border-color: var(--color-danger) !important;
 }
 
 ::ng-deep .journal-entry-posting-dialog__date-field--error .mdc-notched-outline__notch {
   border-left-color: transparent !important;
-  border-right-color: #dc2626 !important;
-  border-top-color: #dc2626 !important;
-  border-bottom-color: #dc2626 !important;
+  border-right-color: var(--color-danger) !important;
+  border-top-color: var(--color-danger) !important;
+  border-bottom-color: var(--color-danger) !important;
 }
 
 ::ng-deep .journal-entry-posting-dialog__date-field--error .mdc-floating-label {
-  color: #dc2626 !important;
+  color: var(--color-danger) !important;
 }
 
 @media (max-width: 900px) {

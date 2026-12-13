@@ -3,7 +3,7 @@
 }
 
 :host ::ng-deep .ticket-list-table .datatable-dropdown-trigger .mat-mdc-select-value-text {
-  color: #1d4ed8;
+  color: var(--color-link);
   text-decoration: underline;
 }
 
@@ -29,7 +29,7 @@
 
 :host ::ng-deep .ticket-list-table td.mat-cell.mat-column-ticketAttentionDot,
 :host ::ng-deep .ticket-list-table td.mat-mdc-cell.mat-column-ticketAttentionDot {
-  color: #dc2626;
+  color: var(--color-danger);
   font-size: 1rem;
   font-weight: 700;
 }

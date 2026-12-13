@@ -1,5 +1,5 @@
 body {
-    background: #F4F5F6 !important;
+    background: var(--color-surface-muted) !important;
 }
 
 .list {
@@ -7,23 +7,23 @@ body {
 }
 
 .mat-expansion-panel-header {
-    background-color: #cbd5e1 !important;
+    background-color: var(--color-border) !important;
 }
 
  .mat-expansion-panel-header-title {
     font-weight: 600 !important;
     font-size: 16px !important;
-    color: rgba(0, 0, 0, 0.87) !important;
+    color: var(--color-text) !important;
 }
 
 
 .mat-expansion-panel-header-description,
  .mat-expansion-indicator::after {
-    color: #000000 !important;
+    color: var(--color-text-strong) !important;
 }
 
 .mat-expansion-indicator::after {
-    border-color: #000000 !important;
+    border-color: var(--color-text-strong) !important;
     border-width: 0 3px 3px 0 !important;
 }
 
@@ -44,7 +44,7 @@ body {
 
   p {
     margin-top: 1rem;
-    color: #666;
+    color: var(--color-text-muted);
   }
 }
 
@@ -95,7 +95,7 @@ body {
       height: 40px !important;
       min-height: 40px !important;
       padding: 0 !important;
-      border-bottom: 1px solid rgba(112, 112, 112, 27%) !important;
+      border-bottom: 1px solid var(--color-border) !important;
     }
 
     .mat-table mat-cell.mat-cell,

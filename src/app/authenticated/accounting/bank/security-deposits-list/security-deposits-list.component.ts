@@ -402,14 +402,14 @@ export class SecurityDepositsListComponent implements OnInit, OnChanges, OnDestr
           this.escapeHtml(this.formatter.currencyUsd(Number(item.amount) || 0))
         ].filter(part => part.length > 0);
         const warning = item.includesOtherReservations
-          ? ' <span style="color:#c62828">(includes other reservations)</span>'
+          ? ' <span style="color:var(--color-danger)">(includes other reservations)</span>'
           : '';
         html += `<li>${parts.join(' · ')}${warning}</li>`;
       }
       html += '</ul>';
     }
     if (hasShared) {
-      html += '<div style="margin-top:0.75rem;color:#c62828">Items marked "includes other reservations" will be deleted in full. That money goes back to Undeposited Funds or Untransferred Funds and must be deposited or transferred again.</div>';
+      html += '<div style="margin-top:0.75rem;color:var(--color-danger)">Items marked "includes other reservations" will be deleted in full. That money goes back to Undeposited Funds or Untransferred Funds and must be deposited or transferred again.</div>';
     }
     return html;
   }

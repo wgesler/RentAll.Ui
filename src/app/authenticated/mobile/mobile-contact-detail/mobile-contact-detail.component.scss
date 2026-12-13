@@ -7,14 +7,14 @@
   align-items: center;
   height: 36px;
   padding: 0;
-  border-bottom: 1px solid rgba(112, 112, 112, 27%);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .mobile-contact-field-label {
   flex: 0 0 auto;
   font-size: 11px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--color-text-muted);
   margin-right: 0.35rem;
   white-space: nowrap;
 }
@@ -28,7 +28,7 @@
   background: transparent;
   font-size: 14px;
   font-weight: 400;
-  color: #1e293b;
+  color: var(--color-text);
 }
 
 .mobile-contact-field-select {
@@ -56,7 +56,7 @@
 
 .mobile-contact-field-readonly,
 .mobile-contact-field-value:disabled {
-  color: #94a3b8;
+  color: var(--color-text-disabled);
   cursor: default;
   pointer-events: none;
 }

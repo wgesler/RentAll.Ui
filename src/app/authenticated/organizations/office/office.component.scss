@@ -8,7 +8,7 @@
 
   p {
     margin-top: 1rem;
-    color: #666;
+    color: var(--color-text-muted);
   }
 }
 
@@ -40,12 +40,12 @@
   width:200px;
   height: 150px;
   text-align: center;
-  border:1px solid #ccc;
-  background-color:#f1f1f1
+  border:1px solid var(--color-border);
+  background-color:var(--color-surface-muted)
 }
 
 .image-file-error {
-  color: red;
+  color: var(--color-danger);
   margin-top:5px;
 }
 .image-input{
@@ -58,29 +58,29 @@
 
 // Accordion panel styling
 ::ng-deep mat-expansion-panel {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 2px 4px var(--color-shadow) !important;
+  border: 1px solid var(--color-border) !important;
   border-radius: 4px !important;
   
   .mat-expansion-panel-header {
     padding: 12px 16px !important;
     height: auto !important;
-    background-color: #cbd5e1 !important; // slate-300 (darker than slate-200)
+    background-color: var(--color-border) !important; // slate-300 (darker than slate-200)
     
     &:hover {
-      background-color: #94a3b8 !important; // slate-400 (even darker on hover)
+      background-color: var(--color-border-strong) !important; // slate-400 (even darker on hover)
     }
     
     .mat-expansion-panel-header-title {
       font-weight: 600;
       font-size: 16px;
-      color: rgba(0, 0, 0, 0.87);
+      color: var(--color-text);
     }
     
     .mat-expansion-indicator {
       &::after {
-        color: #000000 !important;
-        border-color: #000000 !important;
+        color: var(--color-text-strong) !important;
+        border-color: var(--color-text-strong) !important;
         border-width: 0 3px 3px 0 !important;
       }
     }
@@ -88,15 +88,15 @@
 }
 
 .description-editor-wrap {
-  border: 1px solid rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   padding: 10px 12px 12px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .description-editor-label {
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--color-text-secondary);
   margin-bottom: 8px;
 }
 
@@ -116,7 +116,7 @@
 
 .description-editor-input {
   min-height: 120px;
-  border: 1px solid rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   padding: 10px;
   outline: none;
@@ -125,11 +125,11 @@
   font-family: var(--mat-sys-body-large-font, Roboto, 'Helvetica Neue', sans-serif);
   font-size: var(--mat-sys-body-large-size, 14px);
   font-weight: var(--mat-sys-body-large-weight, 400);
-  color: var(--mat-sys-on-surface, rgba(0, 0, 0, 0.87));
+  color: var(--mat-sys-on-surface, var(--color-text));
 }
 
 .description-editor-input:focus {
-  border-color: var(--global-primary, #1976d2);
+  border-color: var(--global-primary, var(--color-link));
 }
 
 :host ::ng-deep .description-editor-input--with-markers * {
@@ -180,7 +180,7 @@
 
 :host ::ng-deep .description-editor-input--with-markers :is(p, div)::before {
   content: '¶';
-  color: rgba(0, 0, 0, 0.35);
+  color: var(--color-text-disabled);
   font-size: 0.75rem;
   margin-right: 0.35rem;
 }

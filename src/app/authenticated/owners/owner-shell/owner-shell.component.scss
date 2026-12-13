@@ -158,16 +158,16 @@
 :host ::ng-deep .titlebar-field--error .mdc-notched-outline__leading,
 :host ::ng-deep .titlebar-field--error .mdc-notched-outline__notch,
 :host ::ng-deep .titlebar-field--error .mdc-notched-outline__trailing {
-  border-color: var(--mat-sys-error, #ba1a1a) !important;
+  border-color: var(--mat-sys-error, var(--color-danger)) !important;
 }
 
 :host ::ng-deep .titlebar-field--error .mat-mdc-form-field-label,
 :host ::ng-deep .titlebar-field--error .mdc-floating-label {
-  color: var(--mat-sys-error, #ba1a1a) !important;
+  color: var(--mat-sys-error, var(--color-danger)) !important;
 }
 
 .titlebar-field-error-text {
-  color: var(--mat-sys-error, #ba1a1a) !important;
+  color: var(--mat-sys-error, var(--color-danger)) !important;
 }
 
 /* Pull embedded contact form content closer to owner heading in Basic Information. */

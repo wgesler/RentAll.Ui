@@ -8,7 +8,7 @@
   display: flex;
   justify-content: center;
   padding: 2rem 1rem;
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 
 .mobile-invoice {
@@ -37,7 +37,7 @@
 
 .mobile-invoice-facts dt,
 .mobile-invoice-totals dt {
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .mobile-invoice-facts dd,
@@ -48,8 +48,8 @@
 
 .mobile-invoice-lines {
   margin: 1rem 0;
-  border-top: 1px solid #e2e8f0;
-  border-bottom: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-surface-strong);
+  border-bottom: 1px solid var(--color-surface-strong);
 }
 
 .mobile-invoice-line {
@@ -57,7 +57,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 0;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--color-surface-muted);
 }
 
 .mobile-invoice-line:last-child {
@@ -71,7 +71,7 @@
 }
 
 .mobile-invoice-line-no {
-  color: #64748b;
+  color: var(--color-text-muted);
   min-width: 1.5rem;
 }
 
@@ -83,7 +83,7 @@
 
 .mobile-invoice-empty,
 .mobile-invoice-notes {
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 
 .mobile-invoice-notes {

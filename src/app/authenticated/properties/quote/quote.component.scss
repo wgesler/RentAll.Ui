@@ -16,10 +16,10 @@
 }
 
 .quote-proposal-inner-box {
-  border: 1px solid var(--mat-sys-outline-variant, #d5dbe3);
+  border: 1px solid var(--mat-sys-outline-variant, var(--color-border));
   border-radius: 4px;
   padding: 0.375rem 0.75rem;
-  background-color: var(--mat-sys-surface, #fff);
+  background-color: var(--mat-sys-surface, var(--color-surface));
 }
 
 .quote-proposal-detail-table {
@@ -38,7 +38,7 @@
 .quote-proposal-legend {
   font-size: 0.8125rem;
   line-height: 1.5;
-  color: var(--mat-sys-on-surface-variant, rgba(0, 0, 0, 0.65));
+  color: var(--mat-sys-on-surface-variant, var(--color-text-secondary));
 }
 
 .quote-listings-section-heading {
@@ -77,7 +77,7 @@
 
 .quote-links-loading,
 .quote-links-empty {
-  color: #4b5563;
+  color: var(--color-text-secondary);
 }
 
 .quote-line-items-scroll {
@@ -93,7 +93,7 @@
   border-collapse: collapse;
   font-size: 14px;
   line-height: 1.5;
-  border: 1px solid var(--mat-sys-outline-variant, #e0e0e0);
+  border: 1px solid var(--mat-sys-outline-variant, var(--color-surface-strong));
 }
 
 .line-items-table th,
@@ -101,7 +101,7 @@
   padding: 5px 3px 3px 3px;
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid var(--mat-sys-outline-variant, #e0e0e0);
+  border-bottom: 1px solid var(--mat-sys-outline-variant, var(--color-surface-strong));
   border-left: none;
   border-right: none;
 }
@@ -115,7 +115,7 @@
   font-size: 0.75rem;
   line-height: 1.15;
   vertical-align: top;
-  background-color: var(--mat-sys-surface-container-low, #f5f5f5);
+  background-color: var(--mat-sys-surface-container-low, var(--color-surface-muted));
 }
 
 .line-items-table th.text-left {
@@ -272,13 +272,13 @@
 }
 
 .line-items-table tbody tr:hover {
-  background-color: var(--mat-sys-surface-container, #fafafa);
+  background-color: var(--mat-sys-surface-container, var(--color-surface-muted));
 }
 
 .quote-field-box {
   border: none;
   border-radius: 4px;
-  background: var(--mat-sys-surface, #fff);
+  background: var(--mat-sys-surface, var(--color-surface));
   min-height: 26px;
   padding: 2px 3px;
   display: flex;
@@ -286,23 +286,23 @@
 }
 
 .quote-field-box-disabled {
-  background: var(--mat-sys-surface-container-low, #f5f5f5);
-  color: var(--mat-sys-on-surface-variant, rgba(0, 0, 0, 0.6));
+  background: var(--mat-sys-surface-container-low, var(--color-surface-muted));
+  color: var(--mat-sys-on-surface-variant, var(--color-text-secondary));
 }
 
 .quote-field-input {
   width: 100%;
   max-width: 100%;
   min-height: 26px;
-  border: 1px solid var(--mat-sys-outline, #ccc);
+  border: 1px solid var(--mat-sys-outline, var(--color-border));
   border-radius: 4px;
-  background: var(--mat-sys-surface, #fff);
+  background: var(--mat-sys-surface, var(--color-surface));
   padding: 2px 3px;
   box-sizing: border-box;
 }
 
 .quote-field-input:focus-visible {
-  outline: 2px solid var(--mat-sys-primary, #1976d2);
+  outline: 2px solid var(--mat-sys-primary, var(--color-link));
   outline-offset: 1px;
 }
 
@@ -315,12 +315,12 @@
 }
 
 .quote-field-box a {
-  color: #0000ee;
+  color: var(--color-link);
   text-decoration: underline;
 }
 
 .quote-field-box a.quote-link {
-  color: #0d47a1;
+  color: var(--color-link);
   font-weight: 600;
   text-decoration: underline;
   white-space: nowrap;
@@ -328,11 +328,11 @@
 
 .line-items-table .quote-field-box {
   box-sizing: border-box;
-  border: 1px solid var(--mat-sys-outline-variant, #bdbdbd);
+  border: 1px solid var(--mat-sys-outline-variant, var(--color-border));
 }
 
 .line-items-table input.quote-field-input {
-  border: 1px solid var(--mat-sys-outline-variant, #bdbdbd) !important;
+  border: 1px solid var(--mat-sys-outline-variant, var(--color-border)) !important;
 }
 
 .mobile-quote-form {
@@ -358,27 +358,27 @@
   display: block;
   font-size: 1rem;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--color-text);
 }
 
 .mobile-quote-listings-legend {
   margin: 0.25rem 0 0;
   font-size: 0.8125rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .mobile-quote-listings-loading,
 .mobile-quote-listings-empty {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   padding: 0.25rem 0;
 }
 
 .mobile-quote-listing-card {
-  border: 1px solid rgba(112, 112, 112, 0.27);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   padding: 0 0 0.75rem;
-  background: #fff;
+  background: var(--color-surface);
   margin-bottom: 0.75rem;
 }
 
@@ -393,7 +393,7 @@
 .mobile-quote-listing-no {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #424242;
+  color: var(--color-text);
   line-height: 1;
 }
 
@@ -412,7 +412,7 @@
 }
 
 .mobile-quote-listing-link {
-  color: var(--brand-primary-color, #1976d2);
+  color: var(--brand-primary-color);
   font-weight: 600;
   text-decoration: underline;
   font-size: 0.875rem;

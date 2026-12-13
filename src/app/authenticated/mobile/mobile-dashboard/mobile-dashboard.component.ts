@@ -752,10 +752,10 @@ export class MobileDashboardComponent extends PropertyMaintenanceBase implements
       return null;
     }
     const colorByType: Record<MobileScheduleDotType, string> = {
-      green: '#22c55e',
-      blue: '#3b82f6',
-      purple: '#8b5cf6',
-      pink: '#ec4899'
+      green: 'var(--color-success)',
+      blue: 'var(--color-info)',
+      purple: 'var(--color-schedule-purple)',
+      pink: 'var(--color-schedule-pink)'
     };
     const orderedTypes: MobileScheduleDotType[] = ['green', 'blue', 'purple', 'pink'];
     const activeColors = orderedTypes.filter(type => types.has(type)).map(type => colorByType[type]);

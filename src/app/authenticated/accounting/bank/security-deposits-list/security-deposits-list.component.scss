@@ -9,7 +9,7 @@
 
   p {
     margin-top: 1rem;
-    color: #666;
+    color: var(--color-text-muted);
   }
 }
 
@@ -26,7 +26,7 @@
 
 :host ::ng-deep .security-deposits-table-wrap td.mat-cell.mat-column-securityDepositAttentionDot,
 :host ::ng-deep .security-deposits-table-wrap td.mat-mdc-cell.mat-column-securityDepositAttentionDot {
-  color: #dc2626;
+  color: var(--color-danger);
   font-size: 1rem;
   font-weight: 700;
 }
@@ -58,7 +58,7 @@
   margin-top: 0;
   padding: 0.35rem 0 0;
   border: none;
-  border-top: 2px solid #000;
+  border-top: 2px solid var(--color-text-strong);
   border-radius: 0;
   background: transparent;
   display: flex;
@@ -100,7 +100,7 @@
   font-size: 0.875rem;
   padding: 0.45rem 0.65rem;
   border-radius: 0.25rem;
-  border: 1px solid rgba(15, 23, 42, 0.18);
+  border: 1px solid var(--color-border);
   box-sizing: border-box;
   min-width: 0;
   width: 100%;
@@ -108,16 +108,17 @@
 }
 
 .security-deposits-summary-value--total {
-  background: #dbeafe;
+  background: var(--color-info-surface);
+  border-color: var(--color-info-border);
 }
 
 .security-deposits-summary-value--escrow {
-  background: #fef08a;
-  border-color: #eab308;
+  background: var(--color-warning-surface);
+  border-color: var(--color-warning-border);
 }
 
 .security-deposits-summary-value--discrepancy {
-  background: #fbcfe8;
-  border-color: #f472b6;
+  background: var(--color-schedule-pink-surface);
+  border-color: var(--color-schedule-pink-border);
   font-weight: 700;
 }

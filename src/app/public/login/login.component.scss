@@ -93,12 +93,12 @@
         width: min(340px, 88vw);
         margin-top: 0 !important;
         padding: 1rem 1.1rem;
-        background: rgba(255, 255, 255, 0.93);
-        border: 2px solid rgba(59, 130, 246, 0.75);
+        background: var(--color-surface-translucent);
+        border: 2px solid var(--color-info-border);
         box-shadow:
-            0 0 0 2px rgba(147, 197, 253, 0.55),
-            0 14px 34px rgba(15, 23, 42, 0.26),
-            inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            0 0 0 2px var(--color-shadow),
+            0 14px 34px var(--color-shadow-strong),
+            inset 0 1px 0 var(--color-surface-translucent);
         border-radius: 12px;
         backdrop-filter: blur(1px);
     }

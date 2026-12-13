@@ -54,10 +54,10 @@ input.no-spinner[type='number'] {
     height: 18px;
     font-size: 18px;
     line-height: 18px;
-    color: rgba(15, 23, 42, 0.55);
+    color: var(--color-text-muted);
   }
 
   &.property-selection-sticky-btn--active .mat-icon {
-    color: var(--mat-sys-secondary, #e91e63);
+    color: var(--mat-sys-secondary, var(--color-schedule-pink));
   }
 }

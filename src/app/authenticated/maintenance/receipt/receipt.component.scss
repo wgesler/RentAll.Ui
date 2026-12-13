@@ -27,7 +27,7 @@
 
   p {
     margin-top: 1rem;
-    color: #666;
+    color: var(--color-text-muted);
   }
 }
 
@@ -39,7 +39,7 @@
 }
 
 .empty-msg {
-  color: #64748b;
+  color: var(--color-text-muted);
   margin-bottom: 0.75rem;
 }
 
@@ -70,9 +70,9 @@
   justify-content: center;
   width: 8rem;
   height: 7rem;
-  border: 1px solid rgba(112, 112, 112, 0.27);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
-  background: #f1f5f9;
+  background: var(--color-surface-muted);
   overflow: hidden;
 
   img {
@@ -87,7 +87,7 @@
   width: 2.5rem;
   height: 2.5rem;
   font-size: 2.5rem;
-  color: #94a3b8;
+  color: var(--color-text-disabled);
 }
 
 .receipt-inline-actions {
@@ -131,7 +131,7 @@
   min-width: 28px;
   min-height: 28px;
   padding: 0;
-  color: #1e88e5;
+  color: var(--color-link);
 }
 
 .receipt-agreement-notes-info-btn .datatable-info-letter-icon {
@@ -150,7 +150,7 @@
 
 .receipt-agreement-notes-info-btn .datatable-info-letter-icon__glyph {
   display: block;
-  color: #fff;
+  color: var(--color-text-inverse);
   font-size: 13px;
   font-weight: 800;
   line-height: 1;
@@ -381,7 +381,7 @@
 }
 
 .receipt-splits-list {
-  border: 1px solid var(--mat-sys-outline-variant, #e0e0e0);
+  border: 1px solid var(--mat-sys-outline-variant, var(--color-surface-strong));
   border-radius: 0.375rem;
   overflow: hidden;
 }
@@ -434,18 +434,18 @@
   th,
   td {
     text-align: left;
-    border-bottom: 1px solid var(--mat-sys-outline-variant, #e0e0e0);
+    border-bottom: 1px solid var(--mat-sys-outline-variant, var(--color-surface-strong));
     padding: 5px 10px;
     vertical-align: middle;
   }
 
   th {
-    background-color: var(--mat-sys-surface-container-low, #f5f5f5);
+    background-color: var(--mat-sys-surface-container-low, var(--color-surface-muted));
     font-weight: 500;
   }
 
   tr:hover {
-    background-color: var(--mat-sys-surface-container, #fafafa);
+    background-color: var(--mat-sys-surface-container, var(--color-surface-muted));
   }
 
   tbody tr:last-child td {
@@ -466,13 +466,13 @@
 }
 
 .split-editable-input {
-  border: 1px solid var(--mat-sys-outline, #ccc);
-  background-color: var(--mat-sys-surface, #fff);
+  border: 1px solid var(--mat-sys-outline, var(--color-border));
+  background-color: var(--mat-sys-surface, var(--color-surface));
 }
 
 .split-editable-input:focus {
   outline: none;
-  border-color: var(--mat-sys-primary, #1976d2);
+  border-color: var(--mat-sys-primary, var(--color-link));
 }
 
 select.split-editable-input {
@@ -503,9 +503,9 @@ select.split-editable-input {
   padding: 0 6px;
   box-sizing: border-box;
   font-size: 14px;
-  border: 1px solid var(--mat-sys-outline, #ccc);
+  border: 1px solid var(--mat-sys-outline, var(--color-border));
   border-radius: 4px;
-  background-color: var(--mat-sys-surface, #fff);
+  background-color: var(--mat-sys-surface, var(--color-surface));
 }
 
 .split-account-select ::ng-deep .searchable-trigger-value {
@@ -514,14 +514,14 @@ select.split-editable-input {
 
 .split-account-select ::ng-deep .mat-mdc-option:first-child input {
   width: 100%;
-  color: var(--mat-sys-on-surface, rgba(0, 0, 0, 0.87));
-  caret-color: var(--mat-sys-primary, #1976d2);
+  color: var(--mat-sys-on-surface, var(--color-text));
+  caret-color: var(--mat-sys-primary, var(--color-link));
 }
 
 .split-readonly-input {
-  border: 1px solid var(--mat-sys-outline-variant, #d1d5db);
-  background: var(--mat-sys-surface-container-low, #f3f4f6);
-  color: var(--mat-sys-on-surface-variant, rgba(0, 0, 0, 0.6));
+  border: 1px solid var(--mat-sys-outline-variant, var(--color-border));
+  background: var(--mat-sys-surface-container-low, var(--color-surface-muted));
+  color: var(--mat-sys-on-surface-variant, var(--color-text-secondary));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -541,16 +541,16 @@ select.split-editable-input {
 }
 
 .split-work-order-link-btn--real {
-  color: #1d4ed8;
+  color: var(--color-link);
 }
 
 .split-work-order-link-btn--missing {
-  color: #dc2626;
+  color: var(--color-danger);
 }
 
 .split-input-invalid,
 .split-input-invalid:focus {
-  border-color: #dc2626 !important;
+  border-color: var(--color-danger) !important;
 }
 
 .split-col-actions .mat-mdc-icon-button {
@@ -559,7 +559,7 @@ select.split-editable-input {
 
 .split-total-invalid,
 .split-total-error {
-  color: #b91c1c;
+  color: var(--color-danger);
 }
 
 .split-total-error {
@@ -568,11 +568,11 @@ select.split-editable-input {
 }
 
 .receipt-image-section--invalid .receipt-field-invalid-label {
-  color: #b91c1c;
+  color: var(--color-danger);
 }
 
 .receipt-file-error {
-  color: #b91c1c;
+  color: var(--color-danger);
   font-size: 0.8125rem;
   margin-top: 0.25rem;
 }

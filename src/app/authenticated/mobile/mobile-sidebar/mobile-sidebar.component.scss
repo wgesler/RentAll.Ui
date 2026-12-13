@@ -12,14 +12,14 @@ mat-sidenav-container {
 }
 
 mat-sidenav {
-  background-color: #1c2c3f !important;
-  box-shadow: 2px 1px 1px rgb(0 0 0 / 10%), 0 1px 3px rgb(0 0 0 / 10%);
+  background-color: var(--color-heading) !important;
+  box-shadow: 2px 1px 1px var(--color-shadow), 0 1px 3px var(--color-shadow);
   padding-top: 0;
   text-align: center;
   overflow-y: auto;
 
   & .mat-list-text, .mat-icon {
-    color: white !important;
+    color: var(--color-text-inverse) !important;
   }
 
   & mat-icon.mat-icon {
@@ -32,8 +32,8 @@ mat-sidenav {
   }
 
   & .active-list-item {
-    border-left: 3px solid rgba(255,255,255,1);
-    background-color: rgba(255,255,255,0.15);
+    border-left: 3px solid var(--color-surface);
+    background-color: var(--color-surface-glass);
     font-weight: 600;
   }
 
@@ -58,11 +58,11 @@ mat-sidenav {
     border-radius: 999px;
     background: linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.45) 50%,
-      rgba(255, 255, 255, 0) 100%
+      transparent 0%,
+      var(--color-surface-glass) 50%,
+      transparent 100%
     );
-    box-shadow: 0 0 6px rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 6px var(--color-surface-glass);
   }
 
   & .mobile-sidebar-capture-divider-gem {
@@ -70,8 +70,8 @@ mat-sidenav {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #ffffff 0%, rgba(255, 255, 255, 0.55) 45%, rgba(255, 255, 255, 0.15) 100%);
-    box-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+    background: radial-gradient(circle at 35% 35%, var(--color-surface) 0%, var(--color-surface-translucent) 45%, var(--color-surface-glass) 100%);
+    box-shadow: 0 0 8px var(--color-surface-glass);
   }
 
   & .mat-list-item-content-open {
@@ -81,19 +81,19 @@ mat-sidenav {
     flex-wrap: wrap;
     position: relative;
     box-sizing: border-box;
-    color: #FFFFFF;
+    color: var(--color-text-inverse);
     padding: 13px 5px;
     min-height: 48px;
-    text-shadow: -1px 1px 1px #000000;
+    text-shadow: -1px 1px 1px var(--color-text-strong);
 
     &:hover {
-      background-color: rgba(143, 141, 141, 0.08);
+      background-color: var(--color-hover);
     }
 
     & mat-icon {
       display: block;
       margin: 0 auto !important;
-      color: #fff !important;
+      color: var(--color-text-inverse) !important;
       overflow: visible;
       line-height: 1;
     }

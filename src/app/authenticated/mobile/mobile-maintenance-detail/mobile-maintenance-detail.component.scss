@@ -10,7 +10,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 2rem 1rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .mobile-maintenance-page {
@@ -28,8 +28,8 @@
   gap: 0.15rem;
   margin-bottom: 0.75rem;
   padding: 0.4rem 0.65rem;
-  background: color-mix(in srgb, var(--brand-primary-color) 12%, white);
-  border: 1px solid color-mix(in srgb, var(--brand-primary-color) 20%, white);
+  background: color-mix(in srgb, var(--brand-primary-color) 12%, var(--color-surface));
+  border: 1px solid color-mix(in srgb, var(--brand-primary-color) 20%, var(--color-surface));
   border-radius: 4px;
 }
 
@@ -43,12 +43,12 @@
 
 .mobile-maintenance-meta-label {
   font-weight: 600;
-  color: #64748b;
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
 
 .mobile-maintenance-meta-value {
-  color: #1e293b;
+  color: var(--color-text);
   word-break: break-word;
 }
 

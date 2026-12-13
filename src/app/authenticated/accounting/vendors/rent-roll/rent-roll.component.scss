@@ -11,7 +11,7 @@
 
 .rent-roll-empty {
   padding: 24px 8px;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 /* Rent-roll should not surface internal scrollbars during Create Bills interactions. */

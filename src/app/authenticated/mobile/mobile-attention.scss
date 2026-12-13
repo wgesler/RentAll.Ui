@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #dc2626;
+  color: var(--color-danger);
   font-size: 0.625rem;
   font-weight: 700;
   line-height: 1;
@@ -15,8 +15,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--mat-sys-error, #dc2626);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.75);
+  background-color: var(--mat-sys-error, var(--color-danger));
+  box-shadow: 0 0 0 1px var(--color-surface-translucent);
   pointer-events: none;
 }
 
@@ -43,7 +43,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #dc2626;
+  color: var(--color-danger);
   font-size: 0.625rem;
   font-weight: 700;
   line-height: 1;

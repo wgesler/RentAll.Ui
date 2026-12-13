@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  color: #334155;
+  color: var(--color-text);
 }
 
 .maintenance-page {
@@ -24,9 +24,9 @@
 }
 
 .maintenance-property-meta {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 8px;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
   padding: 0.5rem 0.75rem;
   margin-bottom: 0.75rem;
 }
@@ -52,14 +52,14 @@
 .maintenance-meta-label {
   margin: 0;
   font-size: 0.85rem;
-  color: #475569;
+  color: var(--color-text-secondary);
   font-weight: 600;
   white-space: nowrap;
 }
 
 .maintenance-meta-value {
   margin: 0;
-  color: #0f172a;
+  color: var(--color-text-strong);
   font-size: 0.9rem;
   font-weight: 500;
   word-break: break-word;

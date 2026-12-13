@@ -51,7 +51,7 @@ alwaysApply: true
 - Place lifecycle and primary action methods in that first region:
   - `ngOnInit`, `ngOnChanges`
   - core `get/add/update/save` methods
-- Keep a dedicated `//#region Data Loading Methods` for external API/data-loading methods (examples: `loadProperties`, `loadOffices`, `loadReservations`).
+- Keep a dedicated `//#region Data Load Methods` for external API/data-loading methods (examples: `loadProperties`, `loadOffices`, `loadReservations`).
 - Keep a dedicated `//#region Build Form` for form construction and form-population logic:
   - `buildForm`, `populateForm`, `resetForm`
   - helper/support functions used for form building and form value mapping

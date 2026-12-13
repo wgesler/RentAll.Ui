@@ -1,6 +1,6 @@
 .public-page {
     min-height: var(--app-vh);
-    background: #ffffff;
+    background: var(--color-surface);
 }
 
 .overview-hero {
@@ -49,7 +49,7 @@
     p {
         font-size: 1.12rem;
         line-height: 1.65;
-        color: #374151;
+        color: var(--color-text);
     }
 }
 
@@ -72,7 +72,7 @@
 }
 
 .overview-features {
-    background: #f5f7fa;
+    background: var(--color-surface-muted);
     padding: 2.5rem 2rem 3rem;
 
     h2 {
@@ -107,7 +107,7 @@
     p {
         margin: 0;
         font-size: 0.95rem;
-        color: #4b5563;
+        color: var(--color-text-secondary);
         line-height: 1.5;
     }
 }
@@ -135,8 +135,8 @@
     max-width: 1000px;
     margin: 2.5rem auto 0;
     padding: 2rem 2rem 1.5rem;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
+    background: var(--color-surface);
+    border: 1px solid var(--color-surface-strong);
     border-radius: 14px;
     box-sizing: border-box;
     text-align: center;
@@ -149,7 +149,7 @@
 .integration-tagline {
     margin: 0 0 2rem;
     font-size: 1.05rem;
-    color: #374151;
+    color: var(--color-text);
 }
 
 .integration-flow {
@@ -167,8 +167,8 @@
     justify-content: center;
     width: 170px;
     height: 150px;
-    background: color-mix(in srgb, var(--brand-primary-color) 7%, #ffffff);
-    border: 2px solid color-mix(in srgb, var(--brand-primary-color) 22%, #ffffff);
+    background: color-mix(in srgb, var(--brand-primary-color) 7%, var(--color-surface));
+    border: 2px solid color-mix(in srgb, var(--brand-primary-color) 22%, var(--color-surface));
     border-radius: 14px;
     box-sizing: border-box;
 }
@@ -183,7 +183,7 @@
 .flow-label {
     margin-top: 0.6rem;
     font-size: 1.15rem;
-    color: #374151;
+    color: var(--color-text);
 }
 
 .flow-arrow {
@@ -193,7 +193,7 @@
 .integration-summary {
     max-width: 760px;
     margin: 2rem auto 1.25rem;
-    color: #374151;
+    color: var(--color-text);
     line-height: 1.6;
 }
 
@@ -203,7 +203,7 @@
     gap: 0.9rem 2rem;
     margin: 0;
     padding: 1.25rem 0 0;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--color-surface-strong);
     list-style: none;
     text-align: left;
 
@@ -211,7 +211,7 @@
         display: flex;
         align-items: center;
         gap: 0.6rem;
-        color: #374151;
+        color: var(--color-text);
     }
 
     mat-icon {
@@ -242,14 +242,14 @@
     margin: 2.5rem auto 0;
     padding: 2rem 2.5rem;
     background: var(--brand-primary-color);
-    color: #ffffff;
+    color: var(--color-text-inverse);
     border-radius: 14px;
     box-sizing: border-box;
     text-align: center;
 
     h2 {
         margin: 0 0 1rem;
-        color: #ffffff;
+        color: var(--color-text-inverse);
     }
 
     p {
@@ -257,6 +257,6 @@
         margin: 0 auto 0.75rem;
         font-size: 1.05rem;
         line-height: 1.6;
-        color: rgba(255, 255, 255, 0.92);
+        color: var(--color-surface-translucent);
     }
 }

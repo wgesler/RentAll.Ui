@@ -112,7 +112,7 @@
 
   p {
     margin-top: 1rem;
-    color: rgba(0, 0, 0, 0.6);
+    color: var(--color-text-secondary);
   }
 }
 
@@ -161,10 +161,10 @@
 .owner-document-box {
   min-width: 0;
   padding: 1rem 1.25rem 2.5rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 8px;
   overflow: hidden;
-  background: #e4edf6;
+  background: var(--color-info-surface);
 
   h4,
   .owner-document-title {
@@ -246,7 +246,7 @@
   }
 
   .owner-document-box {
-    border-right: 1px solid #e2e8f0;
+    border-right: 1px solid var(--color-surface-strong);
   }
 }
 
@@ -374,7 +374,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  background: #e2e8f0;
+  background: var(--color-surface-strong);
   border-radius: 0.5rem 0.5rem 0 0;
   padding: 0.5rem 1rem 0.5rem 1.5rem;
   position: sticky;
@@ -448,12 +448,12 @@
   align-items: center;
   gap: 12px;
   padding: 6px 10px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 6px;
 
   &.is-default {
-    background: #f3f7fd;
-    border-color: #c5d6ee;
+    background: var(--color-info-surface);
+    border-color: var(--color-info-border);
   }
 }
 
@@ -464,13 +464,13 @@
 
 .contact-card-list-exp {
   margin-left: 8px;
-  color: #666;
+  color: var(--color-text-muted);
   font-size: 12px;
 }
 
 .contact-card-list-default {
   font-weight: 600;
-  color: #1f3b57;
+  color: var(--color-heading);
 }
 
 .contact-payment-email-note {
@@ -479,12 +479,12 @@
   justify-content: flex-end;
   gap: 12px;
   margin-bottom: 12px;
-  color: #334155;
+  color: var(--color-text);
 }
 
 .contact-card-list-empty {
   margin: 0;
-  color: #666;
+  color: var(--color-text-muted);
 }
 
 // Fixed-width columns so Disable Surcharge, Default / Make Default and remove line up on every row.

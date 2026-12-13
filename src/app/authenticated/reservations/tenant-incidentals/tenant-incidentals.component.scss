@@ -7,11 +7,11 @@
   
   th, td {
     text-align: left;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--color-surface-strong);
   }
   
   th {
-    background-color: #f5f5f5;
+    background-color: var(--color-surface-muted);
     font-weight: 500;
     font-size: 14px !important;
   }
@@ -28,12 +28,12 @@
   }
   
   tr:hover {
-    background-color: #fafafa;
+    background-color: var(--color-surface-muted);
   }
 
   input[type="text"].editable-input.is-invalid,
   input[type="text"].editable-input.is-invalid:focus {
-    border-color: var(--mat-form-field-error-text-color, #f44336) !important;
+    border-color: var(--mat-form-field-error-text-color, var(--color-danger)) !important;
   }
  
   mat-select {
@@ -66,12 +66,12 @@
   }
   
   input[type="text"].editable-input {
-    border: 1px solid #ccc !important;
+    border: 1px solid var(--color-border) !important;
     border-radius: 4px;
-    background-color: white;
+    background-color: var(--color-surface);
     
     &:focus {
-      border-color: #1976d2 !important;
+      border-color: var(--color-link) !important;
       outline: none;
     }
   }
@@ -86,12 +86,12 @@
   }
 
   input[type="date"].editable-input {
-    border: 1px solid #ccc !important;
+    border: 1px solid var(--color-border) !important;
     border-radius: 4px;
-    background-color: white;
+    background-color: var(--color-surface);
 
     &:focus {
-      border-color: #1976d2 !important;
+      border-color: var(--color-link) !important;
       outline: none;
     }
   }
@@ -138,9 +138,9 @@
   box-sizing: border-box;
   min-height: 42px;
   padding: 0 14px;
-  border: 1px solid var(--mat-form-field-outlined-outline-color, var(--mat-sys-outline, rgba(0, 0, 0, 0.38)));
+  border: 1px solid var(--mat-form-field-outlined-outline-color, var(--mat-sys-outline, var(--color-border-strong)));
   border-radius: var(--mdc-outlined-text-field-container-shape, 4px);
-  background: var(--mat-sys-surface, #fff);
+  background: var(--mat-sys-surface, var(--color-surface));
 }
 
 .reservation-invoice-method-outline-label {
@@ -151,8 +151,8 @@
   padding: 0 4px;
   font-size: 11px;
   line-height: 1;
-  color: rgba(0, 0, 0, 0.6);
-  background: var(--mat-sys-surface, #fff);
+  color: var(--color-text-secondary);
+  background: var(--mat-sys-surface, var(--color-surface));
   pointer-events: none;
 }
 

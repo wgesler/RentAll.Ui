@@ -17,7 +17,7 @@
   justify-content: center;
   gap: 0.75rem;
   padding: 2rem 1rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .mobile-reservation-board-dates {
@@ -49,23 +49,23 @@
   flex-shrink: 0;
   width: 100%;
   max-width: 100%;
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-top: 1px solid var(--color-surface-strong);
+  background: var(--color-surface-muted);
 }
 
 .mobile-reservation-board-corner {
   flex: 0 0 var(--mobile-board-code-width);
   width: var(--mobile-board-code-width);
-  border-right: 1px solid #e2e8f0;
-  border-bottom: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-right: 1px solid var(--color-surface-strong);
+  border-bottom: 1px solid var(--color-surface-strong);
+  background: var(--color-surface-muted);
 }
 
 .mobile-reservation-board-head-viewport {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-surface-strong);
 }
 
 .mobile-reservation-board-head-inner {
@@ -100,10 +100,10 @@
   max-width: var(--mobile-board-code-width);
   height: var(--mobile-board-row-height);
   padding: 0 6px;
-  background: #fff;
+  background: var(--color-surface);
   font-size: 11px;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--color-text);
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
@@ -116,13 +116,13 @@
   position: sticky;
   left: 0;
   z-index: 2;
-  border-right: 1px solid #e2e8f0;
+  border-right: 1px solid var(--color-surface-strong);
 }
 
 .mobile-reservation-board-table--corner .mobile-reservation-board-code-col,
 .mobile-reservation-board-table--head th {
-  background: #f8fafc;
-  color: #64748b;
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
   font-size: 9px;
   text-align: center;
   height: 18px;
@@ -133,7 +133,7 @@
 }
 
 .mobile-reservation-board-table--body tbody tr:nth-child(even) .mobile-reservation-board-code-col--sticky {
-  background: #f5f5f5;
+  background: var(--color-surface-muted);
 }
 
 .mobile-reservation-board-month,
@@ -142,9 +142,9 @@
   padding: 0;
   font-size: 9px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--color-text-muted);
   text-align: center;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
 }
 
 .mobile-reservation-board-day,
@@ -157,7 +157,7 @@
 .mobile-reservation-board-cell {
   height: var(--mobile-board-row-height);
   padding: 0;
-  border: 1px solid #fff;
+  border: 1px solid var(--color-surface);
   box-sizing: border-box;
   font-size: 9px;
   font-weight: 600;
@@ -190,13 +190,13 @@
 }
 
 .mobile-board-code--current {
-  color: #1d4ed8;
+  color: var(--color-link);
 }
 
 .mobile-board-code--gave-notice {
-  color: #ff0000;
+  color: var(--color-danger);
 }
 
 .mobile-board-code--month-to-month {
-  color: #000000;
+  color: var(--color-text-strong);
 }

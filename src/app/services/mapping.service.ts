@@ -616,7 +616,7 @@ groupCardNumber(value: string): string {
     return costCodes.map<CostCodesListDisplay>((costCode: CostCodesResponse) => {
       const office = offices?.find(o => o.officeId === costCode.officeId);
       const officeName = office?.name || '';
-      const rowColor = costCode.transactionTypeId === TransactionType.Payment ? '#E8F5E9' : undefined;
+      const rowColor = costCode.transactionTypeId === TransactionType.Payment ? 'var(--color-success-surface)' : undefined;
       const matchedChartOfAccount = chartOfAccountLookup.get(`${costCode.officeId}|${this.normalizeAccountCodeForMatch(costCode.costCode)}`);
 
       return {
@@ -1392,7 +1392,7 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
         ? this.terminologyService.applyDepositTerms(getTransactionType(transactionTypeId), matchingCostCode?.officeId ?? null)
         : '';
       
-      const rowColor = transactionTypeId !== undefined && transactionTypeId !== null && transactionTypeId === TransactionType.Payment ? '#E8F5E9' : undefined;
+      const rowColor = transactionTypeId !== undefined && transactionTypeId !== null && transactionTypeId === TransactionType.Payment ? 'var(--color-success-surface)' : undefined;
       
       return {
         ledgerLineId: line.ledgerLineId,
@@ -5505,7 +5505,7 @@ getOwnerReportActivityLineSortOrder(line: OwnerStatementPropertyActivityLineResp
         receiptType: 'Payment',
         account: '—',
         amount: paidAmountValue,
-        rowColor: '#E8F5E9'
+        rowColor: 'var(--color-success-surface)'
       });
     }
 

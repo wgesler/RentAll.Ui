@@ -18,7 +18,7 @@
   padding: 0 0.75rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 
 :host ::ng-deep mat-radio-group.mobile-property-agreement-radios {
@@ -71,13 +71,13 @@
 }
 
 .mobile-property-agreement-upload-block + .mobile-property-agreement-upload-block {
-  border-top: 1px solid rgba(112, 112, 112, 0.27);
+  border-top: 1px solid var(--color-border);
   margin-top: 0.25rem;
   padding-top: 0.75rem;
 }
 
 .mobile-property-agreement-upload-block + .mobile-maintenance-line-field {
-  border-top: 1px solid rgba(112, 112, 112, 0.27);
+  border-top: 1px solid var(--color-border);
   margin-top: 0.25rem;
   padding-top: 0.75rem;
 }

@@ -1,5 +1,5 @@
 .check-layout-editor-dialog-wrap {
-  background: #fff;
+  background: var(--color-surface);
   font-family: "Poppins", "Helvetica Neue", sans-serif;
   font-size: 16px;
   font-weight: 400;
@@ -15,7 +15,7 @@
   align-items: center;
   justify-content: flex-start;
   gap: 0.75rem;
-  background-color: #cbd5e1;
+  background-color: var(--color-border);
   padding: 0 1rem;
   min-height: 62px;
   height: 62px;
@@ -55,7 +55,7 @@
 
 .check-layout-editor-dialog__warning {
   margin: 0 0 1rem;
-  color: #9a3412;
+  color: var(--color-warning);
   font-size: 0.95rem;
 }
 
@@ -71,17 +71,17 @@
 .check-layout-editor-viewport {
   overflow: auto;
   max-height: calc(calc(var(--app-vh) * 0.9) - 220px);
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: 4px;
-  background: #e2e8f0;
+  background: var(--color-surface-strong);
   padding: 0.75rem;
 }
 
 .check-layout-page {
   position: relative;
   margin: 0 auto;
-  background-color: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  background-color: var(--color-surface);
+  box-shadow: 0 1px 4px var(--color-shadow-strong);
 }
 
 .check-layout-stock {
@@ -100,15 +100,15 @@
   white-space: nowrap;
   overflow: hidden;
   line-height: 1.1;
-  color: #111;
+  color: var(--color-text-strong);
   user-select: none;
   font-family: Arial, Helvetica, sans-serif;
 }
 
 .check-layout-field--editable {
   cursor: grab;
-  outline: 1px dashed rgba(37, 99, 235, 0.85);
-  background: rgba(59, 130, 246, 0.12);
+  outline: 1px dashed var(--color-info-border);
+  background: var(--color-info-surface);
   padding: 1px 2px;
   z-index: 2;
 }

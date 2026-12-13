@@ -22,7 +22,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 2rem 1rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .mobile-property-letter-reservation {
@@ -47,13 +47,13 @@
 .mobile-property-letter-iframe {
   width: 100%;
   min-height: 70vh;
-  border: 1px solid rgba(112, 112, 112, 0.27);
-  background: #fff;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .mobile-property-letter-empty {
   margin: 0;
   padding: 1rem 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.875rem;
 }

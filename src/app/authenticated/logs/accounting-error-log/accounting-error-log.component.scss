@@ -10,7 +10,7 @@
 }
 
 .document-code-link {
-  color: #1d4ed8 !important;
+  color: var(--color-link) !important;
   text-decoration: underline;
   cursor: pointer;
 }

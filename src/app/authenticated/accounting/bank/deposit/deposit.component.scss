@@ -72,7 +72,7 @@
 .deposit-overall-amount-field.mat-form-field-invalid ::ng-deep .mdc-notched-outline .mdc-notched-outline__leading,
 .deposit-overall-amount-field.mat-form-field-invalid ::ng-deep .mdc-notched-outline .mdc-notched-outline__notch,
 .deposit-overall-amount-field.mat-form-field-invalid ::ng-deep .mdc-notched-outline .mdc-notched-outline__trailing {
-  border-color: #dc2626 !important;
+  border-color: var(--color-danger) !important;
 }
 
 .deposit-overall-no-field,
@@ -120,7 +120,7 @@
 }
 
 .deposit-splits-list {
-  border: 1px solid var(--mat-sys-outline-variant, #e0e0e0);
+  border: 1px solid var(--mat-sys-outline-variant, var(--color-surface-strong));
   border-radius: 0.375rem;
   overflow: hidden;
 }
@@ -165,18 +165,18 @@
   th,
   td {
     text-align: left;
-    border-bottom: 1px solid var(--mat-sys-outline-variant, #e0e0e0);
+    border-bottom: 1px solid var(--mat-sys-outline-variant, var(--color-surface-strong));
     padding: 5px 10px;
     vertical-align: middle;
   }
 
   th {
-    background-color: var(--mat-sys-surface-container-low, #f5f5f5);
+    background-color: var(--mat-sys-surface-container-low, var(--color-surface-muted));
     font-weight: 500;
   }
 
   tr:hover {
-    background-color: var(--mat-sys-surface-container, #fafafa);
+    background-color: var(--mat-sys-surface-container, var(--color-surface-muted));
   }
 
   tbody tr:last-child td {
@@ -261,19 +261,19 @@
   box-sizing: border-box;
   font-size: 14px;
   border-radius: 4px;
-  border: 1px solid var(--mat-sys-outline, #ccc);
-  background-color: var(--mat-sys-surface, #fff);
+  border: 1px solid var(--mat-sys-outline, var(--color-border));
+  background-color: var(--mat-sys-surface, var(--color-surface));
 }
 
 .split-editable-input:focus {
   outline: none;
-  border-color: var(--mat-sys-primary, #1976d2);
+  border-color: var(--mat-sys-primary, var(--color-link));
 }
 
 .split-editable-input:disabled {
-  background-color: var(--mat-sys-surface, #fff);
-  color: rgba(0, 0, 0, 0.45);
-  -webkit-text-fill-color: rgba(0, 0, 0, 0.45);
+  background-color: var(--mat-sys-surface, var(--color-surface));
+  color: var(--color-text-muted);
+  -webkit-text-fill-color: var(--color-text-muted);
   opacity: 1;
   cursor: default;
 }
@@ -305,9 +305,9 @@
   padding: 0 4px 0 6px;
   box-sizing: border-box;
   font-size: 14px;
-  border: 1px solid var(--mat-sys-outline, #ccc);
+  border: 1px solid var(--mat-sys-outline, var(--color-border));
   border-radius: 4px;
-  background-color: var(--mat-sys-surface, #fff);
+  background-color: var(--mat-sys-surface, var(--color-surface));
 }
 
 .split-account-select ::ng-deep .mat-mdc-select-value {
@@ -334,33 +334,33 @@
 
 .split-account-select ::ng-deep .searchable-select-control.split-input-invalid .mat-mdc-select-trigger,
 .split-account-select ::ng-deep .searchable-select-control[aria-invalid="true"] .mat-mdc-select-trigger {
-  border-color: #dc2626 !important;
+  border-color: var(--color-danger) !important;
 }
 
 .split-account-select ::ng-deep .searchable-select-control.split-input-invalid .searchable-trigger-value,
 .split-account-select ::ng-deep .searchable-select-control[aria-invalid="true"] .searchable-trigger-value {
-  color: #dc2626 !important;
+  color: var(--color-danger) !important;
 }
 
 .split-input-invalid,
 .split-input-invalid:focus {
-  border-color: #dc2626 !important;
+  border-color: var(--color-danger) !important;
 }
 
 .split-col-context-inactive {
-  color: rgba(15, 23, 42, 0.38);
+  color: var(--color-text-disabled);
 }
 
 .split-account-select ::ng-deep .searchable-select-control.split-context-disabled .mat-mdc-select-trigger,
 .split-account-select ::ng-deep .searchable-select-control.split-context-disabled.mat-mdc-select-disabled .mat-mdc-select-trigger {
-  background-color: rgba(15, 23, 42, 0.04);
-  border-color: rgba(15, 23, 42, 0.12);
+  background-color: var(--color-hover);
+  border-color: var(--color-border);
   cursor: not-allowed;
 }
 
 .split-account-select ::ng-deep .searchable-select-control.split-context-disabled .searchable-trigger-value,
 .split-account-select ::ng-deep .searchable-select-control.split-context-disabled.mat-mdc-select-disabled .searchable-trigger-value {
-  color: rgba(15, 23, 42, 0.38);
+  color: var(--color-text-disabled);
 }
 
 .split-col-actions .mat-mdc-icon-button {
@@ -369,7 +369,7 @@
 
 .split-total-invalid,
 .split-total-error {
-  color: #b91c1c;
+  color: var(--color-danger);
 }
 
 .split-total-error {

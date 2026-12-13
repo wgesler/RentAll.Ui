@@ -17,14 +17,14 @@
 }
 
 .property-agreement-panel-content--vendor {
-  border: 1px solid rgba(15, 79, 168, 0.2);
+  border: 1px solid var(--color-info-border);
   border-radius: 8px;
   padding: 0.75rem;
-  background: linear-gradient(180deg, rgba(15, 79, 168, 0.04) 0%, rgba(15, 79, 168, 0.01) 100%);
+  background: linear-gradient(180deg, var(--color-info-surface) 0%, var(--color-info-surface) 100%);
 }
 
 .property-agreement-management-section--vendor {
-  border-left: 3px solid rgba(15, 79, 168, 0.65);
+  border-left: 3px solid var(--color-info-border);
   padding-left: 0.75rem;
 }
 
@@ -48,10 +48,10 @@
 .property-agreement-document-box {
   min-width: 0;
   padding: 1rem 1.25rem 2.5rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 8px;
   overflow: hidden;
-  background: #e4edf6;
+  background: var(--color-info-surface);
 
   h4,
   .property-agreement-document-title {
@@ -134,10 +134,10 @@
 
 .property-agreement-lines-wrap {
   width: 100%;
-  border: 1px solid rgba(15, 79, 168, 0.2);
+  border: 1px solid var(--color-info-border);
   border-radius: 8px;
   padding: 0.75rem;
-  background: linear-gradient(180deg, rgba(15, 79, 168, 0.04) 0%, rgba(15, 79, 168, 0.01) 100%);
+  background: linear-gradient(180deg, var(--color-info-surface) 0%, var(--color-info-surface) 100%);
 }
 
 .property-agreement-lines-table {
@@ -149,7 +149,7 @@
   td {
     padding: 6px 8px !important;
     vertical-align: middle;
-    border-bottom: 1px solid var(--mat-sys-outline-variant, #e0e0e0);
+    border-bottom: 1px solid var(--mat-sys-outline-variant, var(--color-surface-strong));
   }
 
   .agreement-col-vendor {
@@ -187,14 +187,14 @@
     height: 34px;
     line-height: 34px;
     padding: 0 8px;
-    border: 1px solid var(--mat-sys-outline, #ccc) !important;
+    border: 1px solid var(--mat-sys-outline, var(--color-border)) !important;
     border-radius: 4px;
     box-sizing: border-box;
-    background-color: var(--mat-sys-surface, #fff);
+    background-color: var(--mat-sys-surface, var(--color-surface));
   }
 
   .editable-input:focus {
-    border-color: var(--mat-sys-primary, #1976d2) !important;
+    border-color: var(--mat-sys-primary, var(--color-link)) !important;
     outline: none;
   }
 
@@ -284,9 +284,9 @@
     padding: 0 6px;
     box-sizing: border-box;
     font-size: 14px;
-    border: 1px solid var(--mat-sys-outline, #ccc);
+    border: 1px solid var(--mat-sys-outline, var(--color-border));
     border-radius: 4px;
-    background-color: var(--mat-sys-surface, #fff);
+    background-color: var(--mat-sys-surface, var(--color-surface));
   }
 
   .property-agreement-line-vendor-select ::ng-deep .searchable-trigger-value {
@@ -295,8 +295,8 @@
 
   .property-agreement-line-vendor-select ::ng-deep .mat-mdc-option:first-child input {
     width: 100%;
-    color: var(--mat-sys-on-surface, rgba(0, 0, 0, 0.87));
-    caret-color: var(--mat-sys-primary, #1976d2);
+    color: var(--mat-sys-on-surface, var(--color-text));
+    caret-color: var(--mat-sys-primary, var(--color-link));
   }
 
   .property-agreement-line-account-select ::ng-deep .searchable-select-control {
@@ -310,9 +310,9 @@
     padding: 0 6px;
     box-sizing: border-box;
     font-size: 14px;
-    border: 1px solid var(--mat-sys-outline, #ccc);
+    border: 1px solid var(--mat-sys-outline, var(--color-border));
     border-radius: 4px;
-    background-color: var(--mat-sys-surface, #fff);
+    background-color: var(--mat-sys-surface, var(--color-surface));
   }
 
   .property-agreement-line-account-select ::ng-deep .searchable-trigger-value {
@@ -321,8 +321,8 @@
 
   .property-agreement-line-account-select ::ng-deep .mat-mdc-option:first-child input {
     width: 100%;
-    color: var(--mat-sys-on-surface, rgba(0, 0, 0, 0.87));
-    caret-color: var(--mat-sys-primary, #1976d2);
+    color: var(--mat-sys-on-surface, var(--color-text));
+    caret-color: var(--mat-sys-primary, var(--color-link));
   }
 
   .property-agreement-line-secondary-row td {
@@ -374,7 +374,7 @@
   width: 100%;
   height: 34px;
   min-height: 34px;
-  border: 1px solid var(--mat-sys-outline, #ccc);
+  border: 1px solid var(--mat-sys-outline, var(--color-border));
   border-radius: 4px;
   padding: 6px 8px;
   box-sizing: border-box;
@@ -383,7 +383,7 @@
 }
 
 .property-agreement-line-notes-input:focus {
-  border-color: var(--mat-sys-primary, #1976d2);
+  border-color: var(--mat-sys-primary, var(--color-link));
   outline: none;
 }
 
@@ -413,7 +413,7 @@
   min-height: 0;
   padding: 0.75rem 1rem;
   /* Match mat-form-field appearance="outline" border (darker than outline-variant). */
-  border: 1px solid var(--mat-form-field-outlined-outline-color, var(--mat-sys-outline, rgba(0, 0, 0, 0.38)));
+  border: 1px solid var(--mat-form-field-outlined-outline-color, var(--mat-sys-outline, var(--color-border-strong)));
   border-radius: 8px;
 
   @media (min-width: 1024px) {
@@ -441,9 +441,9 @@
   margin: 0 0 1rem;
   padding: 8px 10px;
   box-sizing: border-box;
-  border: 1px solid var(--mat-form-field-outlined-outline-color, var(--mat-sys-outline, rgba(0, 0, 0, 0.38)));
+  border: 1px solid var(--mat-form-field-outlined-outline-color, var(--mat-sys-outline, var(--color-border-strong)));
   border-radius: 4px;
-  background: #fff;
+  background: var(--color-surface);
   font: inherit;
   font-size: 13px;
   line-height: 1.3;
@@ -452,11 +452,11 @@
 }
 
 .property-agreement-notes-input::placeholder {
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--color-text-secondary);
 }
 
 .property-agreement-notes-input:focus {
-  border-color: var(--mat-sys-primary, #1976d2);
+  border-color: var(--mat-sys-primary, var(--color-link));
   outline: none;
 }
 

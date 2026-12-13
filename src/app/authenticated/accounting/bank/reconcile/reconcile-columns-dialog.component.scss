@@ -2,7 +2,7 @@
   --dialog-section-inset-x: 1rem;
   min-width: min(100%, 56rem);
   max-width: 92vw;
-  background: #fff;
+  background: var(--color-surface);
   font-family: "Poppins", "Helvetica Neue", sans-serif;
   font-size: 16px;
   font-weight: 400;
@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: flex-start;
   gap: 0.75rem;
-  background-color: #cbd5e1;
+  background-color: var(--color-border);
   padding: 0 1rem;
   min-height: 62px;
   height: 62px;
@@ -50,14 +50,14 @@
 }
 
 .begin-reconciliation-dialog__adjustments {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   margin: 0;
   padding: 0.75rem var(--dialog-section-inset-x) 1rem;
 }
 
 .begin-reconciliation-dialog__adjustments-legend {
-  color: #334155;
+  color: var(--color-text);
   font-size: 0.95rem;
   padding: 0 0.25rem;
 }

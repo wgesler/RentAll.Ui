@@ -25,10 +25,10 @@
 }
 
 .mobile-maintenance-line-card {
-  border: 1px solid rgba(112, 112, 112, 0.27);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   padding: 0 0 0.75rem;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .mobile-maintenance-line-card-header {
@@ -42,7 +42,7 @@
 .mobile-maintenance-line-no {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #424242;
+  color: var(--color-text);
   line-height: 1;
 }
 
@@ -79,7 +79,7 @@
 
 .mobile-maintenance-line-empty {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   padding: 0.25rem 0;
 }
 
@@ -87,7 +87,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.875rem;
   padding: 0.5rem 0;
 }
@@ -102,7 +102,7 @@
   height: 48px;
   object-fit: cover;
   border-radius: 4px;
-  border: 1px solid rgba(112, 112, 112, 0.35);
+  border: 1px solid var(--color-border-strong);
   cursor: pointer;
 }
 
@@ -113,7 +113,7 @@
   width: 22px;
   height: 22px;
   padding: 0;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .hidden {
@@ -194,6 +194,6 @@
   .mdc-notched-outline .mdc-notched-outline__leading,
   .mdc-notched-outline .mdc-notched-outline__notch,
   .mdc-notched-outline .mdc-notched-outline__trailing {
-    border-color: #dc2626 !important;
+    border-color: var(--color-danger) !important;
   }
 }

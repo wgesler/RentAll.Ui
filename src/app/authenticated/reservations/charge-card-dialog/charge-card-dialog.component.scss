@@ -1,5 +1,5 @@
 .charge-card-dialog-wrap {
-  background: #fff;
+  background: var(--color-surface);
   font-family: "Poppins", "Helvetica Neue", sans-serif;
   font-size: 16px;
   font-weight: 400;
@@ -12,7 +12,7 @@
   align-items: center;
   justify-content: flex-start;
   gap: 0.75rem;
-  background-color: #cbd5e1;
+  background-color: var(--color-border);
   padding: 0 1rem;
   min-height: 62px;
   height: 62px;
@@ -59,7 +59,7 @@
 
 .charge-card-dialog__range {
   margin: 0;
-  color: #334155;
+  color: var(--color-text);
   font-size: 0.95rem;
 }
 
@@ -86,17 +86,17 @@
 
 .charge-card-dialog__error {
   margin: 0;
-  color: #b91c1c;
+  color: var(--color-danger);
 }
 
 .charge-card-dialog__totals {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0.25rem 1rem;
-  color: #334155;
+  color: var(--color-text);
 }
 
 .charge-card-dialog__total {
   font-weight: 600;
-  color: #0f172a;
+  color: var(--color-text-strong);
 }

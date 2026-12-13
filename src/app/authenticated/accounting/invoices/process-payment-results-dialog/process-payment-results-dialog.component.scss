@@ -1,6 +1,6 @@
 // Same frame as the Charge Card on File dialogs.
 .process-payment-wrap {
-  background: #fff;
+  background: var(--color-surface);
   font-family: "Poppins", "Helvetica Neue", sans-serif;
   font-size: 14px;
   line-height: 1.4;
@@ -10,7 +10,7 @@
 .process-payment-header {
   display: flex;
   align-items: center;
-  background-color: #cbd5e1;
+  background-color: var(--color-border);
   padding: 0 1rem;
   height: 62px;
   box-sizing: border-box;
@@ -34,10 +34,10 @@
 }
 
 .process-payment-receipts {
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-surface-strong);
 }
 
 .process-payment-receipt {
   display: block;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-surface-strong);
 }

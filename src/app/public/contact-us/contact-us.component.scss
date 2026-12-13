@@ -1,6 +1,6 @@
 .public-page {
     min-height: var(--app-vh);
-    background: #f5f7fa;
+    background: var(--color-surface-muted);
 }
 
 .contact-page {
@@ -19,7 +19,7 @@
 .contact-lead {
     margin: 0 0 1.75rem;
     font-size: 1.05rem;
-    color: #4b5563;
+    color: var(--color-text-secondary);
 }
 
 .contact-layout {
@@ -62,7 +62,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b7280;
+    color: var(--color-text-muted);
 }
 
 .contact-label {
@@ -70,7 +70,7 @@
     margin: 0.5rem 0 0.25rem;
     font-size: 0.9rem;
     font-weight: 600;
-    color: #374151;
+    color: var(--color-text);
 }
 
 .contact-field {
@@ -95,13 +95,13 @@
     padding: 1.5rem 0.5rem;
 
     p {
-        color: #4b5563;
+        color: var(--color-text-secondary);
         margin-bottom: 1.25rem;
     }
 }
 
 .contact-sent-icon {
-    color: #16a34a;
+    color: var(--color-success);
     font-size: 48px;
     width: 48px;
     height: 48px;

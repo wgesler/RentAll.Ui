@@ -15,9 +15,9 @@
   padding: 0.35rem 1rem;
   font-size: 0.82rem;
   font-weight: 500;
-  color: #334155;
-  background: color-mix(in srgb, var(--brand-primary-color) 8%, white);
-  border-bottom: 1px solid color-mix(in srgb, var(--brand-primary-color) 12%, white);
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--brand-primary-color) 8%, var(--color-surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--brand-primary-color) 12%, var(--color-surface));
 }
 
 .mobile-issue-list-wrap {
@@ -37,14 +37,14 @@
 
   p {
     margin: 0;
-    color: #64748b;
+    color: var(--color-text-muted);
   }
 }
 
 .mobile-issue-restore-bar {
   margin-bottom: 0.75rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-surface-strong);
 }
 
 .mobile-issue-list {
@@ -54,10 +54,10 @@
 }
 
 .mobile-issue-group {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 8px;
   padding: 0.6rem 0.7rem;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
 }
 
 .mobile-issue-meta {
@@ -69,21 +69,21 @@
 
 .mobile-issue-section {
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-strong);
   font-size: 0.9rem;
 }
 
 .mobile-issue-set {
-  color: #475569;
+  color: var(--color-text-secondary);
   font-size: 0.82rem;
 }
 
 .mobile-issue-row {
   position: relative;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 6px;
   padding: 0.55rem 2.25rem 0.55rem 0.7rem;
-  background: #fff;
+  background: var(--color-surface);
   margin-top: 0.4rem;
 }
 
@@ -97,7 +97,7 @@
   display: flex;
   gap: 0.35rem;
   align-items: baseline;
-  color: #0f172a;
+  color: var(--color-text-strong);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -108,7 +108,7 @@
 }
 
 .mobile-issue-text {
-  color: var(--mat-sys-secondary, #e91e63);
+  color: var(--mat-sys-secondary, var(--color-schedule-pink));
   font-weight: 600;
   font-size: 0.86rem;
   margin-top: 0.25rem;
@@ -123,9 +123,9 @@
   max-width: 110px;
   max-height: 80px;
   object-fit: cover;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: 4px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .mobile-issue-dialog-actions {
@@ -137,6 +137,6 @@
   padding: 0.75rem 1rem;
   width: 100%;
   box-sizing: border-box;
-  border-top: 1px solid #e2e8f0;
-  background: #fff;
+  border-top: 1px solid var(--color-surface-strong);
+  background: var(--color-surface);
 }

@@ -13,27 +13,27 @@
 
   p {
     margin-top: 1rem;
-    color: #666;
+    color: var(--color-text-muted);
   }
 }
 
 .empty-msg {
-  color: #64748b;
+  color: var(--color-text-muted);
   margin-bottom: 0.75rem;
 }
 
 .no-lines {
   margin: 0;
   padding: 0.75rem 0;
-  color: rgba(15, 23, 42, 0.72);
+  color: var(--color-text-secondary);
 }
 
 :host ::ng-deep .detail-lines-wrapper {
   display: block;
   margin: 0 250px 0 40px;
   padding: 12px 0 12px 24px;
-  background-color: #f9f9f9;
-  border-left: 2px solid #e0e0e0;
+  background-color: var(--color-surface-muted);
+  border-left: 2px solid var(--color-surface-strong);
   box-sizing: border-box;
 
   table {
@@ -42,7 +42,7 @@
     max-width: 100%;
     table-layout: fixed;
     border-collapse: collapse;
-    background-color: white;
+    background-color: var(--color-surface);
 
     thead tr {
       height: 16px;
@@ -50,16 +50,16 @@
     }
 
     thead th {
-      background-color: #d0d0d0;
-      border-bottom: 1px solid #bbb;
+      background-color: var(--color-border);
+      border-bottom: 1px solid var(--color-border-strong);
       font-weight: 500;
-      color: #333;
+      color: var(--color-text);
     }
 
     tbody tr {
       height: 16px;
-      background-color: white;
-      border-bottom: 1px solid #e0e0e0;
+      background-color: var(--color-surface);
+      border-bottom: 1px solid var(--color-surface-strong);
     }
 
     th,

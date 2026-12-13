@@ -514,7 +514,7 @@
                       (click)="$event.stopPropagation()"
                       (mousedown)="$event.stopPropagation()"
                       class="editable-apply-amount"
-                      [style.color]="isApplyAmountOverDue(item) ? '#d32f2f' : 'inherit'"
+                      [style.color]="isApplyAmountOverDue(item) ? 'var(--color-danger)' : 'inherit'"
                       style="text-align: right; width: 100%; border: 1px solid #ccc; padding: 4px 8px; border-radius: 4px; font-size: 12px;">
                   } @else if (column.name === 'applyAmount' && isManualApplyMode) {
                     <span>{{ item.applyAmount || '' }}</span>
@@ -617,14 +617,14 @@
                       </button>
                     } @else {
                       @if (getColumnAlignment(column) === 'center') {
-                        <span class="datatable-cell-center" [style.color]="item[column.name + 'IsAlert'] ? '#d32f2f' : null">{{item[column.name] === 'NONE' ? '' : formatDisplayCode(item[column.name] ?? '')}}</span>
+                        <span class="datatable-cell-center" [style.color]="item[column.name + 'IsAlert'] ? 'var(--color-danger)' : null">{{item[column.name] === 'NONE' ? '' : formatDisplayCode(item[column.name] ?? '')}}</span>
                       } @else {
                         @if (item[column.name] !== 'NONE') {
                           @let currencyParts = emphasizeCurrencySymbol ? splitCurrencySymbol(item[column.name]) : null;
                           @if (currencyParts) {
-                            <span [style.color]="item[column.name + 'IsAlert'] ? '#d32f2f' : null">{{ currencyParts.sign }}<span class="datatable-currency-symbol">{{ currencyParts.symbol }}</span>{{ currencyParts.amount }}</span>
+                            <span [style.color]="item[column.name + 'IsAlert'] ? 'var(--color-danger)' : null">{{ currencyParts.sign }}<span class="datatable-currency-symbol">{{ currencyParts.symbol }}</span>{{ currencyParts.amount }}</span>
                           } @else {
-                            <span [style.color]="item[column.name + 'IsAlert'] ? '#d32f2f' : null">{{formatDisplayCode(item[column.name])}}</span>
+                            <span [style.color]="item[column.name + 'IsAlert'] ? 'var(--color-danger)' : null">{{formatDisplayCode(item[column.name])}}</span>
                           }
                         }
                       }

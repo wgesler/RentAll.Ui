@@ -30,7 +30,7 @@
     min-width: 0;
     margin-left: var(--dashboard-titlebar-line-inset);
     padding-left: var(--dashboard-titlebar-line-inset);
-    border-left: calc(1px + 1pt) solid rgba(15, 23, 42, 0.72);
+    border-left: calc(1px + 1pt) solid var(--color-border-strong);
   }
 
   .dashboard-titlebar-stats {
@@ -104,7 +104,7 @@
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.2;
-    color: #1e3a68;
+    color: var(--color-heading);
     margin: 0;
     white-space: nowrap;
     overflow: hidden;
@@ -122,7 +122,7 @@
     margin: 0;
     padding: 0;
     border: none;
-    border-left: calc(1px + 1pt) solid rgba(15, 23, 42, 0.72);
+    border-left: calc(1px + 1pt) solid var(--color-border-strong);
     background: transparent;
   }
 
@@ -139,7 +139,7 @@
     border-radius: 50%;
     object-fit: cover;
     flex-shrink: 0;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 1px 3px var(--color-shadow);
   }
 
   .dashboard-titlebar-avatar-icon {
@@ -147,7 +147,7 @@
     height: 36px;
     font-size: 36px;
     flex-shrink: 0;
-    color: #64748b;
+    color: var(--color-text-muted);
   }
 
   .dashboard-titlebar-welcome-text {
@@ -163,14 +163,14 @@
     font-weight: 600;
     letter-spacing: 0.02em;
     text-transform: uppercase;
-    color: #64748b;
+    color: var(--color-text-muted);
   }
 
   .dashboard-titlebar-user-name {
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.2;
-    color: #1e3a68;
+    color: var(--color-heading);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -251,38 +251,38 @@
     font-size: 12px;
     font-weight: 600;
     line-height: 1;
-    color: #111;
+    color: var(--color-text-strong);
   }
 
   .dashboard-titlebar-stat--props {
-    background-color: #f3e5f5;
-    border: 1px solid #ce93d8;
+    background-color: var(--color-schedule-purple-surface);
+    border: 1px solid var(--color-schedule-purple);
   }
 
   .dashboard-titlebar-stat--props .dashboard-titlebar-stat-line {
-    color: #4a148c;
+    color: var(--color-schedule-purple);
   }
 
   .dashboard-titlebar-stat--props .dashboard-titlebar-prop-label {
-    color: #6a1b9a;
+    color: var(--color-schedule-purple);
   }
 
   .dashboard-titlebar-stat--green {
-    background-color: #e8f5e9;
-    border: 1px solid #a5d6a7;
+    background-color: var(--color-success-surface);
+    border: 1px solid var(--color-success-surface);
   }
 
   .dashboard-titlebar-stat--green .dashboard-titlebar-stat-line,
   .dashboard-titlebar-stat--green .dashboard-titlebar-prop-label {
-    color: #2e7d32;
+    color: var(--color-success);
   }
 
   .dashboard-title {
-    color: #1e3a68;
+    color: var(--color-heading);
   }
 
   mat-icon {
-    color: #1e3a68;
+    color: var(--color-heading);
   }
 }
 
@@ -310,32 +310,32 @@
 }
 
 .day-box {
-  background-color: #F8F8F8;
+  background-color: var(--color-surface-muted);
   border-radius: 8px;
   padding: 20px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-surface-strong);
   width: 100%;
   box-sizing: border-box;
 }
 
 .day-box-today {
-  background-color: #E3F2FD;
-  border-color: #90CAF9;
+  background-color: var(--color-info-surface);
+  border-color: var(--color-info-border);
 }
 
 .day-box-tomorrow {
-  background-color: #F3E5F5;
-  border-color: #CE93D8;
+  background-color: var(--color-schedule-purple-surface);
+  border-color: var(--color-schedule-purple);
 }
 
 .day-box-reservations {
-  background-color: #E8F5E9;
-  border-color: #A5D6A7;
+  background-color: var(--color-success-surface);
+  border-color: var(--color-success-surface);
 }
 
 .day-box-commissions {
-  background-color: #FFF3E0;
-  border-color: #FFCC80;
+  background-color: var(--color-warning-surface);
+  border-color: var(--color-warning-surface);
 }
 
 .day-box-content {
@@ -348,7 +348,7 @@
   font-size: 32px;
   width: 32px;
   height: 32px;
-  color: #666;
+  color: var(--color-text-muted);
   flex-shrink: 0;
   margin-top: 4px;
 }
@@ -357,7 +357,7 @@
   font-size: 32px;
   width: 32px;
   height: 32px;
-  color: #666;
+  color: var(--color-text-muted);
 }
 
 .calendar-with-arrow {
@@ -370,7 +370,7 @@
   bottom: 2px;
   right: 2px;
   font-size: 14px;
-  color: #666;
+  color: var(--color-text-muted);
   line-height: 1;
   font-weight: bold;
 }
@@ -389,7 +389,7 @@
 .day-title {
   font-size: 1rem;
   font-weight: 600;
-  color: #1976D2;
+  color: var(--color-link);
   margin: 0 0 16px 0;
   display: flex;
   flex-direction: column;
@@ -419,12 +419,12 @@
 .total-number {
   font-size: 2rem;
   font-weight: 400;
-  color: #333;
+  color: var(--color-text);
   line-height: 1;
 }
 
 .welcome-tile {
-  background-color: #F8F8F8;
+  background-color: var(--color-surface-muted);
   border-radius: 8px;
   padding: 20px;
   margin-bottom: 48px;
@@ -456,7 +456,7 @@
   width: 48px;
   height: 48px;
   font-size: 48px;
-  color: #666;
+  color: var(--color-text-muted);
   flex-shrink: 0;
 }
 
@@ -468,14 +468,14 @@
 
 .welcome-label {
   font-size: 14px;
-  color: #666;
+  color: var(--color-text-muted);
   font-weight: 400;
 }
 
 .user-name {
   font-size: 20px;
   font-weight: 600;
-  color: #333;
+  color: var(--color-text);
 }
 
 .loading-container {
@@ -502,7 +502,7 @@
       td.mat-mdc-cell {
         padding: 32px 16px; // Padding to center text within 2-row height
         text-align: center;
-        color: #666;
+        color: var(--color-text-muted);
         font-size: 0.9rem;
         vertical-align: middle;
       }
@@ -526,13 +526,13 @@
 .stat-label {
   font-size: 0.9rem;
   font-weight: 500;
-  color: #333;
+  color: var(--color-text);
 }
 
 .stat-value {
   font-size: 1.5rem;
   font-weight: 600;
-  color: #1976D2;
+  color: var(--color-link);
 }
 
 .commission-toggle-button {

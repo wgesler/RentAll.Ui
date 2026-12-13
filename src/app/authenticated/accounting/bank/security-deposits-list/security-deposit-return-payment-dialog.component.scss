@@ -5,11 +5,11 @@
 }
 
 .payment-form-box {
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 4px;
   padding: 4px 10px;
-  background-color: #ffffff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background-color: var(--color-surface);
+  box-shadow: 0 2px 4px var(--color-shadow);
   font-size: 11px !important;
   margin-bottom: 0 !important;
   display: inline-flex;
@@ -33,7 +33,7 @@
         font-size: 11px !important;
         padding-bottom: 0 !important;
         height: auto !important;
-        background-color: #ffffff !important;
+        background-color: var(--color-surface) !important;
       }
 
       .mat-mdc-form-field-label {
@@ -101,7 +101,7 @@
         font-size: 11px !important;
         height: 28px !important;
         min-height: 28px !important;
-        background-color: #ffffff !important;
+        background-color: var(--color-surface) !important;
 
         input {
           font-size: 11px !important;
@@ -436,19 +436,19 @@
   align-items: center;
   gap: 8px;
   flex-wrap: nowrap;
-  background: rgb(182 198 218);
-  border: 1px solid #8ea7c9;
+  background: var(--color-border);
+  border: 1px solid var(--color-info-border);
   border-radius: 8px;
   padding: 7px 12px;
   box-shadow:
-    0 12px 22px rgba(56, 91, 132, 0.24),
-    0 4px 9px rgba(0, 0, 0, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    0 12px 22px var(--color-shadow),
+    0 4px 9px var(--color-shadow),
+    inset 0 1px 0 var(--color-surface-translucent);
 
   > button {
     min-height: 34px !important;
     padding: 0 14px !important;
-    border: 1px solid rgba(0, 0, 0, 0.18);
+    border: 1px solid var(--color-border);
     border-radius: 6px !important;
   }
 }

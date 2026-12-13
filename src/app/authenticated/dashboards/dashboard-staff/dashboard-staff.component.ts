@@ -337,10 +337,10 @@ export class DashboardStaffComponent extends PropertyMaintenanceBase implements 
       return null;
     }
     const colorByType: Record<'blue' | 'purple' | 'green' | 'pink', string> = {
-      blue: '#3b82f6',
-      green: '#22c55e',
-      purple: '#8b5cf6',
-      pink: '#ec4899'
+      blue: 'var(--color-info)',
+      green: 'var(--color-success)',
+      purple: 'var(--color-schedule-purple)',
+      pink: 'var(--color-schedule-pink)'
     };
     const orderedTypes: Array<'blue' | 'green' | 'purple' | 'pink'> = ['blue', 'green', 'purple', 'pink'];
     const activeColors = orderedTypes.filter(type => types.has(type)).map(type => colorByType[type]);

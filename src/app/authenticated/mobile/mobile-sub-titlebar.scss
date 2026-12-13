@@ -8,8 +8,8 @@
   min-height: 52px;
   height: 52px;
   box-sizing: border-box;
-  background: color-mix(in srgb, var(--brand-primary-color) 16%, white);
-  color: #1e293b;
+  background: color-mix(in srgb, var(--brand-primary-color) 16%, var(--color-surface));
+  color: var(--color-text);
   border-radius: 0;
   flex-shrink: 0;
 }

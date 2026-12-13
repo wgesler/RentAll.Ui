@@ -37,27 +37,27 @@
   left: 0;
   z-index: 3;
   min-width: 10rem;
-  background-color: #fff;
-  box-shadow: 6px 0 8px -4px rgba(15, 23, 42, 0.14);
+  background-color: var(--color-surface);
+  box-shadow: 6px 0 8px -4px var(--color-shadow);
 }
 
 .reconcile-account-report-table--detail thead th.reconcile-account-report-col-type {
   z-index: 5;
-  background: rgba(241, 245, 249, 0.98);
+  background: var(--color-surface-strong);
 }
 
 .reconcile-account-report-table--detail tbody tr.financial-report-row-section .reconcile-account-report-col-type,
 .reconcile-account-report-table--detail tbody tr.financial-report-row-total .reconcile-account-report-col-type,
 .reconcile-account-report-table--detail tbody tr.financial-report-row-summary .reconcile-account-report-col-type {
-  background-color: #eff6ff;
+  background-color: var(--color-info-surface);
 }
 
 .reconcile-account-report-table--detail .financial-report-col-label {
   position: sticky;
   left: 0;
   z-index: 3;
-  background-color: #fff;
-  box-shadow: 6px 0 8px -4px rgba(15, 23, 42, 0.14);
+  background-color: var(--color-surface);
+  box-shadow: 6px 0 8px -4px var(--color-shadow);
 }
 
 .reconcile-account-report-col-date {
@@ -81,7 +81,7 @@
 .reconcile-account-report-table--detail th,
 .reconcile-account-report-table--detail td {
   padding: 0.45rem 0.65rem;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  border-bottom: 1px solid var(--color-border);
   vertical-align: top;
 }
 
@@ -89,7 +89,7 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background: rgba(241, 245, 249, 0.98);
+  background: var(--color-surface-strong);
   font-weight: 600;
   text-align: left;
 }

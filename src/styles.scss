@@ -45,6 +45,65 @@
   --brand-accent-color: #ae1f66;
   --brand-header-background-color: #3f51b5;
   --brand-header-text-color: #ffffff;
+  /* Color roles: every component uses these instead of literal colors. */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-surface-strong: #e2e8f0;
+  --color-surface-translucent: rgba(255, 255, 255, 0.75);
+  --color-surface-glass: rgba(255, 255, 255, 0.15);
+  --color-border: #cbd5e1;
+  --color-border-strong: #94a3b8;
+  --color-text-strong: #0f172a;
+  --color-text: #1e293b;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  --color-text-disabled: #94a3b8;
+  --color-text-inverse: #ffffff;
+  --color-heading: #1e3a68;
+  --color-link: #1d4ed8;
+  --color-info: #3b82f6;
+  --color-info-border: #bfdbfe;
+  --color-info-surface: #eff6ff;
+  --color-danger: #dc2626;
+  --color-danger-surface: #fef2f2;
+  --color-success: #16a34a;
+  --color-success-surface: #e8f5e9;
+  --color-warning: #b45309;
+  --color-warning-surface: #fff7ed;
+  --color-warning-border: #fdba74;
+  --color-accent-surface: rgba(174, 31, 102, 0.1);
+  --color-schedule-pink: #ec4899;
+  --color-schedule-pink-surface: #fce7f3;
+  --color-schedule-pink-border: #f9a8d4;
+  --color-schedule-purple: #8b5cf6;
+  --color-schedule-purple-surface: #f3e8ff;
+  --color-partner: rgb(74, 132, 96);
+  --color-partner-strong: rgb(52, 104, 74);
+  /* Data table action icons: each icon keeps its own color. */
+  --color-action-orange: #ff9800;
+  --color-action-blue: #2196f3;
+  --color-action-purple: #7e69b4;
+  --color-action-green: #4caf50;
+  --color-action-teal: #00897b;
+  --color-action-green-dark: #2e7d32;
+  --color-action-blue-dark: #1976d2;
+  --color-action-violet: #7b1fa2;
+  --color-action-teal-dark: #0f6e56;
+  --color-action-navy: #1565c0;
+  --color-action-orange-dark: #e65100;
+  --color-action-mauve: #a64d79;
+  --color-action-blue-medium: #1e88e5;
+  --color-action-green-light: #93c47d;
+  --color-action-red: #fa6868;
+  --color-action-indigo: #3f51b5;
+  --color-action-yellow: #fdd835;
+  --color-action-amber: #ffc107;
+  --color-hover: rgba(15, 23, 42, 0.04);
+  --color-selected: rgba(15, 23, 42, 0.12);
+  --color-overlay: rgba(15, 23, 42, 0.45);
+  --color-shadow-soft: rgba(15, 23, 42, 0.06);
+  --color-shadow: rgba(15, 23, 42, 0.12);
+  --color-shadow-strong: rgba(15, 23, 42, 0.24);
   /* Title-bar fields: default max widths when space allows; shrink on narrow viewports. */
   --titlebar-field-min-office: 92px;
   --titlebar-field-min-company: calc(300px + 10ch);
@@ -104,18 +163,18 @@ mat-toolbar#header.mat-toolbar.mat-primary .mdc-button__label {
 .mat-mdc-raised-button.mat-primary,
 .mat-mdc-unelevated-button.mat-primary {
   --mdc-filled-button-container-color: var(--brand-primary-color) !important;
-  --mdc-filled-button-label-text-color: #fff !important;
+  --mdc-filled-button-label-text-color: var(--color-text-inverse) !important;
 }
 
 .mat-mdc-raised-button.mat-accent,
 .mat-mdc-unelevated-button.mat-accent {
   --mdc-filled-button-container-color: var(--brand-accent-color) !important;
-  --mdc-filled-button-label-text-color: #fff !important;
+  --mdc-filled-button-label-text-color: var(--color-text-inverse) !important;
 }
 
 /* Selection button: only the star turns pink when property filters are active. */
 .selection-button-star--active {
-  color: var(--mat-sys-secondary, #e91e63) !important;
+  color: var(--mat-sys-secondary, var(--color-schedule-pink)) !important;
 }
 
 /* Page size: the app and its dialogs are shown at --app-zoom. Drop-down lists, menus and date pickers stay at full size,
@@ -575,7 +634,7 @@ app-owner-shell .shell-tabs .owner-shell-property-info-form .owner-shell-accordi
   max-width: 100%;
   box-sizing: border-box;
   padding: 1.25rem var(--global-page-inner-padding, 1rem) 2rem;
-  color: rgba(15, 23, 42, 0.72);
+  color: var(--color-text-secondary);
   text-align: center !important;
 
   p {
@@ -938,7 +997,7 @@ app-searchable-select .searchable-trigger-value {
 }
 
 app-searchable-select .searchable-trigger-value.searchable-trigger-value--placeholder {
-  color: var(--mat-select-placeholder-text-color, rgba(0, 0, 0, 0.38));
+  color: var(--mat-select-placeholder-text-color, var(--color-text-disabled));
 }
 
 app-searchable-select .searchable-trigger-value.searchable-trigger-value--clickable {
@@ -959,26 +1018,26 @@ app-searchable-select .searchable-select-field .mat-mdc-select-min-line {
 
 app-searchable-select .searchable-select-field.searchable-invalid .mdc-notched-outline__leading,
 app-searchable-select .searchable-select-field.searchable-invalid .mdc-notched-outline__trailing {
-  border-color: var(--mat-form-field-error-text-color, #f44336) !important;
+  border-color: var(--mat-form-field-error-text-color, var(--color-danger)) !important;
 }
 
 app-searchable-select .searchable-select-field.searchable-invalid .mdc-notched-outline__notch {
   border-left-color: transparent !important;
-  border-right-color: var(--mat-form-field-error-text-color, #f44336) !important;
-  border-bottom-color: var(--mat-form-field-error-text-color, #f44336) !important;
-  border-top-color: var(--mat-form-field-error-text-color, #f44336) !important;
+  border-right-color: var(--mat-form-field-error-text-color, var(--color-danger)) !important;
+  border-bottom-color: var(--mat-form-field-error-text-color, var(--color-danger)) !important;
+  border-top-color: var(--mat-form-field-error-text-color, var(--color-danger)) !important;
 }
 
 app-searchable-select .searchable-select-field.searchable-invalid .mdc-floating-label,
 app-searchable-select .searchable-select-field.searchable-invalid .mat-mdc-select-arrow,
 app-searchable-select .searchable-select-field.searchable-invalid .mat-mdc-select-placeholder {
-  color: var(--mat-form-field-error-text-color, #f44336) !important;
+  color: var(--mat-form-field-error-text-color, var(--color-danger)) !important;
 }
 
 app-searchable-select .searchable-select-field.searchable-invalid .searchable-trigger-value,
 app-searchable-select .searchable-select-field.searchable-invalid .mat-mdc-select-value-text,
 app-searchable-select .searchable-select-field.searchable-invalid .mat-mdc-select-min-line {
-  color: var(--mat-form-field-error-text-color, #f44336) !important;
+  color: var(--mat-form-field-error-text-color, var(--color-danger)) !important;
 }
 
 /* Global Material select invalid text/label coloring consistency. */
@@ -987,14 +1046,14 @@ app-searchable-select .searchable-select-field.searchable-invalid .mat-mdc-selec
 .mat-mdc-form-field.mat-form-field-invalid .mat-mdc-select-value-text,
 .mat-mdc-form-field.mat-form-field-invalid .mat-mdc-select-min-line,
 .mat-mdc-form-field.mat-form-field-invalid .mat-mdc-select-arrow {
-  color: var(--mat-form-field-error-text-color, #f44336) !important;
+  color: var(--mat-form-field-error-text-color, var(--color-danger)) !important;
 }
 
 .mat-mdc-form-field.mat-form-field-invalid input.mat-mdc-input-element,
 .mat-mdc-form-field.mat-form-field-invalid textarea.mat-mdc-input-element,
 .mat-mdc-form-field.mat-mdc-form-field-invalid input.mat-mdc-input-element,
 .mat-mdc-form-field.mat-mdc-form-field-invalid textarea.mat-mdc-input-element {
-  color: var(--mat-form-field-error-text-color, #f44336) !important;
+  color: var(--mat-form-field-error-text-color, var(--color-danger)) !important;
 }
 
 /* Title-bar searchable selects use compact text sizing. */
@@ -1043,9 +1102,9 @@ app-searchable-select .searchable-select-field.searchable-invalid .mat-mdc-selec
 .form-standard-section-box {
   box-sizing: border-box;
   padding: 1rem 1.25rem;
-  border: 1px solid var(--mat-form-field-outlined-outline-color, var(--mat-sys-outline, rgba(0, 0, 0, 0.38)));
+  border: 1px solid var(--mat-form-field-outlined-outline-color, var(--mat-sys-outline, var(--color-border-strong)));
   border-radius: var(--mdc-outlined-text-field-container-shape, 4px);
-  background: var(--mat-sys-surface, #fff);
+  background: var(--mat-sys-surface, var(--color-surface));
 }
 
 .form-standard-section-pair-gap {
@@ -1093,7 +1152,7 @@ app-searchable-select .searchable-select-field.searchable-invalid .mat-mdc-selec
   font-size: 16px !important;
   width: 16px !important;
   height: 16px !important;
-  color: rgba(0, 0, 0, 0.54) !important;
+  color: var(--color-text-muted) !important;
 }
 
 /* Global datepicker icon sizing so date fields match standard field height. */
@@ -1111,7 +1170,7 @@ app-searchable-select .searchable-select-field.searchable-invalid .mat-mdc-selec
 
 /* Global page header standard (Accounting is source of truth). */
 .content-card > div.flex.justify-between.items-center.gap-3 {
-  background-color: rgb(203 213 225) !important;
+  background-color: var(--color-border) !important;
   border-top-left-radius: 0.5rem !important;
   border-top-right-radius: 0.5rem !important;
   border-bottom: 0 !important;
@@ -1278,9 +1337,9 @@ app-searchable-select .searchable-select-field.searchable-invalid .mat-mdc-selec
 
 .document-preview-frame {
   width: 100%;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 4px;
-  background-color: #f5f5f5;
+  background-color: var(--color-surface-muted);
   overflow: hidden;
 }
 
@@ -1299,7 +1358,7 @@ app-searchable-select .searchable-select-field.searchable-invalid .mat-mdc-selec
   min-height: 500px;
   border: none;
   display: block;
-  background-color: white;
+  background-color: var(--color-surface);
 }
 
 .document-preview-empty,
@@ -1310,8 +1369,8 @@ app-searchable-select .searchable-select-field.searchable-invalid .mat-mdc-selec
   justify-content: center;
   padding: 3rem 1rem;
   gap: 1rem;
-  color: #64748b;
-  background-color: #fff;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
 }
 
 .titlebar-field-office {
@@ -1363,7 +1422,7 @@ app-searchable-select .searchable-select-field.searchable-invalid .mat-mdc-selec
 
 .header-title .titlebar-field-property-code.titlebar-default-code {
   input.mat-mdc-input-element {
-    color: var(--mdc-theme-error, #f44336) !important;
+    color: var(--mdc-theme-error, var(--color-danger)) !important;
   }
 }
 
@@ -1565,7 +1624,7 @@ app-searchable-select .searchable-select-field.searchable-invalid .mat-mdc-selec
   width: 32px;
   height: 32px;
   padding: 0;
-  color: var(--mat-sys-primary, #1976d2);
+  color: var(--mat-sys-primary, var(--color-link));
 
   .mat-icon {
     font-size: 20px;
@@ -1877,7 +1936,7 @@ mat-form-field.company-dropdown {
 
   p {
     margin-top: 1rem !important;
-    color: #666 !important;
+    color: var(--color-text-muted) !important;
   }
 }
 
@@ -1910,7 +1969,7 @@ mat-tab-header {
 /* Shell tab groups: size tabs as if the strip always has --shell-tab-slot-count slots. */
 .shell-tabs {
   /* Opaque stand-in for --shell-tab-inactive-bg (was 50% alpha and let the folder line show through). */
-  --shell-tab-inactive-bg-opaque: color-mix(in srgb, rgb(226 232 240) 50%, #ffffff);
+  --shell-tab-inactive-bg-opaque: color-mix(in srgb, var(--color-surface-strong) 50%, var(--color-surface));
 
   .mat-mdc-tab-header {
     display: flex;
@@ -2159,7 +2218,7 @@ mat-tab-header {
 
 // Manipulate initial background color
 .mdc-text-field--filled:not(.mdc-text-field--disabled) {
-  background-color: white !important;
+  background-color: var(--color-surface) !important;
 }
 
 // Manipulate background color on hover and focus
@@ -2207,7 +2266,7 @@ mat-form-field input,
   top: 50% !important;
   transform: translateY(-50%) !important;
   margin: 0 !important;
-  color: #2563eb !important;
+  color: var(--color-link) !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -2240,7 +2299,7 @@ mat-form-field input,
   align-self: center;
   flex-shrink: 0;
   pointer-events: none;
-  color: #dc2626 !important;
+  color: var(--color-danger) !important;
   font-size: 1rem;
   font-weight: 700;
   line-height: 1;
@@ -2286,7 +2345,7 @@ mat-form-field input,
   gap: 10px;
   padding: 20px;
   margin-bottom: 20px;
-  background-color: rgba(174, 31, 102, .1);
+  background-color: var(--color-accent-surface);
   border-radius: 4px;
 }
 
@@ -2297,7 +2356,7 @@ mat-form-field input,
   }
 
   .header-layout-debug-toggle .mat-mdc-slide-toggle .mdc-label {
-    color: #fff;
+    color: var(--color-text-inverse);
   }
 }
 
@@ -2311,7 +2370,7 @@ mat-form-field input,
     text-align: start;
     vertical-align: top;
     font-weight: 600;
-    color: #333;
+    color: var(--color-text);
     width: 11rem;
     max-width: 50% !important;
   }
@@ -2327,7 +2386,7 @@ mat-form-field input,
   border-radius: 0.5rem !important;
   overflow: auto !important;
   max-height: calc(var(--app-vh) * 0.9) !important;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 /* Accounting form dialogs: edge-to-edge slate header, rounded white shell (Begin Reconciliation pattern). */
@@ -2335,7 +2394,7 @@ mat-form-field input,
   padding: 0 !important;
   border-radius: 0.5rem !important;
   overflow: hidden !important;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 /* Add Alert dialog chrome: edge-to-edge header, rounded white shell, no inner scroll frame. */
@@ -2343,7 +2402,7 @@ mat-form-field input,
   padding: 0 !important;
   border-radius: 0.5rem !important;
   overflow: hidden !important;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .cdk-overlay-pane.ticket-image-dialog-panel {
@@ -2355,11 +2414,11 @@ mat-form-field input,
 
 .ticket-image-dialog-panel .mat-mdc-dialog-container .mdc-dialog__surface {
   padding: 0 !important;
-  border: 2px solid #1e293b !important;
+  border: 2px solid var(--color-text) !important;
   border-radius: 8px !important;
   overflow: hidden !important;
-  background: #fff !important;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  background: var(--color-surface) !important;
+  box-shadow: 0 12px 40px var(--color-shadow-strong);
 }
 
 .ticket-image-dialog-panel .image-view-img {
@@ -2391,7 +2450,7 @@ mat-form-field input,
 // Make required asterisk red in all forms
 ::ng-deep .mat-mdc-form-field-required-marker,
 ::ng-deep .mat-form-field-required-marker {
-  color: red !important;
+  color: var(--color-danger) !important;
 }
 
 // Also target the asterisk in mat-label
@@ -2399,7 +2458,7 @@ mat-form-field input,
 ::ng-deep mat-label .mat-form-field-required-marker,
 ::ng-deep .mat-mdc-form-field-label .mat-mdc-form-field-required-marker,
 ::ng-deep .mat-form-field-label .mat-form-field-required-marker {
-  color: red !important;
+  color: var(--color-danger) !important;
 }
 
 // Standardize page headings to match dashboard size
@@ -2411,36 +2470,36 @@ mat-form-field input,
 
 // Global mat-expansion-panel look (property page, dashboards, and other screens — single source of truth)
 .mat-expansion-panel {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 2px 4px var(--color-shadow) !important;
+  border: 1px solid var(--color-border) !important;
   border-radius: 4px !important;
 }
 
 .mat-expansion-panel-header {
   padding: 12px 16px !important;
   height: auto !important;
-  background-color: #cbd5e1 !important; // slate-300
+  background-color: var(--color-border) !important; // slate-300
 }
 
 .mat-expansion-panel-header:hover {
-  background-color: #94a3b8 !important; // slate-400
+  background-color: var(--color-border-strong) !important; // slate-400
 }
 
 .mat-expansion-panel-header .mat-expansion-panel-header-title {
   font-weight: 600 !important;
   font-size: 16px !important;
-  color: rgba(0, 0, 0, 0.87) !important;
+  color: var(--color-text) !important;
 }
 
 .mat-expansion-panel-header .mat-expansion-indicator::after {
-  color: #000000 !important;
-  border-color: #000000 !important;
+  color: var(--color-text-strong) !important;
+  border-color: var(--color-text-strong) !important;
   border-width: 0 3px 3px 0 !important;
 }
 
 .mat-expansion-panel-header .mat-expansion-indicator svg,
 .mat-expansion-panel-header .mat-expansion-indicator svg path {
-  fill: #000000 !important;
+  fill: var(--color-text-strong) !important;
 }
 
 .mat-expansion-panel .mat-expansion-panel-body {
@@ -2720,7 +2779,7 @@ app-data-table .datatable-search-wrap {
   min-width: 200px;
   font-size: 13px;
   font-weight: 600;
-  color: #334155;
+  color: var(--color-text);
   background: transparent;
 }
 
@@ -2734,7 +2793,7 @@ app-data-table .datatable-search-wrap {
 
 .table-filter-inline-select .mat-mdc-select-value,
 .table-filter-inline-select .mat-mdc-select-arrow {
-  color: #334155;
+  color: var(--color-text);
 }
 
 .table-filter-inline-select .mat-mdc-select-value-text {
@@ -2861,14 +2920,14 @@ html.rentall-mobile-layout .mat-mdc-menu-panel.mobile-sidebar-capture-menu {
   transform: scale(0.96) !important;
   /* Layers, top first: a thin darker edge (so it reads as pressed, not disabled), the inner top shadow,
      then the white wash. */
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3), inset 0 2px 4px rgba(0, 0, 0, 0.3),
-    inset 0 0 0 100vmax rgba(255, 255, 255, 0.4) !important;
+  box-shadow: inset 0 0 0 1px var(--color-shadow-strong), inset 0 2px 4px var(--color-shadow-strong),
+    inset 0 0 0 100vmax var(--color-surface-glass) !important;
 }
 
 /* Icon and text buttons have no fill to grey out, so give them a faint grey while pressed. */
 .mat-mdc-icon-button:active:not(:disabled):not([aria-disabled="true"]),
 .mat-mdc-button:active:not(:disabled):not([aria-disabled="true"]) {
-  background-color: rgba(0, 0, 0, 0.06) !important;
+  background-color: var(--color-hover) !important;
 }
 
 .mat-mdc-button-base .mat-mdc-button-ripple {

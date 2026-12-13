@@ -15,7 +15,7 @@
   max-width: 100%;
   box-sizing: border-box;
   overflow: hidden;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 :host ::ng-deep app-mobile-sidebar {

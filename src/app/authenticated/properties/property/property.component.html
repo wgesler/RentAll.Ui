@@ -808,8 +808,8 @@
                             <mat-label>iCal URL</mat-label>
                             <input matInput [(ngModel)]="link.url" [ngModelOptions]="{standalone: true}" maxlength="4000" />
                           </mat-form-field>
-                          <button mat-icon-button type="button" class="delete-ledger-line-btn" style="color: #ae1f66;" (click)="removeExternalCalendar($index)" aria-label="Remove iCal URL" matTooltip="Remove this iCal URL">
-                            <mat-icon style="color: #ae1f66;">close</mat-icon>
+                          <button mat-icon-button type="button" class="delete-ledger-line-btn" color="accent" (click)="removeExternalCalendar($index)" aria-label="Remove iCal URL" matTooltip="Remove this iCal URL">
+                            <mat-icon>close</mat-icon>
                           </button>
                         </div>
                       }

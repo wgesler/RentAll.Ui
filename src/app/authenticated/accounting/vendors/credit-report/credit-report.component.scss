@@ -50,7 +50,7 @@
   }
 
   .mat-mdc-select-arrow {
-    color: #1d4ed8 !important;
+    color: var(--color-link) !important;
   }
 
   .mat-mdc-select,
@@ -60,7 +60,7 @@
     font-size: inherit !important;
     font-family: inherit !important;
     line-height: inherit !important;
-    color: #1d4ed8 !important;
+    color: var(--color-link) !important;
     text-decoration: underline !important;
   }
 }

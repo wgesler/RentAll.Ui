@@ -15,7 +15,7 @@
 }
 
 .sidebar-toggle-btn {
-  color: #fff !important;
+  color: var(--color-text-inverse) !important;
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
@@ -52,7 +52,7 @@
   width: auto;
   max-width: min(640px, 72vw);
   object-fit: contain;
-  filter: brightness(1.26) saturate(1.16) drop-shadow(0 0 6px rgba(255, 255, 255, 0.32));
+  filter: brightness(1.26) saturate(1.16) drop-shadow(0 0 6px var(--color-surface-glass));
   margin-left: -7px;
   transform: translateY(-3px);
 }
@@ -82,7 +82,7 @@
         padding: 4px 15px;
         border-top-left-radius: 10px;
         border-bottom-left-radius: 10px;
-        background-color: rgba(255, 255, 255, .4);
+        background-color: var(--color-surface-glass);
 
         .title {
             font-size: 16px;
@@ -104,7 +104,7 @@
         border-top-right-radius: 10px;
         border-bottom-right-radius: 10px;
         font-size: small;
-        background-color: rgba(255, 255, 255, .1);
+        background-color: var(--color-surface-glass);
 
         .quote-icon {
             width: 34px;
@@ -124,7 +124,7 @@
     height: 32px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid rgba(255, 255, 255, 0.5);
+    border: 2px solid var(--color-surface-translucent);
     flex-shrink: 0;
 }
 
@@ -145,7 +145,7 @@
   margin-bottom: 8px;
   font-weight: 600;
   font-size: 14px;
-  color: #222;
+  color: var(--color-text-strong);
 }
 
 .account-details {
@@ -172,13 +172,13 @@
 .account-name {
   font-size: 14px;
   font-weight: 500;
-  color: #222;
+  color: var(--color-text-strong);
   cursor: pointer;
 }
 
 .email {
   font-size: 13px;
-  color: #2563eb;
+  color: var(--color-link);
   cursor: pointer;
   word-break: break-word;
   overflow-wrap: anywhere;
@@ -187,11 +187,11 @@
 .office-label {
   font-size: 14px;
   font-weight: 500;
-  color: #222;
+  color: var(--color-text-strong);
 }
 
 .office-value {
-  color: #2563eb;
+  color: var(--color-link);
   font-size: 13px;
   cursor: pointer;
   word-break: break-word;

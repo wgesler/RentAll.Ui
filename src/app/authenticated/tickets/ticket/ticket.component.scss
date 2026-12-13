@@ -24,7 +24,7 @@
 .ticket-communication-status-box {
   margin: 0;
   margin-bottom: 3px;
-  border: 1px solid var(--mat-sys-outline, #cbd5e1);
+  border: 1px solid var(--mat-sys-outline, var(--color-border));
   border-radius: 6px;
   box-sizing: border-box;
   padding: 8px 12px 12px;
@@ -35,7 +35,7 @@
   font-size: 13px;
   font-weight: 400;
   line-height: 1.2;
-  color: var(--mdc-outlined-text-field-label-text-color, rgba(0, 0, 0, 0.6));
+  color: var(--mdc-outlined-text-field-label-text-color, var(--color-text-secondary));
   letter-spacing: normal;
   margin: 0 0 var(--global-form-field-gap-y);
 }
@@ -99,11 +99,11 @@
 }
 
 .description-editor-wrap {
-  border: 1px solid var(--mat-sys-outline, #cbd5e1);
+  border: 1px solid var(--mat-sys-outline, var(--color-border));
   border-radius: 6px;
   box-sizing: border-box;
   padding: 8px 12px 12px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .description-editor-label {
@@ -111,7 +111,7 @@
   font-size: 13px;
   font-weight: 400;
   line-height: 1.2;
-  color: var(--mdc-outlined-text-field-label-text-color, rgba(0, 0, 0, 0.6));
+  color: var(--mdc-outlined-text-field-label-text-color, var(--color-text-secondary));
   letter-spacing: normal;
   margin: 0 0 var(--global-form-field-gap-y);
 }
@@ -125,7 +125,7 @@
 
 .description-editor-input {
   min-height: 140px;
-  border: 1px solid var(--mat-sys-outline, #cbd5e1);
+  border: 1px solid var(--mat-sys-outline, var(--color-border));
   border-radius: 4px;
   padding: 10px;
   outline: none;
@@ -135,16 +135,16 @@
   font-family: var(--mat-sys-body-large-font, Roboto, 'Helvetica Neue', sans-serif);
   font-size: var(--mat-sys-body-large-size, 14px);
   font-weight: var(--mat-sys-body-large-weight, 400);
-  color: var(--mat-sys-on-surface, rgba(0, 0, 0, 0.87));
+  color: var(--mat-sys-on-surface, var(--color-text));
 }
 
 .description-editor-input:focus {
-  border-color: var(--global-primary, #1976d2);
+  border-color: var(--global-primary, var(--color-link));
 }
 
 .description-editor-input.is-dragover {
-  border-color: var(--global-primary, #1976d2);
-  background: rgba(25, 118, 210, 0.06);
+  border-color: var(--global-primary, var(--color-link));
+  background: var(--color-info-surface);
 }
 
 .ticket-note-editor {
@@ -161,21 +161,21 @@
   cursor: zoom-in;
   vertical-align: middle;
   margin: 4px 6px 4px 0;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: 4px;
-  background: #fff !important;
+  background: var(--color-surface) !important;
 }
 
 .description-editor-wrap.is-invalid {
-  border-color: var(--mat-form-field-error-text-color, #f44336);
+  border-color: var(--mat-form-field-error-text-color, var(--color-danger));
 }
 
 .description-editor-wrap.is-invalid .description-editor-label {
-  color: var(--mat-form-field-error-text-color, #f44336);
+  color: var(--mat-form-field-error-text-color, var(--color-danger));
 }
 
 .description-editor-wrap.is-invalid .description-editor-input {
-  border-color: var(--mat-form-field-error-text-color, #f44336);
+  border-color: var(--mat-form-field-error-text-color, var(--color-danger));
 }
 
 :host ::ng-deep .description-editor-input--with-markers * {
@@ -226,7 +226,7 @@
 
 :host ::ng-deep .description-editor-input--with-markers :is(p, div)::before {
   content: '¶';
-  color: rgba(0, 0, 0, 0.35);
+  color: var(--color-text-disabled);
   font-size: 0.75rem;
   margin-right: 0.35rem;
 }
@@ -274,17 +274,17 @@
 .ticket-comment-author {
   font-size: 12px;
   font-weight: 600;
-  color: var(--mdc-outlined-text-field-label-text-color, rgba(0, 0, 0, 0.6));
+  color: var(--mdc-outlined-text-field-label-text-color, var(--color-text-secondary));
 }
 
 .ticket-comment-meta-separator {
   font-size: 12px;
-  color: var(--mdc-outlined-text-field-label-text-color, rgba(0, 0, 0, 0.5));
+  color: var(--mdc-outlined-text-field-label-text-color, var(--color-text-muted));
 }
 
 .ticket-comment-created-on {
   font-size: 12px;
-  color: var(--mdc-outlined-text-field-label-text-color, rgba(0, 0, 0, 0.6));
+  color: var(--mdc-outlined-text-field-label-text-color, var(--color-text-secondary));
 }
 
 .ticket-comment-note {
@@ -295,7 +295,7 @@
 
 .ticket-comment-link {
   margin-left: 4px;
-  color: #1d4ed8;
+  color: var(--color-link);
   font-size: inherit;
   line-height: inherit;
   font-weight: inherit;

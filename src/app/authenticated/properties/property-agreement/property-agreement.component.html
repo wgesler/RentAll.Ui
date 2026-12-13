@@ -101,8 +101,8 @@
                     <input type="text" class="w-full editable-input property-agreement-line-amount-input" [value]="line.daily" (input)="onAgreementLineAmountInput($event, i, 'daily')" (focus)="onAgreementLineAmountFocus($event, i, 'daily')" (blur)="onAgreementLineAmountBlur($event, i, 'daily')" placeholder="$0.00">
                   </td>
                   <td class="text-right property-agreement-line-action-cell" style="width: 56px;" rowspan="2">
-                    <button mat-icon-button type="button" (click)="removeAgreementLine(i)" class="delete-ledger-line-btn" style="color: #ae1f66;" tabindex="-1" matTooltip="Remove this agreement line">
-                      <mat-icon style="color: #ae1f66;">close</mat-icon>
+                    <button mat-icon-button type="button" (click)="removeAgreementLine(i)" class="delete-ledger-line-btn" color="accent" tabindex="-1" matTooltip="Remove this agreement line">
+                      <mat-icon>close</mat-icon>
                     </button>
                   </td>
                 </tr>

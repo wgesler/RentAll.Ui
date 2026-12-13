@@ -7,12 +7,12 @@
 
   p {
     margin-top: 1rem;
-    color: #666;
+    color: var(--color-text-muted);
   }
 }
 
 :host ::ng-deep .chart-of-accounts-list-table .datatable-dropdown-trigger .mat-mdc-select-value-text {
-  color: #1d4ed8;
+  color: var(--color-link);
   text-decoration: underline;
 }
 

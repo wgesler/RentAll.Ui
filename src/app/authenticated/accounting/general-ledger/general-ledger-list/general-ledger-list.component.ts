@@ -947,25 +947,25 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
   securityDepositStepColor(line: { memo?: string | null; journalEntryMemo?: string | null; transferId?: string | null; paymentTypeId?: number | null; sourceTypeId?: number | null }): string | null {
     const value = `${line.memo || ''} ${line.journalEntryMemo || ''}`.toLowerCase();
     if (Number(line.sourceTypeId) === SourceType.Deposit) {
-      return value.includes('security deposit refund') ? '#E2D5F1' : null;
+      return value.includes('security deposit refund') ? 'var(--color-schedule-purple-surface)' : null;
     }
 
     if (value.includes('fees actual') || value.includes('security deposit actual') || value.includes('security deposit waiver')) {
       return null;
     }
     if (value.includes('security deposit refund')) {
-      return '#F4CCCC';
+      return 'var(--color-danger-surface)';
     }
 
     const transferId = String(line.transferId || '').trim();
     if (transferId && this.securityDepositTransferIds.has(transferId)) {
-      return '#BDD7EE';
+      return 'var(--color-info-border)';
     }
     if (value.includes('security deposit transfer') || value.includes('security deposit allocation')) {
-      return '#BDD7EE';
+      return 'var(--color-info-border)';
     }
     if (value.includes('security deposit credit') || value.includes('security deposit re-payment') || Number(line.paymentTypeId) === PaymentType.SecurityDeposit || value.includes('security deposit payment') || /: payment:\s+\S+:\s+security deposit\b/.test(value)) {
-      return '#C6EFCE';
+      return 'var(--color-success-surface)';
     }
     return null;
   }
@@ -1053,7 +1053,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
         continue;
       }
       const current = this.securityDepositEntryColors.get(entryId);
-      if (!current || color === '#BDD7EE' || (color === '#F4CCCC' && current !== '#BDD7EE')) {
+      if (!current || color === 'var(--color-info-border)' || (color === 'var(--color-danger-surface)' && current !== 'var(--color-info-border)')) {
         this.securityDepositEntryColors.set(entryId, color);
       }
     }
@@ -1144,7 +1144,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
           continue;
         }
         const current = this.securityDepositEntryColors.get(entryId);
-        if (!current || color === '#BDD7EE' || (color === '#F4CCCC' && current !== '#BDD7EE')) {
+        if (!current || color === 'var(--color-info-border)' || (color === 'var(--color-danger-surface)' && current !== 'var(--color-info-border)')) {
           this.securityDepositEntryColors.set(entryId, color);
         }
       }
@@ -1420,16 +1420,16 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
   }
 
   securityDepositStepRank(color?: string): number {
-    if (color === '#C6EFCE') {
+    if (color === 'var(--color-success-surface)') {
       return 0;
     }
-    if (color === '#F4CCCC') {
+    if (color === 'var(--color-danger-surface)') {
       return 1;
     }
-    if (color === '#E2D5F1') {
+    if (color === 'var(--color-schedule-purple-surface)') {
       return 2;
     }
-    if (color === '#BDD7EE') {
+    if (color === 'var(--color-info-border)') {
       return 3;
     }
     return 4;

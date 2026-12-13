@@ -211,7 +211,7 @@ mat-card {
 
 :host ::ng-deep .reconcile-balance-field input[readonly] {
   cursor: default;
-  color: rgba(0, 0, 0, 0.87);
+  color: var(--color-text);
 }
 
 .accounting-shell-date-pin-btn {
@@ -226,11 +226,11 @@ mat-card {
     height: 18px;
     font-size: 18px;
     line-height: 18px;
-    color: rgba(15, 23, 42, 0.55);
+    color: var(--color-text-muted);
   }
 
   &.accounting-shell-date-pin-btn--active .mat-icon {
-    color: var(--mat-sys-secondary, #e91e63);
+    color: var(--mat-sys-secondary, var(--color-schedule-pink));
   }
 }
 
@@ -271,7 +271,7 @@ mat-card {
 }
 
 .accounting-shell-owner-report-go-spinner ::ng-deep circle {
-  stroke: #fff;
+  stroke: var(--color-text-inverse);
 }
 
 .accounting-shell-titlebar-filters .accounting-shell-titlebar-dates {
@@ -286,14 +286,14 @@ mat-card {
 
 ::ng-deep .invoice-required-field .mdc-notched-outline__leading,
 ::ng-deep .invoice-required-field .mdc-notched-outline__trailing {
-  border-color: #dc2626 !important;
+  border-color: var(--color-danger) !important;
 }
 
 ::ng-deep .invoice-required-field .mdc-notched-outline__notch {
   border-left-color: transparent !important;
-  border-right-color: #dc2626 !important;
-  border-top-color: #dc2626 !important;
-  border-bottom-color: #dc2626 !important;
+  border-right-color: var(--color-danger) !important;
+  border-top-color: var(--color-danger) !important;
+  border-bottom-color: var(--color-danger) !important;
 }
 
 ::ng-deep .invoice-required-field .mdc-floating-label,
@@ -302,12 +302,12 @@ mat-card {
 ::ng-deep .invoice-required-field .mat-mdc-form-field-required-marker,
 ::ng-deep .invoice-required-field .mat-mdc-select-arrow,
 ::ng-deep .invoice-required-field .searchable-trigger-value {
-  color: #dc2626 !important;
+  color: var(--color-danger) !important;
 }
 
 .accounting-shell-disabled-message {
   margin: 1.5rem;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--color-text-secondary);
 }
 
 .accounting-shell-dropdown-tab-label {
@@ -353,7 +353,7 @@ mat-card {
   &:active .accounting-tab-badge-dot {
     margin-right: 0.4rem;
     align-self: center;
-    color: #dc2626 !important;
+    color: var(--color-danger) !important;
     font-size: 1rem;
     font-weight: 700;
     line-height: 1;
@@ -446,7 +446,7 @@ mat-card {
       }
 
       .accounting-shell-dropdown-tab-label .accounting-tab-badge-dot {
-        color: #dc2626 !important;
+        color: var(--color-danger) !important;
         background: transparent !important;
         background-color: transparent !important;
       }
@@ -456,7 +456,7 @@ mat-card {
 
 .accounting-shell-report-placeholder {
   padding: 2rem 0;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--color-text-secondary);
   text-align: center;
 }
 
@@ -488,7 +488,7 @@ mat-card {
   padding-top: var(--dbg-layout-stack-gap);
   padding-bottom: 0.2rem;
   text-align: center;
-  color: #000;
+  color: var(--color-text-strong);
 }
 
 .accounting-shell-subview-title--stacked {
@@ -502,12 +502,12 @@ mat-card {
 .accounting-shell-subview-subtitle {
   font-size: 0.8125rem;
   font-weight: 500;
-  color: rgba(15, 23, 42, 0.65);
+  color: var(--color-text-secondary);
   margin-top: 0.2rem;
 }
 
 .accounting-shell-subview-subtitle--warning {
-  color: #b26a00;
+  color: var(--color-warning);
 }
 
 :host ::ng-deep .accounting-shell-subview-title + app-receipts-list .list-layout-standard app-data-table .datatable-search-wrap,

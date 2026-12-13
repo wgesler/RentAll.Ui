@@ -26,24 +26,24 @@ export const NumberTransactionStatusOptions: { value: number; label: string }[] 
  * HOST / AUTHOK are what Number returns before a transaction settles.
  */
 export const NumberTransactionStatusLegend: { statuses: string[]; label: string; color: string }[] = [
-  { statuses: ['HOST', 'OPEN'], label: 'Approved, not settled yet', color: '#1565c0' },
-  { statuses: ['SETTLED'], label: 'Settled', color: '#2e7d32' },
-  { statuses: ['AUTHOK'], label: 'Authorization only (no charge, e.g. card saved)', color: '#7b1fa2' },
-  { statuses: ['VOID'], label: 'Voided', color: '#ef6c00' },
-  { statuses: ['FAILED', 'DECLINED', 'RETURNED'], label: 'Not collected', color: '#c62828' },
-  { statuses: ['OTHER'], label: 'Any other Number status', color: '#00838f' }
+  { statuses: ['HOST', 'OPEN'], label: 'Approved, not settled yet', color: 'var(--color-link)' },
+  { statuses: ['SETTLED'], label: 'Settled', color: 'var(--color-success)' },
+  { statuses: ['AUTHOK'], label: 'Authorization only (no charge, e.g. card saved)', color: 'var(--color-schedule-purple)' },
+  { statuses: ['VOID'], label: 'Voided', color: 'var(--color-warning)' },
+  { statuses: ['FAILED', 'DECLINED', 'RETURNED'], label: 'Not collected', color: 'var(--color-danger)' },
+  { statuses: ['OTHER'], label: 'Any other Number status', color: 'var(--color-info)' }
 ];
 
 /** ACH Returns: whether Number has resolved the return (its ResolvedOn date), as colored text with its own legend. */
 export const NumberAchReturnStatusLegend: { statuses: string[]; label: string; color: string }[] = [
-  { statuses: ['UNRESOLVED'], label: 'Returned, not resolved yet', color: '#c62828' },
-  { statuses: ['RESOLVED'], label: 'Returned and resolved', color: '#2e7d32' }
+  { statuses: ['UNRESOLVED'], label: 'Returned, not resolved yet', color: 'var(--color-danger)' },
+  { statuses: ['RESOLVED'], label: 'Returned and resolved', color: 'var(--color-success)' }
 ];
 
 /** Settlements: Number's batch code ("A" approved; anything else did not settle), as colored text with its own legend. */
 export const NumberSettlementStatusLegend: { statuses: string[]; label: string; color: string }[] = [
-  { statuses: ['APPROVED'], label: 'Settled, paid out to the bank', color: '#2e7d32' },
-  { statuses: ['FAILED'], label: 'Did not settle, not paid out', color: '#c62828' }
+  { statuses: ['APPROVED'], label: 'Settled, paid out to the bank', color: 'var(--color-success)' },
+  { statuses: ['FAILED'], label: 'Did not settle, not paid out', color: 'var(--color-danger)' }
 ];
 
 /** Number's batch status codes (Query/BatchLog variable B). */

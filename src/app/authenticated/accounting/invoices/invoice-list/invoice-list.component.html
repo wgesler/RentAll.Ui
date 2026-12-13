@@ -67,7 +67,7 @@
           [payableActionTooltip]="'Pay Invoice'"
           [hasActionsPrint]="true"
           [hasActionsDownload]="true"
-          [downloadActionColor]="'#FFC107'"
+          [downloadActionColor]="'var(--color-action-amber)'"
           [downloadActionTooltip]="'Download'"
           [hasDetailRow]="true"
           [detailRowTemplate]="ledgerLinesTemplate"
@@ -182,7 +182,7 @@
                         <mat-form-field appearance="outline" class="payment-remaining-field" style="font-size: 11px !important;">
                           <mat-label style="font-size: 11px !important;">Remaining</mat-label>
                           <input matInput [value]="remainingAmountDisplay" readonly
-                                 [style.color]="hasNegativeRemainingAmount() ? '#d32f2f' : 'inherit'"
+                                 [style.color]="hasNegativeRemainingAmount() ? 'var(--color-danger)' : 'inherit'"
                                  style="font-size: 11px !important; text-align: right;">
                         </mat-form-field>
                       }

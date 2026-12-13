@@ -21,7 +21,7 @@
 
 .general-ledger-empty-state {
   padding: 1.5rem 1rem;
-  color: rgba(15, 23, 42, 0.72);
+  color: var(--color-text-secondary);
   text-align: center;
 
   p {
@@ -44,11 +44,11 @@
 }
 
 .payment-form-box {
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 4px;
   padding: 4px 10px;
-  background-color: #ffffff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background-color: var(--color-surface);
+  box-shadow: 0 2px 4px var(--color-shadow);
   font-size: 11px !important;
   margin-bottom: 0 !important;
   display: inline-flex;
@@ -72,7 +72,7 @@
         font-size: 11px !important;
         padding-bottom: 0 !important;
         height: auto !important;
-        background-color: #ffffff !important;
+        background-color: var(--color-surface) !important;
       }
 
       .mat-mdc-form-field-label {
@@ -140,7 +140,7 @@
         font-size: 11px !important;
         height: 28px !important;
         min-height: 28px !important;
-        background-color: #ffffff !important;
+        background-color: var(--color-surface) !important;
 
         input {
           font-size: 11px !important;
@@ -451,19 +451,19 @@
   align-items: center;
   gap: 8px;
   flex-wrap: nowrap;
-  background: rgb(182 198 218);
-  border: 1px solid #8ea7c9;
+  background: var(--color-border);
+  border: 1px solid var(--color-info-border);
   border-radius: 8px;
   padding: 7px 12px;
   box-shadow:
-    0 12px 22px rgba(56, 91, 132, 0.24),
-    0 4px 9px rgba(0, 0, 0, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    0 12px 22px var(--color-shadow),
+    0 4px 9px var(--color-shadow),
+    inset 0 1px 0 var(--color-surface-translucent);
 
   > button {
     min-height: 34px !important;
     padding: 0 14px !important;
-    border: 1px solid rgba(0, 0, 0, 0.18);
+    border: 1px solid var(--color-border);
     border-radius: 6px !important;
   }
 }
@@ -480,7 +480,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  background: rgb(203 213 225);
+  background: var(--color-border);
   border-radius: 0.5rem 0.5rem 0 0;
 }
 
@@ -493,8 +493,8 @@
 }
 
 .check-preview-container {
-  background: #fff;
-  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 0 0 0.5rem 0.5rem;
   padding: 1rem;
 }
@@ -502,7 +502,7 @@
 .check-preview-iframe-container {
   width: 100%;
   overflow: auto;
-  background: #eee;
+  background: var(--color-surface-muted);
   padding: 1rem;
 }
 
@@ -511,13 +511,13 @@
   width: 100%;
   min-height: 11in;
   border: 0;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .no-lines {
   margin: 0;
   padding: 0.75rem 0;
-  color: rgba(15, 23, 42, 0.72);
+  color: var(--color-text-secondary);
 }
 
 :host ::ng-deep .detail-row-disabled {
@@ -528,7 +528,7 @@
   cursor: pointer;
 
   &:hover td {
-    background-color: rgba(59, 130, 246, 0.08);
+    background-color: var(--color-info-surface);
   }
 }
 
@@ -536,8 +536,8 @@
   display: block;
   margin: 0 250px 0 40px;
   padding: 12px 0 12px 24px;
-  background-color: #f9f9f9;
-  border-left: 2px solid #e0e0e0;
+  background-color: var(--color-surface-muted);
+  border-left: 2px solid var(--color-surface-strong);
   box-sizing: border-box;
 
   table {
@@ -546,7 +546,7 @@
     max-width: 100%;
     table-layout: auto;
     border-collapse: collapse;
-    background-color: white;
+    background-color: var(--color-surface);
 
     thead tr {
       height: 16px;
@@ -554,10 +554,10 @@
     }
 
     thead th {
-      background-color: #d0d0d0;
-      border-bottom: 1px solid #bbb;
+      background-color: var(--color-border);
+      border-bottom: 1px solid var(--color-border-strong);
       font-weight: 500;
-      color: #333;
+      color: var(--color-text);
     }
 
     thead th.detail-line-sort-header {
@@ -572,8 +572,8 @@
 
     tbody tr {
       height: 16px;
-      background-color: white;
-      border-bottom: 1px solid #e0e0e0;
+      background-color: var(--color-surface);
+      border-bottom: 1px solid var(--color-surface-strong);
     }
 
     th,
@@ -608,7 +608,7 @@
     }
 
     .general-ledger-cleared-check {
-      color: #16a34a;
+      color: var(--color-success);
       font-size: 18px;
       width: 18px;
       height: 18px;
@@ -626,7 +626,7 @@
     }
 
     .general-ledger-posting-status-icon--posted {
-      color: #16a34a;
+      color: var(--color-success);
       font-size: 18px;
       width: 18px;
       height: 18px;
@@ -644,15 +644,15 @@
     }
 
     .general-ledger-posting-status--soft-closed .general-ledger-posting-status-box {
-      background-color: #16a34a;
+      background-color: var(--color-success);
     }
 
     .general-ledger-posting-status--hard-closed .general-ledger-posting-status-box {
-      background-color: #dc2626;
+      background-color: var(--color-danger);
     }
 
     .general-ledger-posting-status-icon--boxed {
-      color: #ffffff;
+      color: var(--color-text-inverse);
       font-size: 14px;
       width: 14px;
       height: 14px;

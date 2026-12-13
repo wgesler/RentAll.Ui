@@ -51,7 +51,7 @@ input.no-spinner[type='number'] {
 
   p {
     margin-top: 1rem;
-    color: #666;
+    color: var(--color-text-muted);
   }
 }
 
@@ -83,12 +83,12 @@ input.no-spinner[type='number'] {
   width:200px;
   height: 150px;
   text-align: center;
-  border:1px solid #ccc;
-  background-color:#f1f1f1
+  border:1px solid var(--color-border);
+  background-color:var(--color-surface-muted)
 }
 
 .image-file-error {
-  color: red;
+  color: var(--color-danger);
   margin-top:5px;
 }
 .image-input{
@@ -101,29 +101,29 @@ input.no-spinner[type='number'] {
 
 // Accordion panel styling
 ::ng-deep mat-expansion-panel {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 2px 4px var(--color-shadow) !important;
+  border: 1px solid var(--color-border) !important;
   border-radius: 4px !important;
   
   .mat-expansion-panel-header {
     padding: 12px 16px !important;
     height: auto !important;
-    background-color: #cbd5e1 !important; // slate-300 (darker than slate-200)
+    background-color: var(--color-border) !important; // slate-300 (darker than slate-200)
     
     &:hover {
-      background-color: #94a3b8 !important; // slate-400 (even darker on hover)
+      background-color: var(--color-border-strong) !important; // slate-400 (even darker on hover)
     }
     
     .mat-expansion-panel-header-title {
       font-weight: 600;
       font-size: 16px;
-      color: rgba(0, 0, 0, 0.87);
+      color: var(--color-text);
     }
     
     .mat-expansion-indicator {
       &::after {
-        color: #000000 !important;
-        border-color: #000000 !important;
+        color: var(--color-text-strong) !important;
+        border-color: var(--color-text-strong) !important;
         border-width: 0 3px 3px 0 !important;
       }
     }
@@ -131,11 +131,11 @@ input.no-spinner[type='number'] {
 }
 
 .bank-card-section {
-  --bank-card-border: var(--mat-sys-outline-variant, #e0e0e0);
-  --bank-card-header-bg: var(--mat-sys-surface-container-low, #f5f5f5);
-  --bank-card-row-hover-bg: var(--mat-sys-surface-container, #fafafa);
+  --bank-card-border: var(--mat-sys-outline-variant, var(--color-surface-strong));
+  --bank-card-header-bg: var(--mat-sys-surface-container-low, var(--color-surface-muted));
+  --bank-card-row-hover-bg: var(--mat-sys-surface-container, var(--color-surface-muted));
 
-  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  border-top: 1px solid var(--color-border);
   margin-top: 22px;
   padding-top: 22px;
 }
@@ -215,9 +215,9 @@ input.no-spinner[type='number'] {
   width: 40px;
   height: 40px;
   object-fit: contain;
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
   flex: 0 0 auto;
 }
 
@@ -231,7 +231,7 @@ input.no-spinner[type='number'] {
   align-items: center;
   justify-content: center;
   font-size: 28px;
-  color: #94a3b8;
+  color: var(--color-text-disabled);
 }
 
 .bank-card-header {
@@ -320,29 +320,29 @@ input.no-spinner[type='number'] {
   line-height: 28px;
   padding: 0 8px;
   box-sizing: border-box;
-  border: 1px solid var(--mat-sys-outline, #ccc);
+  border: 1px solid var(--mat-sys-outline, var(--color-border));
   border-radius: 4px;
-  background-color: var(--mat-sys-surface, #fff);
+  background-color: var(--mat-sys-surface, var(--color-surface));
   font-size: 14px;
 
   &:focus {
     outline: none;
-    border-color: var(--mat-sys-primary, #1976d2);
+    border-color: var(--mat-sys-primary, var(--color-link));
   }
 }
 
 .bank-card-entry-input--invalid {
-  border-color: #dc2626;
-  background-color: #fef2f2;
+  border-color: var(--color-danger);
+  background-color: var(--color-danger-surface);
 }
 
 .bank-card-entry-input--readonly {
-  color: #9ca3af;
-  background-color: var(--mat-sys-surface-container-low, #f5f5f5);
+  color: var(--color-text-disabled);
+  background-color: var(--mat-sys-surface-container-low, var(--color-surface-muted));
   cursor: default;
 
   &:focus {
-    border-color: var(--mat-sys-outline, #ccc);
+    border-color: var(--mat-sys-outline, var(--color-border));
   }
 }
 
@@ -358,10 +358,10 @@ input.no-spinner[type='number'] {
   gap: 6px;
   padding: 0 8px;
   box-sizing: border-box;
-  border: 1px solid var(--mat-sys-outline, #ccc);
+  border: 1px solid var(--mat-sys-outline, var(--color-border));
   border-radius: 4px;
-  background-color: var(--mat-sys-surface, #fff);
-  color: #9ca3af;
+  background-color: var(--mat-sys-surface, var(--color-surface));
+  color: var(--color-text-disabled);
   pointer-events: none;
 
   mat-spinner {
@@ -371,12 +371,12 @@ input.no-spinner[type='number'] {
 
 .delete-bank-card-btn {
   &:hover {
-    background-color: rgba(126, 105, 180, 0.1);
+    background-color: var(--color-schedule-purple-surface);
   }
 }
 
 .bank-card-empty {
-  color: #666;
+  color: var(--color-text-muted);
   margin: 0;
 }
 
@@ -390,7 +390,7 @@ input.no-spinner[type='number'] {
   max-width: 100%;
   height: 1px;
   margin: 1.25rem 0;
-  background-color: rgba(0, 0, 0, 0.12);
+  background-color: var(--color-selected);
 }
 
 .check-printing-panel-actions {

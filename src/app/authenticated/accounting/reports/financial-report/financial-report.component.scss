@@ -95,7 +95,7 @@
   gap: 0.75rem;
   padding: 2rem 0;
   width: 100%;
-  color: rgba(15, 23, 42, 0.72);
+  color: var(--color-text-secondary);
   text-align: center;
 
   p {
@@ -142,9 +142,9 @@
   max-width: 100%;
   min-width: 48rem;
   overflow: visible;
-  border: 1px solid rgba(15, 23, 42, 0.12);
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .financial-report-table-wrap--multi-column {
@@ -215,8 +215,8 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  background-color: #fff;
-  box-shadow: 6px 0 8px -4px rgba(15, 23, 42, 0.14);
+  background-color: var(--color-surface);
+  box-shadow: 6px 0 8px -4px var(--color-shadow);
 }
 
 .financial-report-table--sticky-columns .financial-report-col-total {
@@ -225,30 +225,30 @@
   z-index: 1;
   min-width: 10rem;
   width: 10rem;
-  background-color: #fff;
-  box-shadow: -6px 0 8px -4px rgba(15, 23, 42, 0.14);
+  background-color: var(--color-surface);
+  box-shadow: -6px 0 8px -4px var(--color-shadow);
 }
 
 .financial-report-table--sticky-columns thead th.financial-report-col-label {
   z-index: 5;
-  background: rgba(241, 245, 249, 0.98);
+  background: var(--color-surface-strong);
 }
 
 .financial-report-table--sticky-columns thead th.financial-report-col-total {
   z-index: 4;
-  background: rgba(241, 245, 249, 0.98);
+  background: var(--color-surface-strong);
 }
 
 .financial-report-table--sticky-columns tbody tr.financial-report-row-expandable .financial-report-col-label,
 .financial-report-table--sticky-columns tbody tr.financial-report-row-expandable .financial-report-col-total {
-  background-color: #faf6ef;
+  background-color: var(--color-warning-surface);
 }
 
 .financial-report-table--sticky-columns tbody tr.financial-report-row-total .financial-report-col-label,
 .financial-report-table--sticky-columns tbody tr.financial-report-row-total .financial-report-col-total,
 .financial-report-table--sticky-columns tbody tr.financial-report-row-summary .financial-report-col-label,
 .financial-report-table--sticky-columns tbody tr.financial-report-row-summary .financial-report-col-total {
-  background-color: #eff6ff;
+  background-color: var(--color-info-surface);
 }
 
 .financial-report-table thead th {
@@ -258,9 +258,9 @@
   text-align: left;
   font-weight: 600;
   padding: 0.325rem 0.85rem;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.12);
-  background: rgba(241, 245, 249, 0.98);
-  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.12);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-strong);
+  box-shadow: inset 0 -1px 0 var(--color-shadow);
 }
 
 .financial-report-col-label {
@@ -291,7 +291,7 @@
 .financial-report-col-amount--clickable:hover,
 .financial-report-col-amount--clickable:focus-visible {
   outline: none;
-  background-color: rgba(59, 130, 246, 0.08);
+  background-color: var(--color-info-surface);
 }
 
 .financial-report-header-label {
@@ -302,17 +302,17 @@
 
 .financial-report-table tbody td {
   padding: 0.225rem 0.85rem;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
-  background-color: #fff;
+  background-color: var(--color-surface);
 }
 
 .financial-report-table tbody tr.financial-report-row-expandable td {
-  background-color: #faf6ef;
+  background-color: var(--color-warning-surface);
 }
 
 .financial-report-table tbody tr.financial-report-row-double-underline .financial-report-col-amount {
-  border-bottom: 3px double rgba(15, 23, 42, 0.45);
+  border-bottom: 3px double var(--color-border-strong);
 }
 
 .financial-report-row-section td,
@@ -331,12 +331,12 @@
 
 .financial-report-table tbody tr.financial-report-row-total td,
 .financial-report-table tbody tr.financial-report-row-summary td {
-  background-color: #eff6ff;
+  background-color: var(--color-info-surface);
 }
 
 .financial-report-row-total td,
 .financial-report-row-summary td {
-  border-top: 1px solid rgba(15, 23, 42, 0.18);
+  border-top: 1px solid var(--color-border);
 }
 
 .financial-report-table--sticky-columns .financial-report-label-wrap {
@@ -393,9 +393,9 @@
 }
 
 .financial-report-row-supporting-line td {
-  background-color: #fff;
+  background-color: var(--color-surface);
   font-size: 0.8125rem;
-  color: rgba(15, 23, 42, 0.52);
+  color: var(--color-text-muted);
 }
 
 .financial-report-row-supporting-line .financial-report-label {
@@ -432,7 +432,7 @@
   top: 50%;
   transform: translate(-50%, -50%);
   text-align: center;
-  color: rgba(15, 23, 42, 0.84);
+  color: var(--color-text);
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.25;

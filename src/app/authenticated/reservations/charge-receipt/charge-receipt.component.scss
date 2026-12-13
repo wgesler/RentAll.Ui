@@ -12,13 +12,13 @@
   .status-sub { font-size: 13px; opacity: 0.85; }
 
   // One soft blue for every outcome; only the icon carries the status color.
-  background: #eaf1fb;
-  color: #1f3b57;
+  background: var(--color-info-surface);
+  color: var(--color-heading);
 
-  &.approved .status-icon { color: #2e7d32; }
-  &.partial .status-icon { color: #b26a00; }
+  &.approved .status-icon { color: var(--color-success); }
+  &.partial .status-icon { color: var(--color-warning); }
   &.declined .status-icon,
-  &.error .status-icon { color: #c62828; }
+  &.error .status-icon { color: var(--color-danger); }
 }
 
 .nowrap { white-space: nowrap; }
@@ -30,9 +30,9 @@
 
   th, td { text-align: left; padding: 4px 0; vertical-align: top; }
   // Labels only as wide as they need, so each value sits right next to its label.
-  th { width: 1%; white-space: nowrap; padding-right: 24px; font-weight: 500; color: #555; }
+  th { width: 1%; white-space: nowrap; padding-right: 24px; font-weight: 500; color: var(--color-text-secondary); }
   td { font-weight: 500; }
-  .warn { color: #b26a00; }
+  .warn { color: var(--color-warning); }
 
   &.small {
     font-size: 13px;
@@ -47,14 +47,14 @@
   border-radius: 6px;
   margin-bottom: 0.75rem;
   font-size: 14px;
-  background: #f3f7fd;
-  color: #1f3b57;
-  border: 1px solid #dbe6f5;
+  background: var(--color-info-surface);
+  color: var(--color-heading);
+  border: 1px solid var(--color-info-surface);
   div + div { margin-top: 4px; }
 }
 
 .number-result {
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--color-surface-strong);
   padding-top: 0.75rem;
 
   .number-result-heading {
@@ -62,7 +62,7 @@
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: #666;
+    color: var(--color-text-muted);
     margin-bottom: 4px;
   }
 }
@@ -80,10 +80,10 @@
   }
 
   .receipt-row-icon { font-size: 20px; width: 20px; height: 20px; flex-shrink: 0; }
-  .receipt-row-title { font-weight: 600; color: #1f3b57; white-space: nowrap; }
-  .receipt-row-sub { color: #555; flex: 1 1 auto; min-width: 0; }
+  .receipt-row-title { font-weight: 600; color: var(--color-heading); white-space: nowrap; }
+  .receipt-row-sub { color: var(--color-text-secondary); flex: 1 1 auto; min-width: 0; }
   .receipt-row-amount { font-weight: 600; margin-left: auto; }
-  .muted { color: #777; font-weight: 400; }
+  .muted { color: var(--color-text-muted); font-weight: 400; }
 
   // Second line, indented under the title (past the icon).
   .receipt-row-detail {
@@ -93,16 +93,16 @@
     margin-left: 28px;
     margin-top: 2px;
     font-size: 12px;
-    color: #555;
+    color: var(--color-text-secondary);
   }
 
-  .warn { color: #b26a00; }
-  .note { color: #1f3b57; }
+  .warn { color: var(--color-warning); }
+  .note { color: var(--color-heading); }
 
-  &.approved .receipt-row-icon { color: #2e7d32; }
-  &.partial .receipt-row-icon { color: #b26a00; }
+  &.approved .receipt-row-icon { color: var(--color-success); }
+  &.partial .receipt-row-icon { color: var(--color-warning); }
   &.declined .receipt-row-icon,
-  &.error .receipt-row-icon { color: #c62828; }
+  &.error .receipt-row-icon { color: var(--color-danger); }
   &.declined .warn,
-  &.error .warn { color: #c62828; }
+  &.error .warn { color: var(--color-danger); }
 }

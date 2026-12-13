@@ -90,7 +90,7 @@
 
 .include-label {
   font-weight: 500;
-  color: rgba(0, 0, 0, 0.87);
+  color: var(--color-text);
   margin: 0;
   font-size: 14px;
   white-space: nowrap;
@@ -114,9 +114,9 @@
 
 .preview-section {
   width: 100%;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 4px;
-  background-color: #f5f5f5;
+  background-color: var(--color-surface-muted);
   overflow: hidden;
 }
 
@@ -126,7 +126,7 @@
   max-height: calc(var(--app-vh) * 0.7);
   border: none;
   display: block;
-  background-color: white;
+  background-color: var(--color-surface);
 }
 
 .loading-container {
@@ -139,7 +139,7 @@
 
   p {
     margin-top: 1rem;
-    color: #666;
+    color: var(--color-text-muted);
   }
 }
 
@@ -147,9 +147,9 @@
   min-height: 500px;
   max-height: calc(var(--app-vh) * 0.7);
   width: 100%;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 4px;
-  background-color: #f5f5f5;
+  background-color: var(--color-surface-muted);
 }
 
 textarea {

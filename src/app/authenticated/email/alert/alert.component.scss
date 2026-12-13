@@ -12,7 +12,7 @@
 
   p {
     margin-top: 1rem;
-    color: #666;
+    color: var(--color-text-muted);
   }
 }
 
@@ -27,12 +27,12 @@
 .email-subject {
   font-size: 1.125rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--color-text);
 }
 
 .email-created {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .email-address-line {
@@ -40,7 +40,7 @@
   gap: 0.5rem;
   align-items: center;
   min-height: 2rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-surface-strong);
   padding: 0.25rem 0;
 }
 
@@ -51,7 +51,7 @@
 .line-label {
   min-width: 6.5rem;
   font-weight: 600;
-  color: #475569;
+  color: var(--color-text-secondary);
   flex-shrink: 0;
   padding-top: 0.6rem;
 }
@@ -64,16 +64,16 @@
 .email-line-input {
   flex: 1 1 auto;
   height: 2rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: 0.375rem;
   padding: 0 0.625rem;
-  color: #0f172a;
+  color: var(--color-text-strong);
 }
 
 .email-line-input:focus {
   outline: none;
-  border-color: #64748b;
-  box-shadow: 0 0 0 1px #64748b;
+  border-color: var(--color-text-muted);
+  box-shadow: 0 0 0 1px var(--color-text-muted);
 }
 
 .alert-extra-fields-grid {
@@ -132,13 +132,13 @@
   gap: 0.75rem;
   padding: 0.5rem 0.75rem;
   margin-bottom: 0.5rem;
-  border: 1px solid #f5d0c5;
+  border: 1px solid var(--color-danger-surface);
   border-radius: 0.375rem;
-  background: #fff7ed;
+  background: var(--color-warning-surface);
 }
 
 .alert-hero-icon {
-  color: #ea580c;
+  color: var(--color-warning);
   width: 1.25rem;
   height: 1.25rem;
   font-size: 1.25rem;
@@ -146,13 +146,13 @@
 
 .alert-hero-title {
   font-weight: 600;
-  color: #9a3412;
+  color: var(--color-warning);
   line-height: 1.1;
 }
 
 .alert-hero-subtitle {
   font-size: 0.75rem;
-  color: #7c2d12;
+  color: var(--color-warning);
   line-height: 1.1;
 }
 

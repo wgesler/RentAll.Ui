@@ -9,10 +9,10 @@
 .lease-agreement-document-box {
   min-width: 0;
   padding: 1rem 1.25rem 2.5rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-surface-strong);
   border-radius: 8px;
   overflow: hidden;
-  background: #e4edf6;
+  background: var(--color-info-surface);
 
   .lease-agreement-document-title {
     font-weight: 700;

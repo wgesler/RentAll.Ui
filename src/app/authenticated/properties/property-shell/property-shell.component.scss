@@ -10,14 +10,14 @@
 
 :host ::ng-deep .property-titlebar .titlebar-label-required-asterisk,
 .property-titlebar-mat-required-asterisk {
-  color: rgba(0, 0, 0, 0.54);
+  color: var(--color-text-muted);
   font-weight: 700;
   margin-left: 2px;
 }
 
 :host ::ng-deep .property-titlebar .titlebar-label-required-asterisk--error,
 .property-titlebar-mat-required-asterisk--error {
-  color: red;
+  color: var(--color-danger);
 }
 
 :host ::ng-deep .partner-limited-tabs:not(.management-tabs-hidden) .mat-mdc-tab-labels .mdc-tab:nth-child(3),
