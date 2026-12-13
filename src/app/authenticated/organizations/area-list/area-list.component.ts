@@ -93,7 +93,6 @@ export class AreaListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.isServiceError = true;
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'areas');
         this.markViewForCheck();
       }
     });

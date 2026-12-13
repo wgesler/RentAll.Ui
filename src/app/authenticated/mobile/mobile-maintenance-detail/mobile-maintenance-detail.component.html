@@ -1,4 +1,4 @@
-@if (!isMobilePageReady || isPageLoading) {
+@if (!isMobilePageReady || !isPageReady) {
   <div class="mobile-maintenance-loading">
     <mat-spinner [diameter]="36"></mat-spinner>
     <span>Loading maintenance...</span>
@@ -31,7 +31,7 @@
         <app-mobile-maintenance-item-list
           #itemList
           [maintenanceItems]="maintenanceItems"
-          [isLoading]="isPageLoading"
+          [isLoading]="!isPageReady"
           [isSaving]="isSavingMaintenanceItems || isSaving"
           [property]="property"
           (deleteExisting)="onMaintenanceItemDelete($event)"
@@ -46,7 +46,7 @@
         <app-mobile-maintenance-appliance-list
           #applianceList
           [appliances]="appliances"
-          [isLoading]="isPageLoading"
+          [isLoading]="!isPageReady"
           [isSaving]="isSavingAppliances || isSaving"
           [property]="property"
           (deleteExisting)="onApplianceDelete($event)"
@@ -61,7 +61,7 @@
         <app-mobile-maintenance-utility-list
           #utilityList
           [utilities]="utilities"
-          [isLoading]="isPageLoading"
+          [isLoading]="!isPageReady"
           [isSaving]="isSavingUtilities || isSaving"
           [property]="property"
           (deleteExisting)="onUtilityDelete($event)"

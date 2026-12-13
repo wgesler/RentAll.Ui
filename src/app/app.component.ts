@@ -161,9 +161,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'branding');
     })).subscribe({
       next: () => {},
-      error: () => {
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'branding');
-      }
+      error: () => {}
     });
   }
 
@@ -171,9 +169,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.commonService.loadStates();
     this.commonService.getStates().pipe(filter(states => states && states.length > 0),take(1),finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'states'); })).subscribe({
       next: () => {},
-      error: () => {
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'states');
-      }
+      error: () => {}
     });
   }
 
@@ -181,9 +177,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.commonService.loadDailyQuote();
     this.commonService.getDailyQuote().pipe(filter(quote => quote !== null), take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'dailyQuote'); })).subscribe({
       next: () => {},
-      error: () => {
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'dailyQuote');
-      }
+      error: () => {}
     });
   }
 
@@ -268,8 +262,7 @@ export class AppComponent implements OnInit, OnDestroy {
       chartOfAccounts: this.chartOfAccountsService.ensureChartOfAccountsLoaded().pipe(take(1))
     }).pipe(take(1)).subscribe({
       next: () => {},
-      error: () => {
-      }
+      error: () => {}
     });
   }
 
@@ -387,9 +380,7 @@ export class AppComponent implements OnInit, OnDestroy {
             this.organizationListService.setOrganizations([organization]);
           }
         },
-        error: () => {
-          this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'organizations');
-        }
+        error: () => {}
       });
     }
   }

@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
-import { Subject, finalize, forkJoin, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, finalize, forkJoin, take, takeUntil } from 'rxjs';
 import { MaterialModule } from '../../../material.module';
 import { EmailTemplateResponse, SendGridTemplateRow } from '../models/sendgrid-template.model';
 import { SendGridTemplateService } from '../services/sendgrid-template.service';
+import { UtilityService } from '../../../services/utility.service';
 
 const SYSTEM_ORGANIZATION_ID = '99999999-9999-9999-9999-999999999999';
 
@@ -20,7 +21,7 @@ const SYSTEM_ORGANIZATION_ID = '99999999-9999-9999-9999-999999999999';
   templateUrl: './sendgrid-template-list.component.html',
   styleUrl: './sendgrid-template-list.component.scss'
 })
-export class SendGridTemplateListComponent implements OnChanges, OnDestroy {
+export class SendGridTemplateListComponent implements OnInit, OnChanges, OnDestroy {
   @Input() organizationId: string | null = null;
   @Input() organizationName = '';
   @Input() officeId: number | null = null;
@@ -31,16 +32,25 @@ export class SendGridTemplateListComponent implements OnChanges, OnDestroy {
   private toastr = inject(ToastrService);
   // The app only redraws marked views, so HTTP results must mark this one.
   private cdr = inject(ChangeDetectorRef);
+  private utilityService = inject(UtilityService);
 
   rows: SendGridTemplateRow[] = [];
-  isLoading = false;
-  destroy$ = new Subject<void>();
   loadToken = 0;
 
   // SendGrid templates apply to every office in the organization.
   readonly scopeOfficeId: number | null = null;
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
+  destroy$ = new Subject<void>();
 
   //#region Send Grid Template List
+  ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
+  }
+
   ngOnChanges(): void {
     this.load();
   }
@@ -107,14 +117,13 @@ export class SendGridTemplateListComponent implements OnChanges, OnDestroy {
       return;
     }
 
-    this.isLoading = true;
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'templates');
     forkJoin([
       this.sendGridTemplateService.getNames(),
       this.sendGridTemplateService.getTemplates(organizationId)
     ]).pipe(take(1), finalize(() => {
       if (token === this.loadToken) {
-        this.isLoading = false;
-        this.cdr.markForCheck();
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'templates');
       }
     }), takeUntil(this.destroy$)).subscribe({
       next: ([names, templates]) => {
@@ -173,6 +182,10 @@ export class SendGridTemplateListComponent implements OnChanges, OnDestroy {
   //#endregion
 
   //#region Utility Methods
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

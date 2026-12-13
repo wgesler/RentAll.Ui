@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { Subject, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
@@ -40,7 +40,6 @@ export class DashboardMaintenanceComponent implements OnInit, OnDestroy {
   snapshot: DashboardCompanyDataSnapshot = emptyDashboardCompanyDataSnapshot;
   items: MaintenanceItemListResponse[] = [];
   rows: DashboardMaintenancePropertyRow[] = [];
-  isLoading = true;
   loadFailed = false;
   includeGreen = false;
 
@@ -53,11 +52,16 @@ export class DashboardMaintenanceComponent implements OnInit, OnDestroy {
     needsMaintenance: { displayAs: 'Status', isCheckbox: true, maxWidth: '12ch', alignment: 'center', headerAlignment: 'center', sort: false },
     notes: { displayAs: 'Notes', wrap: true }
   };
-
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['dashboard']));
   destroy$ = new Subject<void>();
 
   //#region Dashboard-Maintenance
   ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
     this.includeGreen = this.dashboardNavigation.getMaintenanceIncludeGreen();
     this.dashboardNavigation.setTabIndex(6);
     this.companyDataService.snapshot$.pipe(takeUntil(this.destroy$)).subscribe(snapshot => {
@@ -68,14 +72,14 @@ export class DashboardMaintenanceComponent implements OnInit, OnDestroy {
     this.maintenanceItemsService.getMaintenanceItems().pipe(takeUntil(this.destroy$)).subscribe({
       next: items => {
         this.items = items || [];
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'dashboard');
         this.loadFailed = false;
         this.rebuildRows();
         this.markViewForCheck();
       },
       error: () => {
         this.items = [];
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'dashboard');
         this.loadFailed = true;
         this.rebuildRows();
         this.markViewForCheck();

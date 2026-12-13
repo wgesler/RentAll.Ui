@@ -220,8 +220,9 @@ export class OwnerStatementCreateComponent extends BaseDocumentComponent impleme
 
   ngOnInit(): void {
     this.organizationId = this.authService.getUser()?.organizationId?.trim() || '';
-    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
-      this.isPageReady = items.size === 0;
+    // Document-preview exception: gate once. Picking another line keeps the page up; only the preview area shows its spinner.
+    this.itemsToLoad$.pipe(filter(items => items.size === 0), take(1), takeUntil(this.destroy$)).subscribe(() => {
+      this.isPageReady = true;
       this.markViewForCheck();
     });
     this.loadOffices();
@@ -293,6 +294,7 @@ export class OwnerStatementCreateComponent extends BaseDocumentComponent impleme
       return;
     }
 
+    this.clearPreview();
     this.applyLineSelections();
     this.loadProperty(this.line.propertyId);
     this.loadPropertyActivityLines();

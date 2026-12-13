@@ -7,7 +7,7 @@
     These emails are designed in SendGrid. Paste the template's ID (it starts with <code>d-</code>)
   </p>
 
-  @if (isLoading) {
+  @if (!isPageReady) {
     <mat-progress-bar mode="indeterminate"></mat-progress-bar>
   } @else if (isSystemOrganization) {
     <p class="sendgrid-templates__hint">SendGrid templates cannot be set on the system default.</p>

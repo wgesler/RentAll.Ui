@@ -4,7 +4,7 @@ import { Component, OnDestroy, OnInit, inject, ChangeDetectorRef } from '@angula
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { BehaviorSubject, Subject, catchError, debounceTime, filter, finalize, forkJoin, map, of, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, catchError, combineLatest, debounceTime, filter, finalize, forkJoin, map, of, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
 import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
@@ -223,12 +223,21 @@ export class PropertySelectionComponent implements OnInit, OnDestroy {
       areas: this.areaService.ensureAreasLoaded().pipe(take(1)),
       buildings: this.buildingService.ensureBuildingsLoaded().pipe(take(1)),
     }).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'lookups'); })).subscribe({
-      next: ({ offices, regions, areas, buildings }) => {
-        this.offices = (offices || []).filter(f => f.organizationId === orgId && f.isActive);
-        this.allRegionsByOrg = (regions || []).filter(r => r.organizationId === orgId && r.isActive);
-        this.allAreasByOrg = (areas || []).filter(a => a.organizationId === orgId && a.isActive);
-        this.allBuildingsByOrg = (buildings || []).filter(b => b.organizationId === orgId && b.isActive);
-        this.applyOfficeFilterToLookups();
+      next: () => {
+        // Live: picks up offices, regions, areas and buildings added or edited while this screen is open.
+        combineLatest({
+          offices: this.officeService.getAllOffices(),
+          regions: this.regionService.getAllRegions(),
+          areas: this.areaService.getAllAreas(),
+          buildings: this.buildingService.getAllBuildings()
+        }).pipe(takeUntil(this.destroy$)).subscribe(({ offices, regions, areas, buildings }) => {
+          this.offices = (offices || []).filter(f => f.organizationId === orgId && f.isActive);
+          this.allRegionsByOrg = (regions || []).filter(r => r.organizationId === orgId && r.isActive);
+          this.allAreasByOrg = (areas || []).filter(a => a.organizationId === orgId && a.isActive);
+          this.allBuildingsByOrg = (buildings || []).filter(b => b.organizationId === orgId && b.isActive);
+          this.applyOfficeFilterToLookups();
+          this.markViewForCheck();
+        });
 
         // If selection is already loaded, update location fields in form
         if (this.form && this.preloadedSelection) {
@@ -249,7 +258,6 @@ export class PropertySelectionComponent implements OnInit, OnDestroy {
         this.regions = [];
         this.areas = [];
         this.buildings = [];
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'lookups');
       }
     });
   }

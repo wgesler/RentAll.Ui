@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
-import { finalize, firstValueFrom, take } from 'rxjs';
+import { BehaviorSubject, Subject, finalize, firstValueFrom, take, takeUntil } from 'rxjs';
 import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
@@ -17,6 +17,7 @@ import { DataTableFilterActionsDirective } from '../../shared/data-table/data-ta
 import { ColumnSet } from '../../shared/data-table/models/column-data';
 import { GeneralErrorLogResponse } from '../models/log.model';
 import { LogService } from '../services/log.service';
+import { UtilityService } from '../../../services/utility.service';
 
 @Component({
   standalone: true,
@@ -38,9 +39,9 @@ export class GeneralErrorLogListComponent implements OnInit, OnChanges, OnDestro
   private reservationService = inject(ReservationService);
   private invoiceService = inject(InvoiceService);
   private receiptService = inject(ReceiptService);
+  private utilityService = inject(UtilityService);
 
   rows: Array<GeneralErrorLogResponse & { reservationCodeDisplay: string; propertyCodeDisplay: string; invoiceCodeDisplay: string; receiptCodeDisplay: string; createdOnDate: string }> = [];
-  isLoading = false;
   isDeleting = false;
   errorMessage: string | null = null;
   columns: ColumnSet = {
@@ -51,9 +52,16 @@ export class GeneralErrorLogListComponent implements OnInit, OnChanges, OnDestro
     message: { displayAs: 'Message', maxWidth: '45ch' },
     createdOnDate: { displayAs: 'Created On', maxWidth: '22ch' }
   };
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['logs']));
+  destroy$ = new Subject<void>();
 
   //#region General-Error-Log-List
   ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
     this.loadGeneralErrorLogs();
   }
 
@@ -92,10 +100,10 @@ export class GeneralErrorLogListComponent implements OnInit, OnChanges, OnDestro
 
   //#region Data Load Methods
   loadGeneralErrorLogs(emitCallback = false): void {
-    this.isLoading = true;
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'logs');
     this.errorMessage = null;
     this.logService.getAllGeneralError().pipe(take(1), finalize(() => {
-      this.isLoading = false;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'logs');
       this.cdr.markForCheck();
     })).subscribe({
       next: (rows: GeneralErrorLogResponse[]) => {
@@ -176,6 +184,13 @@ export class GeneralErrorLogListComponent implements OnInit, OnChanges, OnDestro
   //#endregion
 
   //#region Utility Methods
-  ngOnDestroy(): void {}
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
   //#endregion
 }

@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { take } from 'rxjs';
+import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { PayResponseMessage, PayResponseMessageType, PayResponseResponse } from '../models/pay-request.model';
 import { PayRequestService } from '../services/pay-request.service';
+import { UtilityService } from '../../services/utility.service';
 
 /**
  * Where Number sends the payer after the form is submitted (payments/pay-response/{token}?TXID=..&CID=..).
@@ -21,24 +22,31 @@ import { PayRequestService } from '../services/pay-request.service';
   styleUrl: './pay-response.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PayResponseComponent implements OnInit {
+export class PayResponseComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private payRequestService = inject(PayRequestService);
   private cdr = inject(ChangeDetectorRef);
+  private utilityService = inject(UtilityService);
 
-  isLoading = true;
   errorMessage = '';
   result: PayResponseResponse | null = null;
   readonly inFrame = window.parent !== window;
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['payResponse']));
+  destroy$ = new Subject<void>();
 
   //#region Pay Response
   ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
     const token = (this.route.snapshot.paramMap.get('token') || '').trim();
     const query = this.route.snapshot.queryParamMap;
     const consentId = query.get('CID');
 
     if (!token) {
-      this.isLoading = false;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'payResponse');
       this.errorMessage = 'This page was opened without a payment link code.';
       return;
     }
@@ -52,12 +60,12 @@ export class PayResponseComponent implements OnInit {
     this.payRequestService.sendPayResponse(token, allQuery, raw).pipe(take(1)).subscribe({
       next: (result) => {
         this.result = result;
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'payResponse');
         this.notifyParent(result);
         this.cdr.markForCheck();
       },
       error: (err: HttpErrorResponse) => {
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'payResponse');
         // The API answers with text (400) or an ErrorResponseDto { message } (500).
         const apiMessage = typeof err?.error === 'string' ? err.error : (err?.error as { message?: string } | null)?.message;
         this.errorMessage = apiMessage?.trim() || 'Your details could not be confirmed. Please contact us.';
@@ -81,4 +89,14 @@ export class PayResponseComponent implements OnInit {
   }
   //#endregion
 
+  //#region Utility Methods
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+  //#endregion
 }

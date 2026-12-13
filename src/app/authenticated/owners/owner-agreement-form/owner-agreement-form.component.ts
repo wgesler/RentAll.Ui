@@ -177,7 +177,7 @@ export class OwnerAgreementFormComponent extends BaseDocumentComponent implement
     const templateHtmlChanged = changes['templateHtml'] && (changes['templateHtml'].previousValue !== changes['templateHtml'].currentValue);
     if (tokenChanged) {
       this.hasAttemptedPreviewRender = false;
-      this.itemsToLoad$.next(new Set(['organization', 'leadOwner', 'property', 'propertyAgreement', 'agreementInfo']));
+      this.utilityService.setLoadItems(this.itemsToLoad$, ['organization', 'leadOwner', 'property', 'propertyAgreement', 'agreementInfo']);
       this.initializeDataContext();
       return;
     }
@@ -187,7 +187,7 @@ export class OwnerAgreementFormComponent extends BaseDocumentComponent implement
     if (propertyIdChanged || propertyCodeChanged || officeIdChanged) {
       // Incremental restore: add property next.
       this.hasAttemptedPreviewRender = false;
-      this.itemsToLoad$.next(new Set(['organization', 'leadOwner', 'property', 'propertyAgreement', 'agreementInfo']));
+      this.utilityService.setLoadItems(this.itemsToLoad$, ['organization', 'leadOwner', 'property', 'propertyAgreement', 'agreementInfo']);
       this.initializeDataContext();
       return;
     }
@@ -255,7 +255,7 @@ export class OwnerAgreementFormComponent extends BaseDocumentComponent implement
 
   // Shell-driven: consume the shared context observable instead of self-fetching every entity.
   loadFromSharedContext(context$: Observable<OwnerAgreementContext | null>): void {
-    this.itemsToLoad$.next(new Set(['context']));
+    this.utilityService.setLoadItems(this.itemsToLoad$, ['context']);
     context$.pipe(take(1), finalize(() => {
       this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'context');
       this.generatePreviewIfReady();

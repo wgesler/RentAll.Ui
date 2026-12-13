@@ -107,7 +107,7 @@ export class PropertyInformationComponent implements OnChanges, OnDestroy {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['token'] || changes['ownerLeadId']) {
       this.ensureLoadStateSubscription();
-      this.itemsToLoad$.next(new Set(['property-information']));
+      this.utilityService.setLoadItems(this.itemsToLoad$, ['property-information']);
       this.loadPropertyInformation();
     }
     if (changes['shellPropertyId'] && !changes['shellPropertyId'].firstChange) {

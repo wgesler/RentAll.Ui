@@ -1,6 +1,7 @@
+import { Clipboard } from '@angular/cdk/clipboard';
 import { HttpBackend, HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
 import { PropertyListingShareResponse, PublicPropertyListingResponse } from '../models/property-listing-share.model';
 
@@ -10,6 +11,7 @@ import { PropertyListingShareResponse, PublicPropertyListingResponse } from '../
 export class PropertyListingShareService {
   private http = inject(HttpClient);
   private configService = inject(ConfigService);
+  private clipboard = inject(Clipboard);
 
   private readonly propertyController = this.configService.config().apiUrl + 'property/';
   private readonly commonController = this.configService.config().apiUrl + 'common/';
@@ -44,6 +46,20 @@ export class PropertyListingShareService {
       return '';
     }
     return `${origin}/listing/${normalized}`;
+  }
+
+  /**
+   * Copies the public listing URL. The clipboard write starts during the click and is filled when the share link returns,
+   * because iOS Safari refuses a clipboard write made after an await. Rejects when the share link request fails.
+   */
+  copyPublicListingUrl(shareRequest$: Observable<PropertyListingShareResponse>): Promise<boolean> {
+    const shareUrl = firstValueFrom(shareRequest$).then(response => this.getPublicListingUrl(response.token));
+    if (typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
+      return shareUrl.then(url => this.clipboard.copy(url));
+    }
+
+    const item = new ClipboardItem({ 'text/plain': shareUrl.then(url => new Blob([url], { type: 'text/plain' })) });
+    return navigator.clipboard.write([item]).then(() => true, () => shareUrl.then(url => this.clipboard.copy(url)));
   }
 
   getPublicPropertyListingByToken(token: string): Observable<PublicPropertyListingResponse> {

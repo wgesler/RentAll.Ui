@@ -157,7 +157,7 @@ export class PaymentListComponent implements OnInit, OnChanges, OnDestroy {
       this.markViewForCheck();
     });
     if (this.embeddedInAccounting) {
-      this.itemsToLoad$.next(new Set(['payments', 'companies', 'reservations']));
+      this.utilityService.setLoadItems(this.itemsToLoad$, ['payments', 'companies', 'reservations']);
       this.loadCompanyContacts();
       this.loadReservations();
     }

@@ -383,7 +383,7 @@ export class OwnerListComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadOwnerLeads(): void {
-    this.itemsToLoad$.next(new Set([...this.itemsToLoad$.value, 'owner-leads']));
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'owner-leads');
     this.isServiceError = false;
     this.leadsService.getOwnerLeads().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'owner-leads'))).subscribe({
       next: rows => {

@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
-import { finalize, take } from 'rxjs';
+import { BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
 import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
@@ -14,6 +14,7 @@ import { SourceTypeLabels, getSourceTypeLabel } from '../../accounting/models/ac
 import { AccountingErrorLogResponse, NumberLogViewDialogData } from '../models/log.model';
 import { NumberLogViewDialogComponent } from '../number-log-view-dialog/number-log-view-dialog.component';
 import { LogService } from '../services/log.service';
+import { UtilityService } from '../../../services/utility.service';
 
 @Component({
   standalone: true,
@@ -34,9 +35,9 @@ export class AccountingErrorLogListComponent implements OnInit, OnChanges, OnDes
   private cdr = inject(ChangeDetectorRef);
   private toastr = inject(ToastrService);
   private dialog = inject(MatDialog);
+  private utilityService = inject(UtilityService);
 
   rows: Array<AccountingErrorLogResponse & { amountDisplay: string; accountingPeriodDisplay: string; createdOnDate: string; copyHidden: boolean; copyTooltip: string; viewHidden: boolean }> = [];
-  isLoading = false;
   isDeleting = false;
   errorMessage: string | null = null;
   columns: ColumnSet = {
@@ -47,9 +48,16 @@ export class AccountingErrorLogListComponent implements OnInit, OnChanges, OnDes
     message: { displayAs: 'Message', maxWidth: '100ch' },
     createdOnDate: { displayAs: 'Created On', maxWidth: '22ch', alignment: 'center', headerAlignment: 'center' }
   };
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['logs']));
+  destroy$ = new Subject<void>();
 
   //#region Accounting-Error-Log-List
   ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
     this.loadAccountingErrorLogs();
   }
 
@@ -100,10 +108,10 @@ export class AccountingErrorLogListComponent implements OnInit, OnChanges, OnDes
 
   //#region Data Load Methods
   loadAccountingErrorLogs(emitCallback = false): void {
-    this.isLoading = true;
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'logs');
     this.errorMessage = null;
     this.logService.getAllAccountingError().pipe(take(1), finalize(() => {
-      this.isLoading = false;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'logs');
       this.cdr.markForCheck();
     })).subscribe({
       next: (rows: AccountingErrorLogResponse[]) => {
@@ -160,6 +168,13 @@ export class AccountingErrorLogListComponent implements OnInit, OnChanges, OnDes
   //#endregion
 
   //#region Utility Methods
-  ngOnDestroy(): void {}
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
   //#endregion
 }

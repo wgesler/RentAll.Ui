@@ -447,7 +447,6 @@ export class PropertyComponent implements OnInit, OnChanges, AfterViewInit, OnDe
       },
       error: () => {
         this.isServiceError = true;
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'property');
       }
     });
   }

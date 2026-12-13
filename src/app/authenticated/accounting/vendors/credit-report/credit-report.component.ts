@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
-import { BehaviorSubject, EMPTY, Subject, switchMap, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, EMPTY, Subject, switchMap, take, takeUntil, finalize } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { CommonMessage } from '../../../../enums/common-message-enum';
 import { MaterialModule } from '../../../../material.module';
@@ -117,16 +117,14 @@ export class CreditReportComponent implements OnInit, OnChanges, OnDestroy {
     this.openReceipts = [];
     this.fileName = fileDetails.fileName || '';
     this.emitCreateDisabled();
-    this.receiptService.processCreditReport(organizationId, fileDetails, this.officeId).pipe(take(1)).subscribe({
+    this.receiptService.processCreditReport(organizationId, fileDetails, this.officeId).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'creditReport'); })).subscribe({
       next: (response) => {
         this.applyResponse(response);
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'creditReport');
         this.markViewForCheck();
       },
       error: () => {
         this.isServiceError = true;
         this.hasProcessed = true;
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'creditReport');
         this.toastr.error('Unable to read the credit report.', CommonMessage.Error);
         this.emitCreateDisabled();
         this.markViewForCheck();

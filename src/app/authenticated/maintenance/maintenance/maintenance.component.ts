@@ -62,7 +62,7 @@ export class MaintenanceComponent implements OnInit, OnDestroy, OnChanges {
   utilities: UtilityResponse[] = [];
   maintenanceItems: MaintenanceItemResponse[] = [];
 
-  isPageLoading = true;
+  isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['maintenance', 'appliances', 'utilities', 'maintenanceItems']));
   destroy$ = new Subject<void>();
 
@@ -76,7 +76,7 @@ export class MaintenanceComponent implements OnInit, OnDestroy, OnChanges {
     this.user = this.authService.getUser();
 
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
-      this.isPageLoading = items.size > 0;
+      this.isPageReady = items.size === 0;
       this.markViewForCheck();
     });
 

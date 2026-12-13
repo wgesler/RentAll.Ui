@@ -2,7 +2,7 @@
   <div class="lease-agreement-document-box">
     <h4 class="lease-agreement-document-title text-sm text-slate-600">Lease Agreement</h4>
     <div class="flex image-input items-center">
-      @if (isLoading) {
+      @if (!isPageReady) {
         <mat-spinner diameter="32"></mat-spinner>
       } @else {
         @if (fileDataUrl && fileContentType?.startsWith('image/')) {

@@ -99,10 +99,7 @@ export class DocumentComponent implements OnInit, OnDestroy {
       }
 
       this.documentId = id;
-      const currentSet = this.itemsToLoad$.value;
-      const newSet = new Set(currentSet);
-      newSet.add('document');
-      this.itemsToLoad$.next(newSet);
+      this.utilityService.addLoadItem(this.itemsToLoad$, 'document');
       this.loadDocument();
     });
   }

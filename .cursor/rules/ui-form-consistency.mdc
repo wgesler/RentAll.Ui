@@ -106,6 +106,11 @@ alwaysApply: true
   - Gate page render (`isPageReady`) until all required keys are cleared.
   - In templates: `@if (!isPageReady) { …spinner… }` / `@if (isPageReady) { …content… }`. Do **not** use `isLoading$` for this pattern.
   - `LoadingBarService.isLoading$` is the global HTTP progress bar only — unrelated to component page readiness.
+  - **Shells do not gate** (`*-shell`, `layout`, `app`): the tab or page inside does the waiting with its own `itemsToLoad$`. See `tab-shell-architecture.mdc`.
+  - **Known exception — `accounting-shell` owner reports** pass `[isLoading]` to the tabs that render its shared dataset; the tabs draw the spinner. See `tab-shell-architecture.mdc`.
+  - **Known exception — `maintenance-shell`** shows the Inspection tab's spinner while the title-bar property loads. See `tab-shell-architecture.mdc`.
+  - **Dialogs may use a simple `isLoading` flag** instead of `itemsToLoad$` (one request, short-lived).
+  - **Exception — document-preview pages** (`billing-create`, `lease`, `property-welcome-letter`, `property-departure-letter`, `invoice-create`, `owner-statement-create`): gate once with `itemsToLoad$.pipe(filter(items => items.size === 0), take(1))` → `isPageReady = true`, then build the preview. The spinner shows on first load only; regenerating keeps the current preview on screen until the new one is ready. `invoice-create` reaches the same result with a one-shot preview trigger; `owner-statement-create` clears the preview on line change so the preview area shows its own spinner. Do not convert these to the live subscription.
   - Keep each loader focused and independently debuggable.
 
 # Formatting Standard

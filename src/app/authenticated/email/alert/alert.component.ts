@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { Subject, forkJoin, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, finalize, forkJoin, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
 import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
@@ -60,7 +60,6 @@ export class AlertComponent implements OnInit, OnChanges, OnDestroy {
   currentAlertId = '';
   alert: AlertResponse | null = null;
   form: FormGroup = this.buildForm();
-  isLoading = false;
   isSubmitting = false;
   isAddMode = false;
   showLinkedSelects = true;
@@ -72,10 +71,16 @@ export class AlertComponent implements OnInit, OnChanges, OnDestroy {
   reservationOptions: { value: string; officeId: number; propertyId: string; label: string; arrivalDate?: string | null; departureDate?: string | null }[] = [];
 
   isServiceError = false;
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
   destroy$ = new Subject<void>();
 
   //#region Alert
   ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
     this.loadDropdownData();
     if (this.alertId != null && this.alertId !== '') {
       this.initializeAlert(this.alertId);
@@ -113,12 +118,12 @@ export class AlertComponent implements OnInit, OnChanges, OnDestroy {
     this.alert = null;
     this.form.reset();
     if (this.isAddMode) {
-      this.isLoading = false;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'alert');
       this.patchDefaultValues();
       return;
     }
     if (this.alertResponse && this.alertResponse.alertId === this.currentAlertId) {
-      this.isLoading = false;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'alert');
       this.populateFormFromAlert(this.alertResponse);
       return;
     }
@@ -126,17 +131,15 @@ export class AlertComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadAlert(): void {
-    this.isLoading = true;
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'alert');
     this.isServiceError = false;
-    this.alertService.getAlertByGuid(this.currentAlertId).pipe(take(1)).subscribe({
+    this.alertService.getAlertByGuid(this.currentAlertId).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'alert'); })).subscribe({
       next: response => {
         this.populateFormFromAlert(response);
-        this.isLoading = false;
       },
       error: () => {
         this.alert = null;
         this.isServiceError = true;
-        this.isLoading = false;
       }
     });
   }
@@ -499,6 +502,10 @@ export class AlertComponent implements OnInit, OnChanges, OnDestroy {
         this.reservationOptions = [];
       }
     });
+  }
+
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
   }
 
   ngOnDestroy(): void {

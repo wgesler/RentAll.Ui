@@ -20,7 +20,7 @@
   </button>
 </ng-template>
 
-@if (isLoading) {
+@if (!isPageReady) {
   <div class="loading-container loading-container--section">
     <mat-spinner [diameter]="40"></mat-spinner>
     <p>Rendering bill report...</p>

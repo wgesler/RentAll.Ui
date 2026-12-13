@@ -270,6 +270,10 @@ export class EmailListComponent implements OnInit, OnDestroy, OnChanges {
         if (this.source !== 'emails') {
           this.resolveOfficeScope(null, false);
         }
+        if (this.usesServerSearchCriteria()) {
+          // Dated search waits on offices; they failed, so stop waiting.
+          this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'emails');
+        }
         this.markViewForCheck();
       }
     });

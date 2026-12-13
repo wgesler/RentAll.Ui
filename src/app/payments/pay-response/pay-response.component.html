@@ -1,5 +1,5 @@
 <div class="pay-response" [class.in-frame]="inFrame">
-  @if (isLoading) {
+  @if (!isPageReady) {
     <p class="muted">Confirming your details…</p>
   } @else if (errorMessage) {
     <mat-icon class="icon error">error_outline</mat-icon>

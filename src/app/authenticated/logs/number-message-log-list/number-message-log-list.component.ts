@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
-import { finalize, take } from 'rxjs';
+import { BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
 import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
@@ -13,6 +13,7 @@ import { ColumnSet } from '../../shared/data-table/models/column-data';
 import { NumberLogViewDialogData, NumberMessageLogResponse } from '../models/log.model';
 import { NumberLogViewDialogComponent } from '../number-log-view-dialog/number-log-view-dialog.component';
 import { LogService } from '../services/log.service';
+import { UtilityService } from '../../../services/utility.service';
 
 @Component({
   standalone: true,
@@ -33,9 +34,9 @@ export class NumberMessageLogListComponent implements OnInit, OnChanges, OnDestr
   private cdr = inject(ChangeDetectorRef);
   private toastr = inject(ToastrService);
   private dialog = inject(MatDialog);
+  private utilityService = inject(UtilityService);
 
   rows: Array<NumberMessageLogResponse & { createdOnDate: string; copyTooltip: string }> = [];
-  isLoading = false;
   isDeleting = false;
   errorMessage: string | null = null;
   columns: ColumnSet = {
@@ -45,9 +46,16 @@ export class NumberMessageLogListComponent implements OnInit, OnChanges, OnDestr
     url: { displayAs: 'Url', maxWidth: '75ch' },
     createdOnDate: { displayAs: 'Created On', maxWidth: '22ch' }
   };
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['logs']));
+  destroy$ = new Subject<void>();
 
   //#region Number-Message-Log-List
   ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
     this.loadNumberMessageLogs();
   }
 
@@ -98,10 +106,10 @@ export class NumberMessageLogListComponent implements OnInit, OnChanges, OnDestr
 
   //#region Data Load Methods
   loadNumberMessageLogs(emitCallback = false): void {
-    this.isLoading = true;
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'logs');
     this.errorMessage = null;
     this.logService.getAllNumberMessageLog().pipe(take(1), finalize(() => {
-      this.isLoading = false;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'logs');
       this.cdr.markForCheck();
     })).subscribe({
       next: (rows: NumberMessageLogResponse[]) => {
@@ -123,6 +131,13 @@ export class NumberMessageLogListComponent implements OnInit, OnChanges, OnDestr
   //#endregion
 
   //#region Utility Methods
-  ngOnDestroy(): void {}
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
   //#endregion
 }

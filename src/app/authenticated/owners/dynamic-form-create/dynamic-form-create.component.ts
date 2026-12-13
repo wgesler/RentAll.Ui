@@ -127,7 +127,7 @@ export class DynamicFormCreateComponent extends BaseDocumentComponent implements
   }
 
   loadFromSharedContext(context$: Observable<OwnerAgreementContext | null>): void {
-    this.itemsToLoad$.next(new Set(['context']));
+    this.utilityService.setLoadItems(this.itemsToLoad$, ['context']);
     context$.pipe(take(1), finalize(() => {
       this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'context');
     })).subscribe({

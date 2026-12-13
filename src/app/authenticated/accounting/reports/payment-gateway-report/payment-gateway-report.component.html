@@ -12,7 +12,7 @@
   }
 </ng-template>
 
-@if (isLoading) {
+@if (!isPageReady) {
   <div class="loading-container">
     <mat-spinner [diameter]="40"></mat-spinner>
     <p>Reading Number...</p>

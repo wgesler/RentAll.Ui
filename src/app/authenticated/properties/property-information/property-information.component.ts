@@ -127,7 +127,6 @@ export class PropertyInformationComponent implements OnInit, OnDestroy, OnChange
       },
       error: () => {
         this.populateDefaultsFromProperty();
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'propertyInformation');
       }
     });
   }
@@ -225,9 +224,7 @@ export class PropertyInformationComponent implements OnInit, OnDestroy, OnChange
           this.selectedOffice = this.offices.find(o => o.officeId === response.officeId) || null;
         }
       },
-      error: () => {
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'property');
-      }
+      error: () => {}
     });
   }
   //#endregion

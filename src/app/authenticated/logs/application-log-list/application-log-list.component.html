@@ -2,7 +2,7 @@
   <div class="logs-message logs-message-error">{{ errorMessage }}</div>
 }
 
-@if (isLoading) {
+@if (!isPageReady) {
   <div class="logs-message">Loading application logs...</div>
 } @else {
   <div class="mat list-layout-standard">

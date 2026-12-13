@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
-import { finalize, take } from 'rxjs';
+import { BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
 import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { PdfThumbnailService } from '../../../services/pdf-thumbnail.service';
@@ -16,7 +16,7 @@ import { LeaseAgreementService } from '../services/lease-agreement.service';
   templateUrl: './lease-agreement.component.html',
   styleUrl: './lease-agreement.component.scss'
 })
-export class LeaseAgreementComponent implements OnChanges {
+export class LeaseAgreementComponent implements OnChanges, OnInit, OnDestroy {
   @Input() reservationId: string | null = null;
   @Output() uploaded = new EventEmitter<void>();
   @ViewChild('leaseAgreementFileInput') leaseAgreementFileInputRef: ElementRef<HTMLInputElement> | null = null;
@@ -27,15 +27,24 @@ export class LeaseAgreementComponent implements OnChanges {
   private toastr = inject(ToastrService);
   private cdr = inject(ChangeDetectorRef);
 
-  isLoading = false;
   isSaving = false;
   fileName: string | null = null;
   fileDataUrl: string | null = null;
   fileContentType: string | null = null;
   filePath: string | null = null;
   pdfThumbnailUrl: string | null = null;
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
+  destroy$ = new Subject<void>();
 
   //#region Lifecycle
+  ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['reservationId']) {
       this.loadLeaseAgreement();
@@ -49,8 +58,8 @@ export class LeaseAgreementComponent implements OnChanges {
     if (!this.reservationId) {
       return;
     }
-    this.isLoading = true;
-    this.leaseAgreementService.getLeaseAgreement(this.reservationId).pipe(take(1), finalize(() => { this.isLoading = false; this.markViewForCheck(); })).subscribe({
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'leaseAgreement');
+    this.leaseAgreementService.getLeaseAgreement(this.reservationId).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'leaseAgreement'); this.markViewForCheck(); })).subscribe({
       next: response => this.populate(response),
       error: () => this.toastr.error('Unable to load the lease agreement.', CommonMessage.Error)
     });
@@ -163,6 +172,11 @@ export class LeaseAgreementComponent implements OnChanges {
   //#endregion
 
   //#region Utility Methods
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   markViewForCheck(): void {
     this.cdr.markForCheck();
   }

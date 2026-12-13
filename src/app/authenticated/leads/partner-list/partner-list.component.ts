@@ -236,7 +236,7 @@ export class PartnerListComponent implements OnInit, OnChanges, OnDestroy {
 
   //#region Helper Methods
   getPartnerLeads(): void {
-    this.itemsToLoad$.next(new Set([...this.itemsToLoad$.value, 'partner-leads']));
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'partner-leads');
     this.isServiceError = false;
     this.leadsService.getPartnerLeads().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'partner-leads'))).subscribe({
       next: rows => {

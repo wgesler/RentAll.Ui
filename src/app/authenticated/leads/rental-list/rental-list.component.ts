@@ -100,7 +100,7 @@ export class RentalListComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   getRentalLeads(): void {
-    this.itemsToLoad$.next(new Set([...this.itemsToLoad$.value, 'rental-leads']));
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'rental-leads');
     this.isServiceError = false;
     this.leadsService.getRentalLeads().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'rental-leads'))).subscribe({
       next: rows => {

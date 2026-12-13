@@ -207,7 +207,6 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
       },
       error: () => {
         this.isServiceError = true;
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'office');
         this.cdr.markForCheck();
       }
     });

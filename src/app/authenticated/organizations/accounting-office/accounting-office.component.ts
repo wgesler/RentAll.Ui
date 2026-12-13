@@ -325,7 +325,6 @@ parseOfficeId(id: string | number | null): number | null {
       },
       error: () => {
         this.isServiceError = true;
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'office');
         this.cdr.markForCheck();
       }
     });

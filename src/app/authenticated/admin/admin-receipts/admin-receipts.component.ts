@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
-import { take } from 'rxjs';
+import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { CommonMessage } from '../../../enums/common-message-enum';
 import { PdfThumbnailService } from '../../../services/pdf-thumbnail.service';
 import { MaterialModule } from '../../../material.module';
@@ -10,6 +10,7 @@ import { ImageViewDialogComponent } from '../../shared/modals/image-view-dialog/
 import { TicketReceiptDialogComponent } from '../../tickets/ticket/ticket-receipt-dialog.component';
 import { AdminReceiptService, MissingReceipt, UnassignedReceiptImage } from '../services/admin-receipt.service';
 import { ReceiptService } from '../../maintenance/services/receipt.service';
+import { UtilityService } from '../../../services/utility.service';
 
 @Component({
   standalone: true,
@@ -18,7 +19,7 @@ import { ReceiptService } from '../../maintenance/services/receipt.service';
   styleUrl: './admin-receipts.component.scss',
   imports: [CommonModule, MaterialModule]
 })
-export class AdminReceiptsComponent implements OnChanges {
+export class AdminReceiptsComponent implements OnChanges, OnInit, OnDestroy {
   @Input() organizationId = '';
   @Input() officeId: number | null = null;
   @Input() officeIds: number[] = [];
@@ -31,6 +32,8 @@ export class AdminReceiptsComponent implements OnChanges {
   private dialog = inject(MatDialog);
   private pdfThumbnailService = inject(PdfThumbnailService);
   private toastr = inject(ToastrService);
+  private utilityService = inject(UtilityService);
+  private cdr = inject(ChangeDetectorRef);
 
   receipts: MissingReceipt[] = [];
   images: UnassignedReceiptImage[] = [];
@@ -40,12 +43,21 @@ export class AdminReceiptsComponent implements OnChanges {
   currentFileName = '';
   replacementImageUrl: string | null = null;
   replacementFileName = '';
-  isLoading = false;
   filesLoading = false;
   isMatching = false;
   loadVersion = 0;
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
+  destroy$ = new Subject<void>();
 
   //#region Admin Receipts
+  ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes['searchNonce'] || this.searchNonce < 1 || !this.organizationId) {
       return;
@@ -155,7 +167,7 @@ export class AdminReceiptsComponent implements OnChanges {
   //#region Data Load Methods
   load(): void {
     const version = ++this.loadVersion;
-    this.isLoading = true;
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'receipts');
     this.filesLoading = true;
     this.selectedReceiptId = '';
     this.selectedPath = '';
@@ -189,14 +201,14 @@ export class AdminReceiptsComponent implements OnChanges {
           receiptPath: receipt.receiptPath ?? null,
           noReceiptAvailable: receipt.noReceiptAvailable === true
         }));
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'receipts');
       },
       error: () => {
         if (version !== this.loadVersion) {
           return;
         }
         this.receipts = [];
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'receipts');
         this.toastr.error('The receipts could not be loaded.', CommonMessage.Error);
       }
     });
@@ -285,4 +297,14 @@ export class AdminReceiptsComponent implements OnChanges {
   }
   //#endregion
 
+  //#region Utility Methods
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+  //#endregion
 }

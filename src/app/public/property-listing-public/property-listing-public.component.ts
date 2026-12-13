@@ -1,13 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { finalize, timeout } from 'rxjs';
+import { BehaviorSubject, Subject, finalize, takeUntil, timeout } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { PropertyPhotoResponse } from '../../authenticated/properties/models/property-photo.model';
 import { PropertyResponse } from '../../authenticated/properties/models/property.model';
 import { PropertyListingComponent } from '../../authenticated/properties/property-listing/property-listing.component';
 import { PropertyListingShareService } from '../../authenticated/properties/services/property-listing-share.service';
 import { MaterialModule } from '../../material.module';
+import { UtilityService } from '../../services/utility.service';
 
 @Component({
   standalone: true,
@@ -16,25 +17,32 @@ import { MaterialModule } from '../../material.module';
   templateUrl: './property-listing-public.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PropertyListingPublicComponent implements OnInit {
+export class PropertyListingPublicComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private propertyListingShareService = inject(PropertyListingShareService);
   private cdr = inject(ChangeDetectorRef);
+  private utilityService = inject(UtilityService);
 
-  isLoading = true;
   property: PropertyResponse | null = null;
   photos: PropertyPhotoResponse[] = [];
   errorMessage = '';
   loadingWatchdog?: ReturnType<typeof setTimeout>;
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['listing']));
+  destroy$ = new Subject<void>();
 
   //#region Property Listing Public
   ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
     this.loadingWatchdog = setTimeout(() => {
-      if (this.isLoading) {
+      if (!this.isPageReady) {
         this.property = null;
         this.photos = [];
         this.errorMessage = 'Listing request timed out. Please try again.';
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'listing');
         this.markViewForCheck();
       }
     }, 20000);
@@ -44,7 +52,7 @@ export class PropertyListingPublicComponent implements OnInit {
       if (this.loadingWatchdog) {
         clearTimeout(this.loadingWatchdog);
       }
-      this.isLoading = false;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'listing');
       return;
     }
 
@@ -55,7 +63,7 @@ export class PropertyListingPublicComponent implements OnInit {
         if (this.loadingWatchdog) {
           clearTimeout(this.loadingWatchdog);
         }
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'listing');
         this.markViewForCheck();
       })
     ).subscribe({
@@ -76,6 +84,11 @@ export class PropertyListingPublicComponent implements OnInit {
   //#endregion
 
   //#region Utility Methods
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   markViewForCheck(): void {
     this.cdr.markForCheck();
   }

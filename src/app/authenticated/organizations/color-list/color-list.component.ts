@@ -65,7 +65,6 @@ export class ColorListComponent implements OnInit, OnDestroy {
       },
       error: (_err: HttpErrorResponse) => {
         this.isServiceError = true;
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'colors');
         this.markViewForCheck();
       }
     });

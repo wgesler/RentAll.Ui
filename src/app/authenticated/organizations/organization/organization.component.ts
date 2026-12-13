@@ -92,7 +92,7 @@ export class OrganizationComponent implements OnInit, OnDestroy {
   }
 
   getOrganization(): void {
-    this.organizationService.getOrganizationByGuid(this.organizationId).pipe(take(1)).subscribe({
+    this.organizationService.getOrganizationByGuid(this.organizationId).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'organization'); })).subscribe({
       next: (response: OrganizationResponse) => {
         this.organization = response;
         // Load logo from fileDetails if present (contains base64 image data)
@@ -110,14 +110,12 @@ export class OrganizationComponent implements OnInit, OnDestroy {
           this.logoPath = response.logoPath;
         }
         this.populateForm();
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'organization');
         if (this.isSuperAdmin) {
           this.loadOrganizationFeatures();
         }
       },
       error: (err: HttpErrorResponse) => {
         this.isServiceError = true;
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'organization');
         if (err.status === 404) {
           // Handle not found error if business logic requires
         }

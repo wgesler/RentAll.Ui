@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
-import { finalize, take } from 'rxjs';
+import { BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
 import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
@@ -13,6 +13,7 @@ import { DataTableFilterActionsDirective } from '../../shared/data-table/data-ta
 import { ColumnSet } from '../../shared/data-table/models/column-data';
 import { AccountingLogResponse } from '../models/log.model';
 import { LogService } from '../services/log.service';
+import { UtilityService } from '../../../services/utility.service';
 
 @Component({
   standalone: true,
@@ -32,9 +33,9 @@ export class AccountingLogListComponent implements OnInit, OnChanges, OnDestroy 
   private invoiceService = inject(InvoiceService);
   private formatter = inject(FormatterService);
   private cdr = inject(ChangeDetectorRef);
+  private utilityService = inject(UtilityService);
 
   rows: Array<AccountingLogResponse & { propertyCodeDisplay: string; invoiceCodeDisplay: string; createdOnDate: string; firstPeriodDisplay: string; secondPeriodDisplay: string; originalAmountDisplay: string; firstAmountDisplay: string; secondAmountDisplay: string }> = [];
-  isLoading = false;
   isDeleting = false;
   errorMessage: string | null = null;
   columns: ColumnSet = {
@@ -49,9 +50,16 @@ export class AccountingLogListComponent implements OnInit, OnChanges, OnDestroy 
     message: { displayAs: 'Message', maxWidth: '40ch' },
     createdOnDate: { displayAs: 'Created On', maxWidth: '22ch' }
   };
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['logs']));
+  destroy$ = new Subject<void>();
 
   //#region Accounting-Log-List
   ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
     this.loadAccountingLogs();
   }
 
@@ -90,10 +98,10 @@ export class AccountingLogListComponent implements OnInit, OnChanges, OnDestroy 
 
   //#region Data Load Methods
   loadAccountingLogs(emitCallback = false): void {
-    this.isLoading = true;
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'logs');
     this.errorMessage = null;
     this.logService.getAllAccountingLog().pipe(take(1), finalize(() => {
-      this.isLoading = false;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'logs');
       this.cdr.markForCheck();
     })).subscribe({
       next: (rows: AccountingLogResponse[]) => {
@@ -210,6 +218,13 @@ export class AccountingLogListComponent implements OnInit, OnChanges, OnDestroy 
   //#endregion
 
   //#region Utility Methods
-  ngOnDestroy(): void {}
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
   //#endregion
 }

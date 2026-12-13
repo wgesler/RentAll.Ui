@@ -93,7 +93,6 @@ export class BuildingListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.isServiceError = true;
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'buildings');
         this.markViewForCheck();
       }
     });

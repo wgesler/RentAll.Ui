@@ -118,7 +118,6 @@ export class ColorComponent implements OnInit, OnDestroy, OnChanges {
       },
       error: () => {
         this.isServiceError = true;
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'color');
       }
     });
   }

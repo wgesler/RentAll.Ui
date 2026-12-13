@@ -1,5 +1,4 @@
 import { CommonModule } from "@angular/common";
-import { Clipboard } from '@angular/cdk/clipboard';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, HostListener, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -52,7 +51,6 @@ export class PropertyListComponent implements OnInit, OnDestroy, OnChanges {
   @Output() officeIdChange = new EventEmitter<number | null>();
   @ViewChild('propertyListContextMenuTrigger') propertyListContextMenuTrigger?: MatMenuTrigger;
 
-  private clipboard = inject(Clipboard);
   private propertyService = inject(PropertyService);
   private propertySortService = inject(PropertySortService);
   private toastr = inject(ToastrService);
@@ -269,19 +267,14 @@ export class PropertyListComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
 
-    this.propertyListingShareService.createPropertyShareLink(propertyId).pipe(take(1)).subscribe({
-      next: (response) => {
-        const shareUrl = this.propertyListingShareService.getPublicListingUrl(response.token);
-        const copied = this.clipboard.copy(shareUrl);
-        if (copied) {
-          this.toastr.success('Listing link copied to clipboard.', CommonMessage.Success);
-          return;
-        }
-        this.toastr.error('Unable to copy listing link.', CommonMessage.Error);
-      },
-      error: () => {
-        this.toastr.error('Unable to generate listing share link.', CommonMessage.Error);
+    this.propertyListingShareService.copyPublicListingUrl(this.propertyListingShareService.createPropertyShareLink(propertyId)).then(copied => {
+      if (copied) {
+        this.toastr.success('Listing link copied to clipboard.', CommonMessage.Success);
+        return;
       }
+      this.toastr.error('Unable to copy listing link.', CommonMessage.Error);
+    }, () => {
+      this.toastr.error('Unable to generate listing share link.', CommonMessage.Error);
     });
   }
 
@@ -825,10 +818,6 @@ showPropertyCalendarUrlDialog(
     this.applyFilters();
   }
 
-  /**
-   * The office's Sort Properties Numerically preference: checked sorts numbers by value (codes that start with a
-   * number), unchecked sorts as plain text. With All offices showing, numeric sort is used only if every office has it.
-   */
   usesCodeSort(): boolean {
     return this.propertySortService.usesNumericSort(this.selectedOffice ? [this.selectedOffice.officeId] : this.offices.map(office => office.officeId));
   }

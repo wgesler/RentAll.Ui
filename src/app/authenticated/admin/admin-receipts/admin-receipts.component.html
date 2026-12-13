@@ -11,7 +11,7 @@
   <div class="admin-receipt-match">
     <section class="admin-receipt-panel">
       <h3>Receipts</h3>
-      @if (isLoading) {
+      @if (!isPageReady) {
         <p class="admin-receipt-empty">Loading receipts...</p>
       } @else if (receipts.length === 0) {
         <p class="admin-receipt-empty">No receipts are in this date range.</p>

@@ -630,6 +630,11 @@ export class UtilityService {
       itemsToLoad$.next(newSet);
     }
   }
+
+  /** Replace every pending load item at once (a reload that starts over, or [] to clear). */
+  setLoadItems(itemsToLoad$: BehaviorSubject<Set<string>>, keys: string[]): void {
+    itemsToLoad$.next(new Set(keys));
+  }
   //#endregion
 
   //#region Text/layout helpers

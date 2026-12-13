@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { Subject, finalize, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
 import { CommonMessage } from '../../../enums/common-message-enum';
 import { FormatterService } from '../../../services/formatter-service';
@@ -11,6 +11,7 @@ import { MaterialModule } from '../../../material.module';
 import { EmailAddress, EmailResponse } from '../models/email.model';
 import { EmailService } from '../services/email.service';
 import { hasInspectorRole } from '../../shared/access/role-access';
+import { UtilityService } from '../../../services/utility.service';
 
 @Component({
   standalone: true,
@@ -30,15 +31,22 @@ export class EmailComponent implements OnInit, OnChanges, OnDestroy {
   private formatter = inject(FormatterService);
   private authService = inject(AuthService);
   private toastr = inject(ToastrService);
+  private utilityService = inject(UtilityService);
+  private cdr = inject(ChangeDetectorRef);
 
   currentEmailId = '';
   email: EmailResponse | null = null;
-  isLoading = false;
   isServiceError = false;
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
   destroy$ = new Subject<void>();
 
   //#region Email
   ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
     if (this.emailId != null && this.emailId !== '') {
       this.initializeEmail(this.emailId);
       return;
@@ -60,7 +68,7 @@ export class EmailComponent implements OnInit, OnChanges, OnDestroy {
     if (!nextId) {
       this.currentEmailId = '';
       this.email = null;
-      this.isLoading = false;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'email');
       this.isServiceError = true;
       return;
     }
@@ -74,7 +82,7 @@ export class EmailComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadEmail(): void {
-    this.isLoading = true;
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'email');
     this.isServiceError = false;
     this.email = null;
 
@@ -82,7 +90,7 @@ export class EmailComponent implements OnInit, OnChanges, OnDestroy {
       take(1),
       takeUntil(this.destroy$),
       finalize(() => {
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'email');
       })
     ).subscribe({
       next: (email) => {
@@ -246,6 +254,10 @@ export class EmailComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     this.router.navigateByUrl(RouterUrl.EmailList);
+  }
+
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
   }
 
   ngOnDestroy(): void {

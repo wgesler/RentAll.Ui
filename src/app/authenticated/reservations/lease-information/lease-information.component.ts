@@ -116,7 +116,6 @@ export class LeaseInformationComponent implements OnInit, OnDestroy, OnChanges {
           this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'leaseInformation');
           return;
         }
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'leaseInformation');
       }
     });
   }

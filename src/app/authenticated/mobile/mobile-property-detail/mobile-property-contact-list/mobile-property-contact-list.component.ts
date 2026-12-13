@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
-import { Subject, finalize, forkJoin, of, take } from 'rxjs';
+import { BehaviorSubject, Subject, finalize, forkJoin, of, take, takeUntil } from 'rxjs';
 import { CommonMessage, CommonTimeouts } from '../../../../enums/common-message-enum';
 import { MaterialModule } from '../../../../material.module';
 import { AuthService } from '../../../../services/auth.service';
@@ -11,6 +11,7 @@ import { EntityType } from '../../../contacts/models/contact-enum';
 import { ContactRequest, ContactResponse, PropertyContactEditRow } from '../../../contacts/models/contact.model';
 import { ContactService } from '../../../contacts/services/contact.service';
 import { runMobileLineListSave, shouldShowMobileLineFieldError } from '../../mobile-maintenance-detail/mobile-maintenance-line-list-validation';
+import { UtilityService } from '../../../../services/utility.service';
 
 @Component({
   standalone: true,
@@ -29,19 +30,24 @@ export class MobilePropertyContactListComponent implements OnInit, OnChanges, On
   private authService = inject(AuthService);
   private toastr = inject(ToastrService);
   private cdr = inject(ChangeDetectorRef);
+  private utilityService = inject(UtilityService);
 
   rows: PropertyContactEditRow[] = [];
   originalRowsById = new Map<string, PropertyContactEditRow>();
   loadedContactsById = new Map<string, ContactResponse>();
   rowCounter = 0;
-  isLoading = false;
   isSaving = false;
   saveValidationAttempted = false;
-
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
   destroy$ = new Subject<void>();
 
   //#region Mobile Property Contact List
   ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
     this.loadContacts();
   }
 
@@ -164,12 +170,12 @@ export class MobilePropertyContactListComponent implements OnInit, OnChanges, On
 
   //#region Data Load Methods
   loadContacts(): void {
-    this.isLoading = true;
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'contacts');
     this.markViewForCheck();
     this.contactService.ensureContactsLoaded().pipe(
       take(1),
       finalize(() => {
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'contacts');
         this.markViewForCheck();
       })
     ).subscribe({

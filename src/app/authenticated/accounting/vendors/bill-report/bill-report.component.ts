@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterUrl } from '../../../../app.routes';
-import { Subject, firstValueFrom, forkJoin, of, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, firstValueFrom, forkJoin, of, take, takeUntil } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { MaterialModule } from '../../../../material.module';
 import { AuthService } from '../../../../services/auth.service';
@@ -34,7 +34,7 @@ import { CurrencyDisplayService } from '../../services/currency-display.service'
   templateUrl: './bill-report.component.html',
   styleUrl: './bill-report.component.scss'
 })
-export class BillReportComponent extends BaseDocumentComponent implements OnChanges, OnDestroy {
+export class BillReportComponent extends BaseDocumentComponent implements OnChanges, OnDestroy, OnInit {
   @Input() receiptIds: string[] = [];
   @Input() companyName = '';
   @Input() startDate: Date | string | null = null;
@@ -57,6 +57,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
   private emailCreateDraftService = inject(EmailCreateDraftService);
   private router = inject(Router);
   private currencyDisplayService = inject(CurrencyDisplayService);
+  private utilityService = inject(UtilityService);
   showInUsd = false;
 
   previewIframeHtml = '';
@@ -65,13 +66,11 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
   iframeKey = 0;
   isDownloading = false;
   isSubmitting = false;
-  isLoading = false;
   loadFailed = false;
   bills: ReceiptResponse[] = [];
   offices: AccountingOfficeResponse[] = [];
   contacts: ContactResponse[] = [];
 
-  destroy$ = new Subject<void>();
 
   constructor() {
     super();
@@ -85,8 +84,18 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
       }
     });
   }
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
+  destroy$ = new Subject<void>();
 
   //#region Bill Report
+  ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['receiptIds']) {
       this.loadReport();
@@ -158,7 +167,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
       return;
     }
 
-    this.isLoading = true;
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'report');
     this.cdr.markForCheck();
     forkJoin({
       receipts: forkJoin(receiptIds.map(receiptId =>
@@ -172,14 +181,14 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
         const loaded = new Map((result.receipts || []).filter((bill): bill is ReceiptResponse => !!bill).map(bill => [bill.receiptId, bill]));
         this.bills = receiptIds.map(id => loaded.get(id)).filter((bill): bill is ReceiptResponse => !!bill);
         this.loadFailed = this.bills.length === 0;
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'report');
         if (!this.loadFailed) {
           this.renderReport();
         }
         this.cdr.markForCheck();
       },
       error: () => {
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'report');
         this.loadFailed = true;
         this.cdr.markForCheck();
       }
@@ -598,6 +607,10 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
   //#endregion
 
   //#region Utility Methods
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

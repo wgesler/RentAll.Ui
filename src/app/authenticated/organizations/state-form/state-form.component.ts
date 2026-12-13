@@ -166,15 +166,12 @@ export class StateFormComponent implements OnInit, OnDestroy, OnChanges {
     this.commonService.loadStates();
     this.commonService.getStates().pipe(
       filter(states => !!states && states.length > 0),
-      take(1)
+      take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'states'); })
     ).subscribe({
       next: states => {
         this.stateCodes = this.normalizeStateCodes(states || []);
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'states');
       },
-      error: () => {
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'states');
-      }
+      error: () => {}
     });
   }
   //#endregion

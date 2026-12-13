@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ToastrService } from 'ngx-toastr';
-import { Observable, of, Subject, take } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, of, take, takeUntil } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
 import { DocumentHtmlService } from '../../../services/document-html.service';
 import { FormTokenProviderInputs } from '../../shared/forms/services/form-token-provider';
@@ -14,6 +14,7 @@ import { DynamicFormDraftService } from '../services/dynamic-form-draft.service'
 import { OwnerAgreementContext } from '../services/owners.service';
 import { OwnerFormTokenProviderService } from '../services/owner-form-token-provider.service';
 import { OwnerFormViewModeService } from '../services/owner-form-view-mode.service';
+import { UtilityService } from '../../../services/utility.service';
 
 @Component({
   standalone: true,
@@ -48,19 +49,25 @@ export class DynamicFormEditorComponent implements OnInit, OnChanges, OnDestroy 
   private ownerFormTokenProviderService = inject(OwnerFormTokenProviderService);
   private ownerFormViewModeService = inject(OwnerFormViewModeService);
   private changeDetectorRef = inject(ChangeDetectorRef);
+  private utilityService = inject(UtilityService);
+  private cdr = inject(ChangeDetectorRef);
 
-  isLoading = false;
   hasDraft = false;
   editableHtml: SafeHtml | null = null;
   baseTemplateHtml = '';
   templateStyles = '';
   iframeKey = 0;
   ownerAgreementContext: OwnerAgreementContext | null = null;
-
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
   destroy$ = new Subject<void>();
 
   //#region Dynamic-Form-Editor
   ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
     if (this.sharedContext$) {
       this.loadFromSharedContext(this.sharedContext$);
       return;
@@ -155,27 +162,27 @@ export class DynamicFormEditorComponent implements OnInit, OnChanges, OnDestroy 
     }
 
     if (!this.htmlNeedsTokenReplacement(templateHtml)) {
-      this.isLoading = true;
+      this.utilityService.addLoadItem(this.itemsToLoad$, 'form');
       this.baseTemplateHtml = templateHtml;
       this.applyInitialEditorHtml();
-      this.isLoading = false;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'form');
       this.changeDetectorRef.markForCheck();
       return;
     }
 
-    this.isLoading = true;
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'form');
     this.changeDetectorRef.markForCheck();
     this.applyTokensToTemplate(templateHtml).pipe(take(1)).subscribe({
       next: replacedHtml => {
         this.baseTemplateHtml = replacedHtml || '';
         this.applyInitialEditorHtml();
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'form');
         this.changeDetectorRef.markForCheck();
       },
       error: () => {
         this.baseTemplateHtml = templateHtml;
         this.applyInitialEditorHtml();
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'form');
         this.changeDetectorRef.markForCheck();
       }
     });
@@ -578,6 +585,10 @@ collectTemplateDocumentStyles(doc: Document): string {
       this.propertyId,
       this.formKey
     );
+  }
+
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
   }
 
   ngOnDestroy(): void {

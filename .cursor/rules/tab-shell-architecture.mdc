@@ -10,10 +10,14 @@ alwaysApply: true
   - title bar layout and actions
   - title-bar dropdowns/selection state
   - tab selection/index and tab-level routing concerns
-  - loading orchestration for cross-tab page context
+  - shared context the tabs need (selected office/property, refresh triggers) — **not** page gating
 - Child tab components own:
   - tab-specific UI and form logic
   - tab-specific data load/save flows unless explicitly shared
+  - their own loading gate (`itemsToLoad$` → `isPageReady` → spinner)
+- Shells do not gate. No `itemsToLoad$`/`isPageReady`/`isLoading` spinner in a shell (`*-shell`, `layout`, `app`): the title bar and tabs stay up and each tab or page shows its own spinner while it loads.
+  - **Known exception — `accounting-shell` owner reports:** the title-bar date range + Go loads one shared dataset (`ownerReportsCacheService`) that four tabs render from (Owner Statements list, Escrow, Owner Report, Journal Entry Recap). The shell passes `[isLoading]="isOwnerReportsLoading"` down; each tab draws its own spinner. The shell itself still does not gate.
+  - **Known exception — `maintenance-shell` Inspection tab:** the title-bar property selector loads the property + reservations the Inspection tab needs; the shell shows "Loading inspection…" in place of tab 0 until they arrive (`isPropertyLoading`). Leave it — do not move this wait into the inspection page.
 - Avoid mixing shell responsibilities into tab child components and avoid tab-form logic in the shell.
 
 ## Naming Convention

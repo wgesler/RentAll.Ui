@@ -12,7 +12,6 @@ import { PropertyService } from '../services/property.service';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
 import { FileDetails } from '../../../shared/models/fileDetails';
-import { Clipboard } from '@angular/cdk/clipboard';
 import { BehaviorSubject, Subject, firstValueFrom } from 'rxjs';
 import { catchError, finalize, take, takeUntil } from 'rxjs/operators';
 import { ToastrService } from 'ngx-toastr';
@@ -48,7 +47,6 @@ export class PropertyListingComponent implements OnInit, OnChanges, OnDestroy, A
   private propertyService = inject(PropertyService);
   private partnerService = inject(PartnerService);
   private propertyListingShareService = inject(PropertyListingShareService);
-  private clipboard = inject(Clipboard);
   private toastr = inject(ToastrService);
   private utilityService = inject(UtilityService);
   private sanitizer = inject(DomSanitizer);
@@ -704,9 +702,7 @@ export class PropertyListingComponent implements OnInit, OnChanges, OnDestroy, A
       const shareRequest$ = this.showCopyListingLink
         ? this.partnerService.createPropertyShareLink(activePropertyId)
         : this.propertyListingShareService.createPropertyShareLink(activePropertyId);
-      const response = await firstValueFrom(shareRequest$);
-      const shareUrl = this.propertyListingShareService.getPublicListingUrl(response.token);
-      const copied = this.clipboard.copy(shareUrl);
+      const copied = await this.propertyListingShareService.copyPublicListingUrl(shareRequest$);
       if (copied) {
         this.toastr.success('Listing link copied to clipboard.', CommonMessage.Success);
       } else {

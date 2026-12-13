@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject } from '@angular/core';
-import { Subject, Subscription, finalize, map, take, takeUntil } from 'rxjs';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
+import { BehaviorSubject, Subject, Subscription, finalize, map, take, takeUntil } from 'rxjs';
 import { MaterialModule } from '../../../../material.module';
 import { FormatterService } from '../../../../services/formatter-service';
 import { MappingService } from '../../../../services/mapping.service';
@@ -12,6 +12,7 @@ import { ColumnSet } from '../../../shared/data-table/models/column-data';
 import { PaymentIntegrationType } from '../../models/accounting-enum';
 import { NumberAchReturnStatusLegend, NumberSettlementStatusLegend, NumberTransactionStatusLegend, PaymentGatewayReportKind, PaymentGatewayReportMaxDays, PaymentGatewayReportRequest, PaymentGatewaySettlementReportDisplayRow, PaymentGatewayTransactionKindFilter, PaymentGatewayTransactionReportDisplayRow } from '../../models/payment-gateway-report.model';
 import { PaymentGatewayService } from '../../../shared/services/payment-gateway.service';
+import { UtilityService } from '../../../../services/utility.service';
 
 /**
  * Accounting > Reports > Number: Transactions, ACH Returns and Settlements for one office, read live from Number.
@@ -25,7 +26,7 @@ import { PaymentGatewayService } from '../../../shared/services/payment-gateway.
   styleUrl: './payment-gateway-report.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
+export class PaymentGatewayReportComponent implements OnChanges, OnDestroy, OnInit {
   @Input() reportKind: PaymentGatewayReportKind = 'paymentGatewayTransactions';
   @Input() officeId: number | null = null;
   @Input() startDate: string | null = null;
@@ -41,14 +42,13 @@ export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
   private mappingService = inject(MappingService);
   private formatter = inject(FormatterService);
   private cdr = inject(ChangeDetectorRef);
+  private utilityService = inject(UtilityService);
   transactionRows: PaymentGatewayTransactionReportDisplayRow[] = [];
   settlementRows: PaymentGatewaySettlementReportDisplayRow[] = [];
-  isLoading = false;
   /** Why the report can't run, or Number's error. */
   message: string | null = null;
   loadSubscription: Subscription | null = null;
   accountingOffices: AccountingOfficeResponse[] = [];
-  destroy$ = new Subject<void>();
 
   readonly transactionColumns: ColumnSet = {
     txId: { displayAs: 'Tx No', maxWidth: '13ch', sortType: 'natural', wrap: false },
@@ -93,8 +93,18 @@ export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
   constructor() {
     this.loadAccountingOffices();
   }
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
+  destroy$ = new Subject<void>();
 
   //#region Payment Gateway Report
+  ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['reportKind'] || changes['officeId'] || changes['startDate'] || changes['endDate'] || changes['status'] || changes['kindFilter'] || changes['refreshTrigger']) {
       this.loadReport();
@@ -122,16 +132,16 @@ export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
     queueMicrotask(() => this.attentionCountChange.emit(0));
     this.message = this.getBlockingMessage();
     if (this.message) {
-      this.isLoading = false;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'report');
       this.cdr.markForCheck();
       return;
     }
 
     const request: PaymentGatewayReportRequest = { officeId: this.officeId!, startDate: this.startDate!, endDate: this.endDate!, status: this.status, kind: this.kindFilter };
-    this.isLoading = true;
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'report');
     this.cdr.markForCheck();
     const done = () => {
-      this.isLoading = false;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'report');
       this.cdr.markForCheck();
     };
     const onError = (err: HttpErrorResponse) => {
@@ -215,6 +225,10 @@ export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
   //#endregion
 
   //#region Utility Methods
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+
   ngOnDestroy(): void {
     this.loadSubscription?.unsubscribe();
     this.destroy$.next();

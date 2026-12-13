@@ -466,7 +466,6 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       },
       error: () => {
         this.isServiceError = true;
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'contact');
         this.setFormValuesFromQueryParams();
       }
     });

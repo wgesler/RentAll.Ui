@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
-import { Subject, Subscription, finalize, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription, finalize, take, takeUntil } from 'rxjs';
 import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { UtilityService } from '../../../services/utility.service';
@@ -32,7 +32,7 @@ import { PaymentGatewayService } from '../../shared/services/payment-gateway.ser
   templateUrl: './tenant-incidentals.component.html',
   styleUrl: './tenant-incidentals.component.scss'
 })
-export class TenantIncidentalsComponent implements OnChanges, OnDestroy {
+export class TenantIncidentalsComponent implements OnChanges, OnDestroy, OnInit {
   @Input() reservationId: string | null = null;
   @Input() officeId: number | null = null;
   @Input() defaultBillingTypeId: number | null = null;
@@ -51,6 +51,7 @@ export class TenantIncidentalsComponent implements OnChanges, OnDestroy {
   private tenantIncidentalsService = inject(TenantIncidentalsService);
   private contactService = inject(ContactService);
   private utilityService = inject(UtilityService);
+  private cdr = inject(ChangeDetectorRef);
   private newContactDialogService = inject(NewContactDialogService);
   private formatterService = inject(FormatterService);
   private toastr = inject(ToastrService);
@@ -60,7 +61,6 @@ export class TenantIncidentalsComponent implements OnChanges, OnDestroy {
   readonly availableBillingTypes = getBillingTypes();
   readonly availableInvoiceMethods = getInvoiceMethods();
 
-  isLoading = false;
   isSaving = false;
   /** The last saved record (null: none saved), for discarding unsaved changes. */
   lastSaved: TenantIncidentalsResponse | null = null;
@@ -71,15 +71,28 @@ export class TenantIncidentalsComponent implements OnChanges, OnDestroy {
   tenantContacts: ContactResponse[] = [];
   tenantContactOptions: SearchableSelectOption[] = [];
   tenantContactsSubscription?: Subscription;
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
   destroy$ = new Subject<void>();
 
   //#region Lifecycle
+  ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['reservationId']) {
       this.load();
     } else if (changes['officeId']) {
       this.loadTenantContacts();
     }
+  }
+
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
   }
 
   ngOnDestroy(): void {
@@ -125,8 +138,8 @@ export class TenantIncidentalsComponent implements OnChanges, OnDestroy {
     if (!this.reservationId) {
       return;
     }
-    this.isLoading = true;
-    this.tenantIncidentalsService.getTenantIncidentals(this.reservationId).pipe(take(1), finalize(() => { this.isLoading = false; })).subscribe({
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'tenantIncidentals');
+    this.tenantIncidentalsService.getTenantIncidentals(this.reservationId).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'tenantIncidentals'); })).subscribe({
       next: response => {
         if (response) {
           this.populate(response);
@@ -191,7 +204,6 @@ export class TenantIncidentalsComponent implements OnChanges, OnDestroy {
   }
   //#endregion
 
-  //#region Add / Remove
   //#region Payments (like the reservation's: Send Payment Email, Charge Card on File / ACH Debit)
   get savedTenantContactId(): string | null {
     return this.exists ? (this.lastSaved?.tenantContactId ?? null) : null;
@@ -264,6 +276,7 @@ export class TenantIncidentalsComponent implements OnChanges, OnDestroy {
   }
   //#endregion
 
+  //#region Add / Remove
   /** Starts a new Tenant Incidentals record (saved with Save). */
   addTenantIncidentals(): void {
     this.form = this.buildForm();

@@ -109,7 +109,6 @@ export class AreaComponent implements OnInit, OnDestroy, OnChanges {
       },
       error: () => {
         this.isServiceError = true;
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'area');
       }
     });
   }

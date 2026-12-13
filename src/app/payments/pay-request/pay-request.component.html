@@ -2,7 +2,7 @@
   <div class="pay-card">
     <div class="bar"></div>
 
-    @if (isLoading) {
+    @if (!isPageReady) {
       <div class="body center"><p class="muted">Loading your payment request…</p></div>
     } @else if (errorMessage) {
       <div class="body center">

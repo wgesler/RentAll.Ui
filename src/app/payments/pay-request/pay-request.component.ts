@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDe
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { take } from 'rxjs';
+import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { BankAccountType, getBankAccountTypes } from '../../authenticated/organizations/models/organization-enum';
 import { MaterialModule } from '../../material.module';
 import { UtilityService } from '../../services/utility.service';
@@ -34,7 +34,6 @@ export class PayRequestComponent implements OnInit, OnDestroy {
   private utilityService = inject(UtilityService);
 
   token = '';
-  isLoading = true;
   errorMessage = '';
   request: PayRequestResponse | null = null;
 
@@ -57,6 +56,9 @@ export class PayRequestComponent implements OnInit, OnDestroy {
   confirmAccountNumberVisible = false;
 
   readonly onMessage = (event: MessageEvent): void => this.handleMessage(event);
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['payRequest']));
+  destroy$ = new Subject<void>();
 
   //#region ACH Debit
   digits(value: string): string {
@@ -149,11 +151,15 @@ export class PayRequestComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
     // Reserve the scrollbar's space so the page doesn't shift sideways when its height changes.
     document.documentElement.style.scrollbarGutter = 'stable';
     this.token = (this.route.snapshot.queryParamMap.get('token') || '').trim();
     if (!this.token) {
-      this.isLoading = false;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'payRequest');
       this.errorMessage = 'This payment link is missing its code. Please use the link from your email.';
       return;
     }
@@ -163,12 +169,12 @@ export class PayRequestComponent implements OnInit, OnDestroy {
       next: (request) => {
         this.request = request;
         this.ach.nameOnAccount = request.tenantName || '';
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'payRequest');
         this.loadCardFormIfNeeded();
         this.cdr.markForCheck();
       },
       error: (err: HttpErrorResponse) => {
-        this.isLoading = false;
+        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'payRequest');
         this.errorMessage = this.errorText(err, 'This payment request could not be loaded.');
         this.cdr.markForCheck();
       }
@@ -286,9 +292,16 @@ export class PayRequestComponent implements OnInit, OnDestroy {
   //#endregion
 
   //#region Utility Methods
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+
   ngOnDestroy(): void {
     document.documentElement.style.scrollbarGutter = '';
     window.removeEventListener('message', this.onMessage);
+  
+    this.destroy$.next();
+    this.destroy$.complete();
   }
   //#endregion
 }

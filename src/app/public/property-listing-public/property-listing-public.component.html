@@ -1,5 +1,5 @@
 <div class="p-4">
-  @if (isLoading) {
+  @if (!isPageReady) {
     <div class="page-loading-container">
       <mat-spinner [diameter]="40"></mat-spinner>
       <p>Loading listing...</p>

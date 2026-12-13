@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { finalize, take } from 'rxjs';
+import { BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
 import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
@@ -12,6 +12,7 @@ import { ApplicationLogResponse, NumberLogViewDialogData } from '../models/log.m
 import { NumberLogViewDialogComponent } from '../number-log-view-dialog/number-log-view-dialog.component';
 import { LogService } from '../services/log.service';
 import { ToastrService } from 'ngx-toastr';
+import { UtilityService } from '../../../services/utility.service';
 
 @Component({
   standalone: true,
@@ -31,9 +32,9 @@ export class ApplicationLogListComponent implements OnInit, OnChanges, OnDestroy
   private cdr = inject(ChangeDetectorRef);
   private toastr = inject(ToastrService);
   private dialog = inject(MatDialog);
+  private utilityService = inject(UtilityService);
 
   rows: Array<ApplicationLogResponse & { createdOnDate: string; copyHidden: boolean; copyTooltip: string; viewHidden: boolean }> = [];
-  isLoading = false;
   isDeleting = false;
   errorMessage: string | null = null;
   columns: ColumnSet = {
@@ -42,9 +43,16 @@ export class ApplicationLogListComponent implements OnInit, OnChanges, OnDestroy
     message: { displayAs: 'Message', maxWidth: '75ch' },
     createdOnDate: { displayAs: 'Created On', maxWidth: '22ch' }
   };
+  isPageReady = false;
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['logs']));
+  destroy$ = new Subject<void>();
 
   //#region Application-Log-List
   ngOnInit(): void {
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
     this.loadApplicationLogs();
   }
 
@@ -83,10 +91,10 @@ export class ApplicationLogListComponent implements OnInit, OnChanges, OnDestroy
 
   //#region Data Load Methods
   loadApplicationLogs(emitCallback = false): void {
-    this.isLoading = true;
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'logs');
     this.errorMessage = null;
     this.logService.getAllApplicationLog().pipe(take(1), finalize(() => {
-      this.isLoading = false;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'logs');
       this.cdr.markForCheck();
     })).subscribe({
       next: (rows: ApplicationLogResponse[]) => {
@@ -170,6 +178,13 @@ export class ApplicationLogListComponent implements OnInit, OnChanges, OnDestroy
     return lines.join('\n');
   }
 
-  ngOnDestroy(): void {}
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
   //#endregion
 }

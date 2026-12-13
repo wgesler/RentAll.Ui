@@ -122,7 +122,6 @@ export class AgentListComponent implements OnInit, OnChanges, OnDestroy {
         this.isServiceError = true;
         this.allAgents = [];
         this.agentsDisplay = [];
-        this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'agents');
         this.markViewForCheck();
       }
     });

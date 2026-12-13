@@ -197,7 +197,7 @@ applyShellInputs(): void {
 initializeInvoicePreview(): void {
     if (this.officeId == null || !this.reservationId?.trim() || !this.invoiceId?.trim()) {
       this.toastr.error('officeId, reservationId, and invoiceId are required.', 'Missing Parameters');
-      this.itemsToLoad$.next(new Set());
+      this.utilityService.setLoadItems(this.itemsToLoad$, []);
       return;
     }
 

@@ -1,4 +1,4 @@
-@if (isLoading) {
+@if (!isPageReady) {
   <mat-spinner diameter="32"></mat-spinner>
 } @else if (!showForm) {
   <div class="flex items-center gap-3">

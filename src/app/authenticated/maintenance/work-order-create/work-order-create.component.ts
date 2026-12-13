@@ -158,7 +158,7 @@ applyShellInputs(): void {
 initializeWorkOrderPreview(): void {
     if (!this.workOrderId) {
       this.toastr.error('workOrderId is required.', 'Missing Parameters');
-      this.itemsToLoad$.next(new Set());
+      this.utilityService.setLoadItems(this.itemsToLoad$, []);
       return;
     }
 
@@ -403,7 +403,7 @@ initializeWorkOrderPreview(): void {
           const detail$ = organizationId? this.receiptService.getReceipt(organizationId, receiptId) : this.receiptService.getReceiptById(receiptId);
           return detail$.pipe(take(1), catchError(() => of(null)));
         });
-        forkJoin(detailRequests).pipe(take(1)).subscribe({
+        forkJoin(detailRequests).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'propertyReceipts'); })).subscribe({
           next: detailedReceipts => {
             const detailsById = new Map<string, ReceiptResponse>();
             detailedReceipts.forEach(receipt => {
@@ -420,11 +420,9 @@ initializeWorkOrderPreview(): void {
             });
 
             this.propertyReceipts = mergedReceipts.map(receipt => this.withReceiptDataUrl(receipt));
-            this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'propertyReceipts');
           },
           error: () => {
             this.propertyReceipts = baseReceipts.map(receipt => this.withReceiptDataUrl(receipt));
-            this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'propertyReceipts');
           }
         });
       },

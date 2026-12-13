@@ -1,4 +1,4 @@
-@if (isLoading) {
+@if (!isPageReady) {
   <div class="mobile-maintenance-line-loading">
     <mat-spinner [diameter]="28"></mat-spinner>
     <span>Loading contacts...</span>
