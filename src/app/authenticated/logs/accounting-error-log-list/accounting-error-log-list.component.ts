@@ -11,8 +11,8 @@ import { DataTableComponent } from '../../shared/data-table/data-table.component
 import { DataTableFilterActionsDirective } from '../../shared/data-table/data-table-filter-actions.directive';
 import { ColumnSet } from '../../shared/data-table/models/column-data';
 import { SourceTypeLabels, getSourceTypeLabel } from '../../accounting/models/accounting-enum';
-import { AccountingErrorLogResponse } from '../models/log.model';
-import { NumberLogViewDialogComponent, NumberLogViewDialogData } from '../number-log-view-dialog/number-log-view-dialog.component';
+import { AccountingErrorLogResponse, NumberLogViewDialogData } from '../models/log.model';
+import { NumberLogViewDialogComponent } from '../number-log-view-dialog/number-log-view-dialog.component';
 import { LogService } from '../services/log.service';
 
 @Component({

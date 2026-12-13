@@ -5,12 +5,7 @@ import { UtilityService } from '../../../services/utility.service';
 import { MaintenanceListResponse } from '../../maintenance/models/maintenance.model';
 import { PropertyStatus } from '../../properties/models/property-enums';
 import { ServiceType } from '../../shared/models/mixed-enums';
-import {
-  MaintenanceListDisplay,
-  MaintenanceListMappingContext,
-  PropertyMaintenance,
-  ReservationPropertyMaintenance
-} from '../../shared/models/mixed-models';
+import { MaintenanceListDisplay, MaintenanceListMappingContext, PropertyMaintenance, ReservationPropertyMaintenance } from '../../shared/models/mixed-models';
 import { UserResponse } from '../../users/models/user.model';
 
 export type MobileMaintenanceSlices = {

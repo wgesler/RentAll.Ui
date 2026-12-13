@@ -10,8 +10,8 @@ import { MappingService } from '../../../services/mapping.service';
 import { DataTableComponent } from '../../shared/data-table/data-table.component';
 import { DataTableFilterActionsDirective } from '../../shared/data-table/data-table-filter-actions.directive';
 import { ColumnSet } from '../../shared/data-table/models/column-data';
-import { NumberMessageLogResponse } from '../models/log.model';
-import { NumberLogViewDialogComponent, NumberLogViewDialogData } from '../number-log-view-dialog/number-log-view-dialog.component';
+import { NumberLogViewDialogData, NumberMessageLogResponse } from '../models/log.model';
+import { NumberLogViewDialogComponent } from '../number-log-view-dialog/number-log-view-dialog.component';
 import { LogService } from '../services/log.service';
 
 @Component({

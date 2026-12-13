@@ -19,11 +19,25 @@ export class MobileQuoteCreatePageComponent extends QuoteCreateComponent {
   private mobileRouter = inject(Router);
   private mobileCdr = inject(ChangeDetectorRef);
 
-  override markViewForCheck(): void {
-    super.markViewForCheck();
-    this.mobileCdr.markForCheck();
+  //#region Mobile Quote Create Page
+  override removePropertyListing(propertyId: string): void {
+    super.removePropertyListing(propertyId);
+    void this.syncMobileQuoteUrl();
   }
 
+  override navigateToEmailCreatePage(): void {
+    void this.mobileRouter.navigate(['/mobile', 'email', 'create']);
+  }
+  //#endregion
+
+  //#region Form Response Methods
+  override async onEmail(emailConfig?: EmailConfig): Promise<void> {
+    await this.syncMobileQuoteUrl();
+    await super.onEmail(emailConfig);
+  }
+  //#endregion
+
+  //#region Helper Methods
   backToMobile(): void {
     const returnUrl = resolveMobileBoardReturnUrl(this.mobileRouter.url);
     if (returnUrl) {
@@ -33,26 +47,8 @@ export class MobileQuoteCreatePageComponent extends QuoteCreateComponent {
     void this.mobileRouter.navigate(['/mobile', 'leads', 'rentals']);
   }
 
-  override back(): void {
-    this.backToMobile();
-  }
-
-  override removePropertyListing(propertyId: string): void {
-    super.removePropertyListing(propertyId);
-    void this.syncMobileQuoteUrl();
-  }
-
-  override async onEmail(emailConfig?: EmailConfig): Promise<void> {
-    await this.syncMobileQuoteUrl();
-    await super.onEmail(emailConfig);
-  }
-
-  protected override navigateToEmailCreatePage(): void {
-    void this.mobileRouter.navigate(['/mobile', 'email', 'create']);
-  }
-
   /** Keep URL propertyIds in sync so email returnUrl and back navigation do not restore removed listings. */
-  private syncMobileQuoteUrl(): Promise<boolean> {
+  syncMobileQuoteUrl(): Promise<boolean> {
     const tree = this.mobileRouter.parseUrl(this.mobileRouter.url);
     const queryParams: Params = { ...tree.queryParams };
     const propertyIds = Array.from(new Set(
@@ -72,4 +68,17 @@ export class MobileQuoteCreatePageComponent extends QuoteCreateComponent {
       replaceUrl: true
     });
   }
+  //#endregion
+
+  //#region Utility Methods
+  override markViewForCheck(): void {
+    super.markViewForCheck();
+    this.mobileCdr.markForCheck();
+  }
+
+  override back(): void {
+    this.backToMobile();
+  }
+  //#endregion
+
 }

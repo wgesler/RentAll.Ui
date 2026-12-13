@@ -1,9 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { MaterialModule } from '../../../material.module';
-import type { ChargeCardResultDialogData } from '../charge-card-result-dialog/charge-card-result-dialog.component';
-
-type ResultKind = 'approved' | 'partial' | 'declined' | 'error';
+import type { ChargeCardResultDialogData, ChargeResultKind } from '../../shared/models/payment-gateway.model';
 
 /**
  * The receipt of one Charge Card on File / ACH Debit: approved, partially approved, declined or failed, with Number's
@@ -21,11 +19,12 @@ export class ChargeReceiptComponent {
   @Input({ required: true }) data!: ChargeCardResultDialogData;
   @Input() compact = false;
 
+  //#region Get Methods
   get response() {
     return this.data.response ?? null;
   }
 
-  get kind(): ResultKind {
+  get kind(): ChargeResultKind {
     const response = this.response;
     return !response ? 'error'
       : response.status === 'Approved' ? 'approved'
@@ -48,4 +47,6 @@ export class ChargeReceiptComponent {
     const response = this.response;
     return response ? Math.max(0, response.requestedAmount - response.approvedAmount) : 0;
   }
+  //#endregion
+
 }

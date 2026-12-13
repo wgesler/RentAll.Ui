@@ -3,20 +3,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MaterialModule } from '../../../material.module';
-import { ChargeCardOnFileResponse } from '../../shared/models/payment-gateway.model';
+import { ChargeCardOnFileResponse, ChargeCardResultDialogData } from '../../shared/models/payment-gateway.model';
 import { ChargeReceiptComponent } from '../charge-receipt/charge-receipt.component';
-
-export interface ChargeCardResultDialogData {
-  reservationCode: string;
-  /** The invoice charged, when one invoice was charged on its own (Process Payment). */
-  invoiceCode?: string | null;
-  /** Number's answer, when the charge reached Number. */
-  response?: ChargeCardOnFileResponse | null;
-  /** RentAll's reason, when the charge never reached Number (no card on file, no unpaid invoices, network...). */
-  errorMessage?: string | null;
-  /** ACH Debit of the saved bank account instead of a card charge. */
-  isAch?: boolean;
-}
 
 /**
  * Shows the result of a Charge Card on File, exactly as Number returned it (the receipt), instead of a toast
@@ -33,6 +21,13 @@ export class ChargeCardResultDialogComponent {
   protected data = inject<ChargeCardResultDialogData>(MAT_DIALOG_DATA);
   private dialogRef = inject<MatDialogRef<ChargeCardResultDialogComponent>>(MatDialogRef);
 
+  //#region Form Response Methods
+  onClose(): void {
+    this.dialogRef.close();
+  }
+  //#endregion
+
+  //#region Helper Methods
   /** Builds the dialog data for a failed request (any HTTP error), so every outcome opens the dialog. */
   static fromHttpError(reservationCode: string, err: HttpErrorResponse, isAch = false): ChargeCardResultDialogData {
     const body = err?.error as (Partial<ChargeCardOnFileResponse> & { message?: string; Message?: string }) | string | null;
@@ -49,8 +44,6 @@ export class ChargeCardResultDialogComponent {
         : isAch ? 'The bank account could not be debited.' : 'The card could not be charged.')
     };
   }
+  //#endregion
 
-  onClose(): void {
-    this.dialogRef.close();
-  }
 }

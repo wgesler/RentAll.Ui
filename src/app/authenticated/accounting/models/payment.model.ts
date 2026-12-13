@@ -1,4 +1,5 @@
 import type { CalendarDateString } from '../../../services/utility.service';
+import type { ChargeCardResultDialogData } from '../../shared/models/payment-gateway.model';
 
 export interface PaymentLedgerLine {
   ledgerLineId: string;
@@ -240,4 +241,18 @@ export interface PaymentSelection {
   paymentId: string | null;
   officeId: number | null;
   payment?: PaymentResponse | null;
+}
+
+export type ProcessPaymentStatus = 'approved' | 'partial' | 'declined' | 'error';
+
+export interface ProcessPaymentResult {
+  /** The same receipt the row's CC / ACH action shows, for this invoice. */
+  receipt: ChargeCardResultDialogData;
+  status: ProcessPaymentStatus;
+  requestedAmount: number;
+  approvedAmount: number;
+}
+
+export interface ProcessPaymentResultsDialogData {
+  results: ProcessPaymentResult[];
 }

@@ -63,7 +63,7 @@ export class TenantIncidentalsComponent implements OnChanges, OnDestroy {
   isLoading = false;
   isSaving = false;
   /** The last saved record (null: none saved), for discarding unsaved changes. */
-  private lastSaved: TenantIncidentalsResponse | null = null;
+  lastSaved: TenantIncidentalsResponse | null = null;
   paymentMethodsOnFile: PaymentMethodsOnFileResponse | null = null;
   exists = false;
   showForm = false;

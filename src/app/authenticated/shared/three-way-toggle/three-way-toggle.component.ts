@@ -15,14 +15,7 @@ export class ThreeWayToggleComponent {
   @Input() ariaLabel?: string;
   @Output() valueChange = new EventEmitter<ThreeWayToggleValue>();
 
-  get label(): string {
-    return this.labels[this.value] ?? this.labels[0];
-  }
-
-  get resolvedAriaLabel(): string {
-    return this.ariaLabel ?? `${this.label} filter`;
-  }
-
+  //#region Form Response Methods
   onTrackClick(event: MouseEvent): void {
     const track = (event.currentTarget as HTMLElement).querySelector('.three-way-toggle__track');
     if (!(track instanceof HTMLElement)) {
@@ -41,7 +34,19 @@ export class ThreeWayToggleComponent {
       this.setValue(Math.min(2, this.value + 1) as ThreeWayToggleValue);
     }
   }
+  //#endregion
 
+  //#region Get Methods
+  get label(): string {
+    return this.labels[this.value] ?? this.labels[0];
+  }
+
+  get resolvedAriaLabel(): string {
+    return this.ariaLabel ?? `${this.label} filter`;
+  }
+  //#endregion
+
+  //#region Helper Methods
   resolveIndexFromTrackClick(track: HTMLElement, clientX: number): ThreeWayToggleValue {
     const rect = track.getBoundingClientRect();
     const x = clientX - rect.left;
@@ -55,10 +60,12 @@ export class ThreeWayToggleComponent {
     return 0;
   }
 
-  private setValue(index: ThreeWayToggleValue): void {
+  setValue(index: ThreeWayToggleValue): void {
     if (index === this.value) {
       return;
     }
     this.valueChange.emit(index);
   }
+  //#endregion
+
 }

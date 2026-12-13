@@ -262,9 +262,9 @@ export class ReservationShellComponent implements OnInit, OnDestroy, CanComponen
     this.resolveOfficeScope(this.selectedOfficeId);
     this.refreshHeaderReservationOptions();
   }
-  // #endregion
+  //#endregion
 
-  //#region Header Dropdown Mehtods
+  //#region Header Dropdown Methods
   onHeaderReservationChange(): void {
     if (this.selectedTabIndex === 0) {
       const reservation = this.reservationSection;
@@ -816,7 +816,7 @@ export class ReservationShellComponent implements OnInit, OnDestroy, CanComponen
     }
   }
 
-  private refreshReservationInvoiceList(): void {
+  refreshReservationInvoiceList(): void {
     this.invoiceListRefreshTrigger++;
     queueMicrotask(() => this.reservationInvoiceList?.getInvoices());
   }
@@ -942,7 +942,7 @@ export class ReservationShellComponent implements OnInit, OnDestroy, CanComponen
     this.navigateToReservationEntryOriginFallback();
   }
 
-  private navigateToAccountingInvoiceList(): void {
+  navigateToAccountingInvoiceList(): void {
     const qp = this.route.snapshot.queryParamMap;
     const listReturnPath = qp.get('listReturnPath')?.trim();
     if (listReturnPath) {
@@ -967,7 +967,7 @@ export class ReservationShellComponent implements OnInit, OnDestroy, CanComponen
     void this.router.navigateByUrl(`${RouterUrl.AccountingList}?${params.join('&')}`);
   }
 
-  private navigateToReservationEntryOriginFallback(): void {
+  navigateToReservationEntryOriginFallback(): void {
     const qp = this.route.snapshot.queryParamMap;
     const returnTo = qp.get('returnTo');
     if (returnTo === 'invoice-list') {

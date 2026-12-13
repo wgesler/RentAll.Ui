@@ -36,14 +36,7 @@ import { PropertySelectionFilterService } from '../services/property-selection-f
 import { PropertyListingShareService } from '../services/property-listing-share.service';
 import { PropertyService } from '../services/property.service';
 import { PartnerService } from '../../partners/services/partner.service';
-import {
-  PropertyListFilterIndex,
-  PropertyListFilterToggleValue,
-  getPropertyListFilterLabel,
-  getPropertyListFilterMaxIndex,
-  isPropertyListAllFilterIndex,
-  isPropertyListPartnersFilterIndex
-} from '../../reservations/models/property-filter-model';
+import { PropertyListFilterIndex, PropertyListFilterToggleValue, getPropertyListFilterLabel, getPropertyListFilterMaxIndex, isPropertyListAllFilterIndex, isPropertyListPartnersFilterIndex } from '../../reservations/models/property-filter-model';
 
 @Component({
     standalone: true,

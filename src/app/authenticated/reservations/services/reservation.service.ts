@@ -6,24 +6,8 @@ import { ReservationEventsService } from './reservation-events.service';
 import { AuthService } from '../../../services/auth.service';
 import { ConfigService } from '../../../services/config.service';
 import { MixedMappingService } from '../../../services/mixed-mapping.service';
-import {
-  ReservationCodeResponse,
-  ReservationListResponse,
-  ReservationActiveStateResponse,
-  ReservationRequest,
-  ReservationResponse,
-  ReservationTrackerResponse,
-  ReservationTrackerResponseGetByIdsRequest,
-  ReservationTrackerResponseGetByIdsResponse,
-  ReservationTrackerResponseOption,
-  ReservationTrackerResponseOptionRequest,
-  ReservationTrackerResponseRequest
-} from '../models/reservation-model';
-import {
-  ApplyReservationRentChangeRequest,
-  RentHistoryRequest,
-  RentHistoryResponse
-} from '../models/rent-history.model';
+import { ReservationCodeResponse, ReservationListResponse, ReservationActiveStateResponse, ReservationRequest, ReservationResponse, ReservationTrackerResponse, ReservationTrackerResponseGetByIdsRequest, ReservationTrackerResponseGetByIdsResponse, ReservationTrackerResponseOption, ReservationTrackerResponseOptionRequest, ReservationTrackerResponseRequest } from '../models/reservation-model';
+import { ApplyReservationRentChangeRequest, RentHistoryRequest, RentHistoryResponse } from '../models/rent-history.model';
 import { BilledMatchupResponse } from '../models/billed-matchup.model';
 import { SecurityDepositService } from '../../accounting/services/security-deposit.service';
 import { UNPAID_INVOICES_INACTIVATION_MESSAGE, UNRETURNED_SECURITY_DEPOSIT_INACTIVATION_MESSAGE } from '../models/reservation-enum';

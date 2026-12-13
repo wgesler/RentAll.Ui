@@ -16,7 +16,10 @@ export class InspectionReadonlyDialogComponent {
   protected data = inject<InspectionReadonlyDialogData>(MAT_DIALOG_DATA);
   private dialogRef = inject(MatDialogRef<InspectionReadonlyDialogComponent>);
 
+  //#region Inspection Readonly Dialog
   close(): void {
     this.dialogRef.close();
   }
+  //#endregion
+
 }

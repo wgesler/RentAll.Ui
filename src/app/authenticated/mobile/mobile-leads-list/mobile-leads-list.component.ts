@@ -48,6 +48,7 @@ export class MobileLeadsListComponent implements OnInit, OnChanges, OnDestroy {
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['leads']));
   destroy$ = new Subject<void>();
 
+  //#region Mobile Leads List
   ngOnInit(): void {
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
       this.isPageReady = items.size === 0;
@@ -72,11 +73,6 @@ export class MobileLeadsListComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
   toggleInactive(): void {
     this.showInactive = !this.showInactive;
     this.applyRows();
@@ -86,18 +82,24 @@ export class MobileLeadsListComponent implements OnInit, OnChanges, OnDestroy {
     void this.router.navigate(['/mobile', 'leads', this.tabPath, 'new']);
   }
 
-  onRowClick(row: MobileListRow): void {
-    if (!row.id) {
-      return;
-    }
-    void this.router.navigate(['/mobile', 'leads', this.tabPath, row.id]);
+  applyRows(): void {
+    let mapped = this.mapRows(this.rawRows);
+    mapped = mapped.filter(row => this.mappingService.matchesMobileOfficeScope(row.officeId, this.selectedOfficeId));
+    mapped = this.showInactive
+      ? mapped.filter(row => row.isActive === false)
+      : mapped.filter(row => row.isActive !== false);
+    this.rows = mapped.map(row => ({
+      id: row.id,
+      name: row.name,
+      status: row.status,
+      attentionDot: row.isNew ? '1' : ''
+    }));
+    this.markViewForCheck();
   }
+  //#endregion
 
-  markViewForCheck(): void {
-    this.cdr.markForCheck();
-  }
-
-  private loadList(): void {
+  //#region Data Load Methods
+  loadList(): void {
     this.utilityService.addLoadItem(this.itemsToLoad$, 'leads');
     const onComplete = () => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'leads');
     const onSuccess = (rows: unknown[]) => {
@@ -132,23 +134,19 @@ export class MobileLeadsListComponent implements OnInit, OnChanges, OnDestroy {
     onComplete();
     this.markViewForCheck();
   }
+  //#endregion
 
-  private applyRows(): void {
-    let mapped = this.mapRows(this.rawRows);
-    mapped = mapped.filter(row => this.mappingService.matchesMobileOfficeScope(row.officeId, this.selectedOfficeId));
-    mapped = this.showInactive
-      ? mapped.filter(row => row.isActive === false)
-      : mapped.filter(row => row.isActive !== false);
-    this.rows = mapped.map(row => ({
-      id: row.id,
-      name: row.name,
-      status: row.status,
-      attentionDot: row.isNew ? '1' : ''
-    }));
-    this.markViewForCheck();
+  //#region Form Response Methods
+  onRowClick(row: MobileListRow): void {
+    if (!row.id) {
+      return;
+    }
+    void this.router.navigate(['/mobile', 'leads', this.tabPath, row.id]);
   }
+  //#endregion
 
-  private mapRows(rows: unknown[]): { id: string; name: string; status: string; isNew: boolean; officeId: number; isActive: boolean }[] {
+  //#region Helper Methods
+  mapRows(rows: unknown[]): { id: string; name: string; status: string; isNew: boolean; officeId: number; isActive: boolean }[] {
     if (this.tabPath === 'rentals') {
       return (rows as LeadRentalResponse[]).map(row => {
         const mapped = this.mappingService.mapLeadRentalListRow(row);
@@ -203,4 +201,16 @@ export class MobileLeadsListComponent implements OnInit, OnChanges, OnDestroy {
     }
     return [];
   }
+  //#endregion
+
+  //#region Utility Methods
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+  //#endregion
 }

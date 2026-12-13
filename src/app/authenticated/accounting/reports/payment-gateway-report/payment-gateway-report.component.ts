@@ -41,11 +41,6 @@ export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
   private mappingService = inject(MappingService);
   private formatter = inject(FormatterService);
   private cdr = inject(ChangeDetectorRef);
-
-  /** The color key for the report's status column (Transactions: Number status; ACH Returns: resolved or not; Settlements: approved or failed). */
-  get statusLegend(): { statuses: string[]; label: string; color: string }[] {
-    return this.reportKind === 'paymentGatewayAchReturns' ? NumberAchReturnStatusLegend : this.reportKind === 'paymentGatewaySettlements' ? NumberSettlementStatusLegend : NumberTransactionStatusLegend;
-  }
   transactionRows: PaymentGatewayTransactionReportDisplayRow[] = [];
   settlementRows: PaymentGatewaySettlementReportDisplayRow[] = [];
   isLoading = false;
@@ -99,18 +94,15 @@ export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
     this.loadAccountingOffices();
   }
 
+  //#region Payment Gateway Report
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['reportKind'] || changes['officeId'] || changes['startDate'] || changes['endDate'] || changes['status'] || changes['kindFilter'] || changes['refreshTrigger']) {
       this.loadReport();
     }
   }
+  //#endregion
 
-  ngOnDestroy(): void {
-    this.loadSubscription?.unsubscribe();
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
+  //#region Data Load Methods
   loadAccountingOffices(): void {
     this.accountingOfficeService.ensureAccountingOfficesLoaded().pipe(take(1)).subscribe({
       next: () => {
@@ -120,32 +112,6 @@ export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
         });
       }
     });
-  }
-
-  get isSettlements(): boolean {
-    return this.reportKind === 'paymentGatewaySettlements';
-  }
-
-  get noDataMessage(): string {
-    return this.reportKind === 'paymentGatewayAchReturns' ? 'No ACH returns for these dates.' : this.isSettlements ? 'No settlement batches for these dates.' : 'No Number transactions for these dates.';
-  }
-
-  /** Transactions / ACH Returns: rows with no RentAll payment (or a deleted one) that need a look. */
-  get attentionCount(): number {
-    return this.transactionRows.filter(row => row.needsAttention).length;
-  }
-
-  get totalsRow(): { [columnName: string]: string } {
-    const rows: { amountValue: number }[] = this.isSettlements ? this.settlementRows : this.transactionRows;
-    const total = rows.reduce((sum, row) => sum + row.amountValue, 0);
-    const totals: { [columnName: string]: string } = { amount: '$' + this.formatter.currency(total) };
-    if (this.reportKind === 'paymentGatewayTransactions') {
-      totals['surcharge'] = '$' + this.formatter.currency(this.transactionRows.reduce((sum, row) => sum + row.surchargeValue, 0));
-    }
-    if (this.isSettlements) {
-      totals['records'] = String(this.settlementRows.reduce((sum, row) => sum + (Number(row.records) || 0), 0));
-    }
-    return totals;
   }
 
   loadReport(): void {
@@ -189,7 +155,42 @@ export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
       error: onError
     });
   }
+  //#endregion
 
+  //#region Get Methods
+  /** The color key for the report's status column (Transactions: Number status; ACH Returns: resolved or not; Settlements: approved or failed). */
+  get statusLegend(): { statuses: string[]; label: string; color: string }[] {
+    return this.reportKind === 'paymentGatewayAchReturns' ? NumberAchReturnStatusLegend : this.reportKind === 'paymentGatewaySettlements' ? NumberSettlementStatusLegend : NumberTransactionStatusLegend;
+  }
+
+  get isSettlements(): boolean {
+    return this.reportKind === 'paymentGatewaySettlements';
+  }
+
+  get noDataMessage(): string {
+    return this.reportKind === 'paymentGatewayAchReturns' ? 'No ACH returns for these dates.' : this.isSettlements ? 'No settlement batches for these dates.' : 'No Number transactions for these dates.';
+  }
+
+  /** Transactions / ACH Returns: rows with no RentAll payment (or a deleted one) that need a look. */
+  get attentionCount(): number {
+    return this.transactionRows.filter(row => row.needsAttention).length;
+  }
+
+  get totalsRow(): { [columnName: string]: string } {
+    const rows: { amountValue: number }[] = this.isSettlements ? this.settlementRows : this.transactionRows;
+    const total = rows.reduce((sum, row) => sum + row.amountValue, 0);
+    const totals: { [columnName: string]: string } = { amount: '$' + this.formatter.currency(total) };
+    if (this.reportKind === 'paymentGatewayTransactions') {
+      totals['surcharge'] = '$' + this.formatter.currency(this.transactionRows.reduce((sum, row) => sum + row.surchargeValue, 0));
+    }
+    if (this.isSettlements) {
+      totals['records'] = String(this.settlementRows.reduce((sum, row) => sum + (Number(row.records) || 0), 0));
+    }
+    return totals;
+  }
+  //#endregion
+
+  //#region Helper Methods
   /** The report runs for one office that uses Number, over at most 31 days. */
   getBlockingMessage(): string | null {
     if (!this.officeId) {
@@ -211,4 +212,13 @@ export class PaymentGatewayReportComponent implements OnChanges, OnDestroy {
     }
     return null;
   }
+  //#endregion
+
+  //#region Utility Methods
+  ngOnDestroy(): void {
+    this.loadSubscription?.unsubscribe();
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+  //#endregion
 }

@@ -485,16 +485,6 @@ export class AccountingShellComponent implements OnInit, OnDestroy {
 
   destroy$ = new Subject<void>();
 
-  get shellApAgingSortByOptions(): { value: ApAgingSortBy; label: string }[] {
-    if (!this.isOwnerApAgingViewActive) {
-      return AP_AGING_SORT_BY_OPTIONS;
-    }
-
-    return AP_AGING_SORT_BY_OPTIONS.map(option =>
-      option.value === 'vendor' ? { ...option, label: 'Owner' } : option
-    );
-  }
-
   constructor() {
     this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
       this.globalOfficeId = officeId;
@@ -1678,7 +1668,7 @@ hydrateSelectedInvoiceForActiveId(): void {
     this.refreshOwnerReportsBundleAfterJournalEntryChange();
   }
 
-  private refreshOwnerReportsBundleAfterJournalEntryChange(): void {
+  refreshOwnerReportsBundleAfterJournalEntryChange(): void {
     if (this.selectedTabIndex !== this.tabOwners) {
       return;
     }
@@ -1882,7 +1872,7 @@ hydrateSelectedInvoiceForActiveId(): void {
     this.cdr.detectChanges();
   }
 
-  private captureBillsReceiptsWorkOrderReturnContext(selection: WorkOrderSelection): void {
+  captureBillsReceiptsWorkOrderReturnContext(selection: WorkOrderSelection): void {
     this.clearBillsReceiptsWorkOrderReturnContext();
 
     if (selection?.returnToReceiptDetail && selection?.returnReceiptId) {
@@ -1919,14 +1909,14 @@ hydrateSelectedInvoiceForActiveId(): void {
     }
   }
 
-  private clearBillsReceiptsWorkOrderReturnContext(): void {
+  clearBillsReceiptsWorkOrderReturnContext(): void {
     this.billsReceiptsWorkOrderReturnKind = null;
     this.billsReceiptsWorkOrderReturnToReceiptList = false;
     this.billsReceiptsWorkOrderReturnToReceiptDetail = false;
     this.billsReceiptsWorkOrderReturnReceiptId = null;
   }
 
-  private resetBillsReceiptsWorkOrderDetailState(): void {
+  resetBillsReceiptsWorkOrderDetailState(): void {
     this.showBillsReceiptsWorkOrderDetail = false;
     this.selectedBillsReceiptsWorkOrderId = null;
     this.selectedBillsReceiptsWorkOrder = null;
@@ -3686,11 +3676,11 @@ ensureDateRangeIncludesTransactionDate(transactionDate: string): void {
     });
   }
 
-  private lockShellForReconcileSetupDialog(): void {
+  lockShellForReconcileSetupDialog(): void {
     document.body.classList.add(AccountingShellComponent.reconcileSetupDialogBodyClass);
   }
 
-  private unlockShellForReconcileSetupDialog(): void {
+  unlockShellForReconcileSetupDialog(): void {
     document.body.classList.remove(AccountingShellComponent.reconcileSetupDialogBodyClass);
   }
 
@@ -5371,6 +5361,16 @@ captureOwnerStatementReturnContext(): void {
 
   getInvoiceEditorReservationFieldClass(): string {
     return 'titlebar-field-reservation';
+  }
+
+  get shellApAgingSortByOptions(): { value: ApAgingSortBy; label: string }[] {
+    if (!this.isOwnerApAgingViewActive) {
+      return AP_AGING_SORT_BY_OPTIONS;
+    }
+
+    return AP_AGING_SORT_BY_OPTIONS.map(option =>
+      option.value === 'vendor' ? { ...option, label: 'Owner' } : option
+    );
   }
   //#endregion
 

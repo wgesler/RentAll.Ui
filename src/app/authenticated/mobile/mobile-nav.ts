@@ -1,14 +1,6 @@
 import { RouterToken } from '../../app.routes.tokens';
 import { AuthService } from '../../services/auth.service';
-import {
-  canPartnerAccessUrl,
-  canUserAccessUrl,
-  getFilteredSidebarNavItems,
-  getSidebarFilterOptions,
-  type NavItemDefinition,
-  type SidebarNavFilterOptions,
-  type UserGroupInput
-} from '../shared/access/role-access';
+import { canPartnerAccessUrl, canUserAccessUrl, getFilteredSidebarNavItems, getSidebarFilterOptions, type NavItemDefinition, type SidebarNavFilterOptions, type UserGroupInput } from '../shared/access/role-access';
 
 export interface MobileNavTab {
   label: string;

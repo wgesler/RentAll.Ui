@@ -64,10 +64,17 @@ export class RentalQuotePropertySelectDialogComponent {
     this.selectedPropertyIds = new Set((data.selectedPropertyIds || []).map(propertyId => String(propertyId || '').trim()).filter(propertyId => propertyId !== ''));
   }
 
-  isSelected(propertyId: string): boolean {
-    return this.selectedPropertyIds.has(String(propertyId || '').trim());
+  //#region Rental Quote Property Select Dialog
+  cancel(): void {
+    this.dialogRef.close();
   }
 
+  confirm(): void {
+    this.dialogRef.close(Array.from(this.selectedPropertyIds));
+  }
+  //#endregion
+
+  //#region Form Response Methods
   onToggle(propertyId: string, checked: boolean): void {
     const normalizedPropertyId = String(propertyId || '').trim();
     if (!normalizedPropertyId) {
@@ -79,12 +86,12 @@ export class RentalQuotePropertySelectDialogComponent {
     }
     this.selectedPropertyIds.delete(normalizedPropertyId);
   }
+  //#endregion
 
-  cancel(): void {
-    this.dialogRef.close();
+  //#region Helper Methods
+  isSelected(propertyId: string): boolean {
+    return this.selectedPropertyIds.has(String(propertyId || '').trim());
   }
+  //#endregion
 
-  confirm(): void {
-    this.dialogRef.close(Array.from(this.selectedPropertyIds));
-  }
 }

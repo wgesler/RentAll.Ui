@@ -5,25 +5,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { take } from 'rxjs';
 import { MaterialModule } from '../../../material.module';
-import { ChargeCardInvoiceDue, ChargeCardOption } from '../../shared/models/payment-gateway.model';
+import { ChargeCardDialogData, ChargeCardDialogResult, ChargeCardInvoiceDue, ChargeCardOption } from '../../shared/models/payment-gateway.model';
 import { PaymentGatewayService } from '../../shared/services/payment-gateway.service';
-
-export interface ChargeCardDialogData {
-  reservationId: string;
-  reservationCode: string;
-  suggestedAmount: number;
-  invoiceId?: string | null;
-  isAch?: boolean;
-  /** Tenant Incidentals tenant paying their own invoices (their cards, their invoices' balance). */
-  contactId?: string | null;
-}
-
-export interface ChargeCardDialogResult {
-  amount: number;
-  contactCardId?: number | null;
-  /** The invoices picked to pay. */
-  invoiceIds: string[];
-}
 
 @Component({
   standalone: true,
@@ -54,6 +37,7 @@ export class ChargeCardDialogComponent implements OnInit {
     invoiceIds: [[] as string[]]
   });
 
+  //#region Charge Card Dialog
   ngOnInit(): void {
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.cdr.markForCheck());
     // The amount follows the invoices picked (what they owe before surcharge).
@@ -86,48 +70,9 @@ export class ChargeCardDialogComponent implements OnInit {
       }
     });
   }
+  //#endregion
 
-  /** What the picked invoices owe before surcharge: the most this charge can be. */
-  get selectedInvoicesTotal(): number {
-    const ids = this.form.get('invoiceIds')?.value ?? [];
-    return Math.round(this.invoices.filter(invoice => ids.includes(invoice.invoiceId)).reduce((sum, invoice) => sum + (Number(invoice.balanceDue) || 0), 0) * 100) / 100;
-  }
-
-  setAmountFromSelectedInvoices(): void {
-    if (this.invoices.length === 0) {
-      return;
-    }
-    const total = this.selectedInvoicesTotal;
-    this.form.get('amount')?.setValue(total > 0 ? total.toFixed(2) : '');
-  }
-
-  get selectedCard(): ChargeCardOption | undefined {
-    const id = this.form.get('contactCardId')?.value;
-    return this.cards.find(card => card.contactCardId === id);
-  }
-
-  get enteredAmount(): number {
-    const value = Number(String(this.form.get('amount')?.value ?? '').replace(/[$,\s]/g, ''));
-    return Number.isFinite(value) && value > 0 ? Math.round(value * 100) / 100 : 0;
-  }
-
-  get surchargeAmount(): number {
-    return Math.round(this.enteredAmount * (this.selectedCard?.surchargePercent ?? 0)) / 100;
-  }
-
-  get totalAmount(): number {
-    return Math.round((this.enteredAmount + this.surchargeAmount) * 100) / 100;
-  }
-
-  /** Shows the amount with two decimals (1250 -> 1250.00) when the field loses focus. */
-  formatAmount(): void {
-    const control = this.form.get('amount');
-    const value = Number(String(control?.value ?? '').replace(/[$,\s]/g, ''));
-    if (control && String(control.value ?? '').trim() !== '' && Number.isFinite(value)) {
-      control.setValue(value.toFixed(2));
-    }
-  }
-
+  //#region Form Response Methods
   onCancel(): void {
     this.dialogRef.close(undefined);
   }
@@ -161,4 +106,51 @@ export class ChargeCardDialogComponent implements OnInit {
     }
     this.dialogRef.close({ amount, contactCardId: this.selectedCard.contactCardId, invoiceIds });
   }
+  //#endregion
+
+  //#region Get Methods
+  /** What the picked invoices owe before surcharge: the most this charge can be. */
+  get selectedInvoicesTotal(): number {
+    const ids = this.form.get('invoiceIds')?.value ?? [];
+    return Math.round(this.invoices.filter(invoice => ids.includes(invoice.invoiceId)).reduce((sum, invoice) => sum + (Number(invoice.balanceDue) || 0), 0) * 100) / 100;
+  }
+
+  get selectedCard(): ChargeCardOption | undefined {
+    const id = this.form.get('contactCardId')?.value;
+    return this.cards.find(card => card.contactCardId === id);
+  }
+
+  get enteredAmount(): number {
+    const value = Number(String(this.form.get('amount')?.value ?? '').replace(/[$,\s]/g, ''));
+    return Number.isFinite(value) && value > 0 ? Math.round(value * 100) / 100 : 0;
+  }
+
+  get surchargeAmount(): number {
+    return Math.round(this.enteredAmount * (this.selectedCard?.surchargePercent ?? 0)) / 100;
+  }
+
+  get totalAmount(): number {
+    return Math.round((this.enteredAmount + this.surchargeAmount) * 100) / 100;
+  }
+  //#endregion
+
+  //#region Helper Methods
+  setAmountFromSelectedInvoices(): void {
+    if (this.invoices.length === 0) {
+      return;
+    }
+    const total = this.selectedInvoicesTotal;
+    this.form.get('amount')?.setValue(total > 0 ? total.toFixed(2) : '');
+  }
+
+  /** Shows the amount with two decimals (1250 -> 1250.00) when the field loses focus. */
+  formatAmount(): void {
+    const control = this.form.get('amount');
+    const value = Number(String(control?.value ?? '').replace(/[$,\s]/g, ''));
+    if (control && String(control.value ?? '').trim() !== '' && Number.isFinite(value)) {
+      control.setValue(value.toFixed(2));
+    }
+  }
+  //#endregion
+
 }

@@ -35,10 +35,7 @@ export class AdminTasksComponent {
     { key: 'inspection-photos', label: 'Inspection photos', detail: 'Move each inspection photo under the office and property code.', running: false, result: '' }
   ];
 
-  get busy(): boolean {
-    return this.tasks.some(task => task.running);
-  }
-
+  //#region Admin Tasks
   run(task: AdminTask): void {
     if (this.busy) {
       return;
@@ -63,7 +60,15 @@ export class AdminTasksComponent {
       }
     });
   }
+  //#endregion
 
+  //#region Get Methods
+  get busy(): boolean {
+    return this.tasks.some(task => task.running);
+  }
+  //#endregion
+
+  //#region Helper Methods
   appendProgress(task: AdminTask, event: StorageRepairEvent): void {
     if (event.kind === 'start') {
       const count = event.total ?? 0;
@@ -119,4 +124,6 @@ export class AdminTasksComponent {
       }
     });
   }
+  //#endregion
+
 }

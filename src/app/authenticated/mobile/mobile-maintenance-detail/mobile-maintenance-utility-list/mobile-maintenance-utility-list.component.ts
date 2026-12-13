@@ -20,13 +20,16 @@ export class MobileMaintenanceUtilityListComponent extends MaintenanceUtilityLis
 
   saveValidationAttempted = false;
 
+  //#region Mobile Maintenance Utility List
   override ngOnChanges(changes: SimpleChanges): void {
     super.ngOnChanges(changes);
     if (changes['utilities']) {
       this.saveValidationAttempted = false;
     }
   }
+  //#endregion
 
+  //#region Form Response Methods
   override onSaveChanges(): void {
     const payload = this.buildSavePayload();
     runMobileLineListSave(
@@ -38,7 +41,9 @@ export class MobileMaintenanceUtilityListComponent extends MaintenanceUtilityLis
       () => this.mobileCdr.markForCheck()
     );
   }
+  //#endregion
 
+  //#region Helper Methods
   showFieldError(isMissing: boolean): boolean {
     return shouldShowMobileLineFieldError(this.saveValidationAttempted, isMissing);
   }
@@ -61,4 +66,6 @@ export class MobileMaintenanceUtilityListComponent extends MaintenanceUtilityLis
       () => this.mobileCdr.markForCheck()
     );
   }
+  //#endregion
+
 }

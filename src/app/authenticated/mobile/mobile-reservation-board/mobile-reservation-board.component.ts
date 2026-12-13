@@ -256,6 +256,10 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
   markViewForCheck(): void {
     this.cdr.markForCheck();
   }
+
+  ngAfterViewInit(): void {
+    this.boardScroll?.nativeElement.addEventListener('scrollend', this.onBoardScrollEnd, { passive: true });
+  }
   //#endregion
 
   //#region Data Load Methods
@@ -327,13 +331,11 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
   }
   //#endregion
 
-  ngAfterViewInit(): void {
-    this.boardScroll?.nativeElement.addEventListener('scrollend', this.onBoardScrollEnd, { passive: true });
-  }
-
+  //#region Form Response Methods
   onBoardScroll(event: Event): void {
     this.syncBoardHeaderScroll(event.target as HTMLElement);
   }
+  //#endregion
 
   //#region Utility Methods
   ngOnDestroy(): void {
@@ -342,7 +344,7 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
     this.destroy$.complete();
   }
 
-  private syncBoardHeaderScroll(boardEl?: HTMLElement): void {
+  syncBoardHeaderScroll(boardEl?: HTMLElement): void {
     const board = boardEl ?? this.boardScroll?.nativeElement;
     const head = this.headInner?.nativeElement;
     if (!board || !head) {

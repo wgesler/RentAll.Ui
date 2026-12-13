@@ -87,6 +87,7 @@ export class AppComponent implements OnInit, OnDestroy {
     });
   }
 
+  //#region App
   ngOnInit(): void {
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
       this.isPageReady = items.size === 0;
@@ -152,7 +153,9 @@ export class AppComponent implements OnInit, OnDestroy {
       this.autoResetPropertySelection();
     });
   }
+  //#endregion
 
+  //#region Data Load Methods
   loadBranding(): void {
     this.brandingService.loadBrandingForCurrentOrganization().pipe(take(1), finalize(() => {
       this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'branding');
@@ -259,15 +262,6 @@ export class AppComponent implements OnInit, OnDestroy {
     this.reservationService.ensureReservationCodesLoaded().pipe(take(1)).subscribe({ error: () => {} });
   }
 
-  verifyMainProgramAccess(features?: FeatureResponse[]): boolean {
-    if (this.globalSelectionService.verifyMainProgramAccess(features)) {
-      return true;
-    }
-
-    this.authService.logout();
-    return false;
-  }
-
   loadCostCodes(): void {
     forkJoin({
       costCodes: this.costCodesService.ensureCostCodesLoaded().pipe(take(1)),
@@ -305,6 +299,17 @@ export class AppComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe((selection) => this.propertySelectionFilterService.setFromResponse(selection));
+  }
+  //#endregion
+
+  //#region Helper Methods
+  verifyMainProgramAccess(features?: FeatureResponse[]): boolean {
+    if (this.globalSelectionService.verifyMainProgramAccess(features)) {
+      return true;
+    }
+
+    this.authService.logout();
+    return false;
   }
 
   shouldAutoResetPropertySelectionOnDomainExit(fromUrl: string, toUrl: string): boolean {
@@ -388,7 +393,9 @@ export class AppComponent implements OnInit, OnDestroy {
       });
     }
   }
+  //#endregion
 
+  //#region Utility Methods
   markViewForCheck(): void {
     this.cdr.markForCheck();
   }
@@ -399,4 +406,6 @@ export class AppComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
     this.itemsToLoad$.complete();
   }
+  //#endregion
+
 }

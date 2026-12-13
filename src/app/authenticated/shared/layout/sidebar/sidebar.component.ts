@@ -60,10 +60,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   hasPendingUserReceiptDrafts = false;
   destroy$ = new Subject<void>();
 
-markViewForCheck(): void {
-    this.cdr.markForCheck();
-  }
-
+  //#region Sidebar
   ngOnInit(): void {
     this.filterNavItemsByRole();
 
@@ -132,14 +129,6 @@ markViewForCheck(): void {
     }
   }
 
-
-
-  filterNavItemsByRole(): void {
-    const user = this.authService.getUser();
-    const userGroups = user?.userGroups as Array<string | number> | undefined;
-    this.navItems = getFilteredSidebarNavItems(userGroups, getSidebarFilterOptions(this.authService, this.commonService.getOrganizationTypeId()));
-  }
-
   refreshAttentionSummary(): void {
     if (!this.authService.getIsLoggedIn()) {
       this.hasAssignedTicketBadge = false;
@@ -180,11 +169,24 @@ markViewForCheck(): void {
 
     this.refreshAttentionSummary();
   }
+  //#endregion
+
+  //#region Filter Methods
+  filterNavItemsByRole(): void {
+    const user = this.authService.getUser();
+    const userGroups = user?.userGroups as Array<string | number> | undefined;
+    this.navItems = getFilteredSidebarNavItems(userGroups, getSidebarFilterOptions(this.authService, this.commonService.getOrganizationTypeId()));
+  }
+  //#endregion
+
+  //#region Get Methods
     
   get desktopSidebarWidth(): number {
     return this.isExpanded ? this.expandedSidebarWidth : this.collapsedSidebarWidth;
   }
+  //#endregion
 
+  //#region Helper Methods
   sideNavToggleHandler(): void {
     if (this.isHandset && this.sideNav) {
       this.sideNav.toggle();
@@ -192,10 +194,17 @@ markViewForCheck(): void {
       this.sidebarStateService.toggleExpanded();
     }
   }
+  //#endregion
+
+  //#region Utility Methods
+markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
+  //#endregion
 
 }

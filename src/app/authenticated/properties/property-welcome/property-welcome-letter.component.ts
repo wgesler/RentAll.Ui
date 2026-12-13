@@ -859,7 +859,6 @@ export class PropertyWelcomeLetterComponent extends BaseDocumentComponent implem
     return `${ordinal} Floor`;
   }
 
-
   getBuildingCommunityDescription(): string | null {
     if (!this.property) {
       return null;
@@ -878,10 +877,6 @@ export class PropertyWelcomeLetterComponent extends BaseDocumentComponent implem
   }
 
   //#endregion
-
-  isPreviewHtmlPending(): boolean {
-    return this.itemsToLoad$.value.has('previewHtml');
-  }
 
   //#region Html Processing
   generatePreviewIframe(): void {
@@ -1018,7 +1013,7 @@ export class PropertyWelcomeLetterComponent extends BaseDocumentComponent implem
   //#endregion
 
   //#region Abstract BaseDocumentComponent
-  protected getDocumentConfig(): DocumentConfig {
+  getDocumentConfig(): DocumentConfig {
     return {
       previewIframeHtml: this.previewIframeHtml,
       previewIframeStyles: this.previewIframeStyles,
@@ -1032,7 +1027,7 @@ export class PropertyWelcomeLetterComponent extends BaseDocumentComponent implem
     };
   }
 
-  protected setDownloading(value: boolean): void {
+  setDownloading(value: boolean): void {
     this.isDownloading = value;
   }
 
@@ -1114,6 +1109,12 @@ export class PropertyWelcomeLetterComponent extends BaseDocumentComponent implem
       returnUrl: this.router.url
     });
     this.router.navigateByUrl(RouterUrl.EmailCreate);
+  }
+  //#endregion
+
+  //#region Helper Methods
+  isPreviewHtmlPending(): boolean {
+    return this.itemsToLoad$.value.has('previewHtml');
   }
   //#endregion
 

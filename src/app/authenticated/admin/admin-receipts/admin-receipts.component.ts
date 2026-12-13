@@ -45,10 +45,7 @@ export class AdminReceiptsComponent implements OnChanges {
   isMatching = false;
   loadVersion = 0;
 
-  get selectedReceipt(): MissingReceipt | null {
-    return this.receipts.find(receipt => receipt.receiptId === this.selectedReceiptId) ?? null;
-  }
-
+  //#region Admin Receipts
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes['searchNonce'] || this.searchNonce < 1 || !this.organizationId) {
       return;
@@ -56,6 +53,106 @@ export class AdminReceiptsComponent implements OnChanges {
     this.load();
   }
 
+  openReceipt(receipt: MissingReceipt): void {
+    this.selectReceipt(receipt);
+    this.dialog.open(TicketReceiptDialogComponent, {
+      width: '95vw',
+      maxWidth: '1300px',
+      maxHeight: '95vh',
+      disableClose: true,
+      autoFocus: false,
+      data: {
+        property: null,
+        ticketId: null,
+        receiptId: receipt.receiptId,
+        organizationId: this.organizationId
+      }
+    }).afterClosed().pipe(take(1)).subscribe(result => {
+      if (result?.saved) {
+        this.load();
+      }
+    });
+  }
+
+  selectReceipt(receipt: MissingReceipt): void {
+    this.selectedReceiptId = receipt.receiptId;
+    this.currentImageUrl = null;
+    this.currentFileName = '';
+    if (!receipt.receiptPath) {
+      return;
+    }
+
+    this.currentFileName = receipt.receiptPath.split('/').pop() || 'Receipt file';
+    this.adminReceiptService.getImage(this.organizationId, receipt.receiptPath).pipe(take(1)).subscribe({
+      next: (details) => {
+        if (this.selectedReceiptId !== receipt.receiptId) {
+          return;
+        }
+        this.currentFileName = details?.fileName || this.currentFileName;
+        this.currentImageUrl = details?.contentType?.startsWith('image/') ? details.dataUrl : null;
+      }
+    });
+  }
+
+  selectReplacement(image: UnassignedReceiptImage): void {
+    this.selectedPath = image.path;
+    this.replacementFileName = image.fileName || 'Receipt file';
+    this.replacementImageUrl = image.contentType?.startsWith('image/') ? image.dataUrl : null;
+    if (image.dataUrl) {
+      this.openReplacementDialog(image.dataUrl, this.replacementFileName);
+      return;
+    }
+
+    this.adminReceiptService.getImage(this.organizationId, image.path).pipe(take(1)).subscribe({
+      next: (details) => {
+        if (this.selectedPath !== image.path) {
+          return;
+        }
+        this.replacementFileName = details?.fileName || this.replacementFileName;
+        const dataUrl = details?.dataUrl ?? null;
+        if (details?.contentType?.startsWith('image/')) {
+          this.replacementImageUrl = dataUrl;
+        }
+        if (dataUrl) {
+          this.openReplacementDialog(dataUrl, this.replacementFileName);
+        }
+      }
+    });
+  }
+
+  openReplacementDialog(imageSrc: string, title: string): void {
+    this.dialog.open(ImageViewDialogComponent, {
+      data: { imageSrc, title: title || 'Receipt' },
+      width: '60vw',
+      height: '88vh',
+      minWidth: '320px',
+      minHeight: '320px',
+      maxWidth: '95vw',
+      panelClass: 'image-view-dialog-panel'
+    });
+  }
+
+  match(): void {
+    if (!this.selectedReceiptId || !this.selectedPath || this.isMatching) {
+      return;
+    }
+
+    this.isMatching = true;
+    this.adminReceiptService.match(this.organizationId, this.selectedReceiptId, this.selectedPath).pipe(take(1)).subscribe({
+      next: () => {
+        this.isMatching = false;
+        this.toastr.success('Receipt file switched.', CommonMessage.Success);
+        this.load();
+      },
+      error: () => {
+        this.isMatching = false;
+        this.toastr.error('The receipt file could not be switched.', CommonMessage.Error);
+      }
+    });
+  }
+  //#endregion
+
+  //#region Data Load Methods
   load(): void {
     const version = ++this.loadVersion;
     this.isLoading = true;
@@ -174,106 +271,18 @@ export class AdminReceiptsComponent implements OnChanges {
       }
     });
   }
+  //#endregion
 
+  //#region Get Methods
+  get selectedReceipt(): MissingReceipt | null {
+    return this.receipts.find(receipt => receipt.receiptId === this.selectedReceiptId) ?? null;
+  }
+  //#endregion
+
+  //#region Helper Methods
   isPdfFile(contentType: string | null | undefined, fileName: string | null | undefined): boolean {
     return (contentType || '').toLowerCase().includes('pdf') || (fileName || '').toLowerCase().endsWith('.pdf');
   }
+  //#endregion
 
-  openReceipt(receipt: MissingReceipt): void {
-    this.selectReceipt(receipt);
-    this.dialog.open(TicketReceiptDialogComponent, {
-      width: '95vw',
-      maxWidth: '1300px',
-      maxHeight: '95vh',
-      disableClose: true,
-      autoFocus: false,
-      data: {
-        property: null,
-        ticketId: null,
-        receiptId: receipt.receiptId,
-        organizationId: this.organizationId
-      }
-    }).afterClosed().pipe(take(1)).subscribe(result => {
-      if (result?.saved) {
-        this.load();
-      }
-    });
-  }
-
-  selectReceipt(receipt: MissingReceipt): void {
-    this.selectedReceiptId = receipt.receiptId;
-    this.currentImageUrl = null;
-    this.currentFileName = '';
-    if (!receipt.receiptPath) {
-      return;
-    }
-
-    this.currentFileName = receipt.receiptPath.split('/').pop() || 'Receipt file';
-    this.adminReceiptService.getImage(this.organizationId, receipt.receiptPath).pipe(take(1)).subscribe({
-      next: (details) => {
-        if (this.selectedReceiptId !== receipt.receiptId) {
-          return;
-        }
-        this.currentFileName = details?.fileName || this.currentFileName;
-        this.currentImageUrl = details?.contentType?.startsWith('image/') ? details.dataUrl : null;
-      }
-    });
-  }
-
-  selectReplacement(image: UnassignedReceiptImage): void {
-    this.selectedPath = image.path;
-    this.replacementFileName = image.fileName || 'Receipt file';
-    this.replacementImageUrl = image.contentType?.startsWith('image/') ? image.dataUrl : null;
-    if (image.dataUrl) {
-      this.openReplacementDialog(image.dataUrl, this.replacementFileName);
-      return;
-    }
-
-    this.adminReceiptService.getImage(this.organizationId, image.path).pipe(take(1)).subscribe({
-      next: (details) => {
-        if (this.selectedPath !== image.path) {
-          return;
-        }
-        this.replacementFileName = details?.fileName || this.replacementFileName;
-        const dataUrl = details?.dataUrl ?? null;
-        if (details?.contentType?.startsWith('image/')) {
-          this.replacementImageUrl = dataUrl;
-        }
-        if (dataUrl) {
-          this.openReplacementDialog(dataUrl, this.replacementFileName);
-        }
-      }
-    });
-  }
-
-  openReplacementDialog(imageSrc: string, title: string): void {
-    this.dialog.open(ImageViewDialogComponent, {
-      data: { imageSrc, title: title || 'Receipt' },
-      width: '60vw',
-      height: '88vh',
-      minWidth: '320px',
-      minHeight: '320px',
-      maxWidth: '95vw',
-      panelClass: 'image-view-dialog-panel'
-    });
-  }
-
-  match(): void {
-    if (!this.selectedReceiptId || !this.selectedPath || this.isMatching) {
-      return;
-    }
-
-    this.isMatching = true;
-    this.adminReceiptService.match(this.organizationId, this.selectedReceiptId, this.selectedPath).pipe(take(1)).subscribe({
-      next: () => {
-        this.isMatching = false;
-        this.toastr.success('Receipt file switched.', CommonMessage.Success);
-        this.load();
-      },
-      error: () => {
-        this.isMatching = false;
-        this.toastr.error('The receipt file could not be switched.', CommonMessage.Error);
-      }
-    });
-  }
 }

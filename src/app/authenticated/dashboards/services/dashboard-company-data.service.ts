@@ -2,13 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { UtilityService } from '../../../services/utility.service';
 import { ColumnSet } from '../../shared/data-table/models/column-data';
-import {
-  DashboardPropertyTurnoverRow,
-  MaintenanceListDisplay,
-  PropertyInProcessDisplay,
-  PropertyVacancyDisplay,
-  ReservationTurnoverEventDisplay
-} from '../../shared/models/mixed-models';
+import { DashboardPropertyTurnoverRow, MaintenanceListDisplay, PropertyInProcessDisplay, PropertyVacancyDisplay, ReservationTurnoverEventDisplay } from '../../shared/models/mixed-models';
 import { MonthlyCommissionDisplay, DashboardServiceProviderOption } from '../models/dashboard-model';
 
 export type DashboardOfficeOption = {

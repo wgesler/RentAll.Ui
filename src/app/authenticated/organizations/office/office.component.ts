@@ -1064,7 +1064,7 @@ quotePastePlainToHtml(plain: string): string {
   }
   //#endregion
 
-  // #region Decimal formatting
+  //#region Decimal formatting
   formatDecimal(fieldName: string): void {
     this.formatterService.formatDecimalControl(this.form.get(fieldName));
   }

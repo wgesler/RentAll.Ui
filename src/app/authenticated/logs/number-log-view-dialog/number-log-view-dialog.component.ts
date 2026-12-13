@@ -2,11 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../../../material.module';
-
-export interface NumberLogViewDialogData {
-  title: string;
-  text: string;
-}
+import { NumberLogViewDialogData } from '../models/log.model';
 
 /** Shows exactly the text the log's Copy action puts on the clipboard for a Number row, with its own Copy button. */
 @Component({

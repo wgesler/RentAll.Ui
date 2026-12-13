@@ -2404,7 +2404,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
   //#endregion 
 
   //#region Abstract BaseDocumentComponent
-  protected getDocumentConfig(): DocumentConfig {
+  getDocumentConfig(): DocumentConfig {
     return {
       previewIframeHtml: this.previewIframeHtml,
       previewIframeStyles: this.previewIframeStyles,
@@ -2419,7 +2419,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
     };
   }
 
-  protected setDownloading(value: boolean): void {
+  setDownloading(value: boolean): void {
     this.isDownloading = value;
   }
 

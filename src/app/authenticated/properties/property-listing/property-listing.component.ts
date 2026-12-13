@@ -2,11 +2,7 @@ import { CommonModule } from '@angular/common';
 import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { getPropertyType } from '../models/property-enums';
-import {
-  ListingAmenityIconItem,
-  ListingHighlightItem,
-  ListingPhotoItem
-} from '../models/property-listing.model';
+import { ListingAmenityIconItem, ListingHighlightItem, ListingPhotoItem } from '../models/property-listing.model';
 import { PropertyPhotoRequest, PropertyPhotoResponse } from '../models/property-photo.model';
 import { PropertyResponse } from '../models/property.model';
 import { PropertyListingShareService } from '../services/property-listing-share.service';

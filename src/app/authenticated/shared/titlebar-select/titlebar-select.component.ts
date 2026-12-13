@@ -54,6 +54,7 @@ export class TitleBarSelectComponent {
   @Input() searchPlaceholder = 'Type to filter...';
   @Output() valueChange = new EventEmitter<string | number | null>();
 
+  //#region Get Methods
   get effectiveShowSearchInput(): boolean {
     if (this.isTitleBarOfficeSelect) {
       return false;
@@ -64,4 +65,6 @@ export class TitleBarSelectComponent {
   get isTitleBarOfficeSelect(): boolean {
     return this.formFieldClass.includes('titlebar-field-office') || this.label === 'Office';
   }
+  //#endregion
+
 }

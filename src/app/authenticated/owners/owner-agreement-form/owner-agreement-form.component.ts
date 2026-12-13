@@ -355,7 +355,6 @@ export class OwnerAgreementFormComponent extends BaseDocumentComponent implement
     this.applyPendingDirectDepositCheckImage();
   }
 
-
   onSave(): void {
     this.captureLiveSnapshotForExport();
     if (!this.previewIframeHtml || !this.selectedOffice) {
@@ -709,7 +708,6 @@ tryLoadPropertyByLeadOwnerCode(): void {
       }
     });
   }
-  //#endregion
 
   loadAllContactsForOwnerNames(): void {
     this.ownersService.getOwnerContactsByContext().pipe(take(1)).subscribe({
@@ -721,18 +719,7 @@ tryLoadPropertyByLeadOwnerCode(): void {
       }
     });
   }
-
-  getPrimaryOwnerName(): string {
-    return this.ownerIncludedOwnersService.getContactDisplayName(this.ownerContact);
-  }
-
-  isDirectDepositDocument(): boolean {
-    return this.resolveTemplateTypeForLookup(this.templateAssetPath) === 'directDeposit';
-  }
-
-  getOwnerNameForDocument(): string {
-    return this.getPrimaryOwnerName();
-  }
+  //#endregion
 
   //#region Preview Methods
   generatePreviewIfReady(): void {
@@ -1924,7 +1911,7 @@ normalizeTemplateAssetPath(assetPath: string): string {
   //#endregion
 
   //#region Abstract BaseDocumentComponent
-  protected override getDocumentConfig(): DocumentConfig {
+  override getDocumentConfig(): DocumentConfig {
     return {
       previewIframeHtml: this.previewIframeHtml,
       previewIframeStyles: this.previewIframeStyles,
@@ -1939,7 +1926,7 @@ normalizeTemplateAssetPath(assetPath: string): string {
     };
   }
 
-  protected override setDownloading(value: boolean): void {
+  override setDownloading(value: boolean): void {
     this.isDownloading = value;
   }
     
@@ -2404,6 +2391,20 @@ normalizeTemplateAssetPath(assetPath: string): string {
       return '';
     }
     return `&nbsp;&nbsp;${trimmed}&nbsp;&nbsp;`;
+  }
+  //#endregion
+
+  //#region Helper Methods
+  getPrimaryOwnerName(): string {
+    return this.ownerIncludedOwnersService.getContactDisplayName(this.ownerContact);
+  }
+
+  isDirectDepositDocument(): boolean {
+    return this.resolveTemplateTypeForLookup(this.templateAssetPath) === 'directDeposit';
+  }
+
+  getOwnerNameForDocument(): string {
+    return this.getPrimaryOwnerName();
   }
   //#endregion
 

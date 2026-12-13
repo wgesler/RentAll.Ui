@@ -9,13 +9,7 @@ import { GenericModalComponent } from '../../shared/modals/generic/generic-modal
 import { GenericModalData } from '../../shared/modals/generic/models/generic-modal-data';
 import { PasswordCheckDialogService } from '../../shared/modals/password-check-dialog/password-check-dialog.service';
 import { UserGroups } from '../../users/models/user-enums';
-import {
-  PostingStatus,
-  isJournalEntryHardClosed,
-  isJournalEntryPosted,
-  isJournalEntrySoftClosed,
-  isManualJournalEntry
-} from '../models/accounting-enum';
+import { PostingStatus, isJournalEntryHardClosed, isJournalEntryPosted, isJournalEntrySoftClosed, isManualJournalEntry } from '../models/accounting-enum';
 import { DepositResponse } from '../models/deposit.model';
 import { InvoiceResponse } from '../models/invoice.model';
 import { PaymentResponse } from '../models/payment.model';

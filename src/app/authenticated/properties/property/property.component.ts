@@ -53,10 +53,7 @@ import { NewContactDialogOptions, NewContactDialogService } from '../../shared/c
 import { PartnerService } from '../../partners/services/partner.service';
 import { OwnersService } from '../../owners/services/owners.service';
 import { UserGroups } from '../../users/models/user-enums';
-import {
-  isOwnerAuthorizedAdmin,
-  isOwnerUnauthorized
-} from '../../owners/models/owner-authorization.model';
+import { isOwnerAuthorizedAdmin, isOwnerUnauthorized } from '../../owners/models/owner-authorization.model';
 import { OwnerAuthorization } from '../../owners/models/owner-enums';
 
 @Component({
@@ -96,14 +93,6 @@ export class PropertyComponent implements OnInit, OnChanges, AfterViewInit, OnDe
   @Output() titleBarPropertyCodeInvalid = new EventEmitter<void>();
   @Output() ownerShellContextChanged = new EventEmitter<void>();
   @ViewChild(PropertyAgreementComponent) propertyAgreementSection?: PropertyAgreementComponent;
-  @ViewChild('descriptionEditor') set descriptionEditorRef(value: ElementRef<HTMLDivElement> | undefined) {
-    this.descriptionEditor = value;
-    this.syncDescriptionEditorFromForm();
-  }
-  @ViewChild('amenitiesEditor') set amenitiesEditorRef(value: ElementRef<HTMLDivElement> | undefined) {
-    this.amenitiesEditor = value;
-    this.syncAmenitiesEditorFromForm();
-  }
 
   private cdr = inject(ChangeDetectorRef);
   private propertyService = inject(PropertyService);
@@ -220,71 +209,6 @@ export class PropertyComponent implements OnInit, OnChanges, AfterViewInit, OnDe
     this.globalSelectionService.getSelectedOfficeId$().pipe(takeUntil(this.destroy$)).subscribe(officeId => {
       this.globalOfficeId = officeId;
     });
-  }
-
-  get isOwnerMode(): boolean {
-    return this.isInOwnerMode && !this.disableOwnerModeLayout;
-  }
-
-  get isPartnerLimitedPropertyForm(): boolean {
-    return this.isPartnerAdmin || this.isPartnerOrganization;
-  }
-
-  get isExternalPartnerPropertyView(): boolean {
-    if (this.externalPartnerPropertyFromRoute) {
-      return true;
-    }
-    const propertyOrgId = String(this.property?.organizationId ?? '').trim();
-    return !!propertyOrgId && propertyOrgId !== this.organizationId;
-  }
-
-  get shouldLimitPropertyFormSections(): boolean {
-    return this.isPartnerLimitedPropertyForm || this.isExternalPartnerPropertyView;
-  }
-
-  get canShowPropertyAgreement(): boolean {
-    if (this.shouldLimitPropertyFormSections) {
-      return false;
-    }
-    if (!this.propertyId || this.isAddMode) {
-      return false;
-    }
-    if (String(this.publicOwnerToken || '').trim().length > 0) {
-      return false;
-    }
-    if (this.isInOwnerMode) {
-      if (isOwnerUnauthorized(this.ownerAuthorization)) {
-        return false;
-      }
-      return isOwnerAuthorizedAdmin(this.ownerAuthorization);
-    }
-    return true;
-  }
-
-  get canManagePropertyAgreement(): boolean {
-    if (String(this.publicOwnerToken || '').trim().length > 0) {
-      return false;
-    }
-    if (this.isInOwnerMode) {
-      if (isOwnerUnauthorized(this.ownerAuthorization)) {
-        return false;
-      }
-      return isOwnerAuthorizedAdmin(this.ownerAuthorization);
-    }
-    return true;
-  }
-
-  get canViewManagementAgreement(): boolean {
-    if (String(this.publicOwnerToken || '').trim().length > 0) {
-      return false;
-    }
-    if (this.isInOwnerMode) {
-      if (isOwnerUnauthorized(this.ownerAuthorization)) {
-        return false;
-      }
-      return isOwnerAuthorizedAdmin(this.ownerAuthorization);
-    }
-    return this.isInAccounting;
   }
 
   //#region Property
@@ -729,185 +653,6 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
     this.ownerShellContextChanged.emit();
   }
   //#endregion
-
-  isExistingPropertyUpdate(): boolean {
-    const propertyId = String(this.propertyId ?? '').trim();
-    return !this.isAddMode && propertyId.length > 0 && propertyId !== 'new';
-  }
-
-  buildPropertyFormOverrides(
-    formValue: Record<string, unknown>,
-    context: {
-      isPublicOwnerUpsertMode: boolean;
-      shellOrganizationId: string | null;
-      userOrganizationId: string;
-      isOwnerMode: boolean;
-      ownerPrimaryContactId: string | null;
-      existingOfficeId: number | null;
-      isAddMode: boolean;
-    }
-  ): Partial<PropertyRequest> {
-    const overrides: Partial<PropertyRequest> = {
-      propertyCode: String(formValue['propertyCode'] ?? ''),
-      // Not on the screen: an existing property keeps its ExternalRefNo; a new one gets its PropertyCode (API).
-      externalRefNo: context.isAddMode ? null : this.property?.externalRefNo ?? null,
-      isActive: (formValue['isActive'] as boolean) ?? true,
-      dailyRate: formValue['dailyRate'] ? parseFloat(String(formValue['dailyRate'])) : 0,
-      monthlyRate: formValue['monthlyRate'] ? parseFloat(String(formValue['monthlyRate'])) : 0,
-      departureFee: formValue['departureFee'] ? parseFloat(String(formValue['departureFee'])) : 0,
-      maidServiceFee: formValue['maidServiceFee'] ? parseFloat(String(formValue['maidServiceFee'])) : 0,
-      petFee: formValue['petFee'] ? parseFloat(String(formValue['petFee'])) : 0,
-      monthlyUtilityAllowance: formValue['monthlyUtilityAllowance'] ? parseFloat(String(formValue['monthlyUtilityAllowance'])) : 0,
-      externalCalendars: this.buildExternalCalendarRequest(),
-      checkInTimeId: this.parseIdValue(formValue['checkInTimeId'], 0),
-      checkOutTimeId: this.parseIdValue(formValue['checkOutTimeId'], 0),
-      propertyLeaseTypeId: this.isPartnerOrganization ? PropertyLeaseType.Direct : this.parseIdValue(formValue['propertyLeaseTypeId'], 0),
-      agentId: this.normalizeAgentId(formValue['agentId']),
-      accommodates: formValue['accommodates'] ? Number(formValue['accommodates']) : 0,
-      bedrooms: formValue['bedrooms'] ? Number(formValue['bedrooms']) : 0,
-      bathrooms: formValue['bathrooms'] ? Number(formValue['bathrooms']) : 0,
-      squareFeet: formValue['squareFeet'] ? Number(formValue['squareFeet']) : 0,
-      unitLevel: formValue['unitLevel'] != null && formValue['unitLevel'] !== '' ? Number(formValue['unitLevel']) : 1,
-      bedroomId1: formValue['bedroomId1'] ? Number(formValue['bedroomId1']) : 0,
-      bedroomId2: formValue['bedroomId2'] ? Number(formValue['bedroomId2']) : 0,
-      bedroomId3: formValue['bedroomId3'] ? Number(formValue['bedroomId3']) : 0,
-      bedroomId4: formValue['bedroomId4'] ? Number(formValue['bedroomId4']) : 0,
-      availableFrom: this.utilityService.formatDateOnlyForApi(formValue['availableFrom'] as Date | null | undefined) ?? undefined,
-      availableUntil: this.utilityService.formatDateOnlyForApi(formValue['availableUntil'] as Date | null | undefined) ?? undefined,
-      confirmationNo: formValue['confirmationNo'] == null ? null : String(formValue['confirmationNo']),
-      propertyStyleId: (formValue['propertyStyle'] as number | undefined) ?? PropertyStyle.Standard,
-      propertyTypeId: (formValue['propertyType'] as number | undefined) ?? PropertyType.Unspecified,
-      propertyStatusId: (formValue['propertyStatus'] as number | undefined) ?? PropertyStatus.Vacant,
-      noticeToVacateId: this.parseIdValue(formValue['noticeToVacateId'], 0),
-      noticeStatusId: this.parseIdValue(formValue['noticeStatusId'], 0),
-      officeId: Number(formValue['officeId'] ?? context.existingOfficeId ?? 0),
-      regionId: (formValue['regionId'] as number | null) || null,
-      areaId: (formValue['areaId'] as number | null) || null,
-      buildingId: (formValue['buildingId'] as number | null) || null,
-      latitude: this.parseCoordinateValue(formValue['latitude'] as string | number | null | undefined, 0),
-      longitude: this.parseCoordinateValue(formValue['longitude'] as string | number | null | undefined, 0),
-      sofabed: formValue['sofabed'] ? Number(formValue['sofabed']) : 0,
-      parkingNotes: String(formValue['parkingNotes'] ?? ''),
-      notes: String(formValue['notes'] ?? ''),
-      minStay: formValue['minStay'] != null ? Number(formValue['minStay']) : 0,
-      maxStay: formValue['maxStay'] != null ? Number(formValue['maxStay']) : 0,
-      trashPickupId: formValue['trashPickupId'] != null ? Number(formValue['trashPickupId']) : 0,
-      address1: String(formValue['address1'] ?? ''),
-      isInternational: (formValue['isInternational'] as boolean) ?? false,
-      city: formValue['isInternational'] ? '' : String(formValue['city'] ?? ''),
-      state: formValue['isInternational'] ? '' : String(formValue['state'] ?? ''),
-      zip: formValue['isInternational'] ? '' : String(formValue['zip'] ?? ''),
-      unfurnished: (formValue['unfurnished'] as boolean) ?? false,
-      heating: (formValue['heating'] as boolean) ?? false,
-      ac: (formValue['ac'] as boolean) ?? false,
-      elevator: (formValue['elevator'] as boolean) ?? false,
-      security: (formValue['security'] as boolean) ?? false,
-      gated: (formValue['gated'] as boolean) ?? false,
-      petsAllowed: (formValue['petsAllowed'] as boolean) ?? false,
-      dogsOkay: (formValue['dogsOkay'] as boolean) ?? false,
-      catsOkay: (formValue['catsOkay'] as boolean) ?? false,
-      poundLimit: String(formValue['poundLimit'] ?? ''),
-      smoking: (formValue['smoking'] as boolean) ?? false,
-      parking: (formValue['parking'] as boolean) ?? false,
-      kitchen: (formValue['kitchen'] as boolean) ?? false,
-      oven: (formValue['oven'] as boolean) ?? false,
-      refrigerator: (formValue['refrigerator'] as boolean) ?? false,
-      microwave: (formValue['microwave'] as boolean) ?? false,
-      dishwasher: (formValue['dishwasher'] as boolean) ?? false,
-      bathtub: (formValue['bathtub'] as boolean) ?? false,
-      washerDryerInUnit: (formValue['washerDryerInUnit'] as boolean) ?? false,
-      washerDryerInBldg: (formValue['washerDryerInBldg'] as boolean) ?? false,
-      tv: (formValue['tv'] as boolean) ?? false,
-      cable: (formValue['cable'] as boolean) ?? false,
-      dvd: (formValue['dvd'] as boolean) ?? false,
-      streaming: (formValue['streaming'] as boolean) ?? false,
-      fastInternet: (formValue['fastInternet'] as boolean) ?? false,
-      deck: (formValue['deck'] as boolean) ?? false,
-      patio: (formValue['patio'] as boolean) ?? false,
-      yard: (formValue['yard'] as boolean) ?? false,
-      garden: (formValue['garden'] as boolean) ?? false,
-      commonPool: (formValue['commonPool'] as boolean) ?? false,
-      privatePool: (formValue['privatePool'] as boolean) ?? false,
-      jacuzzi: (formValue['jacuzzi'] as boolean) ?? false,
-      sauna: (formValue['sauna'] as boolean) ?? false,
-      gym: (formValue['gym'] as boolean) ?? false
-    };
-
-    if (context.isPublicOwnerUpsertMode) {
-      const tokenOrganizationId = String(context.shellOrganizationId || '').trim();
-      if (tokenOrganizationId) {
-        overrides.organizationId = tokenOrganizationId;
-      }
-    } else {
-      overrides.organizationId = context.userOrganizationId;
-    }
-
-    const propertyLeaseTypeId = overrides.propertyLeaseTypeId ?? 0;
-    if (propertyLeaseTypeId === PropertyLeaseType.PropertyManagement) {
-      overrides.vendorId = null;
-      const owner1Raw = String(formValue['owner1Id'] ?? '').trim();
-      overrides.owner1Id = owner1Raw.length > 0 ? owner1Raw : null;
-      const owner2Raw = String(formValue['owner2Id'] ?? '').trim();
-      overrides.owner2Id = owner2Raw.length > 0 ? owner2Raw : null;
-      const owner3Raw = String(formValue['owner3Id'] ?? '').trim();
-      overrides.owner3Id = owner3Raw.length > 0 ? owner3Raw : null;
-    } else {
-      overrides.owner1Id = null;
-      overrides.owner2Id = null;
-      overrides.owner3Id = null;
-      const vid = formValue['vendorId'];
-      overrides.vendorId = vid != null && String(vid).trim() !== '' ? String(vid).trim() : null;
-    }
-
-    if (context.isOwnerMode) {
-      const ownerContactId = String(context.ownerPrimaryContactId || '').trim();
-      overrides.owner1Id = ownerContactId.length > 0 ? ownerContactId : null;
-      overrides.owner2Id = null;
-      overrides.owner3Id = null;
-    }
-
-    if (!overrides.owner2Id) {
-      overrides.owner2Id = undefined;
-    }
-
-    const trimOrNull = (v: unknown): string | null => {
-      if (v == null) {
-        return null;
-      }
-      const s = String(v).trim();
-      return s.length > 0 ? s : null;
-    };
-
-    const optionalStringFields: Array<keyof PropertyRequest> = [
-      'address2', 'suite', 'communityAddress', 'neighborhood', 'crossStreet',
-      'view', 'mailbox', 'amenities', 'alarmCode',
-      'unitMstrCode', 'bldgMstrCode', 'bldgTenantCode',
-      'mailRoomCode', 'trashRemoval', 'description', 'internetNetwork', 'internetPassword'
-    ];
-    optionalStringFields.forEach(field => {
-      const raw = formValue[field as string];
-      let value = raw === '' || raw == null ? undefined : String(raw);
-      if (value && (field === 'description' || field === 'amenities')) {
-        value = this.documentHtmlService.normalizeEditorHtmlPreservingBreaks(value);
-      }
-      overrides[field] = value as never;
-    });
-
-    const bldgNoTrim = String(formValue['bldgNo'] ?? '').trim();
-    overrides.bldgNo = bldgNoTrim.length > 0 ? bldgNoTrim : undefined;
-
-    if (context.isAddMode) {
-      overrides.phone = undefined;
-    }
-
-    overrides.communityAddress = trimOrNull(formValue['communityAddress']) ?? undefined;
-    overrides.confirmationNo = trimOrNull(formValue['confirmationNo']);
-    overrides.gateCode = trimOrNull(formValue['gateCode']);
-    overrides.trashCode = trimOrNull(formValue['trashCode']);
-    overrides.storageCode = trimOrNull(formValue['storageCode']);
-
-    return overrides;
-  }
 
   //#region Form Methods
   buildForm(): void {
@@ -1926,6 +1671,80 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
     return !!(c?.invalid && c.touched);
   }
 
+  @ViewChild('descriptionEditor') set descriptionEditorRef(value: ElementRef<HTMLDivElement> | undefined) {
+    this.descriptionEditor = value;
+    this.syncDescriptionEditorFromForm();
+  }
+
+  @ViewChild('amenitiesEditor') set amenitiesEditorRef(value: ElementRef<HTMLDivElement> | undefined) {
+    this.amenitiesEditor = value;
+    this.syncAmenitiesEditorFromForm();
+  }
+
+  get isOwnerMode(): boolean {
+    return this.isInOwnerMode && !this.disableOwnerModeLayout;
+  }
+
+  get isPartnerLimitedPropertyForm(): boolean {
+    return this.isPartnerAdmin || this.isPartnerOrganization;
+  }
+
+  get isExternalPartnerPropertyView(): boolean {
+    if (this.externalPartnerPropertyFromRoute) {
+      return true;
+    }
+    const propertyOrgId = String(this.property?.organizationId ?? '').trim();
+    return !!propertyOrgId && propertyOrgId !== this.organizationId;
+  }
+
+  get shouldLimitPropertyFormSections(): boolean {
+    return this.isPartnerLimitedPropertyForm || this.isExternalPartnerPropertyView;
+  }
+
+  get canShowPropertyAgreement(): boolean {
+    if (this.shouldLimitPropertyFormSections) {
+      return false;
+    }
+    if (!this.propertyId || this.isAddMode) {
+      return false;
+    }
+    if (String(this.publicOwnerToken || '').trim().length > 0) {
+      return false;
+    }
+    if (this.isInOwnerMode) {
+      if (isOwnerUnauthorized(this.ownerAuthorization)) {
+        return false;
+      }
+      return isOwnerAuthorizedAdmin(this.ownerAuthorization);
+    }
+    return true;
+  }
+
+  get canManagePropertyAgreement(): boolean {
+    if (String(this.publicOwnerToken || '').trim().length > 0) {
+      return false;
+    }
+    if (this.isInOwnerMode) {
+      if (isOwnerUnauthorized(this.ownerAuthorization)) {
+        return false;
+      }
+      return isOwnerAuthorizedAdmin(this.ownerAuthorization);
+    }
+    return true;
+  }
+
+  get canViewManagementAgreement(): boolean {
+    if (String(this.publicOwnerToken || '').trim().length > 0) {
+      return false;
+    }
+    if (this.isInOwnerMode) {
+      if (isOwnerUnauthorized(this.ownerAuthorization)) {
+        return false;
+      }
+      return isOwnerAuthorizedAdmin(this.ownerAuthorization);
+    }
+    return this.isInAccounting;
+  }
   //#endregion
 
   //#region Formatting Handlers
@@ -2308,6 +2127,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
       }
     });
   }
+  //#endregion
 
   //#region Building amenity sync from selection
   setupBuildingAmenitySyncFromSelection(): void {
@@ -2515,7 +2335,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
     this.onHtmlEditorPaste('amenities', event);
   }
 
-  private onHtmlEditorPaste(controlName: 'description' | 'amenities', event: ClipboardEvent): void {
+  onHtmlEditorPaste(controlName: 'description' | 'amenities', event: ClipboardEvent): void {
     event.preventDefault();
     const clipboard = event.clipboardData;
     if (!clipboard) {
@@ -2556,7 +2376,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
   }
 
   /** Contenteditable toolbar; execCommand is deprecated in DOM typings but has no stable replacement yet. */
-  private execEditorCommand(commandId: string, showUi = false, value?: string): boolean {
+  execEditorCommand(commandId: string, showUi = false, value?: string): boolean {
     return (document as unknown as { execCommand(commandId: string, showUI?: boolean, value?: string): boolean })
       .execCommand(commandId, showUi, value);
   }
@@ -2826,6 +2646,187 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
       return title;
     }
     return null;
+  }
+  //#endregion
+
+  //#region Helper Methods
+  isExistingPropertyUpdate(): boolean {
+    const propertyId = String(this.propertyId ?? '').trim();
+    return !this.isAddMode && propertyId.length > 0 && propertyId !== 'new';
+  }
+
+  buildPropertyFormOverrides(
+    formValue: Record<string, unknown>,
+    context: {
+      isPublicOwnerUpsertMode: boolean;
+      shellOrganizationId: string | null;
+      userOrganizationId: string;
+      isOwnerMode: boolean;
+      ownerPrimaryContactId: string | null;
+      existingOfficeId: number | null;
+      isAddMode: boolean;
+    }
+  ): Partial<PropertyRequest> {
+    const overrides: Partial<PropertyRequest> = {
+      propertyCode: String(formValue['propertyCode'] ?? ''),
+      // Not on the screen: an existing property keeps its ExternalRefNo; a new one gets its PropertyCode (API).
+      externalRefNo: context.isAddMode ? null : this.property?.externalRefNo ?? null,
+      isActive: (formValue['isActive'] as boolean) ?? true,
+      dailyRate: formValue['dailyRate'] ? parseFloat(String(formValue['dailyRate'])) : 0,
+      monthlyRate: formValue['monthlyRate'] ? parseFloat(String(formValue['monthlyRate'])) : 0,
+      departureFee: formValue['departureFee'] ? parseFloat(String(formValue['departureFee'])) : 0,
+      maidServiceFee: formValue['maidServiceFee'] ? parseFloat(String(formValue['maidServiceFee'])) : 0,
+      petFee: formValue['petFee'] ? parseFloat(String(formValue['petFee'])) : 0,
+      monthlyUtilityAllowance: formValue['monthlyUtilityAllowance'] ? parseFloat(String(formValue['monthlyUtilityAllowance'])) : 0,
+      externalCalendars: this.buildExternalCalendarRequest(),
+      checkInTimeId: this.parseIdValue(formValue['checkInTimeId'], 0),
+      checkOutTimeId: this.parseIdValue(formValue['checkOutTimeId'], 0),
+      propertyLeaseTypeId: this.isPartnerOrganization ? PropertyLeaseType.Direct : this.parseIdValue(formValue['propertyLeaseTypeId'], 0),
+      agentId: this.normalizeAgentId(formValue['agentId']),
+      accommodates: formValue['accommodates'] ? Number(formValue['accommodates']) : 0,
+      bedrooms: formValue['bedrooms'] ? Number(formValue['bedrooms']) : 0,
+      bathrooms: formValue['bathrooms'] ? Number(formValue['bathrooms']) : 0,
+      squareFeet: formValue['squareFeet'] ? Number(formValue['squareFeet']) : 0,
+      unitLevel: formValue['unitLevel'] != null && formValue['unitLevel'] !== '' ? Number(formValue['unitLevel']) : 1,
+      bedroomId1: formValue['bedroomId1'] ? Number(formValue['bedroomId1']) : 0,
+      bedroomId2: formValue['bedroomId2'] ? Number(formValue['bedroomId2']) : 0,
+      bedroomId3: formValue['bedroomId3'] ? Number(formValue['bedroomId3']) : 0,
+      bedroomId4: formValue['bedroomId4'] ? Number(formValue['bedroomId4']) : 0,
+      availableFrom: this.utilityService.formatDateOnlyForApi(formValue['availableFrom'] as Date | null | undefined) ?? undefined,
+      availableUntil: this.utilityService.formatDateOnlyForApi(formValue['availableUntil'] as Date | null | undefined) ?? undefined,
+      confirmationNo: formValue['confirmationNo'] == null ? null : String(formValue['confirmationNo']),
+      propertyStyleId: (formValue['propertyStyle'] as number | undefined) ?? PropertyStyle.Standard,
+      propertyTypeId: (formValue['propertyType'] as number | undefined) ?? PropertyType.Unspecified,
+      propertyStatusId: (formValue['propertyStatus'] as number | undefined) ?? PropertyStatus.Vacant,
+      noticeToVacateId: this.parseIdValue(formValue['noticeToVacateId'], 0),
+      noticeStatusId: this.parseIdValue(formValue['noticeStatusId'], 0),
+      officeId: Number(formValue['officeId'] ?? context.existingOfficeId ?? 0),
+      regionId: (formValue['regionId'] as number | null) || null,
+      areaId: (formValue['areaId'] as number | null) || null,
+      buildingId: (formValue['buildingId'] as number | null) || null,
+      latitude: this.parseCoordinateValue(formValue['latitude'] as string | number | null | undefined, 0),
+      longitude: this.parseCoordinateValue(formValue['longitude'] as string | number | null | undefined, 0),
+      sofabed: formValue['sofabed'] ? Number(formValue['sofabed']) : 0,
+      parkingNotes: String(formValue['parkingNotes'] ?? ''),
+      notes: String(formValue['notes'] ?? ''),
+      minStay: formValue['minStay'] != null ? Number(formValue['minStay']) : 0,
+      maxStay: formValue['maxStay'] != null ? Number(formValue['maxStay']) : 0,
+      trashPickupId: formValue['trashPickupId'] != null ? Number(formValue['trashPickupId']) : 0,
+      address1: String(formValue['address1'] ?? ''),
+      isInternational: (formValue['isInternational'] as boolean) ?? false,
+      city: formValue['isInternational'] ? '' : String(formValue['city'] ?? ''),
+      state: formValue['isInternational'] ? '' : String(formValue['state'] ?? ''),
+      zip: formValue['isInternational'] ? '' : String(formValue['zip'] ?? ''),
+      unfurnished: (formValue['unfurnished'] as boolean) ?? false,
+      heating: (formValue['heating'] as boolean) ?? false,
+      ac: (formValue['ac'] as boolean) ?? false,
+      elevator: (formValue['elevator'] as boolean) ?? false,
+      security: (formValue['security'] as boolean) ?? false,
+      gated: (formValue['gated'] as boolean) ?? false,
+      petsAllowed: (formValue['petsAllowed'] as boolean) ?? false,
+      dogsOkay: (formValue['dogsOkay'] as boolean) ?? false,
+      catsOkay: (formValue['catsOkay'] as boolean) ?? false,
+      poundLimit: String(formValue['poundLimit'] ?? ''),
+      smoking: (formValue['smoking'] as boolean) ?? false,
+      parking: (formValue['parking'] as boolean) ?? false,
+      kitchen: (formValue['kitchen'] as boolean) ?? false,
+      oven: (formValue['oven'] as boolean) ?? false,
+      refrigerator: (formValue['refrigerator'] as boolean) ?? false,
+      microwave: (formValue['microwave'] as boolean) ?? false,
+      dishwasher: (formValue['dishwasher'] as boolean) ?? false,
+      bathtub: (formValue['bathtub'] as boolean) ?? false,
+      washerDryerInUnit: (formValue['washerDryerInUnit'] as boolean) ?? false,
+      washerDryerInBldg: (formValue['washerDryerInBldg'] as boolean) ?? false,
+      tv: (formValue['tv'] as boolean) ?? false,
+      cable: (formValue['cable'] as boolean) ?? false,
+      dvd: (formValue['dvd'] as boolean) ?? false,
+      streaming: (formValue['streaming'] as boolean) ?? false,
+      fastInternet: (formValue['fastInternet'] as boolean) ?? false,
+      deck: (formValue['deck'] as boolean) ?? false,
+      patio: (formValue['patio'] as boolean) ?? false,
+      yard: (formValue['yard'] as boolean) ?? false,
+      garden: (formValue['garden'] as boolean) ?? false,
+      commonPool: (formValue['commonPool'] as boolean) ?? false,
+      privatePool: (formValue['privatePool'] as boolean) ?? false,
+      jacuzzi: (formValue['jacuzzi'] as boolean) ?? false,
+      sauna: (formValue['sauna'] as boolean) ?? false,
+      gym: (formValue['gym'] as boolean) ?? false
+    };
+
+    if (context.isPublicOwnerUpsertMode) {
+      const tokenOrganizationId = String(context.shellOrganizationId || '').trim();
+      if (tokenOrganizationId) {
+        overrides.organizationId = tokenOrganizationId;
+      }
+    } else {
+      overrides.organizationId = context.userOrganizationId;
+    }
+
+    const propertyLeaseTypeId = overrides.propertyLeaseTypeId ?? 0;
+    if (propertyLeaseTypeId === PropertyLeaseType.PropertyManagement) {
+      overrides.vendorId = null;
+      const owner1Raw = String(formValue['owner1Id'] ?? '').trim();
+      overrides.owner1Id = owner1Raw.length > 0 ? owner1Raw : null;
+      const owner2Raw = String(formValue['owner2Id'] ?? '').trim();
+      overrides.owner2Id = owner2Raw.length > 0 ? owner2Raw : null;
+      const owner3Raw = String(formValue['owner3Id'] ?? '').trim();
+      overrides.owner3Id = owner3Raw.length > 0 ? owner3Raw : null;
+    } else {
+      overrides.owner1Id = null;
+      overrides.owner2Id = null;
+      overrides.owner3Id = null;
+      const vid = formValue['vendorId'];
+      overrides.vendorId = vid != null && String(vid).trim() !== '' ? String(vid).trim() : null;
+    }
+
+    if (context.isOwnerMode) {
+      const ownerContactId = String(context.ownerPrimaryContactId || '').trim();
+      overrides.owner1Id = ownerContactId.length > 0 ? ownerContactId : null;
+      overrides.owner2Id = null;
+      overrides.owner3Id = null;
+    }
+
+    if (!overrides.owner2Id) {
+      overrides.owner2Id = undefined;
+    }
+
+    const trimOrNull = (v: unknown): string | null => {
+      if (v == null) {
+        return null;
+      }
+      const s = String(v).trim();
+      return s.length > 0 ? s : null;
+    };
+
+    const optionalStringFields: Array<keyof PropertyRequest> = [
+      'address2', 'suite', 'communityAddress', 'neighborhood', 'crossStreet',
+      'view', 'mailbox', 'amenities', 'alarmCode',
+      'unitMstrCode', 'bldgMstrCode', 'bldgTenantCode',
+      'mailRoomCode', 'trashRemoval', 'description', 'internetNetwork', 'internetPassword'
+    ];
+    optionalStringFields.forEach(field => {
+      const raw = formValue[field as string];
+      let value = raw === '' || raw == null ? undefined : String(raw);
+      if (value && (field === 'description' || field === 'amenities')) {
+        value = this.documentHtmlService.normalizeEditorHtmlPreservingBreaks(value);
+      }
+      overrides[field] = value as never;
+    });
+
+    const bldgNoTrim = String(formValue['bldgNo'] ?? '').trim();
+    overrides.bldgNo = bldgNoTrim.length > 0 ? bldgNoTrim : undefined;
+
+    if (context.isAddMode) {
+      overrides.phone = undefined;
+    }
+
+    overrides.communityAddress = trimOrNull(formValue['communityAddress']) ?? undefined;
+    overrides.confirmationNo = trimOrNull(formValue['confirmationNo']);
+    overrides.gateCode = trimOrNull(formValue['gateCode']);
+    overrides.trashCode = trimOrNull(formValue['trashCode']);
+    overrides.storageCode = trimOrNull(formValue['storageCode']);
+
+    return overrides;
   }
   //#endregion
 

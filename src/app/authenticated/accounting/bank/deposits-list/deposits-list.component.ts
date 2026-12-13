@@ -241,7 +241,7 @@ export class DepositsListComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  private findDepositResponseForRow(event: DepositDisplayList): DepositResponse | null {
+  findDepositResponseForRow(event: DepositDisplayList): DepositResponse | null {
     const depositId = (event.depositId || '').trim();
     if (!depositId) {
       return null;
@@ -261,7 +261,7 @@ export class DepositsListComponent implements OnInit, OnChanges, OnDestroy {
     return this.buildDepositResponseFromDisplayRow(event);
   }
 
-  private buildDepositResponseFromDisplayRow(row: DepositDisplayList): DepositResponse {
+  buildDepositResponseFromDisplayRow(row: DepositDisplayList): DepositResponse {
     const splits = row.splits ?? [];
     return {
       depositId: (row.depositId || '').trim(),

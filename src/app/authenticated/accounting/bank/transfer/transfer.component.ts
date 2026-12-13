@@ -679,7 +679,7 @@ export class TransferComponent implements OnInit, OnChanges, OnDestroy, AfterVie
     });
   }
 
-  private buildDestinationAccountOptions(
+  buildDestinationAccountOptions(
     accounts: ChartOfAccountResponse[],
     officeId: number,
     options: {

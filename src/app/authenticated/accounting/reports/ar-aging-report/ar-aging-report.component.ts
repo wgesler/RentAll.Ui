@@ -1009,7 +1009,7 @@ export class ArAgingReportComponent extends BaseDocumentComponent implements OnI
     }
   }
 
-  protected getDocumentConfig(): DocumentConfig {
+  getDocumentConfig(): DocumentConfig {
     return {
       previewIframeHtml: this.previewIframeHtml,
       previewIframeStyles: this.previewIframeStyles,
@@ -1022,7 +1022,7 @@ export class ArAgingReportComponent extends BaseDocumentComponent implements OnI
     };
   }
 
-  protected setDownloading(value: boolean): void {
+  setDownloading(value: boolean): void {
     this.isDownloading = value;
     this.markViewForCheck();
   }

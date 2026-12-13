@@ -21,14 +21,7 @@ export class ConfirmCheckNumberDialogComponent {
     startingCheckNumber: [this.data.startingCheckNumber, [Validators.required, Validators.min(1)]]
   });
 
-  get endingCheckNumber(): number {
-    const starting = Number(this.form.get('startingCheckNumber')?.value || 0);
-    if (!Number.isFinite(starting) || starting < 1 || this.data.checkCount < 1) {
-      return starting;
-    }
-    return starting + this.data.checkCount - 1;
-  }
-
+  //#region Form Response Methods
   onCancel(): void {
     this.dialogRef.close(undefined);
   }
@@ -43,4 +36,16 @@ export class ConfirmCheckNumberDialogComponent {
       startingCheckNumber: Number(this.form.get('startingCheckNumber')?.value)
     });
   }
+  //#endregion
+
+  //#region Get Methods
+  get endingCheckNumber(): number {
+    const starting = Number(this.form.get('startingCheckNumber')?.value || 0);
+    if (!Number.isFinite(starting) || starting < 1 || this.data.checkCount < 1) {
+      return starting;
+    }
+    return starting + this.data.checkCount - 1;
+  }
+  //#endregion
+
 }

@@ -27,6 +27,7 @@ export class ImageViewDialogComponent implements OnInit, OnDestroy {
   currentIndex = 0;
   pdfObjectUrl: string | null = null;
 
+  //#region Image View Dialog
   ngOnInit(): void {
     this.gallerySources = (this.data?.imageSources || []).filter(source => !!source);
     if (this.gallerySources.length === 0 && this.data?.imageSrc) {
@@ -53,23 +54,6 @@ export class ImageViewDialogComponent implements OnInit, OnDestroy {
     if (this.isPdf) {
       this.updatePdfViewerSource();
     }
-  }
-
-  get isPdf(): boolean {
-    const source = (this.currentImageSrc || '').trim().toLowerCase();
-    return source.startsWith('data:application/pdf;') || source.endsWith('.pdf');
-  }
-
-  get currentImageSrc(): string {
-    if (this.gallerySources.length === 0) {
-      return this.data?.imageSrc || '';
-    }
-
-    return this.gallerySources[this.currentIndex] || '';
-  }
-
-  get canNavigate(): boolean {
-    return this.gallerySources.length > 1;
   }
 
   goPrevious(): void {
@@ -111,6 +95,31 @@ export class ImageViewDialogComponent implements OnInit, OnDestroy {
       : null;
   }
 
+  close(): void {
+    this.dialogRef.close();
+  }
+  //#endregion
+
+  //#region Get Methods
+  get isPdf(): boolean {
+    const source = (this.currentImageSrc || '').trim().toLowerCase();
+    return source.startsWith('data:application/pdf;') || source.endsWith('.pdf');
+  }
+
+  get currentImageSrc(): string {
+    if (this.gallerySources.length === 0) {
+      return this.data?.imageSrc || '';
+    }
+
+    return this.gallerySources[this.currentIndex] || '';
+  }
+
+  get canNavigate(): boolean {
+    return this.gallerySources.length > 1;
+  }
+  //#endregion
+
+  //#region Helper Methods
 getPdfRenderableSource(src: string): string {
     const base = String(src || '').trim();
     if (!base) {
@@ -153,12 +162,12 @@ withPdfZoom(src: string, zoomPercent: number): string {
     const sourceWithoutHash = hashIndex >= 0 ? base.slice(0, hashIndex) : base;
     return `${sourceWithoutHash}#zoom=${sanitizedZoom}`;
   }
+  //#endregion
 
-  close(): void {
-    this.dialogRef.close();
-  }
-
+  //#region Utility Methods
   ngOnDestroy(): void {
     this.releasePdfObjectUrl();
   }
+  //#endregion
+
 }

@@ -55,6 +55,7 @@ export class PartnerComponent implements OnInit, OnChanges, OnDestroy {
     this.form = this.buildForm();
   }
 
+  //#region Partner
   ngOnInit(): void {
     this.organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
@@ -72,47 +73,6 @@ export class PartnerComponent implements OnInit, OnChanges, OnDestroy {
     if (changes['shellLeadId'] && !changes['shellLeadId'].firstChange) {
       this.getPartnerLead(this.shellLeadId);
     }
-  }
-
-  getPartnerLead(idParam: string | null): void {
-    if (idParam === 'new') {
-      this.isAddMode = true;
-      this.isServiceError = false;
-      this.lead = null;
-      this.resetForm();
-      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'partner-lead');
-      return;
-    }
-
-    if (idParam == null || String(idParam).trim() === '') {
-      this.isAddMode = false;
-      this.lead = null;
-      this.isServiceError = true;
-      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'partner-lead');
-      return;
-    }
-
-    this.isAddMode = false;
-    this.utilityService.addLoadItem(this.itemsToLoad$, 'partner-lead');
-    this.isServiceError = false;
-    const partnerId = parseInt(String(idParam || '').trim(), 10);
-    if (!partnerId || Number.isNaN(partnerId)) {
-      this.lead = null;
-      this.isServiceError = true;
-      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'partner-lead');
-      return;
-    }
-
-    this.leadsService.getPartnerLeadById(partnerId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'partner-lead'))).subscribe({
-      next: row => {
-        this.lead = row;
-        this.populateForm(row);
-      },
-      error: () => {
-        this.lead = null;
-        this.isServiceError = true;
-      }
-    });
   }
 
   savePartnerLead(): void {
@@ -184,7 +144,33 @@ export class PartnerComponent implements OnInit, OnChanges, OnDestroy {
       }
     });
   }
+  //#endregion
 
+  //#region Data Load Methods
+  loadOffices(): void {
+    this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe({
+      next: () => {
+        this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe({
+          next: offices => {
+            this.offices = offices || [];
+            this.resolveOfficeScope(this.officeId);
+            this.cdr.markForCheck();
+          },
+          error: () => {
+            this.offices = [];
+            this.cdr.markForCheck();
+          }
+        });
+      },
+      error: () => {
+        this.offices = [];
+        this.cdr.markForCheck();
+      }
+    });
+  }
+  //#endregion
+
+  //#region Build Form
   buildForm(): FormGroup {
     return this.fb.group({
       leadStateId: [LeadStateType.New],
@@ -241,6 +227,55 @@ export class PartnerComponent implements OnInit, OnChanges, OnDestroy {
       isActive: !!lead.isActive
     });
   }
+  //#endregion
+
+  //#region Form Response Methods
+  onPhoneInput(event: Event): void {
+    this.formatterService.formatPhoneInput(event, this.form.get('phone'));
+  }
+  //#endregion
+
+  //#region Helper Methods
+  getPartnerLead(idParam: string | null): void {
+    if (idParam === 'new') {
+      this.isAddMode = true;
+      this.isServiceError = false;
+      this.lead = null;
+      this.resetForm();
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'partner-lead');
+      return;
+    }
+
+    if (idParam == null || String(idParam).trim() === '') {
+      this.isAddMode = false;
+      this.lead = null;
+      this.isServiceError = true;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'partner-lead');
+      return;
+    }
+
+    this.isAddMode = false;
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'partner-lead');
+    this.isServiceError = false;
+    const partnerId = parseInt(String(idParam || '').trim(), 10);
+    if (!partnerId || Number.isNaN(partnerId)) {
+      this.lead = null;
+      this.isServiceError = true;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'partner-lead');
+      return;
+    }
+
+    this.leadsService.getPartnerLeadById(partnerId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'partner-lead'))).subscribe({
+      next: row => {
+        this.lead = row;
+        this.populateForm(row);
+      },
+      error: () => {
+        this.lead = null;
+        this.isServiceError = true;
+      }
+    });
+  }
 
   resolveOfficeScope(officeId: number | null): void {
     this.selectedOffice = this.utilityService.resolveSelectedOfficeById(this.offices, officeId);
@@ -258,36 +293,12 @@ export class PartnerComponent implements OnInit, OnChanges, OnDestroy {
     return null;
   }
 
-  onPhoneInput(event: Event): void {
-    this.formatterService.formatPhoneInput(event, this.form.get('phone'));
-  }
-
   formatPhone(): void {
     this.formatterService.formatPhoneControl(this.form.get('phone'));
   }
+  //#endregion
 
-  loadOffices(): void {
-    this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe({
-      next: () => {
-        this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe({
-          next: offices => {
-            this.offices = offices || [];
-            this.resolveOfficeScope(this.officeId);
-            this.cdr.markForCheck();
-          },
-          error: () => {
-            this.offices = [];
-            this.cdr.markForCheck();
-          }
-        });
-      },
-      error: () => {
-        this.offices = [];
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
+  //#region Utility Methods
   markViewForCheck(): void {
     this.cdr.markForCheck();
   }
@@ -297,4 +308,6 @@ export class PartnerComponent implements OnInit, OnChanges, OnDestroy {
     this.destroy$.complete();
     this.itemsToLoad$.complete();
   }
+  //#endregion
+
 }

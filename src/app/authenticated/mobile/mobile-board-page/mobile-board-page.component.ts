@@ -22,18 +22,16 @@ export class MobileBoardPageComponent implements OnInit, OnDestroy {
 
   destroy$ = new Subject<void>();
 
+  //#region Mobile Board Page
   ngOnInit(): void {
     this.syncFromUrl();
     this.router.events.pipe(filter(event => event instanceof NavigationEnd), takeUntil(this.destroy$)).subscribe(() => {
       this.syncFromUrl();
     });
   }
+  //#endregion
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
+  //#region Helper Methods
   backToReturnUrl(): void {
     if (!this.boardReturnUrl) {
       return;
@@ -41,8 +39,17 @@ export class MobileBoardPageComponent implements OnInit, OnDestroy {
     void this.router.navigateByUrl(this.boardReturnUrl);
   }
 
-  private syncFromUrl(): void {
+  syncFromUrl(): void {
     this.boardReturnUrl = resolveMobileBoardReturnUrl(this.router.url);
     this.cdr.markForCheck();
   }
+  //#endregion
+
+  //#region Utility Methods
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+  //#endregion
+
 }

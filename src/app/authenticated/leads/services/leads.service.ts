@@ -3,31 +3,11 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, Subject, switchMap } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
 import { MappingService } from '../../../services/mapping.service';
-import {
-  LeadRentalRequest,
-  LeadRentalResponse
-} from '../models/lead-rental.model';
-import {
-  LeadOwnerRequest,
-  LeadOwnerResponse,
-  LeadOwnerUpdateRequest
-} from '../models/lead-owner.model';
-import {
-  LeadGeneralRequest,
-  LeadGeneralResponse,
-  LeadGeneralUpdateRequest
-} from '../models/lead-general.model';
-import {
-  LeadPartnerRequest,
-  LeadPartnerResponse,
-  LeadPartnerUpdateRequest
-} from '../models/lead-partner.model';
-import {
-  OwnerFormShareResponse,
-  PublicOwnerContactUpsertRequest,
-  PublicOwnerFormResponse,
-  PublicOwnerFormSubmitRequest
-} from '../models/owner-form-share.model';
+import { LeadRentalRequest, LeadRentalResponse } from '../models/lead-rental.model';
+import { LeadOwnerRequest, LeadOwnerResponse, LeadOwnerUpdateRequest } from '../models/lead-owner.model';
+import { LeadGeneralRequest, LeadGeneralResponse, LeadGeneralUpdateRequest } from '../models/lead-general.model';
+import { LeadPartnerRequest, LeadPartnerResponse, LeadPartnerUpdateRequest } from '../models/lead-partner.model';
+import { OwnerFormShareResponse, PublicOwnerContactUpsertRequest, PublicOwnerFormResponse, PublicOwnerFormSubmitRequest } from '../models/owner-form-share.model';
 import { ContactResponse } from '../../contacts/models/contact.model';
 import { StateFormResponse } from '../../organizations/models/state-form.model';
 import { OrganizationResponse } from '../../organizations/models/organization.model';
@@ -36,14 +16,8 @@ import { AccountingOfficeResponse } from '../../organizations/models/accounting-
 import { PropertyListResponse, PropertyRequest, PropertyResponse } from '../../properties/models/property.model';
 import { PropertyAgreementResponse } from '../../properties/models/property-agreement.model';
 import { PropertyInformationResponse } from '../../properties/models/property-information.model';
-import {
-  OwnerInventoryInformationRequest,
-  OwnerInventoryInformationResponse
-} from '../models/owner-inventory-information.model';
-import {
-  OwnerAgreementInformationRequest,
-  OwnerAgreementInformationResponse
-} from '../../owners/models/owner-agreement-information.model';
+import { OwnerInventoryInformationRequest, OwnerInventoryInformationResponse } from '../models/owner-inventory-information.model';
+import { OwnerAgreementInformationRequest, OwnerAgreementInformationResponse } from '../../owners/models/owner-agreement-information.model';
 import { OwnerHtmlResponse } from '../../owners/models/owner-html.model';
 
 @Injectable({

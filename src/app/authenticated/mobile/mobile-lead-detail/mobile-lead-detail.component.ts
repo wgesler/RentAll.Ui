@@ -36,13 +36,16 @@ export class MobileLeadDetailComponent implements OnChanges {
 
   shellLeadId: string | null = null;
 
+  //#region Mobile Lead Detail
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['leadId']) {
       this.shellLeadId = this.leadId.trim() || null;
       this.markViewForCheck();
     }
   }
+  //#endregion
 
+  //#region Form Response Methods
   onRentalClosed(event: RentalLeadFormClosed): void {
     if (event.saved) {
       this.closed.emit();
@@ -70,8 +73,12 @@ export class MobileLeadDetailComponent implements OnChanges {
   onOfficeSelectionRequired(): void {
     this.toastr.error('Select a specific office before saving.', CommonMessage.Error);
   }
+  //#endregion
 
+  //#region Utility Methods
   markViewForCheck(): void {
     this.cdr.markForCheck();
   }
+  //#endregion
+
 }

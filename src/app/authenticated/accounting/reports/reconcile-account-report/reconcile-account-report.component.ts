@@ -247,7 +247,7 @@ export class ReconcileAccountReportComponent extends BaseDocumentComponent imple
     }
   }
 
-  protected getDocumentConfig(): DocumentConfig {
+  getDocumentConfig(): DocumentConfig {
     const account = this.resolveSelectedAccount();
     return {
       previewIframeHtml: this.previewIframeHtml,
@@ -261,7 +261,7 @@ export class ReconcileAccountReportComponent extends BaseDocumentComponent imple
     };
   }
 
-  protected setDownloading(value: boolean): void {
+  setDownloading(value: boolean): void {
     this.isDownloading = value;
     this.markViewForCheck();
   }

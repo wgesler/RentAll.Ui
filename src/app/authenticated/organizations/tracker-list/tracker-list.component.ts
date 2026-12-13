@@ -10,11 +10,7 @@ import { MappingService } from '../../../services/mapping.service';
 import { UtilityService } from '../../../services/utility.service';
 import { OfficeResponse } from '../models/office.model';
 import { TrackerContextType, getTrackerContextTypes, toTrackerContextType } from '../models/organization-enum';
-import {
-  TrackerConfigurationResponse,
-  TrackerDefinitionListDisplay,
-  TrackerOfficeSection
-} from '../models/tracker.model';
+import { TrackerConfigurationResponse, TrackerDefinitionListDisplay, TrackerOfficeSection } from '../models/tracker.model';
 import { TrackerService } from '../services/tracker.service';
 import { TrackerComponent } from '../tracker/tracker.component';
 

@@ -17,14 +17,7 @@ import { Frequency } from '../../reservations/models/reservation-enum';
 import { ReservationListDisplay, ReservationListResponse, ReservationResponse } from '../../reservations/models/reservation-model';
 import { ReservationService } from '../../reservations/services/reservation.service';
 import { UserResponse } from '../../users/models/user.model';
-import {
-  PropertyInProcessDisplay,
-  PropertyMaintenance,
-  PropertyOccupiedDisplay,
-  PropertyOfflineStatusDisplay,
-  PropertyVacancyDisplay,
-  ReservationPropertyMaintenance
-} from '../models/mixed-models';
+import { PropertyInProcessDisplay, PropertyMaintenance, PropertyOccupiedDisplay, PropertyOfflineStatusDisplay, PropertyVacancyDisplay, ReservationPropertyMaintenance } from '../models/mixed-models';
 import { ServiceType, getServiceType } from '../models/mixed-enums';
 import { PropertySortService } from '../../properties/services/property-sort.service';
 @Directive()

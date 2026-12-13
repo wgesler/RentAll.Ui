@@ -27,10 +27,7 @@ export class PropertyListingPublicComponent implements OnInit {
   errorMessage = '';
   loadingWatchdog?: ReturnType<typeof setTimeout>;
 
-  markViewForCheck(): void {
-    this.cdr.markForCheck();
-  }
-
+  //#region Property Listing Public
   ngOnInit(): void {
     this.loadingWatchdog = setTimeout(() => {
       if (this.isLoading) {
@@ -76,4 +73,12 @@ export class PropertyListingPublicComponent implements OnInit {
       }
     });
   }
+  //#endregion
+
+  //#region Utility Methods
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+  //#endregion
+
 }

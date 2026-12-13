@@ -134,62 +134,6 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
   destroy$ = new Subject<void>();
 
-  get paymentTypeOptions(): { value: PaymentType; label: string }[] {
-    const selected = Number(this.form?.get('paymentTypeId')?.value);
-    return PaymentTypeLabels.filter(type => type.value !== PaymentType.SecurityDeposit || type.value === selected);
-  }
-
-  get isOwnerPayment(): boolean {
-    return this.paymentKind === PaymentKind.OwnerOutbound;
-  }
-
-  get isOutbound(): boolean {
-    return this.paymentKind === PaymentKind.Bill || this.isOwnerPayment;
-  }
-
-  get showSplitProperty(): boolean {
-    return this.paymentKind === PaymentKind.Bill;
-  }
-
-  get showInvoicePropertyColumn(): boolean {
-    return this.paymentKind === PaymentKind.Invoice;
-  }
-
-  get allocationColumnLabel(): string {
-    if (this.isOwnerPayment) {
-      return 'Owner';
-    }
-    return this.paymentKind === PaymentKind.Bill ? 'Bill' : 'Invoice';
-  }
-
-  get allocationNullOptionLabel(): string {
-    if (this.isOwnerPayment) {
-      return 'Select Owner';
-    }
-    return this.paymentKind === PaymentKind.Bill ? 'Select Bill' : 'Select Invoice';
-  }
-
-  get allocationSearchPlaceholder(): string {
-    if (this.isOwnerPayment) {
-      return 'Type to filter owners...';
-    }
-    return this.paymentKind === PaymentKind.Bill ? 'Type to filter bills...' : 'Type to filter invoices...';
-  }
-
-  get allocationNoResultsText(): string {
-    if (this.isOwnerPayment) {
-      return 'No owners with an owed amount match your search';
-    }
-    return this.paymentKind === PaymentKind.Bill ? 'No bills match your search' : 'No invoices match your search';
-  }
-
-  get allocationErrorText(): string {
-    if (this.isOwnerPayment) {
-      return 'Owner is required';
-    }
-    return this.paymentKind === PaymentKind.Bill ? 'Bill is required' : 'Invoice is required';
-  }
-
   constructor() {
     this.form = this.fb.group({});
   }
@@ -765,15 +709,6 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
   }
   //#endregion
 
-  resolvePaymentTypeIdFromForm(): number | null {
-    const raw = this.form.get('paymentTypeId')?.value;
-    if (raw === null || raw === undefined || raw === '') {
-      return null;
-    }
-    const parsed = Number(raw);
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
-  }
-
   //#region Split Methods
   get splitsFormArray(): FormArray {
     return this.form.get('splits') as FormArray;
@@ -933,7 +868,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     return (splitGroup.get('splitLineKey')?.value ?? '').toString();
   }
 
-  private createSplitLineKey(): string {
+  createSplitLineKey(): string {
     return `split-${this.nextSplitLineKey++}`;
   }
 
@@ -1271,7 +1206,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     return sorted;
   }
 
-  private withOwnerApAllocationOption(options: SearchableSelectOption<string>[]): SearchableSelectOption<string>[] {
+  withOwnerApAllocationOption(options: SearchableSelectOption<string>[]): SearchableSelectOption<string>[] {
     if (this.paymentKind !== PaymentKind.Invoice) {
       return options;
     }
@@ -1281,7 +1216,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     ];
   }
 
-  private buildInvoiceOptionLabel(invoice: InvoiceResponse): string {
+  buildInvoiceOptionLabel(invoice: InvoiceResponse): string {
     const balance = this.getInvoiceBalanceDueAmount(invoice);
     const party = (invoice.responsibleParty || invoice.companyName || invoice.contactName || '').trim();
     const balanceLabel = this.formatter.currencyUsd(balance);
@@ -1289,7 +1224,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     return labelParts.join(' — ');
   }
 
-  private getInvoiceBalanceDueAmount(invoice: InvoiceResponse): number {
+  getInvoiceBalanceDueAmount(invoice: InvoiceResponse): number {
     return Math.round(((Number(invoice.totalAmount) || 0) - (Number(invoice.paidAmount) || 0)) * 100) / 100;
   }
   //#endregion
@@ -1809,7 +1744,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
       .sort((left, right) => left.label.localeCompare(right.label, undefined, { sensitivity: 'base' }));
   }
 
-  private buildBillOptionLabel(bill: ReceiptResponse): string {
+  buildBillOptionLabel(bill: ReceiptResponse): string {
     const receiptCode = (bill.receiptCode || '').trim();
     const vendor = this.resolveBillVendorLabel(bill);
     const balanceLabel = this.formatter.currencyUsd(this.getBillBalanceDueAmount(bill));
@@ -1817,7 +1752,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     return `${codePrefix}${vendor} — ${balanceLabel}`;
   }
 
-  private resolveBillCostCodeId(bill: ReceiptResponse | undefined): number | null {
+  resolveBillCostCodeId(bill: ReceiptResponse | undefined): number | null {
     if (!bill) {
       return null;
     }
@@ -1855,7 +1790,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     return null;
   }
 
-  private resolveBillVendorLabel(bill: ReceiptResponse): string {
+  resolveBillVendorLabel(bill: ReceiptResponse): string {
     const headerVendor = (bill.vendorName || '').trim();
     if (headerVendor.length > 0) {
       return headerVendor;
@@ -1878,11 +1813,11 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     return splitVendor || 'Unknown Vendor';
   }
 
-  private isBillUnpaid(bill: ReceiptResponse): boolean {
+  isBillUnpaid(bill: ReceiptResponse): boolean {
     return this.getBillBalanceDueAmount(bill) > 0.005;
   }
 
-  private getBillBalanceDueAmount(bill: ReceiptResponse): number {
+  getBillBalanceDueAmount(bill: ReceiptResponse): number {
     return Math.round(((Number(bill.amount) || 0) - (Number(bill.paidAmount) || 0)) * 100) / 100;
   }
   //#endregion
@@ -1905,7 +1840,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     this.toastr.error('Please correct the highlighted fields before saving.', 'Error');
   }
 
-  private showAllocationMismatchToast(): void {
+  showAllocationMismatchToast(): void {
     this.cdr.markForCheck();
     const lineCount = this.splitsFormArray.length;
     const splitTotal = this.getDisplayedSplitTotal();
@@ -1916,7 +1851,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     );
   }
 
-  private flushPendingAmountEditsBeforeSave(): void {
+  flushPendingAmountEditsBeforeSave(): void {
     if (this.amountFocused) {
       const num = parseFloat(this.sanitizeSignedDecimalInput(this.amountEditValue)) || 0;
       this.form.get('amount')?.setValue(num.toFixed(2), { emitEvent: false });
@@ -2003,7 +1938,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     return `${isNegative ? '-' : ''}${numericPortion}`;
   }
 
-  private confirmPaymentUpdateIfAllowed(
+  confirmPaymentUpdateIfAllowed(
     paymentPostingStatusId: number | null | undefined,
     relatedPostingStatusIds: Array<number | null | undefined>
   ): Observable<boolean> {
@@ -2026,7 +1961,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  private showPaymentSaveError(err: HttpErrorResponse): void {
+  showPaymentSaveError(err: HttpErrorResponse): void {
     const closedDocumentMessage = this.utilityService.handleClosedDocumentSaveFailure(err, () => this.restoreDocumentAfterClosedSaveFailure());
     if (closedDocumentMessage) {
       this.toastr.error(closedDocumentMessage, 'Error');
@@ -2063,6 +1998,75 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
   syncPageReadyFromLoadItems(): void {
     this.isPageReady = this.itemsToLoad$.value.size === 0;
     this.markViewForCheck();
+  }
+  //#endregion
+
+  //#region Get Methods
+  get paymentTypeOptions(): { value: PaymentType; label: string }[] {
+    const selected = Number(this.form?.get('paymentTypeId')?.value);
+    return PaymentTypeLabels.filter(type => type.value !== PaymentType.SecurityDeposit || type.value === selected);
+  }
+
+  get isOwnerPayment(): boolean {
+    return this.paymentKind === PaymentKind.OwnerOutbound;
+  }
+
+  get isOutbound(): boolean {
+    return this.paymentKind === PaymentKind.Bill || this.isOwnerPayment;
+  }
+
+  get showSplitProperty(): boolean {
+    return this.paymentKind === PaymentKind.Bill;
+  }
+
+  get showInvoicePropertyColumn(): boolean {
+    return this.paymentKind === PaymentKind.Invoice;
+  }
+
+  get allocationColumnLabel(): string {
+    if (this.isOwnerPayment) {
+      return 'Owner';
+    }
+    return this.paymentKind === PaymentKind.Bill ? 'Bill' : 'Invoice';
+  }
+
+  get allocationNullOptionLabel(): string {
+    if (this.isOwnerPayment) {
+      return 'Select Owner';
+    }
+    return this.paymentKind === PaymentKind.Bill ? 'Select Bill' : 'Select Invoice';
+  }
+
+  get allocationSearchPlaceholder(): string {
+    if (this.isOwnerPayment) {
+      return 'Type to filter owners...';
+    }
+    return this.paymentKind === PaymentKind.Bill ? 'Type to filter bills...' : 'Type to filter invoices...';
+  }
+
+  get allocationNoResultsText(): string {
+    if (this.isOwnerPayment) {
+      return 'No owners with an owed amount match your search';
+    }
+    return this.paymentKind === PaymentKind.Bill ? 'No bills match your search' : 'No invoices match your search';
+  }
+
+  get allocationErrorText(): string {
+    if (this.isOwnerPayment) {
+      return 'Owner is required';
+    }
+    return this.paymentKind === PaymentKind.Bill ? 'Bill is required' : 'Invoice is required';
+  }
+  //#endregion
+
+  //#region Helper Methods
+  resolvePaymentTypeIdFromForm(): number | null {
+    const raw = this.form.get('paymentTypeId')?.value;
+    if (raw === null || raw === undefined || raw === '') {
+      return null;
+    }
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
   }
   //#endregion
 

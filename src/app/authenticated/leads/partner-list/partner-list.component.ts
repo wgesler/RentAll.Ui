@@ -62,6 +62,7 @@ export class PartnerListComponent implements OnInit, OnChanges, OnDestroy {
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['partner-leads']));
   destroy$ = new Subject<void>();
 
+  //#region Partner List
   ngOnInit(): void {
     this.organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
@@ -80,25 +81,6 @@ export class PartnerListComponent implements OnInit, OnChanges, OnDestroy {
 
   addPartnerLead(): void {
     this.requestNewPartner.emit();
-  }
-
-  getPartnerLeads(): void {
-    this.itemsToLoad$.next(new Set([...this.itemsToLoad$.value, 'partner-leads']));
-    this.isServiceError = false;
-    this.leadsService.getPartnerLeads().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'partner-leads'))).subscribe({
-      next: rows => {
-        this.allPartners = (rows || []).map(row => this.mappingService.mapLeadPartnerListRow(row));
-        this.applyPartnerFilters();
-        this.leadsService.notifyLeadStateChanged();
-        this.markViewForCheck();
-      },
-      error: () => {
-        this.isServiceError = true;
-        this.allPartners = [];
-        this.partnersDisplay = [];
-        this.markViewForCheck();
-      }
-    });
   }
 
   goToPartner(event: LeadPartnerListDisplay): void {
@@ -130,11 +112,69 @@ export class PartnerListComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  buildLeadStateDropdownCell(leadStateId: number): LeadStateDropdownCell {
-    const value = formatLeadStateLabel(leadStateId);
-    return { value, isOverridable: true, toString: () => value };
+  applyPartnerLeadStateId(partnerId: number, leadStateId: number): void {
+    const patch = (rows: LeadPartnerListDisplay[]) => {
+      const row = rows.find(x => x.partnerId === partnerId);
+      if (row) {
+        row.leadStateId = leadStateId;
+        row.leadStateDropdown = this.buildLeadStateDropdownCell(leadStateId);
+      }
+    };
+    patch(this.allPartners);
+    patch(this.partnersDisplay);
   }
 
+  applyPartnerIsActiveValue(partnerId: number, isActive: boolean): void {
+    const patch = (rows: LeadPartnerListDisplay[]) => {
+      const row = rows.find(r => r.partnerId === partnerId);
+      if (row) {
+        row.isActive = isActive;
+      }
+    };
+    patch(this.allPartners);
+    patch(this.partnersDisplay);
+  }
+
+  toggleInactive(): void {
+    this.showInactive = !this.showInactive;
+    this.applyPartnerFilters();
+  }
+
+  applyPartnerFilters(): void {
+    let rows = [...this.allPartners];
+    const scopeOfficeId = this.scopeOfficeIdForListFilter();
+    if (scopeOfficeId != null) {
+      rows = rows.filter(r => this.partnerPassesOfficeFilter(r, scopeOfficeId));
+    }
+    rows = this.showInactive
+      ? rows.filter(r => r.isActive === false)
+      : rows.filter(r => r.isActive !== false);
+    this.partnersDisplay = rows.map(row => ({
+      ...row,
+      leadAttentionDot: this.getLeadAttentionDotValue(row.leadStateId)
+    }));
+  }
+  //#endregion
+
+  //#region Data Load Methods
+  loadOffices(): void {
+    this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe({
+      next: () => {
+        this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe(offices => {
+          this.offices = offices || [];
+          this.resolveOfficeScope(this.officeId() ?? null);
+          this.markViewForCheck();
+        });
+      },
+      error: () => {
+        this.offices = [];
+        this.markViewForCheck();
+      }
+    });
+  }
+  //#endregion
+
+  //#region Form Response Methods
   onPartnerLeadStateDropdownChange(event: LeadPartnerListDisplay & { __changedDropdownColumn?: string }): void {
     if ((event as { __changedDropdownColumn?: string }).__changedDropdownColumn !== 'leadStateDropdown') {
       return;
@@ -192,69 +232,36 @@ export class PartnerListComponent implements OnInit, OnChanges, OnDestroy {
       }
     });
   }
+  //#endregion
 
-  applyPartnerLeadStateId(partnerId: number, leadStateId: number): void {
-    const patch = (rows: LeadPartnerListDisplay[]) => {
-      const row = rows.find(x => x.partnerId === partnerId);
-      if (row) {
-        row.leadStateId = leadStateId;
-        row.leadStateDropdown = this.buildLeadStateDropdownCell(leadStateId);
-      }
-    };
-    patch(this.allPartners);
-    patch(this.partnersDisplay);
-  }
-
-  applyPartnerIsActiveValue(partnerId: number, isActive: boolean): void {
-    const patch = (rows: LeadPartnerListDisplay[]) => {
-      const row = rows.find(r => r.partnerId === partnerId);
-      if (row) {
-        row.isActive = isActive;
-      }
-    };
-    patch(this.allPartners);
-    patch(this.partnersDisplay);
-  }
-
-  loadOffices(): void {
-    this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe({
-      next: () => {
-        this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe(offices => {
-          this.offices = offices || [];
-          this.resolveOfficeScope(this.officeId() ?? null);
-          this.markViewForCheck();
-        });
+  //#region Helper Methods
+  getPartnerLeads(): void {
+    this.itemsToLoad$.next(new Set([...this.itemsToLoad$.value, 'partner-leads']));
+    this.isServiceError = false;
+    this.leadsService.getPartnerLeads().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'partner-leads'))).subscribe({
+      next: rows => {
+        this.allPartners = (rows || []).map(row => this.mappingService.mapLeadPartnerListRow(row));
+        this.applyPartnerFilters();
+        this.leadsService.notifyLeadStateChanged();
+        this.markViewForCheck();
       },
       error: () => {
-        this.offices = [];
+        this.isServiceError = true;
+        this.allPartners = [];
+        this.partnersDisplay = [];
         this.markViewForCheck();
       }
     });
   }
 
+  buildLeadStateDropdownCell(leadStateId: number): LeadStateDropdownCell {
+    const value = formatLeadStateLabel(leadStateId);
+    return { value, isOverridable: true, toString: () => value };
+  }
+
   scopeOfficeIdForListFilter(): number | null {
     const id = this.officeId();
     return id != null && id > 0 ? id : null;
-  }
-
-  toggleInactive(): void {
-    this.showInactive = !this.showInactive;
-    this.applyPartnerFilters();
-  }
-
-  applyPartnerFilters(): void {
-    let rows = [...this.allPartners];
-    const scopeOfficeId = this.scopeOfficeIdForListFilter();
-    if (scopeOfficeId != null) {
-      rows = rows.filter(r => this.partnerPassesOfficeFilter(r, scopeOfficeId));
-    }
-    rows = this.showInactive
-      ? rows.filter(r => r.isActive === false)
-      : rows.filter(r => r.isActive !== false);
-    this.partnersDisplay = rows.map(row => ({
-      ...row,
-      leadAttentionDot: this.getLeadAttentionDotValue(row.leadStateId)
-    }));
   }
 
   partnerPassesOfficeFilter(row: LeadPartnerListDisplay, scopeOfficeId: number): boolean {
@@ -270,7 +277,9 @@ export class PartnerListComponent implements OnInit, OnChanges, OnDestroy {
   getLeadAttentionDotValue(leadStateId: number): string {
     return leadStateId === LeadStateType.New ? '●' : '';
   }
+  //#endregion
 
+  //#region Utility Methods
   markViewForCheck(): void {
     this.cdr.markForCheck();
   }
@@ -280,4 +289,6 @@ export class PartnerListComponent implements OnInit, OnChanges, OnDestroy {
     this.destroy$.complete();
     this.itemsToLoad$.complete();
   }
+  //#endregion
+
 }

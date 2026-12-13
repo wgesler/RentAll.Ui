@@ -14,6 +14,7 @@ export class DocuSignConsentDialogComponent {
   protected data = inject<DocuSignConsentDialogData>(MAT_DIALOG_DATA);
   private dialogRef = inject(MatDialogRef<DocuSignConsentDialogComponent>);
 
+  //#region Docu Sign Consent Dialog
   openConsentPage(): void {
     window.open(this.data.consentUrl, '_blank', 'noopener,noreferrer');
   }
@@ -21,4 +22,6 @@ export class DocuSignConsentDialogComponent {
   close(): void {
     this.dialogRef.close();
   }
+  //#endregion
+
 }

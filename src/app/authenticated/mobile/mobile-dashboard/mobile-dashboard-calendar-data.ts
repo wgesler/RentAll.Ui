@@ -4,10 +4,7 @@ import { UtilityService } from '../../../services/utility.service';
 import { MaintenanceListResponse } from '../../maintenance/models/maintenance.model';
 import { PropertyStatus } from '../../properties/models/property-enums';
 import { ServiceType } from '../../shared/models/mixed-enums';
-import {
-  PropertyMaintenance,
-  ReservationPropertyMaintenance
-} from '../../shared/models/mixed-models';
+import { PropertyMaintenance, ReservationPropertyMaintenance } from '../../shared/models/mixed-models';
 import { MobileCalendarMaintenanceRow } from './mobile-dashboard-calendar.model';
 
 type CalendarDataContext = {

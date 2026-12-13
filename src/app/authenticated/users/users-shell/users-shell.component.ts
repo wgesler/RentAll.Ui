@@ -47,6 +47,7 @@ export class UsersShellComponent implements OnInit, AfterViewInit, OnDestroy {
   organizationOptions: { value: string; label: string }[] = [];
   destroy$ = new Subject<void>();
 
+  //#region Users Shell
   ngOnInit(): void {
     this.isSuperAdminUser = this.authService.hasRole(UserGroups.SuperAdmin);
     this.hasManagementAccess = this.authService.hasAccessToManagement();
@@ -83,6 +84,50 @@ export class UsersShellComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  /** Page-level office follows global header; does not write global. */
+applyOfficeFromGlobal(officeId: number | null): void {
+    this.selectedOfficeId = this.globalSelectionService.resolvePageOfficeId({
+      topBarPinned: false,
+      pageOfficeId: this.selectedOfficeId,
+      offices: [],
+      globalOfficeId: officeId
+    });
+    queueMicrotask(() => {
+      this.userSections?.forEach(section => {
+        if (section.offices.length > 0) {
+          section.resolveOfficeScope(this.selectedOfficeId);
+          section.markViewForCheck();
+        }
+      });
+    });
+  }
+
+  updateUrlWithCurrentState(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab: this.selectedTabIndex.toString() },
+      queryParamsHandling: 'merge'
+    });
+  }
+  //#endregion
+
+  //#region Data Load Methods
+  loadOrganizations(): void {
+    this.organizationService.getOrganizations().pipe(take(1)).subscribe({
+      next: (organizations: OrganizationResponse[]) => {
+        this.organizationOptions = (organizations || []).map(organization => ({
+          value: organization.organizationId,
+          label: organization.name
+        }));
+      },
+      error: () => {
+        this.organizationOptions = [];
+      }
+    });
+  }
+  //#endregion
+
+  //#region Form Response Methods
   onTabIndexChange(visibleIndex: number): void {
     const tabIndex = this.employeesOnlyPartnerAdmin ? 0 : (this.getVisibleTabIds()[visibleIndex] ?? 0);
     this.selectedTabIndex = tabIndex;
@@ -114,20 +159,6 @@ export class UsersShellComponent implements OnInit, AfterViewInit, OnDestroy {
     this.onUserClosed({});
   }
 
-  loadOrganizations(): void {
-    this.organizationService.getOrganizations().pipe(take(1)).subscribe({
-      next: (organizations: OrganizationResponse[]) => {
-        this.organizationOptions = (organizations || []).map(organization => ({
-          value: organization.organizationId,
-          label: organization.name
-        }));
-      },
-      error: () => {
-        this.organizationOptions = [];
-      }
-    });
-  }
-
   onOrganizationDropdownChange(value: string | number | null): void {
     this.selectedOrganizationId = value == null || value === '' ? null : String(value);
   }
@@ -135,30 +166,16 @@ export class UsersShellComponent implements OnInit, AfterViewInit, OnDestroy {
   onOfficeDropdownChange(value: string | number | null): void {
     this.selectedOfficeId = value == null || value === '' ? null : Number(value);
   }
+  //#endregion
 
-  /** Page-level office follows global header; does not write global. */
-applyOfficeFromGlobal(officeId: number | null): void {
-    this.selectedOfficeId = this.globalSelectionService.resolvePageOfficeId({
-      topBarPinned: false,
-      pageOfficeId: this.selectedOfficeId,
-      offices: [],
-      globalOfficeId: officeId
-    });
-    queueMicrotask(() => {
-      this.userSections?.forEach(section => {
-        if (section.offices.length > 0) {
-          section.resolveOfficeScope(this.selectedOfficeId);
-          section.markViewForCheck();
-        }
-      });
-    });
-  }
-
+  //#region Get Methods
   get visibleTabIndex(): number {
     const index = this.getVisibleTabIds().indexOf(this.selectedTabIndex);
     return index >= 0 ? index : 0;
   }
+  //#endregion
 
+  //#region Helper Methods
   getVisibleTabIds(): number[] {
     const tabIds = [0, 1];
     if (this.hasManagementAccess) {
@@ -185,20 +202,16 @@ applyOfficeFromGlobal(officeId: number | null): void {
     this.activeUsersSectionRef?.setSelectedTabIndex(this.selectedTabIndex);
   }
 
-  updateUrlWithCurrentState(): void {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { tab: this.selectedTabIndex.toString() },
-      queryParamsHandling: 'merge'
-    });
-  }
-
   isActiveUserFormVisible(): boolean {
     return this.showUserForm && this.formTabIndex === this.selectedTabIndex;
   }
+  //#endregion
 
+  //#region Utility Methods
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
+  //#endregion
+
 }

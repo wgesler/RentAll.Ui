@@ -31,6 +31,7 @@ export class PayResponseComponent implements OnInit {
   result: PayResponseResponse | null = null;
   readonly inFrame = window.parent !== window;
 
+  //#region Pay Response
   ngOnInit(): void {
     const token = (this.route.snapshot.paramMap.get('token') || '').trim();
     const query = this.route.snapshot.queryParamMap;
@@ -65,7 +66,9 @@ export class PayResponseComponent implements OnInit {
       }
     });
   }
+  //#endregion
 
+  //#region Helper Methods
   /** Tell the pay-request page (the page holding this frame) what happened. */
   notifyParent(result: PayResponseResponse): void {
     if (!this.inFrame) {
@@ -76,4 +79,6 @@ export class PayResponseComponent implements OnInit {
     // addressed to our own origin is then silently dropped. The pay-request page only accepts it from its own frame.
     window.parent.postMessage(message, "*");
   }
+  //#endregion
+
 }

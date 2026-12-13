@@ -612,10 +612,6 @@
                         @if (item[column.name]?.value !== 'NONE') { {{item[column.name]?.value}} }
                         </span>
                       }
-                    } @else if (column?.buttonText && item?.isEditing) {
-                      <button color="primary" mat-stroked-button id="row-button-{{i}}" (click)="emitButtonEvent(item)">
-                        {{item[column.name + 'ButtonText'] ?? column?.buttonText}}
-                      </button>
                     } @else {
                       @if (getColumnAlignment(column) === 'center') {
                         <span class="datatable-cell-center" [style.color]="item[column.name + 'IsAlert'] ? 'var(--color-danger)' : null">{{item[column.name] === 'NONE' ? '' : formatDisplayCode(item[column.name] ?? '')}}</span>

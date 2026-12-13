@@ -22,16 +22,7 @@ import { OfficeResponse } from '../../../organizations/models/office.model';
 import { OfficeService } from '../../../organizations/services/office.service';
 import { ChartOfAccountResponse } from '../../models/chart-of-accounts.model';
 import { Class, getClass, SourceTypeLabels } from '../../models/accounting-enum';
-import {
-  AsOfReportDateRange,
-  FINANCIAL_REPORT_TOTAL_COLUMN_ID,
-  FinancialReportColumn,
-  FinancialReportDrillDownView,
-  FinancialReportKind,
-  FinancialReportResult,
-  FinancialReportTreeNode,
-  FinancialReportVisibleRow
-} from '../../models/financial-report.model';
+import { AsOfReportDateRange, FINANCIAL_REPORT_TOTAL_COLUMN_ID, FinancialReportColumn, FinancialReportDrillDownView, FinancialReportKind, FinancialReportResult, FinancialReportTreeNode, FinancialReportVisibleRow } from '../../models/financial-report.model';
 import { JournalEntryLineListDisplay, JournalEntryLineSearchResponse } from '../../models/journal-entry.model';
 import { InvoiceResponse } from '../../models/invoice.model';
 import { ChartOfAccountsService } from '../../services/chart-of-accounts.service';
@@ -1222,7 +1213,7 @@ refreshDrillDownView(): void {
     }
   }
 
-  protected getDocumentConfig(): DocumentConfig {
+  getDocumentConfig(): DocumentConfig {
     return {
       previewIframeHtml: this.previewIframeHtml,
       previewIframeStyles: this.previewIframeStyles,
@@ -1235,7 +1226,7 @@ refreshDrillDownView(): void {
     };
   }
 
-  protected setDownloading(value: boolean): void {
+  setDownloading(value: boolean): void {
     this.isDownloading = value;
     this.markViewForCheck();
   }
@@ -1391,7 +1382,7 @@ clearPrintableHtml(): void {
     this.cdr.markForCheck();
   }
 
-  private formatApiValidationMessage(errorBody: unknown): string | null {
+  formatApiValidationMessage(errorBody: unknown): string | null {
     if (!errorBody || typeof errorBody !== 'object') {
       return null;
     }

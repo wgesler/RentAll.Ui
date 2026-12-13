@@ -116,10 +116,6 @@ export class DocumentListComponent implements OnInit, OnDestroy, OnChanges {
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
   destroy$ = new Subject<void>();
 
-markViewForCheck(): void {
-    this.cdr.markForCheck();
-  }
-
   //#region Document-List
   ngOnInit(): void {
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
@@ -307,7 +303,6 @@ markViewForCheck(): void {
     }
     return false;
   }
-
 
   addDocument(): void {
     const queryParams: any = {};
@@ -1232,7 +1227,7 @@ usesShellTitleBarScope(): boolean {
   //#endregion
 
   //#region Utility Methods
-  private attachmentFileName(doc: DocumentListDisplay): string {
+  attachmentFileName(doc: DocumentListDisplay): string {
     const name = (doc.fileName || '').trim() || 'Document';
     const extension = (doc.fileExtension || '').trim();
     if (extension && !name.toLowerCase().endsWith(`.${extension.toLowerCase()}`)) {
@@ -1241,7 +1236,7 @@ usesShellTitleBarScope(): boolean {
     return name;
   }
 
-  private attachmentFileContent(document: DocumentResponse): string {
+  attachmentFileContent(document: DocumentResponse): string {
     const raw = (document.fileDetails?.file || document.fileDetails?.dataUrl || '').trim();
     if (!raw) {
       return '';
@@ -1257,6 +1252,10 @@ usesShellTitleBarScope(): boolean {
     this.destroy$.next();
     this.destroy$.complete();
     this.itemsToLoad$.complete();
+  }
+
+markViewForCheck(): void {
+    this.cdr.markForCheck();
   }
   //#endregion
 }

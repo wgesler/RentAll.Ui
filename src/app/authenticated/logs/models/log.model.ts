@@ -100,3 +100,15 @@ export interface PropertyUploadLogResponse {
   message: string;
   createdOn: string;
 }
+
+/** A JSON body stored in the log row's Properties (e.g. an Number request or response), shown formatted. */
+export interface LogJsonBlock {
+  label: string;
+  text: string;
+  copied: boolean;
+}
+
+export interface NumberLogViewDialogData {
+  title: string;
+  text: string;
+}

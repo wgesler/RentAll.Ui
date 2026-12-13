@@ -125,7 +125,7 @@ export class DashboardStaffComponent extends PropertyMaintenanceBase implements 
   //#endregion
 
   //#region Main Data Setup
-  protected override onAfterRecomputeBackendData(userAssignedId: string | null): void {
+  override onAfterRecomputeBackendData(userAssignedId: string | null): void {
     const cleaningRows: ReservationPropertyMaintenance[] = [];
     const carpetRows: ReservationPropertyMaintenance[] = [];
     const inspectionRows: ReservationPropertyMaintenance[] = [];

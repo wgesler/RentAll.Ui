@@ -26,9 +26,6 @@ export class QuoteComponent {
   @Input({ required: true }) listingColumnFlags!: QuoteListingColumnFlags;
   @Input() isLoadingLinks = false;
   @Input() mobileLayout = false;
-  @HostBinding('class.mobile-quote-layout') get mobileQuoteLayoutClass(): boolean {
-    return this.mobileLayout;
-  }
 
   @Output() officeIdChange = new EventEmitter<number | null>();
   @Output() listingRowsChange = new EventEmitter<void>();
@@ -36,6 +33,27 @@ export class QuoteComponent {
   @Output() viewClick = new EventEmitter<void>();
   @Output() backClick = new EventEmitter<void>();
 
+  //#region Quote
+  openListing(url: string, event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const normalizedUrl = String(url || '').trim();
+    if (!normalizedUrl) {
+      return;
+    }
+    window.open(normalizedUrl, '_blank', 'noopener,noreferrer');
+  }
+
+  removeListing(listing: QuoteListingRow): void {
+    const propertyId = String(listing.propertyId || '').trim();
+    if (!propertyId) {
+      return;
+    }
+    this.listingRemove.emit(propertyId);
+  }
+  //#endregion
+
+  //#region Form Response Methods
   onOfficeSelection(value: string | number | null): void {
     if (value === null || value === '') {
       this.officeIdChange.emit(null);
@@ -79,26 +97,18 @@ export class QuoteComponent {
     listing.maidServiceFee = target.value || '';
     this.listingRowsChange.emit();
   }
+  //#endregion
 
-  openListing(url: string, event: Event): void {
-    event.preventDefault();
-    event.stopPropagation();
-    const normalizedUrl = String(url || '').trim();
-    if (!normalizedUrl) {
-      return;
-    }
-    window.open(normalizedUrl, '_blank', 'noopener,noreferrer');
+  //#region Get Methods
+  @HostBinding('class.mobile-quote-layout') get mobileQuoteLayoutClass(): boolean {
+    return this.mobileLayout;
   }
+  //#endregion
 
+  //#region Helper Methods
   getListingAddressDisplay(listing: QuoteListingRow): string {
     return [listing.addressLine1, listing.addressLine2].filter(line => String(line || '').trim().length > 0).join('\n');
   }
+  //#endregion
 
-  removeListing(listing: QuoteListingRow): void {
-    const propertyId = String(listing.propertyId || '').trim();
-    if (!propertyId) {
-      return;
-    }
-    this.listingRemove.emit(propertyId);
-  }
 }

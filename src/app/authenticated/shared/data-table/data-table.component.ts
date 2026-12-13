@@ -190,7 +190,6 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
   /** When true, layout-debug orange band wraps only the table/paginator block (below the purple filter row). */
   @Input() dbgBandMainBelowFilter = true;
 
-  @Output() buttonEvent = new EventEmitter<PurposefulAny>();
   @Output() calendarEvent = new EventEmitter<PurposefulAny>();
   @Output() cancelEvent = new EventEmitter<PurposefulAny>();
   @Output() cameraEvent = new EventEmitter<PurposefulAny>();
@@ -338,111 +337,223 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
 
   destroy$ = new Subject<void>();
 
-  isDateColumn(column: ColumnData): boolean {
-    const target = `${column?.name ?? ''} ${column?.displayAs ?? ''}`.toLowerCase();
-    // Common date/time naming patterns used across list views.
-    return /(date|arrival|departure|check[\s-]?in|check[\s-]?out|start|end|from|until|due|created|updated|expires|expiration|dob|birth)/.test(target);
-  }
-
-  getColumnAlignment(column: ColumnData): string {
-    if (column.alignment) {
-      return column.alignment;
-    }
-    return this.isDateColumn(column) ? 'center' : 'left';
-  }
-
-  getHeaderAlignment(column: ColumnData): string {
-    return column.headerAlignment || this.getColumnAlignment(column);
-  }
-
-  getColumnMobileLabel(column: ColumnData): string {
-    const top = (column.displayAs || '').trim();
-    const line2 = (column.headerLine2 || '').trim();
-    const line3 = (column.headerLine3 || '').trim();
-    if (!line2) {
-      return top;
+  //#region Sticky Filter And Sort
+  onStickyFilterToggle(): void {
+    if (!this.tableName?.trim()) {
+      return;
     }
 
-    return `${top} ${line2}${line3 ? ` ${line3}` : ''}`.trim();
+    this.filterSticky = !this.filterSticky;
+    if (this.filterSticky) {
+      this.persistStickyFilterAndSort();
+    } else {
+      this.clearStickyStorage();
+    }
+    this.markViewForCheck();
   }
 
-  getFooterAlignment(column: ColumnData): string {
-    if (column.alignment) {
-      return column.alignment;
+  onMatSortChange(event: Sort): void {
+    if (event.active && (event.direction === 'asc' || event.direction === 'desc')) {
+      this.lastUserSort = { sortColumn: event.active, sortDirection: event.direction };
+    } else {
+      this.lastUserSort = null;
     }
-    // Keep previous footer behavior (default right), except date columns should center.
-    return this.isDateColumn(column) ? 'center' : 'right';
+
+    if (this.filterSticky) {
+      this.persistStickyFilterAndSort();
+    }
+
+    if (this.hasDetailRow) {
+      this.refreshDisplayedData();
+    }
   }
 
-  getTotalsCellColor(column: ColumnData): string | null {
-    if (!this.totalsRow || !this.data?.length) {
-      return null;
-    }
-
-    const columnName = column.name || '';
-    if (this.totalsRowAlerts?.[columnName]) {
-      return 'var(--color-danger)';
-    }
-
-    return 'var(--color-text)';
-  }
-
-  isApplyAmountOverDue(item: PurposefulAny): boolean {
-    const dueRaw = Number(item?.originalDueAmountValue ?? 0);
-    const applyRaw = Number(item?.applyAmountValue ?? 0);
-    if (!Number.isFinite(dueRaw) || !Number.isFinite(applyRaw) || dueRaw <= 0) {
+  applyStickyFilterAndSortFromStorage(): boolean {
+    const stored = this.readStickyFromStorage();
+    if (!stored?.enabled) {
+      this.filterSticky = false;
       return false;
     }
 
-    const due = Math.round(dueRaw * 100) / 100;
-    const appliedMagnitude = applyRaw < 0 ? -applyRaw : applyRaw;
-    const applied = Math.round(appliedMagnitude * 100) / 100;
-    return applied > (due + 0.005);
-  }
-
-  getColumnByName(colName: string): ColumnData | undefined {
-    return this.tableColumns.find(col => col.name === colName);
-  }
-  
-  isLastColumnBeforeActionsRightAligned(): boolean {
-    const actionsIndex = this.displayedColumns.indexOf('actions');
-    if (actionsIndex <= 0) return false;
-    
-    const lastColumnName = this.displayedColumns[actionsIndex - 1];
-    const lastColumn = this.tableColumns.find(col => col.name === lastColumnName);
-    if (!lastColumn) return false;
-    
-    const alignment = lastColumn.headerAlignment || this.getColumnAlignment(lastColumn);
-    return alignment === 'right';
-  }
-
-  isLastColumnBeforeActionsDropdown(): boolean {
-    const actionsIndex = this.displayedColumns.indexOf('actions');
-    if (actionsIndex <= 0) return false;
-
-    const lastColumnName = this.displayedColumns[actionsIndex - 1];
-    const lastColumn = this.tableColumns.find(col => col.name === lastColumnName);
-    if (!lastColumn) return false;
-
-    return !!(lastColumn.isMultiSelect || (lastColumn.options?.length ?? 0) > 0);
-  }
-
-  getActionsColumnPaddingLeft(): string | null {
-    if (this.isLastColumnBeforeActionsDropdown()) {
-      return '50px';
+    this.filterSticky = true;
+    this.filterVal = stored.filterText ?? '';
+    this.applyFilter(false, false);
+    if (stored.sortColumn && stored.sortDirection) {
+      this.pendingStickySort = {
+        sortColumn: stored.sortColumn,
+        sortDirection: stored.sortDirection
+      };
     }
-    if (this.isLastColumnBeforeActionsRightAligned()) {
-      return '50px';
+    return true;
+  }
+
+  persistStickyFilterAndSort(): void {
+    if (!this.filterSticky || !this.tableName?.trim()) {
+      return;
     }
-    return null;
+
+    const userId = this.authService.getUser()?.userId?.trim();
+    if (!userId) {
+      return;
+    }
+
+    const sortState = this.getSortState();
+    const payload: DataTableStickyState = {
+      enabled: true,
+      tableName: this.tableName.trim(),
+      filterText: this.filterVal ?? '',
+      sortColumn: sortState.sortColumn,
+      sortDirection: sortState.sortDirection
+    };
+
+    localStorage.setItem(this.getStickyStorageKey(userId), JSON.stringify(payload));
   }
 
-  getActionsFooterPaddingLeft(): string {
-    return this.getActionsColumnPaddingLeft() || '10px';
+  readStickyFromStorage(): DataTableStickyState | null {
+    if (typeof localStorage === 'undefined' || !this.tableName?.trim()) {
+      return null;
+    }
+
+    const userId = this.authService.getUser()?.userId?.trim();
+    if (!userId) {
+      return null;
+    }
+
+    const rawValue = localStorage.getItem(this.getStickyStorageKey(userId));
+    if (!rawValue) {
+      return null;
+    }
+
+    try {
+      const parsed = JSON.parse(rawValue) as Partial<DataTableStickyState>;
+      if (parsed?.enabled !== true || parsed.tableName !== this.tableName.trim()) {
+        return null;
+      }
+      const sortDirection = parsed.sortDirection;
+      const normalizedDirection: DataTableStickySortDirection =
+        sortDirection === 'asc' || sortDirection === 'desc' ? sortDirection : '';
+      return {
+        enabled: true,
+        tableName: this.tableName.trim(),
+        filterText: String(parsed.filterText ?? ''),
+        sortColumn: String(parsed.sortColumn ?? ''),
+        sortDirection: normalizedDirection
+      };
+    } catch {
+      return null;
+    }
   }
 
-  markViewForCheck(): void {
-    this.cdr.markForCheck();
+  clearStickyStorage(): void {
+    if (typeof localStorage === 'undefined' || !this.tableName?.trim()) {
+      return;
+    }
+
+    const userId = this.authService.getUser()?.userId?.trim();
+    if (!userId) {
+      return;
+    }
+
+    localStorage.removeItem(this.getStickyStorageKey(userId));
+  }
+
+  getStickyStorageKey(userId: string): string {
+    return `${this.stickyFilterStorageKeyPrefix}-${userId}-${this.tableName.trim()}`;
+  }
+
+getSortState(): { sortColumn: string; sortDirection: DataTableStickySortDirection } {
+    const sortColumn = this.sort?.active?.trim() ?? '';
+    const sortDirection = this.sort?.direction;
+    if (!sortColumn || (sortDirection !== 'asc' && sortDirection !== 'desc')) {
+      return { sortColumn: '', sortDirection: '' };
+    }
+    return { sortColumn, sortDirection };
+  }
+
+attachTableSortAndPaginator(): void {
+    if (this.paginator) {
+      this.dataSource.paginator = this.paginator;
+    }
+    if (!this.sort) {
+      return;
+    }
+
+    this.dataSource.sort = this.sort;
+    this.applyStickySortIfNeeded();
+    this.applyInitialSortIfNeeded();
+    this.reapplyActiveSort();
+  }
+
+  applyInitialSortIfNeeded(): void {
+    if (this.initialSortApplied || this.stickySortApplied || !this.initialSortColumn?.trim()) {
+      return;
+    }
+    if (!this.sort || !this.displayedColumns.includes(this.initialSortColumn.trim())) {
+      return;
+    }
+
+    this.initialSortApplied = true;
+    const sortColumn = this.initialSortColumn.trim();
+    this.sort.sort({
+      id: sortColumn,
+      start: this.initialSortDirection,
+      disableClear: false
+    });
+    this.dataSource.sort = this.sort;
+    this.lastUserSort = { sortColumn, sortDirection: this.initialSortDirection };
+  }
+
+applyStickySortIfNeeded(): void {
+    if (this.stickySortApplied || !this.pendingStickySort?.sortColumn || !this.pendingStickySort.sortDirection) {
+      return;
+    }
+    if (!this.sort || !this.displayedColumns.includes(this.pendingStickySort.sortColumn)) {
+      return;
+    }
+
+    const { sortColumn, sortDirection } = this.pendingStickySort;
+    this.stickySortApplied = true;
+    this.pendingStickySort = null;
+    this.sort.sort({
+      id: sortColumn,
+      start: sortDirection,
+      disableClear: false
+    });
+    this.dataSource.sort = this.sort;
+    this.lastUserSort = { sortColumn, sortDirection };
+    if (this.filterSticky) {
+      this.persistStickyFilterAndSort();
+    }
+  }
+
+  reapplyActiveSort(): void {
+    if (!this.sort || !this.dataSource) {
+      return;
+    }
+
+    const active = this.lastUserSort?.sortColumn || this.sort.active?.trim() || '';
+    const direction = this.lastUserSort?.sortDirection || this.sort.direction;
+    if (!active || (direction !== 'asc' && direction !== 'desc')) {
+      return;
+    }
+    if (!this.displayedColumns.includes(active)) {
+      return;
+    }
+
+    this.dataSource.sort = this.sort;
+    if (this.sort.active !== active || this.sort.direction !== direction) {
+      this.sort.sort({
+        id: active,
+        start: direction,
+        disableClear: false
+      });
+      return;
+    }
+
+    const currentData = this.dataSource.data;
+    if (currentData?.length) {
+      this.dataSource.data = [...currentData];
+    }
   }
 
   toggleSubheaderSection(event?: Event): void {
@@ -456,16 +567,6 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
     this.zone.onStable.pipe(take(1), takeUntil(this.destroy$)).subscribe(() => {
       this.bindViewportHScroll();
     });
-  }
-
-  onSubheaderSectionKeydown(event: KeyboardEvent): void {
-    if (!this.subheaderCollapsible) {
-      return;
-    }
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      this.toggleSubheaderSection(event);
-    }
   }
 
   ngOnInit(): void {
@@ -556,13 +657,6 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
     }
   }
 
-  ngOnDestroy(): void {
-    window.removeEventListener(this.clearPinsEventName, this.onClearPins);
-    this.unbindViewportHScroll();
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
   ngAfterViewInit(): void {
     this.sort?.sortChange.pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.dropSelectionsOutsideVisiblePage();
@@ -606,33 +700,215 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
     else if (updateData) this.setData();
   }
 
-  applyFilter(resetPage: boolean = true, persistSticky: boolean = true): void {
-    this.filterVal = this.normalizeFilterValue(this.filterVal);
-    this.dataSource.filter = this.filterVal;
-    this.filterValChangeEvent.emit(this.filterVal);
-    if (resetPage) this.dataSource?.paginator.firstPage();
-    this.dropSelectionsOutsideVisiblePage();
-    if (this.filterSticky && persistSticky) {
-      this.persistStickyFilterAndSort();
+  clearDropdownSearchText(rowItem: PurposefulAny, columnName: string): void {
+    const searchMap = this.dropdownSearchTextByRow.get(rowItem);
+    if (!searchMap) {
+      return;
+    }
+    searchMap.delete(columnName);
+    if (searchMap.size === 0) {
+      this.dropdownSearchTextByRow.delete(rowItem);
     }
   }
 
-  clearFilter(input: HTMLInputElement): void {
-    input.value = '';
-    this.dataSource.filter = '';
-    this.filterVal = '';
-    this.filterValChangeEvent.emit('');
-
-    this.dataSource?.paginator.firstPage();
-    this.dropSelectionsOutsideVisiblePage();
-    if (this.filterSticky) {
-      this.persistStickyFilterAndSort();
+  clearPendingMultiSelectChange(rowItem: PurposefulAny, columnName: string): void {
+    const pending = this.pendingMultiSelectColumnsByRow.get(rowItem);
+    if (!pending) {
+      return;
+    }
+    pending.delete(columnName);
+    if (pending.size === 0) {
+      this.pendingMultiSelectColumnsByRow.delete(rowItem);
     }
   }
 
-  onFilterModelChange(value: string): void {
-    this.filterVal = value ?? '';
-    this.filterValChangeEvent.emit(this.normalizeFilterValue(this.filterVal));
+  /** Re-render rows without clearing checkbox selection (e.g. after programmatic apply-amount updates). */
+  refreshDisplayedData(): void {
+    if (!this.data) {
+      return;
+    }
+    this.dataSource.data = [...this.data];
+    this.reapplyActiveSort();
+    this.markViewForCheck();
+  }
+
+  toggleAllRows(event: MatCheckboxChange): void {
+    const currentPageItems = this.getCurrentPageItems();
+    if (this.isAllSelected) {
+      this.selection.clear();
+      this.selectAllToolTip = 'Select all visible checks';
+      currentPageItems.forEach((i) => { this.emitSelectEvent({ ...event, checked: false }, i); });
+      return;
+    }
+
+    this.dropSelectionsOutsideVisiblePage();
+    const selectableItems = currentPageItems.filter(item => !item?.disabled && !item?.updating);
+    this.selection.clear();
+    this.selection.select(...selectableItems);
+    this.selectAllToolTip = 'Unselect all visible checks';
+    currentPageItems.forEach((i) => {
+      const checked = !i?.disabled && !i?.updating;
+      this.emitSelectEvent({ ...event, checked }, i);
+    });
+  }
+
+  refreshViewportHScroll(): void {
+    const tablePane = this.tableHScroll?.nativeElement;
+    if (!tablePane) {
+      this.showViewportHScroll = false;
+      this.markViewForCheck();
+      return;
+    }
+
+    const table = tablePane.querySelector('table') ?? tablePane;
+    this.tableHScrollWidth = table.scrollWidth;
+    const overflowing = this.tableHScrollWidth > tablePane.clientWidth + 1;
+    const rect = tablePane.getBoundingClientRect();
+    const viewportBottom = window.innerHeight;
+    const tableVisible = rect.top < viewportBottom && rect.bottom > 0;
+    const nativeBarBelowFold = rect.bottom > viewportBottom + 1;
+    this.showViewportHScroll = overflowing && tableVisible && nativeBarBelowFold;
+    this.viewportHScrollStyle = {
+      left: `${Math.max(0, rect.left)}px`,
+      width: `${tablePane.clientWidth}px`
+    };
+    this.markViewForCheck();
+    queueMicrotask(() => this.syncViewportHScrollFromTable());
+  }
+
+  toggleExpandAll(): void {
+    if (this.expandAllCallback) {
+      const newState = !this.isAllExpanded;
+      this.isAllExpanded = newState;
+      this.expandAllCallback(newState);
+    }
+  }
+
+updatePageSizeState(): void {
+    const userDefaultRaw = Number(this.authService.getUser()?.defaultPageSize);
+    const userDefaultPageSize = Number.isFinite(userDefaultRaw) && userDefaultRaw > 0
+      ? Math.trunc(userDefaultRaw)
+      : 10;
+
+    this.effectiveItemsPerPage = userDefaultPageSize;
+
+    const sanitizedOptions = (this.pageSizeOptions || [])
+      .map(option => Number(option))
+      .filter(option => Number.isFinite(option) && option > 0)
+      .map(option => Math.trunc(option));
+
+    const mergedOptions = [...sanitizedOptions, this.effectiveItemsPerPage];
+    this.effectivePageSizeOptions = Array.from(new Set(mergedOptions)).sort((a, b) => a - b);
+
+    if (this.paginator) {
+      this.paginator.pageSize = this.effectiveItemsPerPage;
+    }
+  }
+  //#endregion
+
+  //#region Helper Methods
+  isDateColumn(column: ColumnData): boolean {
+    const target = `${column?.name ?? ''} ${column?.displayAs ?? ''}`.toLowerCase();
+    // Common date/time naming patterns used across list views.
+    return /(date|arrival|departure|check[\s-]?in|check[\s-]?out|start|end|from|until|due|created|updated|expires|expiration|dob|birth)/.test(target);
+  }
+
+  getColumnAlignment(column: ColumnData): string {
+    if (column.alignment) {
+      return column.alignment;
+    }
+    return this.isDateColumn(column) ? 'center' : 'left';
+  }
+
+  getHeaderAlignment(column: ColumnData): string {
+    return column.headerAlignment || this.getColumnAlignment(column);
+  }
+
+  getColumnMobileLabel(column: ColumnData): string {
+    const top = (column.displayAs || '').trim();
+    const line2 = (column.headerLine2 || '').trim();
+    const line3 = (column.headerLine3 || '').trim();
+    if (!line2) {
+      return top;
+    }
+
+    return `${top} ${line2}${line3 ? ` ${line3}` : ''}`.trim();
+  }
+
+  getFooterAlignment(column: ColumnData): string {
+    if (column.alignment) {
+      return column.alignment;
+    }
+    // Keep previous footer behavior (default right), except date columns should center.
+    return this.isDateColumn(column) ? 'center' : 'right';
+  }
+
+  getTotalsCellColor(column: ColumnData): string | null {
+    if (!this.totalsRow || !this.data?.length) {
+      return null;
+    }
+
+    const columnName = column.name || '';
+    if (this.totalsRowAlerts?.[columnName]) {
+      return 'var(--color-danger)';
+    }
+
+    return 'var(--color-text)';
+  }
+
+  isApplyAmountOverDue(item: PurposefulAny): boolean {
+    const dueRaw = Number(item?.originalDueAmountValue ?? 0);
+    const applyRaw = Number(item?.applyAmountValue ?? 0);
+    if (!Number.isFinite(dueRaw) || !Number.isFinite(applyRaw) || dueRaw <= 0) {
+      return false;
+    }
+
+    const due = Math.round(dueRaw * 100) / 100;
+    const appliedMagnitude = applyRaw < 0 ? -applyRaw : applyRaw;
+    const applied = Math.round(appliedMagnitude * 100) / 100;
+    return applied > (due + 0.005);
+  }
+
+  getColumnByName(colName: string): ColumnData | undefined {
+    return this.tableColumns.find(col => col.name === colName);
+  }
+
+  
+  isLastColumnBeforeActionsRightAligned(): boolean {
+    const actionsIndex = this.displayedColumns.indexOf('actions');
+    if (actionsIndex <= 0) return false;
+    
+    const lastColumnName = this.displayedColumns[actionsIndex - 1];
+    const lastColumn = this.tableColumns.find(col => col.name === lastColumnName);
+    if (!lastColumn) return false;
+    
+    const alignment = lastColumn.headerAlignment || this.getColumnAlignment(lastColumn);
+    return alignment === 'right';
+  }
+
+  isLastColumnBeforeActionsDropdown(): boolean {
+    const actionsIndex = this.displayedColumns.indexOf('actions');
+    if (actionsIndex <= 0) return false;
+
+    const lastColumnName = this.displayedColumns[actionsIndex - 1];
+    const lastColumn = this.tableColumns.find(col => col.name === lastColumnName);
+    if (!lastColumn) return false;
+
+    return !!(lastColumn.isMultiSelect || (lastColumn.options?.length ?? 0) > 0);
+  }
+
+  getActionsColumnPaddingLeft(): string | null {
+    if (this.isLastColumnBeforeActionsDropdown()) {
+      return '50px';
+    }
+    if (this.isLastColumnBeforeActionsRightAligned()) {
+      return '50px';
+    }
+    return null;
+  }
+
+  getActionsFooterPaddingLeft(): string {
+    return this.getActionsColumnPaddingLeft() || '10px';
   }
 
   emitAddEvent(): void {
@@ -824,6 +1100,7 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
     };
     this.dialog.open(GenericModalComponent, { data: dialogData, width: '35rem' });
   }
+
   
   emitCancelEvent(_event: Event, rowItem: PurposefulAny): void {
     this.cancelEvent.emit(rowItem);
@@ -875,69 +1152,6 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
     }
     event.preventDefault();
     this.rowContextMenuEvent.emit({ rowItem, mouseEvent: event });
-  }
-
-  onEmailClick(event: Event, rowItem: PurposefulAny): void {
-    event.stopPropagation();
-    if (this.hasActionsRowClick) {
-      this.emitRowClickEvent(rowItem);
-    } else if (this.hasActionsEdit) {
-      this.emitEditEvent(event, rowItem);
-    }
-  }
-
-  onContactClick(event: Event, rowItem: PurposefulAny): void {
-    event.stopPropagation();
-    // Check for contactId (for companies) or owner1Id (for properties)
-    if (rowItem.contactId || rowItem.owner1Id) {
-      this.contactClickEvent.emit(rowItem);
-    }
-  }
-
-  onAttachmentClick(event: Event, rowItem: PurposefulAny): void {
-    event.stopPropagation();
-    this.attachmentClickEvent.emit(rowItem);
-  }
-
-  onQuotePathClick(event: Event, rowItem: PurposefulAny): void {
-    event.stopPropagation();
-    this.quotePathClickEvent.emit(rowItem);
-  }
-
-  onReceiptClick(event: Event, rowItem: PurposefulAny): void {
-    event.stopPropagation();
-    this.receiptClickEvent.emit(rowItem);
-  }
-
-  onPropertyCodeClick(event: Event, rowItem: PurposefulAny): void {
-    event.stopPropagation();
-    this.propertyCodeClickEvent.emit(rowItem);
-  }
-
-  onReservationCodeClick(event: Event, rowItem: PurposefulAny): void {
-    event.stopPropagation();
-    this.reservationCodeClickEvent.emit(rowItem);
-  }
-
-  onJournalEntryCodeClick(event: Event, rowItem: PurposefulAny): void {
-    event.stopPropagation();
-    this.journalEntryCodeClickEvent.emit(rowItem);
-  }
-
-  onInvoiceCodeClick(event: Event, rowItem: PurposefulAny): void {
-    event.stopPropagation();
-    this.invoiceCodeClickEvent.emit(rowItem);
-  }
-
-  onSourceClick(event: Event, rowItem: PurposefulAny): void {
-    event.stopPropagation();
-    this.sourceClickEvent.emit(rowItem);
-  }
-
-  onWorkOrderCodeClick(event: Event, rowItem: PurposefulAny, workOrderCode: string): void {
-    event.stopPropagation();
-    event.preventDefault();
-    this.workOrderCodeClickEvent.emit({ rowItem, workOrderCode });
   }
 
   getDelimitedValues(value: unknown): string[] {
@@ -1019,43 +1233,6 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
     this.dropdownChangeEvent.emit(rowItem);
   }
 
-  onDatatableSelectModelChange(rowItem: PurposefulAny, columnName: string | undefined, value: unknown): void {
-    if (!columnName) {
-      return;
-    }
-    if (this.isMultiSelectColumnForItem(rowItem, columnName)) {
-      const selectedCount = Array.isArray(value)
-        ? value.filter(option => option !== null && option !== undefined && `${option}`.trim() !== '').length
-        : (value === null || value === undefined || `${value}`.trim() === '' ? 0 : 1);
-      if (rowItem?.[columnName] && typeof rowItem[columnName] === 'object') {
-        rowItem[columnName].optionsSelected = selectedCount;
-      }
-      this.markPendingMultiSelectChange(rowItem, columnName);
-      return;
-    }
-    this.emitDropdownChangeEvent(rowItem, columnName);
-  }
-
-  onDatatableSelectOpenedChange(isOpen: boolean, rowItem: PurposefulAny, columnName: string | undefined): void {
-    if (!columnName) {
-      return;
-    }
-    if (isOpen) {
-      this.clearDropdownSearchText(rowItem, columnName);
-    }
-    if (!this.isMultiSelectColumnForItem(rowItem, columnName)) {
-      return;
-    }
-    if (isOpen) {
-      this.clearPendingMultiSelectChange(rowItem, columnName);
-      return;
-    }
-    if (this.hasPendingMultiSelectChange(rowItem, columnName)) {
-      this.clearPendingMultiSelectChange(rowItem, columnName);
-      this.emitDropdownChangeEvent(rowItem, columnName);
-    }
-  }
-
   isMultiSelectColumnForItem(rowItem: PurposefulAny, columnName: string): boolean {
     return !!(rowItem?.[columnName]?.isMultiSelect || this.getColumnByName(columnName)?.isMultiSelect);
   }
@@ -1077,17 +1254,6 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
     const searchMap = this.dropdownSearchTextByRow.get(rowItem) || new Map<string, string>();
     searchMap.set(columnName, (value || '').toString());
     this.dropdownSearchTextByRow.set(rowItem, searchMap);
-  }
-
-  clearDropdownSearchText(rowItem: PurposefulAny, columnName: string): void {
-    const searchMap = this.dropdownSearchTextByRow.get(rowItem);
-    if (!searchMap) {
-      return;
-    }
-    searchMap.delete(columnName);
-    if (searchMap.size === 0) {
-      this.dropdownSearchTextByRow.delete(rowItem);
-    }
   }
 
   dropdownOptionLabel(option: unknown): string {
@@ -1120,35 +1286,6 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
     return options.filter(option => this.dropdownOptionLabel(option).toLowerCase().includes(query));
   }
 
-  onDatatableSelectKeydown(
-    event: KeyboardEvent,
-    rowItem: PurposefulAny,
-    column: ColumnData,
-    dropdown: { panelOpen?: boolean } | undefined
-  ): void {
-    if (!this.isDropdownSearchEnabled(rowItem, column) || !dropdown?.panelOpen) {
-      return;
-    }
-    if (event.ctrlKey || event.metaKey || event.altKey) {
-      return;
-    }
-    const columnName = column?.name || '';
-    if (!columnName) {
-      return;
-    }
-    if (event.key === 'Backspace') {
-      const current = this.getDropdownSearchText(rowItem, columnName);
-      this.setDropdownSearchText(rowItem, columnName, current.slice(0, -1));
-      event.preventDefault();
-      return;
-    }
-    if (event.key.length === 1) {
-      const current = this.getDropdownSearchText(rowItem, columnName);
-      this.setDropdownSearchText(rowItem, columnName, `${current}${event.key}`);
-      event.preventDefault();
-    }
-  }
-
   markPendingMultiSelectChange(rowItem: PurposefulAny, columnName: string): void {
     const pending = this.pendingMultiSelectColumnsByRow.get(rowItem) || new Set<string>();
     pending.add(columnName);
@@ -1158,17 +1295,6 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
   hasPendingMultiSelectChange(rowItem: PurposefulAny, columnName: string): boolean {
     const pending = this.pendingMultiSelectColumnsByRow.get(rowItem);
     return !!pending?.has(columnName);
-  }
-
-  clearPendingMultiSelectChange(rowItem: PurposefulAny, columnName: string): void {
-    const pending = this.pendingMultiSelectColumnsByRow.get(rowItem);
-    if (!pending) {
-      return;
-    }
-    pending.delete(columnName);
-    if (pending.size === 0) {
-      this.pendingMultiSelectColumnsByRow.delete(rowItem);
-    }
   }
 
   getMultiSelectSelectedCount(rowItem: PurposefulAny, columnName: string): number {
@@ -1284,37 +1410,6 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
     return false;
   }
 
-  onTableCellClick(event: MouseEvent, item: PurposefulAny, column: ColumnData): void {
-    if (!this.shouldSuppressRowClickForCell(item, column)) {
-      return;
-    }
-    event.stopPropagation();
-    const currentTarget = event.currentTarget as HTMLElement | null;
-    if (column.editableType === 'text' && item[(column.name ?? '') + 'ReadOnly'] !== true) {
-      const textInput = currentTarget?.querySelector('input.editable-apply-amount') as HTMLInputElement | null;
-      if (textInput) {
-        textInput.focus();
-        textInput.select();
-      }
-      return;
-    }
-    if (column.editableType !== 'date' || item[(column.name ?? '') + 'ReadOnly'] === true) {
-      return;
-    }
-    const dateInput = currentTarget?.querySelector('input.datatable-editable-date-input') as HTMLInputElement | null;
-    if (!dateInput) {
-      return;
-    }
-    dateInput.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
-  }
-
-  onTableCellMouseDown(event: MouseEvent, item: PurposefulAny, column: ColumnData): void {
-    if (!this.shouldSuppressRowClickForCell(item, column)) {
-      return;
-    }
-    event.stopPropagation();
-  }
-
   getDateInputValue(value: unknown): string {
     const parsed = this.parseDateValue(value);
     if (!parsed) {
@@ -1337,13 +1432,6 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
     const parsed = this.parseDateValue(rowItem?.[columnName]);
     rowMap.set(columnName, parsed);
     return parsed;
-  }
-
-  onInlineDateModelChange(rowItem: PurposefulAny, columnName: string, value: unknown): void {
-    const rowMap = this.dateCellModelsByRow.get(rowItem) || new Map<string, Date | null>();
-    this.dateCellModelsByRow.set(rowItem, rowMap);
-    const parsedDate = this.parseDateValue(value);
-    rowMap.set(columnName, parsedDate);
   }
 
   commitInlineDateModelChange(rowItem: PurposefulAny, columnName: string, value: unknown): void {
@@ -1398,19 +1486,6 @@ parseDateValue(value: unknown): Date | null {
     return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
   }
 
-  onDatatableDropdownTriggerClick(
-    event: Event,
-    dropdown: { open: () => void } | undefined,
-    item: PurposefulAny,
-    columnName: string | undefined
-  ): void {
-    event.stopPropagation();
-    if (!columnName || item[columnName]?.dropdownReadOnly) {
-      return;
-    }
-    dropdown?.open();
-  }
-
   getBedColumnSourceId(row: PurposefulAny, column: string): number | undefined {
     const n = (v: unknown): number => (v === null || v === undefined ? 0 : Number(v));
     const bedrooms = n(row.bedrooms);
@@ -1428,10 +1503,6 @@ parseDateValue(value: unknown): Date | null {
       default:
         return undefined;
     }
-  }
-
-  emitButtonEvent(rowItem: PurposefulAny): void {
-    this.buttonEvent.emit(rowItem);
   }
 
   setColumnNameCasing(columnName: string | undefined | null): string {
@@ -1653,226 +1724,6 @@ normalizeFilterValue(value: unknown): string {
     });
   }
 
-  //#region Sticky Filter And Sort
-  onStickyFilterToggle(): void {
-    if (!this.tableName?.trim()) {
-      return;
-    }
-
-    this.filterSticky = !this.filterSticky;
-    if (this.filterSticky) {
-      this.persistStickyFilterAndSort();
-    } else {
-      this.clearStickyStorage();
-    }
-    this.markViewForCheck();
-  }
-
-  onMatSortChange(event: Sort): void {
-    if (event.active && (event.direction === 'asc' || event.direction === 'desc')) {
-      this.lastUserSort = { sortColumn: event.active, sortDirection: event.direction };
-    } else {
-      this.lastUserSort = null;
-    }
-
-    if (this.filterSticky) {
-      this.persistStickyFilterAndSort();
-    }
-
-    if (this.hasDetailRow) {
-      this.refreshDisplayedData();
-    }
-  }
-
-  applyStickyFilterAndSortFromStorage(): boolean {
-    const stored = this.readStickyFromStorage();
-    if (!stored?.enabled) {
-      this.filterSticky = false;
-      return false;
-    }
-
-    this.filterSticky = true;
-    this.filterVal = stored.filterText ?? '';
-    this.applyFilter(false, false);
-    if (stored.sortColumn && stored.sortDirection) {
-      this.pendingStickySort = {
-        sortColumn: stored.sortColumn,
-        sortDirection: stored.sortDirection
-      };
-    }
-    return true;
-  }
-
-  persistStickyFilterAndSort(): void {
-    if (!this.filterSticky || !this.tableName?.trim()) {
-      return;
-    }
-
-    const userId = this.authService.getUser()?.userId?.trim();
-    if (!userId) {
-      return;
-    }
-
-    const sortState = this.getSortState();
-    const payload: DataTableStickyState = {
-      enabled: true,
-      tableName: this.tableName.trim(),
-      filterText: this.filterVal ?? '',
-      sortColumn: sortState.sortColumn,
-      sortDirection: sortState.sortDirection
-    };
-
-    localStorage.setItem(this.getStickyStorageKey(userId), JSON.stringify(payload));
-  }
-
-  readStickyFromStorage(): DataTableStickyState | null {
-    if (typeof localStorage === 'undefined' || !this.tableName?.trim()) {
-      return null;
-    }
-
-    const userId = this.authService.getUser()?.userId?.trim();
-    if (!userId) {
-      return null;
-    }
-
-    const rawValue = localStorage.getItem(this.getStickyStorageKey(userId));
-    if (!rawValue) {
-      return null;
-    }
-
-    try {
-      const parsed = JSON.parse(rawValue) as Partial<DataTableStickyState>;
-      if (parsed?.enabled !== true || parsed.tableName !== this.tableName.trim()) {
-        return null;
-      }
-      const sortDirection = parsed.sortDirection;
-      const normalizedDirection: DataTableStickySortDirection =
-        sortDirection === 'asc' || sortDirection === 'desc' ? sortDirection : '';
-      return {
-        enabled: true,
-        tableName: this.tableName.trim(),
-        filterText: String(parsed.filterText ?? ''),
-        sortColumn: String(parsed.sortColumn ?? ''),
-        sortDirection: normalizedDirection
-      };
-    } catch {
-      return null;
-    }
-  }
-
-  clearStickyStorage(): void {
-    if (typeof localStorage === 'undefined' || !this.tableName?.trim()) {
-      return;
-    }
-
-    const userId = this.authService.getUser()?.userId?.trim();
-    if (!userId) {
-      return;
-    }
-
-    localStorage.removeItem(this.getStickyStorageKey(userId));
-  }
-
-  getStickyStorageKey(userId: string): string {
-    return `${this.stickyFilterStorageKeyPrefix}-${userId}-${this.tableName.trim()}`;
-  }
-
-getSortState(): { sortColumn: string; sortDirection: DataTableStickySortDirection } {
-    const sortColumn = this.sort?.active?.trim() ?? '';
-    const sortDirection = this.sort?.direction;
-    if (!sortColumn || (sortDirection !== 'asc' && sortDirection !== 'desc')) {
-      return { sortColumn: '', sortDirection: '' };
-    }
-    return { sortColumn, sortDirection };
-  }
-
-attachTableSortAndPaginator(): void {
-    if (this.paginator) {
-      this.dataSource.paginator = this.paginator;
-    }
-    if (!this.sort) {
-      return;
-    }
-
-    this.dataSource.sort = this.sort;
-    this.applyStickySortIfNeeded();
-    this.applyInitialSortIfNeeded();
-    this.reapplyActiveSort();
-  }
-
-  applyInitialSortIfNeeded(): void {
-    if (this.initialSortApplied || this.stickySortApplied || !this.initialSortColumn?.trim()) {
-      return;
-    }
-    if (!this.sort || !this.displayedColumns.includes(this.initialSortColumn.trim())) {
-      return;
-    }
-
-    this.initialSortApplied = true;
-    const sortColumn = this.initialSortColumn.trim();
-    this.sort.sort({
-      id: sortColumn,
-      start: this.initialSortDirection,
-      disableClear: false
-    });
-    this.dataSource.sort = this.sort;
-    this.lastUserSort = { sortColumn, sortDirection: this.initialSortDirection };
-  }
-
-applyStickySortIfNeeded(): void {
-    if (this.stickySortApplied || !this.pendingStickySort?.sortColumn || !this.pendingStickySort.sortDirection) {
-      return;
-    }
-    if (!this.sort || !this.displayedColumns.includes(this.pendingStickySort.sortColumn)) {
-      return;
-    }
-
-    const { sortColumn, sortDirection } = this.pendingStickySort;
-    this.stickySortApplied = true;
-    this.pendingStickySort = null;
-    this.sort.sort({
-      id: sortColumn,
-      start: sortDirection,
-      disableClear: false
-    });
-    this.dataSource.sort = this.sort;
-    this.lastUserSort = { sortColumn, sortDirection };
-    if (this.filterSticky) {
-      this.persistStickyFilterAndSort();
-    }
-  }
-
-  reapplyActiveSort(): void {
-    if (!this.sort || !this.dataSource) {
-      return;
-    }
-
-    const active = this.lastUserSort?.sortColumn || this.sort.active?.trim() || '';
-    const direction = this.lastUserSort?.sortDirection || this.sort.direction;
-    if (!active || (direction !== 'asc' && direction !== 'desc')) {
-      return;
-    }
-    if (!this.displayedColumns.includes(active)) {
-      return;
-    }
-
-    this.dataSource.sort = this.sort;
-    if (this.sort.active !== active || this.sort.direction !== direction) {
-      this.sort.sort({
-        id: active,
-        start: direction,
-        disableClear: false
-      });
-      return;
-    }
-
-    const currentData = this.dataSource.data;
-    if (currentData?.length) {
-      this.dataSource.data = [...currentData];
-    }
-  }
-  //#endregion
-
   setData(): void {
     this.dataSource.data = this.data;
     this.attachTableSortAndPaginator();
@@ -1889,42 +1740,12 @@ applyStickySortIfNeeded(): void {
     });
   }
 
-  /** Re-render rows without clearing checkbox selection (e.g. after programmatic apply-amount updates). */
-  refreshDisplayedData(): void {
-    if (!this.data) {
-      return;
-    }
-    this.dataSource.data = [...this.data];
-    this.reapplyActiveSort();
-    this.markViewForCheck();
-  }
-
   setIsAllSelected(): boolean {
     const selectableItems = this.getCurrentPageItems().filter(item => !item?.disabled && !item?.updating);
     if (selectableItems.length === 0) {
       return false;
     }
     return selectableItems.every(item => !!item?.selected);
-  }
-
-  toggleAllRows(event: MatCheckboxChange): void {
-    const currentPageItems = this.getCurrentPageItems();
-    if (this.isAllSelected) {
-      this.selection.clear();
-      this.selectAllToolTip = 'Select all visible checks';
-      currentPageItems.forEach((i) => { this.emitSelectEvent({ ...event, checked: false }, i); });
-      return;
-    }
-
-    this.dropSelectionsOutsideVisiblePage();
-    const selectableItems = currentPageItems.filter(item => !item?.disabled && !item?.updating);
-    this.selection.clear();
-    this.selection.select(...selectableItems);
-    this.selectAllToolTip = 'Unselect all visible checks';
-    currentPageItems.forEach((i) => {
-      const checked = !i?.disabled && !i?.updating;
-      this.emitSelectEvent({ ...event, checked }, i);
-    });
   }
 
   getCurrentPageItems(): PurposefulAny[] {
@@ -1935,18 +1756,6 @@ applyStickySortIfNeeded(): void {
     const start = this.paginator.pageSize * this.paginator.pageIndex;
     const end = start + this.paginator.pageSize;
     return rows.slice(start, end);
-  }
-
-  getRowsMatchingSortAndFilter(): PurposefulAny[] {
-    const filter = (this.dataSource?.filter || '').trim();
-    const filtered = this.dataSource?.filteredData ?? [];
-    const rows = !filter && filtered.length === 0 && (this.dataSource?.data?.length ?? 0) > 0
-      ? this.dataSource.data
-      : filtered;
-    if (!this.sort?.active || (this.sort.direction !== 'asc' && this.sort.direction !== 'desc')) {
-      return rows;
-    }
-    return this.dataSource.sortData(rows.slice(), this.sort);
   }
 
   dropSelectionsOutsideVisiblePage(): void {
@@ -1966,18 +1775,6 @@ applyStickySortIfNeeded(): void {
     } finally {
       this.droppingHiddenSelections = false;
     }
-  }
-
-  onPageChange(): void {
-    this.dropSelectionsOutsideVisiblePage();
-    const currentPageItems = this.getCurrentPageItems();
-    this.selection.clear();
-    const selectedItems = currentPageItems.filter(item => !!item?.selected);
-    if (selectedItems.length > 0) {
-      this.selection.select(...selectedItems);
-    }
-    this.isAllSelected = this.setIsAllSelected();
-    this.selectAllToolTip = this.isAllSelected ? 'Unselect all visible checks' : 'Select all visible checks';
   }
 
   bindViewportHScroll(): void {
@@ -2014,30 +1811,6 @@ applyStickySortIfNeeded(): void {
     this.viewportHScrollParent = null;
   }
 
-  refreshViewportHScroll(): void {
-    const tablePane = this.tableHScroll?.nativeElement;
-    if (!tablePane) {
-      this.showViewportHScroll = false;
-      this.markViewForCheck();
-      return;
-    }
-
-    const table = tablePane.querySelector('table') ?? tablePane;
-    this.tableHScrollWidth = table.scrollWidth;
-    const overflowing = this.tableHScrollWidth > tablePane.clientWidth + 1;
-    const rect = tablePane.getBoundingClientRect();
-    const viewportBottom = window.innerHeight;
-    const tableVisible = rect.top < viewportBottom && rect.bottom > 0;
-    const nativeBarBelowFold = rect.bottom > viewportBottom + 1;
-    this.showViewportHScroll = overflowing && tableVisible && nativeBarBelowFold;
-    this.viewportHScrollStyle = {
-      left: `${Math.max(0, rect.left)}px`,
-      width: `${tablePane.clientWidth}px`
-    };
-    this.markViewForCheck();
-    queueMicrotask(() => this.syncViewportHScrollFromTable());
-  }
-
   syncViewportHScrollFromTable(): void {
     const tablePane = this.tableHScroll?.nativeElement;
     const bar = this.viewportHScroll?.nativeElement;
@@ -2047,6 +1820,232 @@ applyStickySortIfNeeded(): void {
     this.syncingTableHScroll = true;
     bar.scrollLeft = tablePane.scrollLeft;
     this.syncingTableHScroll = false;
+  }
+
+  getDetailRowContext(row: PurposefulAny): any {
+    const baseContext = this.detailRowContext || {};
+    return {
+      $implicit: row,
+      ...baseContext,
+      includeDetailRowHeader: this.includeDetailRowHeader
+    };
+  }
+
+  getRowColor(row: PurposefulAny): string {
+    if (!this.rowColorColumn || !row) {
+      return this.defaultRowColor;
+    }
+    const color = row[this.rowColorColumn];
+    return color && typeof color === 'string' ? color : this.defaultRowColor;
+  }
+  //#endregion
+
+  //#region Form Response Methods
+  onSubheaderSectionKeydown(event: KeyboardEvent): void {
+    if (!this.subheaderCollapsible) {
+      return;
+    }
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.toggleSubheaderSection(event);
+    }
+  }
+
+  onFilterModelChange(value: string): void {
+    this.filterVal = value ?? '';
+    this.filterValChangeEvent.emit(this.normalizeFilterValue(this.filterVal));
+  }
+
+  onEmailClick(event: Event, rowItem: PurposefulAny): void {
+    event.stopPropagation();
+    if (this.hasActionsRowClick) {
+      this.emitRowClickEvent(rowItem);
+    } else if (this.hasActionsEdit) {
+      this.emitEditEvent(event, rowItem);
+    }
+  }
+
+  onContactClick(event: Event, rowItem: PurposefulAny): void {
+    event.stopPropagation();
+    // Check for contactId (for companies) or owner1Id (for properties)
+    if (rowItem.contactId || rowItem.owner1Id) {
+      this.contactClickEvent.emit(rowItem);
+    }
+  }
+
+  onAttachmentClick(event: Event, rowItem: PurposefulAny): void {
+    event.stopPropagation();
+    this.attachmentClickEvent.emit(rowItem);
+  }
+
+  onQuotePathClick(event: Event, rowItem: PurposefulAny): void {
+    event.stopPropagation();
+    this.quotePathClickEvent.emit(rowItem);
+  }
+
+  onReceiptClick(event: Event, rowItem: PurposefulAny): void {
+    event.stopPropagation();
+    this.receiptClickEvent.emit(rowItem);
+  }
+
+  onPropertyCodeClick(event: Event, rowItem: PurposefulAny): void {
+    event.stopPropagation();
+    this.propertyCodeClickEvent.emit(rowItem);
+  }
+
+  onReservationCodeClick(event: Event, rowItem: PurposefulAny): void {
+    event.stopPropagation();
+    this.reservationCodeClickEvent.emit(rowItem);
+  }
+
+  onJournalEntryCodeClick(event: Event, rowItem: PurposefulAny): void {
+    event.stopPropagation();
+    this.journalEntryCodeClickEvent.emit(rowItem);
+  }
+
+  onInvoiceCodeClick(event: Event, rowItem: PurposefulAny): void {
+    event.stopPropagation();
+    this.invoiceCodeClickEvent.emit(rowItem);
+  }
+
+  onSourceClick(event: Event, rowItem: PurposefulAny): void {
+    event.stopPropagation();
+    this.sourceClickEvent.emit(rowItem);
+  }
+
+  onWorkOrderCodeClick(event: Event, rowItem: PurposefulAny, workOrderCode: string): void {
+    event.stopPropagation();
+    event.preventDefault();
+    this.workOrderCodeClickEvent.emit({ rowItem, workOrderCode });
+  }
+
+  onDatatableSelectModelChange(rowItem: PurposefulAny, columnName: string | undefined, value: unknown): void {
+    if (!columnName) {
+      return;
+    }
+    if (this.isMultiSelectColumnForItem(rowItem, columnName)) {
+      const selectedCount = Array.isArray(value)
+        ? value.filter(option => option !== null && option !== undefined && `${option}`.trim() !== '').length
+        : (value === null || value === undefined || `${value}`.trim() === '' ? 0 : 1);
+      if (rowItem?.[columnName] && typeof rowItem[columnName] === 'object') {
+        rowItem[columnName].optionsSelected = selectedCount;
+      }
+      this.markPendingMultiSelectChange(rowItem, columnName);
+      return;
+    }
+    this.emitDropdownChangeEvent(rowItem, columnName);
+  }
+
+  onDatatableSelectOpenedChange(isOpen: boolean, rowItem: PurposefulAny, columnName: string | undefined): void {
+    if (!columnName) {
+      return;
+    }
+    if (isOpen) {
+      this.clearDropdownSearchText(rowItem, columnName);
+    }
+    if (!this.isMultiSelectColumnForItem(rowItem, columnName)) {
+      return;
+    }
+    if (isOpen) {
+      this.clearPendingMultiSelectChange(rowItem, columnName);
+      return;
+    }
+    if (this.hasPendingMultiSelectChange(rowItem, columnName)) {
+      this.clearPendingMultiSelectChange(rowItem, columnName);
+      this.emitDropdownChangeEvent(rowItem, columnName);
+    }
+  }
+
+  onDatatableSelectKeydown(
+    event: KeyboardEvent,
+    rowItem: PurposefulAny,
+    column: ColumnData,
+    dropdown: { panelOpen?: boolean } | undefined
+  ): void {
+    if (!this.isDropdownSearchEnabled(rowItem, column) || !dropdown?.panelOpen) {
+      return;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    const columnName = column?.name || '';
+    if (!columnName) {
+      return;
+    }
+    if (event.key === 'Backspace') {
+      const current = this.getDropdownSearchText(rowItem, columnName);
+      this.setDropdownSearchText(rowItem, columnName, current.slice(0, -1));
+      event.preventDefault();
+      return;
+    }
+    if (event.key.length === 1) {
+      const current = this.getDropdownSearchText(rowItem, columnName);
+      this.setDropdownSearchText(rowItem, columnName, `${current}${event.key}`);
+      event.preventDefault();
+    }
+  }
+
+  onTableCellClick(event: MouseEvent, item: PurposefulAny, column: ColumnData): void {
+    if (!this.shouldSuppressRowClickForCell(item, column)) {
+      return;
+    }
+    event.stopPropagation();
+    const currentTarget = event.currentTarget as HTMLElement | null;
+    if (column.editableType === 'text' && item[(column.name ?? '') + 'ReadOnly'] !== true) {
+      const textInput = currentTarget?.querySelector('input.editable-apply-amount') as HTMLInputElement | null;
+      if (textInput) {
+        textInput.focus();
+        textInput.select();
+      }
+      return;
+    }
+    if (column.editableType !== 'date' || item[(column.name ?? '') + 'ReadOnly'] === true) {
+      return;
+    }
+    const dateInput = currentTarget?.querySelector('input.datatable-editable-date-input') as HTMLInputElement | null;
+    if (!dateInput) {
+      return;
+    }
+    dateInput.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+  }
+
+  onTableCellMouseDown(event: MouseEvent, item: PurposefulAny, column: ColumnData): void {
+    if (!this.shouldSuppressRowClickForCell(item, column)) {
+      return;
+    }
+    event.stopPropagation();
+  }
+
+  onInlineDateModelChange(rowItem: PurposefulAny, columnName: string, value: unknown): void {
+    const rowMap = this.dateCellModelsByRow.get(rowItem) || new Map<string, Date | null>();
+    this.dateCellModelsByRow.set(rowItem, rowMap);
+    const parsedDate = this.parseDateValue(value);
+    rowMap.set(columnName, parsedDate);
+  }
+
+  onDatatableDropdownTriggerClick(
+    event: Event,
+    dropdown: { open: () => void } | undefined,
+    item: PurposefulAny,
+    columnName: string | undefined
+  ): void {
+    event.stopPropagation();
+    if (!columnName || item[columnName]?.dropdownReadOnly) {
+      return;
+    }
+    dropdown?.open();
+  }
+
+  onPageChange(): void {
+    this.dropSelectionsOutsideVisiblePage();
+    const currentPageItems = this.getCurrentPageItems();
+    this.selection.clear();
+    const selectedItems = currentPageItems.filter(item => !!item?.selected);
+    if (selectedItems.length > 0) {
+      this.selection.select(...selectedItems);
+    }
+    this.isAllSelected = this.setIsAllSelected();
+    this.selectAllToolTip = this.isAllSelected ? 'Unselect all visible checks' : 'Select all visible checks';
   }
 
   onTablePaneHScroll(): void {
@@ -2073,51 +2072,57 @@ applyStickySortIfNeeded(): void {
     }
     this.syncingTableHScroll = false;
   }
+  //#endregion
 
-  getDetailRowContext(row: PurposefulAny): any {
-    const baseContext = this.detailRowContext || {};
-    return {
-      $implicit: row,
-      ...baseContext,
-      includeDetailRowHeader: this.includeDetailRowHeader
-    };
-  }
-
-  getRowColor(row: PurposefulAny): string {
-    if (!this.rowColorColumn || !row) {
-      return this.defaultRowColor;
-    }
-    const color = row[this.rowColorColumn];
-    return color && typeof color === 'string' ? color : this.defaultRowColor;
-  }
-
-  toggleExpandAll(): void {
-    if (this.expandAllCallback) {
-      const newState = !this.isAllExpanded;
-      this.isAllExpanded = newState;
-      this.expandAllCallback(newState);
+  //#region Filter Methods
+  applyFilter(resetPage: boolean = true, persistSticky: boolean = true): void {
+    this.filterVal = this.normalizeFilterValue(this.filterVal);
+    this.dataSource.filter = this.filterVal;
+    this.filterValChangeEvent.emit(this.filterVal);
+    if (resetPage) this.dataSource?.paginator.firstPage();
+    this.dropSelectionsOutsideVisiblePage();
+    if (this.filterSticky && persistSticky) {
+      this.persistStickyFilterAndSort();
     }
   }
 
-updatePageSizeState(): void {
-    const userDefaultRaw = Number(this.authService.getUser()?.defaultPageSize);
-    const userDefaultPageSize = Number.isFinite(userDefaultRaw) && userDefaultRaw > 0
-      ? Math.trunc(userDefaultRaw)
-      : 10;
+  clearFilter(input: HTMLInputElement): void {
+    input.value = '';
+    this.dataSource.filter = '';
+    this.filterVal = '';
+    this.filterValChangeEvent.emit('');
 
-    this.effectiveItemsPerPage = userDefaultPageSize;
-
-    const sanitizedOptions = (this.pageSizeOptions || [])
-      .map(option => Number(option))
-      .filter(option => Number.isFinite(option) && option > 0)
-      .map(option => Math.trunc(option));
-
-    const mergedOptions = [...sanitizedOptions, this.effectiveItemsPerPage];
-    this.effectivePageSizeOptions = Array.from(new Set(mergedOptions)).sort((a, b) => a - b);
-
-    if (this.paginator) {
-      this.paginator.pageSize = this.effectiveItemsPerPage;
+    this.dataSource?.paginator.firstPage();
+    this.dropSelectionsOutsideVisiblePage();
+    if (this.filterSticky) {
+      this.persistStickyFilterAndSort();
     }
   }
+
+  getRowsMatchingSortAndFilter(): PurposefulAny[] {
+    const filter = (this.dataSource?.filter || '').trim();
+    const filtered = this.dataSource?.filteredData ?? [];
+    const rows = !filter && filtered.length === 0 && (this.dataSource?.data?.length ?? 0) > 0
+      ? this.dataSource.data
+      : filtered;
+    if (!this.sort?.active || (this.sort.direction !== 'asc' && this.sort.direction !== 'desc')) {
+      return rows;
+    }
+    return this.dataSource.sortData(rows.slice(), this.sort);
+  }
+  //#endregion
+
+  //#region Utility Methods
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+
+  ngOnDestroy(): void {
+    window.removeEventListener(this.clearPinsEventName, this.onClearPins);
+    this.unbindViewportHScroll();
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+  //#endregion
 }
 

@@ -1,15 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
-  inject
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { skip, take, takeUntil } from 'rxjs';
@@ -225,7 +215,7 @@ export class MobileWorkOrderDetailComponent extends WorkOrderComponent implement
     this.applyMobileOfficeChangeEffects(previousOfficeId);
   }
 
-  private loadMobileTitleBarProperties(prefillPropertyId: string | null = null): void {
+  loadMobileTitleBarProperties(prefillPropertyId: string | null = null): void {
     this.mobilePropertyService.ensurePropertyCodesLoaded().pipe(take(1)).subscribe({
       next: () => {
         this.mobilePropertyService.getAllPropertyCodes().pipe(takeUntil(this.destroy$)).subscribe({
@@ -251,7 +241,7 @@ export class MobileWorkOrderDetailComponent extends WorkOrderComponent implement
     });
   }
 
-  private applyInitialMobileOfficeScope(): void {
+  applyInitialMobileOfficeScope(): void {
     if (this.initialMobileOfficeScopeApplied || this.mobileOfficeUserSelected) {
       return;
     }
@@ -274,7 +264,7 @@ export class MobileWorkOrderDetailComponent extends WorkOrderComponent implement
     this.applyMobileOfficeChangeEffects(undefined);
   }
 
-  private applyOfficeFromGlobal(globalOfficeId: number | null): void {
+  applyOfficeFromGlobal(globalOfficeId: number | null): void {
     if (this.mobileOfficeUserSelected) {
       return;
     }
@@ -288,13 +278,13 @@ export class MobileWorkOrderDetailComponent extends WorkOrderComponent implement
     this.applyPageOfficeScope(resolvedOfficeId ?? this.normalizeMobileOfficeId(globalOfficeId));
   }
 
-  private applyPageOfficeScope(officeId: number | null): void {
+  applyPageOfficeScope(officeId: number | null): void {
     this.mobileSelectedOfficeId = officeId == null ? null : this.normalizeMobileOfficeId(officeId);
     this.officeId = this.mobileSelectedOfficeId;
     this.form.patchValue({ officeName: this.getMobileOfficeName(this.mobileSelectedOfficeId) }, { emitEvent: false });
   }
 
-  private applyMobileOfficeChangeEffects(previousOfficeId: number | null | undefined): void {
+  applyMobileOfficeChangeEffects(previousOfficeId: number | null | undefined): void {
     this.mobileSaveValidationAttempted = false;
     const officeChanged = previousOfficeId !== undefined && previousOfficeId !== this.mobileSelectedOfficeId;
 
@@ -318,13 +308,13 @@ export class MobileWorkOrderDetailComponent extends WorkOrderComponent implement
     this.markViewForCheck();
   }
 
-  private updateMobileAvailableProperties(): void {
+  updateMobileAvailableProperties(): void {
     this.mobilePropertyOptions = this.getMobileScopedPropertyOptions();
     this.syncSelectedPropertyToOfficeScope();
     this.markViewForCheck();
   }
 
-  private getMobileScopedPropertyOptions(): PropertyCodeResponse[] {
+  getMobileScopedPropertyOptions(): PropertyCodeResponse[] {
     if (!this.mobileSelectedOfficeId) {
       return [];
     }
@@ -335,7 +325,7 @@ export class MobileWorkOrderDetailComponent extends WorkOrderComponent implement
       .sort((left, right) => this.propertySortService.compare(left.propertyCode, right.propertyCode));
   }
 
-  private syncSelectedPropertyToOfficeScope(): void {
+  syncSelectedPropertyToOfficeScope(): void {
     if (!this.selectedPropertyId) {
       return;
     }
@@ -392,7 +382,7 @@ export class MobileWorkOrderDetailComponent extends WorkOrderComponent implement
     });
   }
 
-  private syncMobileOfficeFromWorkOrder(workOrder: WorkOrderResponse): void {
+  syncMobileOfficeFromWorkOrder(workOrder: WorkOrderResponse): void {
     const nextOfficeId = this.normalizeMobileOfficeId(workOrder.officeId)
       ?? this.normalizeMobileOfficeId(this.property?.officeId);
     if (nextOfficeId) {
@@ -402,7 +392,7 @@ export class MobileWorkOrderDetailComponent extends WorkOrderComponent implement
     this.initialMobileOfficeScopeApplied = true;
   }
 
-  private getMobileOfficeName(officeId: number | null): string {
+  getMobileOfficeName(officeId: number | null): string {
     if (!officeId) {
       return '';
     }
@@ -416,7 +406,7 @@ export class MobileWorkOrderDetailComponent extends WorkOrderComponent implement
     return (this.property?.officeName || '').trim();
   }
 
-  private normalizeMobileOfficeId(value: number | null | undefined): number | null {
+  normalizeMobileOfficeId(value: number | null | undefined): number | null {
     const officeId = Number(value ?? 0);
     return Number.isFinite(officeId) && officeId > 0 ? officeId : null;
   }

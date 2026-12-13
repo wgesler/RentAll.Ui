@@ -19,10 +19,7 @@ export class EmailTemplateDialogComponent {
   subject = this.data.subject || '';
   body = this.data.body || '';
 
-  get canSave(): boolean {
-    return !!this.body.trim() && (!this.data.hasSubject || !!this.subject.trim());
-  }
-
+  //#region Form Response Methods
   onCancel(): void {
     this.dialogRef.close(undefined);
   }
@@ -36,4 +33,12 @@ export class EmailTemplateDialogComponent {
       body: this.body
     });
   }
+  //#endregion
+
+  //#region Get Methods
+  get canSave(): boolean {
+    return !!this.body.trim() && (!this.data.hasSubject || !!this.subject.trim());
+  }
+  //#endregion
+
 }

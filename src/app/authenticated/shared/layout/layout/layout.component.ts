@@ -69,6 +69,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     })
   }
 
+  //#region Layout
   ngOnInit(): void {
     this.idleMonitor = true;
     this.idle.watch();
@@ -96,7 +97,9 @@ export class LayoutComponent implements OnInit, OnDestroy {
 
     this.syncPendingReceiptDraftsPrompt();
   }
+  //#endregion
 
+  //#region Form Response Methods
   onPendingReceiptDraftsPromptYes(): void {
     this.userReceiptDraftNoticeService.markLoginPromptHandled();
     this.userReceiptDraftNoticeService.requestOpenReceiptsDrafts();
@@ -110,15 +113,12 @@ export class LayoutComponent implements OnInit, OnDestroy {
     this.showPendingReceiptDraftsPrompt = false;
     this.cd.markForCheck();
   }
+  //#endregion
 
-  private syncPendingReceiptDraftsPrompt(): void {
+  //#region Helper Methods
+  syncPendingReceiptDraftsPrompt(): void {
     this.showPendingReceiptDraftsPrompt = this.userReceiptDraftNoticeService.shouldShowLoginPrompt();
     this.cd.markForCheck();
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
   }
 
   // Step one: Idle detected, launch logout dialog
@@ -180,4 +180,13 @@ stopIdleMonitoring(): void {
     this.idleMonitor = false;
     LayoutComponent.isIdleModalOn = false;
   }
+  //#endregion
+
+  //#region Utility Methods
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+  //#endregion
+
 }

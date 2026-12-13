@@ -251,7 +251,7 @@ export class OwnerStatementListComponent implements OnInit, OnChanges, OnDestroy
     });
   }
 
-  private executeCloseOwnerStatementMonth(request: OwnerStatementMonthLineSearchRequest): void {
+  executeCloseOwnerStatementMonth(request: OwnerStatementMonthLineSearchRequest): void {
     const closeRequest: CloseOwnerStatementMonthRequest = {
       startDate: request.startDate ?? null,
       endDate: request.endDate!,
@@ -750,6 +750,53 @@ export class OwnerStatementListComponent implements OnInit, OnChanges, OnDestroy
 
   //#endregion
 
+  //#region Total Row Methods
+  get totalsRow(): { [key: string]: string } | undefined {
+    if (this.lines.length === 0) {
+      return undefined;
+    }
+
+    return {
+      startingBalance: this.formatter.currencyUsd(this.getOwnerStatementAmountSum('startingBalance')),
+      income: this.formatter.currencyUsd(this.getOwnerStatementAmountSum('income')),
+      expenses: this.formatter.currencyUsd(this.getOwnerStatementAmountSum('expenses')),
+      ...(this.showToBePaidColumn
+        ? { toBePaid: this.formatter.currencyUsd(this.getOwnerStatementToBePaidSum()) }
+        : { ownerPayment: this.formatter.currencyUsd(this.getOwnerStatementAmountSum('ownerPayment')) }),
+      ownerPaymentPaid: this.formatter.currencyUsd(this.getOwnerStatementAmountSum('ownerPaymentPaid')),
+      endingBalance: this.formatter.currencyUsd(this.getOwnerStatementAmountSum('endingBalance'))
+    };
+  }
+
+  getOwnerStatementAmountSum(columnName: 'startingBalance' | 'income' | 'expenses' | 'ownerPayment' | 'ownerPaymentPaid' | 'endingBalance'): number {
+    return this.lines.reduce((sum, line) => sum + this.mappingService.parseCurrencyValue(line[columnName]), 0);
+  }
+
+  getOwnerStatementToBePaidSum(): number {
+    return this.lines.reduce((sum, line) => {
+      if (!(line.toBePaid || '').trim()) {
+        return sum;
+      }
+      return sum + this.mappingService.parseCurrencyValue(line.toBePaid);
+    }, 0);
+  }
+
+  matchesCachedOwnerReportsBundle(): boolean {
+    if (!this.ownerReportsCacheService.isBundleLoaded()) {
+      return false;
+    }
+
+    const request = this.mappingService.mapOwnerReportSearchRequest(this.searchRequest);
+    return this.ownerReportsCacheService.matchesOwnerReportBundleScope({
+      officeIds: request.officeIds,
+      propertyId: null,
+      startDate: request.startDate ?? null,
+      endDate: request.endDate ?? null
+    });
+  }
+  //#endregion
+
+  //#region Get Methods
   get showToBePaidColumn(): boolean {
     return this.selectedOwnerStatementLines.length > 0;
   }
@@ -783,7 +830,9 @@ export class OwnerStatementListComponent implements OnInit, OnChanges, OnDestroy
     const periodLabel = this.mappingService.buildFinancialReportPeriodLabel(startDate, endDate, false);
     return periodLabel || 'All Dates';
   }
+  //#endregion
 
+  //#region Helper Methods
   getHeaderOfficeLabel(): string {
     const officeNames = [...new Set(
       this.lines
@@ -801,51 +850,6 @@ export class OwnerStatementListComponent implements OnInit, OnChanges, OnDestroy
       return 'All Offices';
     }
     return '';
-  }
-
-  //#region Total Row Methods
-  get totalsRow(): { [key: string]: string } | undefined {
-    if (this.lines.length === 0) {
-      return undefined;
-    }
-
-    return {
-      startingBalance: this.formatter.currencyUsd(this.getOwnerStatementAmountSum('startingBalance')),
-      income: this.formatter.currencyUsd(this.getOwnerStatementAmountSum('income')),
-      expenses: this.formatter.currencyUsd(this.getOwnerStatementAmountSum('expenses')),
-      ...(this.showToBePaidColumn
-        ? { toBePaid: this.formatter.currencyUsd(this.getOwnerStatementToBePaidSum()) }
-        : { ownerPayment: this.formatter.currencyUsd(this.getOwnerStatementAmountSum('ownerPayment')) }),
-      ownerPaymentPaid: this.formatter.currencyUsd(this.getOwnerStatementAmountSum('ownerPaymentPaid')),
-      endingBalance: this.formatter.currencyUsd(this.getOwnerStatementAmountSum('endingBalance'))
-    };
-  }
-
-  getOwnerStatementAmountSum(columnName: 'startingBalance' | 'income' | 'expenses' | 'ownerPayment' | 'ownerPaymentPaid' | 'endingBalance'): number {
-    return this.lines.reduce((sum, line) => sum + this.mappingService.parseCurrencyValue(line[columnName]), 0);
-  }
-
-  getOwnerStatementToBePaidSum(): number {
-    return this.lines.reduce((sum, line) => {
-      if (!(line.toBePaid || '').trim()) {
-        return sum;
-      }
-      return sum + this.mappingService.parseCurrencyValue(line.toBePaid);
-    }, 0);
-  }
-
-  private matchesCachedOwnerReportsBundle(): boolean {
-    if (!this.ownerReportsCacheService.isBundleLoaded()) {
-      return false;
-    }
-
-    const request = this.mappingService.mapOwnerReportSearchRequest(this.searchRequest);
-    return this.ownerReportsCacheService.matchesOwnerReportBundleScope({
-      officeIds: request.officeIds,
-      propertyId: null,
-      startDate: request.startDate ?? null,
-      endDate: request.endDate ?? null
-    });
   }
   //#endregion
 

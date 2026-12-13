@@ -66,3 +66,35 @@ export interface ChargeCardOnFileResponse {
   suggestedAction?: string | null;
   message?: string | null;
 }
+
+export interface ChargeCardDialogData {
+  reservationId: string;
+  reservationCode: string;
+  suggestedAmount: number;
+  invoiceId?: string | null;
+  isAch?: boolean;
+  /** Tenant Incidentals tenant paying their own invoices (their cards, their invoices' balance). */
+  contactId?: string | null;
+}
+
+export interface ChargeCardDialogResult {
+  amount: number;
+  contactCardId?: number | null;
+  /** The invoices picked to pay. */
+  invoiceIds: string[];
+}
+
+export interface ChargeCardResultDialogData {
+  reservationCode: string;
+  /** The invoice charged, when one invoice was charged on its own (Process Payment). */
+  invoiceCode?: string | null;
+  /** Number's answer, when the charge reached Number. */
+  response?: ChargeCardOnFileResponse | null;
+  /** RentAll's reason, when the charge never reached Number (no card on file, no unpaid invoices, network...). */
+  errorMessage?: string | null;
+  /** ACH Debit of the saved bank account instead of a card charge. */
+  isAch?: boolean;
+}
+
+/** How a Charge Card on File / ACH Debit came out, as the receipt shows it. */
+export type ChargeResultKind = 'approved' | 'partial' | 'declined' | 'error';

@@ -4,17 +4,7 @@ import { PropertyListDisplay, PropertyListResponse, PropertyRequest, PropertyRes
 import { getReservationStatus } from '../authenticated/reservations/models/reservation-enum';
 import { Currency, normalizeInvoiceMethodId } from '../authenticated/accounting/models/accounting-enum';
 import { ReservationListDisplay, ReservationListResponse, ReservationRequest, ReservationResponse } from '../authenticated/reservations/models/reservation-model';
-import {
-  DashboardPropertyTurnoverRow,
-  MaintenanceListCurrentReservationByPropertyId,
-  MaintenanceListCurrentReservationSnapshot,
-  MaintenanceListDisplay,
-  MaintenanceListLoadResponse,
-  MaintenanceListMappingContext,
-  PropertyMaintenance,
-  ReservationPropertyMaintenance,
-  ReservationTurnoverEventDisplay
-} from '../authenticated/shared/models/mixed-models';
+import { DashboardPropertyTurnoverRow, MaintenanceListCurrentReservationByPropertyId, MaintenanceListCurrentReservationSnapshot, MaintenanceListDisplay, MaintenanceListLoadResponse, MaintenanceListMappingContext, PropertyMaintenance, ReservationPropertyMaintenance, ReservationTurnoverEventDisplay } from '../authenticated/shared/models/mixed-models';
 import { ServiceType } from '../authenticated/shared/models/mixed-enums';
 import { UserResponse } from '../authenticated/users/models/user.model';
 import { FormatterService } from './formatter-service';

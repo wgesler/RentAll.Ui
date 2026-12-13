@@ -19,12 +19,12 @@ import { OfficeResponse } from '../../../organizations/models/office.model';
 import { OfficeService } from '../../../organizations/services/office.service';
 import { TerminologyService } from '../../../organizations/services/terminology.service';
 import { ReservationListResponse, ReservationResponse } from '../../../reservations/models/reservation-model';
-import { ChargeCardOnFileResponse } from '../../../shared/models/payment-gateway.model';
+import { ChargeCardDialogData, ChargeCardDialogResult, ChargeCardOnFileResponse, ChargeCardResultDialogData } from '../../../shared/models/payment-gateway.model';
 import { BillingMethod, isCreditCardBillingMethod, ReservationStatus, ReservationType } from '../../../reservations/models/reservation-enum';
-import { ProcessPaymentResult, ProcessPaymentResultsDialogComponent, ProcessPaymentResultsDialogData } from '../process-payment-results-dialog/process-payment-results-dialog.component';
+import { ProcessPaymentResultsDialogComponent } from '../process-payment-results-dialog/process-payment-results-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
-import { ChargeCardDialogComponent, ChargeCardDialogData, ChargeCardDialogResult } from '../../../reservations/charge-card-dialog/charge-card-dialog.component';
-import { ChargeCardResultDialogComponent, ChargeCardResultDialogData } from '../../../reservations/charge-card-result-dialog/charge-card-result-dialog.component';
+import { ChargeCardDialogComponent } from '../../../reservations/charge-card-dialog/charge-card-dialog.component';
+import { ChargeCardResultDialogComponent } from '../../../reservations/charge-card-result-dialog/charge-card-result-dialog.component';
 import { ReservationService } from '../../../reservations/services/reservation.service';
 import { PaymentGatewayService } from '../../../shared/services/payment-gateway.service';
 import { PropertyService } from '../../../properties/services/property.service';
@@ -36,7 +36,7 @@ import { ChargeGrouping, Currency, PaymentType, TransactionType, TransactionType
 import { ChartOfAccountResponse } from '../../models/chart-of-accounts.model';
 import { CostCodesResponse } from '../../models/cost-codes.model';
 import { InvoiceGetRequest, InvoiceLedgerLineLike, InvoiceListDisplayRow, InvoicePreviewSelection, InvoiceResponse, InvoiceSelection, LedgerLineDisplayRow } from '../../models/invoice.model';
-import { ApplyInvoicePaymentRequest } from '../../models/payment.model';
+import { ApplyInvoicePaymentRequest, ProcessPaymentResult, ProcessPaymentResultsDialogData } from '../../models/payment.model';
 import { InvoiceService } from '../../services/invoice.service';
 import { PaymentService } from '../../services/payment.service';
 import { ChartOfAccountsService } from '../../services/chart-of-accounts.service';
@@ -230,6 +230,8 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['reservations', 'invoices']));
   destroy$ = new Subject<void>();
+
+  isProcessingPayments = false;
 
   //#region Invoice-List
   ngOnInit(): void {
@@ -455,6 +457,71 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       }
     });
   }  //#endregion
+
+  restoreTopbarSelectionsAfterPayment(): void {
+    const officeIdToRestore = this.originalPaymentOfficeId ?? this.officeId ?? null;
+    const reservationIdToRestore = this.originalPaymentReservationId ?? this.reservationId ?? null;
+    const companyIdToRestore = this.originalPaymentCompanyId ?? this.companyId ?? null;
+
+    const restoredOffice = this.utilityService.resolveSelectedOfficeById(this.offices, officeIdToRestore);
+    this.selectedOffice = restoredOffice;
+    this.officeIdChange.emit(this.selectedOffice?.officeId ?? null);
+
+    this.filterCostCodes();
+    this.filterChartOfAccounts();
+    this.filterCompanyContacts();
+    this.filterReservations();
+
+    if (companyIdToRestore) {
+      this.selectedCompanyContact = this.companyContacts.find(c =>
+        c.contactId === companyIdToRestore &&
+        (!this.selectedOffice || c.officeId === this.selectedOffice.officeId)
+      ) || null;
+    } else {
+      this.selectedCompanyContact = null;
+    }
+    this.companyIdChange.emit(this.selectedCompanyContact?.contactId || null);
+
+    if (reservationIdToRestore) {
+      this.selectedReservation = this.reservations.find(r =>
+        r.reservationId === reservationIdToRestore &&
+        (!this.selectedOffice || r.officeId === this.selectedOffice.officeId)
+      ) || null;
+    }
+
+    if (!this.selectedReservation && reservationIdToRestore) {
+      this.selectedReservation = this.reservations.find(r => r.reservationId === reservationIdToRestore) || null;
+    }
+
+    if (!reservationIdToRestore) {
+      this.selectedReservation = null;
+    }
+    this.reservationIdChange.emit(this.selectedReservation?.reservationId || null);
+
+    this.applyFilters();
+
+    this.restoreTopbarAfterPayment = false;
+    this.originalPaymentOfficeId = null;
+    this.originalPaymentReservationId = null;
+    this.originalPaymentCompanyId = null;
+  }
+
+  updateRemainingAmount(): void {
+    if (!this.isManualApplyMode) {
+      this.remainingAmount = 0;
+      this.remainingAmountDisplay = '$' + this.formatter.currency(0);
+      return;
+    }
+
+    const totalApplied = this.sumCurrencyValues(
+      this.invoicesDisplay.map(inv => Number(inv.applyAmountValue || 0))
+    );
+
+    const remaining = this.roundCurrencyValue(this.roundCurrencyValue(this.paymentAmount) - totalApplied);
+    this.remainingAmount = (remaining > -0.005 && remaining < 0.005) ? 0 : remaining;
+    this.remainingAmountDisplay = '$' + this.formatter.currency(this.remainingAmount);
+  }
+  //#endregion
 
   //#region Action Methods
   openBillingDocument(invoice: InvoiceResponse): void {
@@ -839,8 +906,6 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     });
   }
 
-  isProcessingPayments = false;
-
   /** Process Payment replaces Apply Payment when the list is filtered to a billing method that is charged through Number. */
   /** Shown next to Apply Payment once at least one checked invoice can be charged (CC / ACH). */
   get showProcessPaymentButton(): boolean {
@@ -926,7 +991,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   /** Makes one charge for a group of invoices (same payer, reservation and CC / ACH), the same way as the row's CC / ACH action. */
-  private processInvoicePayment(rows: InvoiceListDisplayRow[]): Observable<ProcessPaymentResult> {
+  processInvoicePayment(rows: InvoiceListDisplayRow[]): Observable<ProcessPaymentResult> {
     const row = rows[0];
     const reservationId = String(row.reservationId || '').trim();
     const amount = this.roundCurrencyValue(rows.reduce((sum, item) => sum + (Number(item.dueAmountValue) || 0), 0));
@@ -1100,7 +1165,6 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     if (this.selectedReservation) {
       filtered = filtered.filter(invoice => invoice.reservationId === this.selectedReservation!.reservationId);
     }
-
 
     if (this.billingMethodId !== null && this.billingMethodId !== undefined) {
       const billingMethodByReservationId = new Map(this.reservations.map(r => [r.reservationId, Number(r.billingMethodId)]));
@@ -2209,6 +2273,9 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
 
+  get isRowScopedPaymentMode(): boolean {
+    return !!this.manualApplyEditableInvoiceId;
+  }
   //#endregion
 
   //#region Payment Form Methods
@@ -2414,6 +2481,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     this.isManualApplyMode = false;
     this.clearPaymentForm();
   }
+  //#endregion
 
   //#region Apply Payment Methods
   submitPayment(): void {
@@ -2627,6 +2695,55 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   }
   //#endregion
 
+  //#region Total Row Methods
+  get totalAmountSum(): number {
+    return this.invoicesDisplay.reduce((sum, inv) => sum + (inv.totalAmountValue || 0), 0);
+  }
+
+  get totalPaidAmountSum(): number {
+    return this.invoicesDisplay.reduce((sum, inv) => sum + (inv.paidAmountValue || 0), 0);
+  }
+
+  get totalDueAmountSum(): number {
+    return this.invoicesDisplay.reduce((sum, inv) => sum + (inv.dueAmountValue || 0), 0);
+  }
+
+  get formattedTotalAmount(): string {
+    return this.formatTotalAmount(this.invoicesDisplay.reduce((sum, inv) => sum + this.toInvoiceDisplayAmount(inv, inv.totalAmountValue || 0), 0));
+  }
+
+  get formattedTotalPaidAmount(): string {
+    return this.formatTotalAmount(this.invoicesDisplay.reduce((sum, inv) => sum + this.toInvoiceDisplayAmount(inv, inv.paidAmountValue || 0), 0));
+  }
+
+  get formattedTotalDueAmount(): string {
+    return this.formatTotalAmount(this.invoicesDisplay.reduce((sum, inv) => sum + this.toInvoiceDisplayAmount(inv, inv.dueAmountValue || 0), 0));
+  }
+
+  /** The one currency of the listed invoices, or null when they mix currencies (totals then show no symbol). */
+  get totalsCurrencyId(): number | null {
+    const currencyIds = new Set(this.invoicesDisplay.map(row => this.getInvoiceCurrencyId(row)));
+    return currencyIds.size === 1 ? [...currencyIds][0] : null;
+  }
+
+  formatTotalAmount(amount: number): string {
+    const currencyId = this.totalsCurrencyId;
+    return currencyId === null ? 'Mixed currencies' : this.formatter.currencyWithSymbol(amount, currencyId);
+  }
+
+  get totalsRow(): { [key: string]: string } | undefined {
+    if (this.invoicesDisplay.length === 0) {
+      return undefined;
+    }
+    return {
+      totalAmount: this.formattedTotalAmount,
+      paidAmount: this.formattedTotalPaidAmount,
+      dueAmount: this.formattedTotalDueAmount
+    };
+  }
+  //#endregion
+
+  //#region Helper Methods
   resolveOfficeScope(officeId: number | null, emitChange: boolean): void {
     const previousOfficeId = this.selectedOffice?.officeId ?? null;
     this.selectedOffice = this.utilityService.resolveSelectedOfficeById(this.offices, officeId);
@@ -2654,54 +2771,6 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       this.syncSelectedReservationFromInput(this.reservationId);
     }
     this.loadInvoicesForCurrentSearchCriteria();
-  }
-
-  restoreTopbarSelectionsAfterPayment(): void {
-    const officeIdToRestore = this.originalPaymentOfficeId ?? this.officeId ?? null;
-    const reservationIdToRestore = this.originalPaymentReservationId ?? this.reservationId ?? null;
-    const companyIdToRestore = this.originalPaymentCompanyId ?? this.companyId ?? null;
-
-    const restoredOffice = this.utilityService.resolveSelectedOfficeById(this.offices, officeIdToRestore);
-    this.selectedOffice = restoredOffice;
-    this.officeIdChange.emit(this.selectedOffice?.officeId ?? null);
-
-    this.filterCostCodes();
-    this.filterChartOfAccounts();
-    this.filterCompanyContacts();
-    this.filterReservations();
-
-    if (companyIdToRestore) {
-      this.selectedCompanyContact = this.companyContacts.find(c =>
-        c.contactId === companyIdToRestore &&
-        (!this.selectedOffice || c.officeId === this.selectedOffice.officeId)
-      ) || null;
-    } else {
-      this.selectedCompanyContact = null;
-    }
-    this.companyIdChange.emit(this.selectedCompanyContact?.contactId || null);
-
-    if (reservationIdToRestore) {
-      this.selectedReservation = this.reservations.find(r =>
-        r.reservationId === reservationIdToRestore &&
-        (!this.selectedOffice || r.officeId === this.selectedOffice.officeId)
-      ) || null;
-    }
-
-    if (!this.selectedReservation && reservationIdToRestore) {
-      this.selectedReservation = this.reservations.find(r => r.reservationId === reservationIdToRestore) || null;
-    }
-
-    if (!reservationIdToRestore) {
-      this.selectedReservation = null;
-    }
-    this.reservationIdChange.emit(this.selectedReservation?.reservationId || null);
-
-    this.applyFilters();
-
-    this.restoreTopbarAfterPayment = false;
-    this.originalPaymentOfficeId = null;
-    this.originalPaymentReservationId = null;
-    this.originalPaymentCompanyId = null;
   }
 
   resolveOfficeIdsForSearch(): number[] {
@@ -2768,26 +2837,6 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     return this.remainingAmount < -0.005;
   }
 
-  updateRemainingAmount(): void {
-    if (!this.isManualApplyMode) {
-      this.remainingAmount = 0;
-      this.remainingAmountDisplay = '$' + this.formatter.currency(0);
-      return;
-    }
-
-    const totalApplied = this.sumCurrencyValues(
-      this.invoicesDisplay.map(inv => Number(inv.applyAmountValue || 0))
-    );
-
-    const remaining = this.roundCurrencyValue(this.roundCurrencyValue(this.paymentAmount) - totalApplied);
-    this.remainingAmount = (remaining > -0.005 && remaining < 0.005) ? 0 : remaining;
-    this.remainingAmountDisplay = '$' + this.formatter.currency(this.remainingAmount);
-  }
-
-  get isRowScopedPaymentMode(): boolean {
-    return !!this.manualApplyEditableInvoiceId;
-  }
-
   syncRowApplyAmountFromDialog(): void {
     const targetInvoiceId = this.manualApplyEditableInvoiceId;
     if (!targetInvoiceId) {
@@ -2808,54 +2857,6 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       this.setInvoiceApplyAmount(row, amountValue);
     }
     this.cdr.detectChanges();
-  }
-  //#endregion
-
-  //#region Total Row Methods
-  get totalAmountSum(): number {
-    return this.invoicesDisplay.reduce((sum, inv) => sum + (inv.totalAmountValue || 0), 0);
-  }
-
-  get totalPaidAmountSum(): number {
-    return this.invoicesDisplay.reduce((sum, inv) => sum + (inv.paidAmountValue || 0), 0);
-  }
-
-  get totalDueAmountSum(): number {
-    return this.invoicesDisplay.reduce((sum, inv) => sum + (inv.dueAmountValue || 0), 0);
-  }
-
-  get formattedTotalAmount(): string {
-    return this.formatTotalAmount(this.invoicesDisplay.reduce((sum, inv) => sum + this.toInvoiceDisplayAmount(inv, inv.totalAmountValue || 0), 0));
-  }
-
-  get formattedTotalPaidAmount(): string {
-    return this.formatTotalAmount(this.invoicesDisplay.reduce((sum, inv) => sum + this.toInvoiceDisplayAmount(inv, inv.paidAmountValue || 0), 0));
-  }
-
-  get formattedTotalDueAmount(): string {
-    return this.formatTotalAmount(this.invoicesDisplay.reduce((sum, inv) => sum + this.toInvoiceDisplayAmount(inv, inv.dueAmountValue || 0), 0));
-  }
-
-  /** The one currency of the listed invoices, or null when they mix currencies (totals then show no symbol). */
-  get totalsCurrencyId(): number | null {
-    const currencyIds = new Set(this.invoicesDisplay.map(row => this.getInvoiceCurrencyId(row)));
-    return currencyIds.size === 1 ? [...currencyIds][0] : null;
-  }
-
-  formatTotalAmount(amount: number): string {
-    const currencyId = this.totalsCurrencyId;
-    return currencyId === null ? 'Mixed currencies' : this.formatter.currencyWithSymbol(amount, currencyId);
-  }
-
-  get totalsRow(): { [key: string]: string } | undefined {
-    if (this.invoicesDisplay.length === 0) {
-      return undefined;
-    }
-    return {
-      totalAmount: this.formattedTotalAmount,
-      paidAmount: this.formattedTotalPaidAmount,
-      dueAmount: this.formattedTotalDueAmount
-    };
   }
   //#endregion
 

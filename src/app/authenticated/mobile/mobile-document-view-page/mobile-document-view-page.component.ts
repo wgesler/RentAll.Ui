@@ -184,7 +184,7 @@ export class MobileDocumentViewPageComponent implements OnInit, OnDestroy {
   //#endregion
 
   //#region Utility Methods
-  private applyRenderSrc(renderSrc: string): void {
+  applyRenderSrc(renderSrc: string): void {
     if (this.document && this.isImageDocument(this.document.contentType, this.document.fileExtension)) {
       this.imageSrc = renderSrc;
       this.iframeSrc = null;
@@ -197,7 +197,7 @@ export class MobileDocumentViewPageComponent implements OnInit, OnDestroy {
     this.iframeSrc = this.sanitizer.bypassSecurityTrustResourceUrl(viewSrc);
   }
 
-  private buildTitle(document: DocumentResponse): string {
+  buildTitle(document: DocumentResponse): string {
     const extension = (document.fileExtension || '').trim().replace(/^\./, '');
     const name = (document.fileName || '').trim() || 'Document';
     if (extension && !name.toLowerCase().endsWith(`.${extension.toLowerCase()}`)) {
@@ -206,13 +206,13 @@ export class MobileDocumentViewPageComponent implements OnInit, OnDestroy {
     return name;
   }
 
-  private isPdfDocument(contentType: string, fileExtension: string): boolean {
+  isPdfDocument(contentType: string, fileExtension: string): boolean {
     const ext = (fileExtension || '').toLowerCase();
     const mimeType = (contentType || '').toLowerCase();
     return mimeType === 'application/pdf' || ext === 'pdf';
   }
 
-  private attachmentFileContent(document: DocumentResponse): string {
+  attachmentFileContent(document: DocumentResponse): string {
     const raw = (document.fileDetails?.file || document.fileDetails?.dataUrl || '').trim();
     if (!raw) {
       return '';
@@ -224,13 +224,13 @@ export class MobileDocumentViewPageComponent implements OnInit, OnDestroy {
     return raw;
   }
 
-  private isImageDocument(contentType: string, fileExtension: string): boolean {
+  isImageDocument(contentType: string, fileExtension: string): boolean {
     const ext = (fileExtension || '').toLowerCase();
     const mimeType = (contentType || '').toLowerCase();
     return mimeType.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext);
   }
 
-  private getEmbeddedDocumentSrc(document: DocumentResponse): string | null {
+  getEmbeddedDocumentSrc(document: DocumentResponse): string | null {
     const dataUrl = (document.fileDetails?.dataUrl || '').trim();
     if (dataUrl.startsWith('data:')) {
       return dataUrl;
@@ -249,7 +249,7 @@ export class MobileDocumentViewPageComponent implements OnInit, OnDestroy {
     return `data:${contentType};base64,${file}`;
   }
 
-  private toRenderableObjectUrl(source: string): string {
+  toRenderableObjectUrl(source: string): string {
     const value = String(source || '').trim();
     if (!value.startsWith('data:')) {
       return value;
@@ -259,7 +259,7 @@ export class MobileDocumentViewPageComponent implements OnInit, OnDestroy {
     return this.objectUrl;
   }
 
-  private dataUrlToBlob(dataUrl: string): Blob {
+  dataUrlToBlob(dataUrl: string): Blob {
     const [header, base64 = ''] = dataUrl.split(',');
     const mime = header?.match(/data:([^;]+)/)?.[1] ?? 'application/octet-stream';
     const binary = atob(base64);
@@ -270,7 +270,7 @@ export class MobileDocumentViewPageComponent implements OnInit, OnDestroy {
     return new Blob([bytes], { type: mime });
   }
 
-  private releaseObjectUrl(): void {
+  releaseObjectUrl(): void {
     if (this.objectUrl) {
       URL.revokeObjectURL(this.objectUrl);
       this.objectUrl = null;

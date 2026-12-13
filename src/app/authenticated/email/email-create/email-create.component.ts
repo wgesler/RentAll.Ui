@@ -50,6 +50,7 @@ export class EmailCreateComponent implements OnInit, OnDestroy {
   handedOff = false;
   keepWait = false;
 
+  //#region Email Create
   ngOnInit(): void {
     const draft = this.draftService.getDraft();
     if (!draft) {
@@ -79,94 +80,6 @@ export class EmailCreateComponent implements OnInit, OnDestroy {
       this.form.disable({ emitEvent: false });
     }
 
-    this.cdr.detectChanges();
-  }
-
-  get pageTitle(): string {
-    return this.isViewOnly ? 'View Email' : 'Create Email';
-  }
-
-  get showsHtmlBody(): boolean {
-    return this.draft?.emailConfig.includeDocumentAttachment === false && !!(this.draft?.emailConfig.htmlContent || '').trim();
-  }
-
-  get htmlPreview(): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(this.draft?.emailConfig.htmlContent || '');
-  }
-
-  get autoAttachmentName(): string {
-    if (this.draft?.emailConfig.includeDocumentAttachment === false) {
-      return '';
-    }
-    return this.draft?.emailConfig.fileDetails?.fileName || (this.isViewOnly ? '' : 'document.pdf');
-  }
-
-  get attachmentDocumentId(): string {
-    return (this.draft?.attachmentDocumentId || '').trim();
-  }
-
-  get canAddMoreAttachments(): boolean {
-    return this.additionalAttachments.length < this.maxAdditionalAttachments;
-  }
-
-  get fromRecipientLine(): string {
-    return this.formatAddressLine(this.form.get('fromName')?.value, this.form.get('fromEmail')?.value);
-  }
-
-  async onAdditionalAttachmentsSelected(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement | null;
-    const files = Array.from(input?.files || []);
-    if (files.length === 0) {
-      return;
-    }
-
-    const remainingSlots = this.maxAdditionalAttachments - this.additionalAttachments.length;
-    if (remainingSlots <= 0) {
-      this.toastr.warning(`You can add up to ${this.maxAdditionalAttachments} additional attachments.`, CommonMessage.Error);
-      if (input) {
-        input.value = '';
-      }
-      return;
-    }
-
-    const filesToAdd = files.slice(0, remainingSlots);
-    if (files.length > remainingSlots) {
-      this.toastr.warning(`Only ${remainingSlots} more attachment(s) can be added.`, CommonMessage.Error);
-    }
-
-    for (const file of filesToAdd) {
-      const alreadyAdded = this.additionalAttachments.some(attachment =>
-        (attachment.fileName || '').toLowerCase() === file.name.replace(/\.(heic|heif)$/i, '.jpg').toLowerCase()
-        || (attachment.fileName || '').toLowerCase() === file.name.toLowerCase()
-      );
-      if (alreadyAdded) {
-        continue;
-      }
-
-      try {
-        const payload = await this.utilityService.buildOptimizedUploadPayload(file);
-        const optimizedSize = payload.uploadFile?.size ?? file.size;
-        if (optimizedSize > this.maxAdditionalAttachmentBytes) {
-          this.toastr.error(`${payload.fileDetails.fileName || file.name} exceeds the 10 MB attachment limit.`, CommonMessage.Error);
-          continue;
-        }
-
-        this.additionalAttachments = [...this.additionalAttachments, {
-          ...payload.fileDetails,
-          size: optimizedSize
-        }];
-      } catch (error) {
-        if (error instanceof ImageOptimizationFailedError) {
-          this.toastr.error(this.utilityService.getImageCompressionFailureMessage(file.name), CommonMessage.Error);
-        } else {
-          this.toastr.error(`Unable to prepare ${file.name}.`, CommonMessage.Error);
-        }
-      }
-    }
-
-    if (input) {
-      input.value = '';
-    }
     this.cdr.detectChanges();
   }
 
@@ -263,12 +176,6 @@ export class EmailCreateComponent implements OnInit, OnDestroy {
     this.router.navigate([RouterUrl.replaceTokens(RouterUrl.DocumentView, [documentId])], { queryParams: { returnTo: 'emailCreate' } });
   }
 
-  ngOnDestroy(): void {
-    if (!this.handedOff && !this.keepWait && this.draftService.hasPendingWait()) {
-      this.draftService.finishWait();
-    }
-  }
-
   navigateBackAndClear(): void {
     const returnUrl = this.draft?.returnUrl || RouterUrl.EmailList;
     const waiting = this.draftService.hasPendingWait();
@@ -280,7 +187,9 @@ export class EmailCreateComponent implements OnInit, OnDestroy {
       }
     });
   }
+  //#endregion
 
+  //#region Build Form
   buildForm(): FormGroup {
     return this.fb.group({
       subject: new FormControl('', [Validators.required]),
@@ -293,7 +202,101 @@ export class EmailCreateComponent implements OnInit, OnDestroy {
       plainTextContent: new FormControl('')
     });
   }
+  //#endregion
 
+  //#region Form Response Methods
+  async onAdditionalAttachmentsSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement | null;
+    const files = Array.from(input?.files || []);
+    if (files.length === 0) {
+      return;
+    }
+
+    const remainingSlots = this.maxAdditionalAttachments - this.additionalAttachments.length;
+    if (remainingSlots <= 0) {
+      this.toastr.warning(`You can add up to ${this.maxAdditionalAttachments} additional attachments.`, CommonMessage.Error);
+      if (input) {
+        input.value = '';
+      }
+      return;
+    }
+
+    const filesToAdd = files.slice(0, remainingSlots);
+    if (files.length > remainingSlots) {
+      this.toastr.warning(`Only ${remainingSlots} more attachment(s) can be added.`, CommonMessage.Error);
+    }
+
+    for (const file of filesToAdd) {
+      const alreadyAdded = this.additionalAttachments.some(attachment =>
+        (attachment.fileName || '').toLowerCase() === file.name.replace(/\.(heic|heif)$/i, '.jpg').toLowerCase()
+        || (attachment.fileName || '').toLowerCase() === file.name.toLowerCase()
+      );
+      if (alreadyAdded) {
+        continue;
+      }
+
+      try {
+        const payload = await this.utilityService.buildOptimizedUploadPayload(file);
+        const optimizedSize = payload.uploadFile?.size ?? file.size;
+        if (optimizedSize > this.maxAdditionalAttachmentBytes) {
+          this.toastr.error(`${payload.fileDetails.fileName || file.name} exceeds the 10 MB attachment limit.`, CommonMessage.Error);
+          continue;
+        }
+
+        this.additionalAttachments = [...this.additionalAttachments, {
+          ...payload.fileDetails,
+          size: optimizedSize
+        }];
+      } catch (error) {
+        if (error instanceof ImageOptimizationFailedError) {
+          this.toastr.error(this.utilityService.getImageCompressionFailureMessage(file.name), CommonMessage.Error);
+        } else {
+          this.toastr.error(`Unable to prepare ${file.name}.`, CommonMessage.Error);
+        }
+      }
+    }
+
+    if (input) {
+      input.value = '';
+    }
+    this.cdr.detectChanges();
+  }
+  //#endregion
+
+  //#region Get Methods
+  get pageTitle(): string {
+    return this.isViewOnly ? 'View Email' : 'Create Email';
+  }
+
+  get showsHtmlBody(): boolean {
+    return this.draft?.emailConfig.includeDocumentAttachment === false && !!(this.draft?.emailConfig.htmlContent || '').trim();
+  }
+
+  get htmlPreview(): SafeHtml {
+    return this.sanitizer.bypassSecurityTrustHtml(this.draft?.emailConfig.htmlContent || '');
+  }
+
+  get autoAttachmentName(): string {
+    if (this.draft?.emailConfig.includeDocumentAttachment === false) {
+      return '';
+    }
+    return this.draft?.emailConfig.fileDetails?.fileName || (this.isViewOnly ? '' : 'document.pdf');
+  }
+
+  get attachmentDocumentId(): string {
+    return (this.draft?.attachmentDocumentId || '').trim();
+  }
+
+  get canAddMoreAttachments(): boolean {
+    return this.additionalAttachments.length < this.maxAdditionalAttachments;
+  }
+
+  get fromRecipientLine(): string {
+    return this.formatAddressLine(this.form.get('fromName')?.value, this.form.get('fromEmail')?.value);
+  }
+  //#endregion
+
+  //#region Helper Methods
   formatAddressLine(name: string | null | undefined, email: string | null | undefined): string {
     const safeName = (name || '').trim();
     const safeEmail = (email || '').trim();
@@ -388,4 +391,14 @@ export class EmailCreateComponent implements OnInit, OnDestroy {
 
     return true;
   }
+  //#endregion
+
+  //#region Utility Methods
+  ngOnDestroy(): void {
+    if (!this.handedOff && !this.keepWait && this.draftService.hasPendingWait()) {
+      this.draftService.finishWait();
+    }
+  }
+  //#endregion
+
 }

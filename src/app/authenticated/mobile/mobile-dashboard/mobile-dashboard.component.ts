@@ -24,36 +24,11 @@ import { UserGroups } from '../../users/models/user-enums';
 import { UserResponse } from '../../users/models/user.model';
 import { UserService } from '../../users/services/user.service';
 import { buildMobileCalendarMaintenanceRows } from './mobile-dashboard-calendar-data';
-import {
-  MobileCalendarMaintenanceRow,
-  MobileDashboardCalendarSnapshot,
-  MobileScheduleCalendarMonth,
-  MobileScheduleDotType
-} from './mobile-dashboard-calendar.model';
-import {
-  DashboardScheduleMaintenanceFallbackRow,
-  DashboardScheduleSnapshotContext,
-  DashboardScheduleSnapshotService
-} from '../../shared/services/dashboard-schedule-snapshot.service';
-import {
-  buildScheduleDetailFields,
-  getScheduleDateCellDisplay,
-  getScheduleRowKey,
-  MobileScheduleDetailField
-} from './mobile-dashboard-schedule-detail';
-import {
-  buildScheduleEmailBody,
-  buildScheduleEmailSubject,
-  buildScheduleExportFileName,
-  buildScheduleExportHtml,
-  buildScheduleExportStyles,
-  buildScheduleTitleText,
-  getScheduleExportColumns
-} from './mobile-dashboard-schedule-email';
-import {
-  buildMobileScheduleDisplayColumns,
-  buildMobileScheduleExportColumns
-} from './mobile-dashboard-schedules-data';
+import { MobileCalendarMaintenanceRow, MobileDashboardCalendarSnapshot, MobileScheduleCalendarMonth, MobileScheduleDotType } from './mobile-dashboard-calendar.model';
+import { DashboardScheduleMaintenanceFallbackRow, DashboardScheduleSnapshotContext, DashboardScheduleSnapshotService } from '../../shared/services/dashboard-schedule-snapshot.service';
+import { buildScheduleDetailFields, getScheduleDateCellDisplay, getScheduleRowKey, MobileScheduleDetailField } from './mobile-dashboard-schedule-detail';
+import { buildScheduleEmailBody, buildScheduleEmailSubject, buildScheduleExportFileName, buildScheduleExportHtml, buildScheduleExportStyles, buildScheduleTitleText, getScheduleExportColumns } from './mobile-dashboard-schedule-email';
+import { buildMobileScheduleDisplayColumns, buildMobileScheduleExportColumns } from './mobile-dashboard-schedules-data';
 
 @Component({
   standalone: true,
@@ -108,10 +83,6 @@ export class MobileDashboardComponent extends PropertyMaintenanceBase implements
   override itemsToLoad$ = new BehaviorSubject<Set<string>>(
     new Set(['activeReservations', 'propertyMaintenanceList', 'cleaners', 'carpetUsers', 'inspectors'])
   );
-
-  get showServiceProviderFilter(): boolean {
-    return !this.assigneeUserIdForScope;
-  }
 
   //#region Mobile-Dashboard
   override ngOnInit(): void {
@@ -234,7 +205,7 @@ export class MobileDashboardComponent extends PropertyMaintenanceBase implements
     });
   }
 
-  protected override onAfterRecomputeBackendData(assigneeUserId: string | null): void {
+  override onAfterRecomputeBackendData(assigneeUserId: string | null): void {
     void assigneeUserId;
     this.syncCalendarSnapshot();
     this.refreshScheduleCalendars();
@@ -294,7 +265,7 @@ export class MobileDashboardComponent extends PropertyMaintenanceBase implements
     }
   }
 
-  private applyCalendarSnapshot(): void {
+  applyCalendarSnapshot(): void {
     const maintenanceRows = buildMobileCalendarMaintenanceRows({
       arrivalReservations: this.arrivalReservations,
       departureReservations: this.departureReservations,
@@ -830,6 +801,12 @@ export class MobileDashboardComponent extends PropertyMaintenanceBase implements
 
   markViewForCheck(): void {
     this.cdr.markForCheck();
+  }
+  //#endregion
+
+  //#region Get Methods
+  get showServiceProviderFilter(): boolean {
+    return !this.assigneeUserIdForScope;
   }
   //#endregion
 }

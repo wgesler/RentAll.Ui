@@ -191,6 +191,94 @@ export class SearchableSelectComponent implements OnChanges, AfterViewInit {
     return String(left) === String(right);
   };
 
+  //#region Searchable Select
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['value']) {
+      this.syncSelectValueFromInput();
+    }
+  }
+
+  ngAfterViewInit(): void {
+    this.syncSelectValueFromInput();
+  }
+  //#endregion
+
+  //#region Form Response Methods
+  onOpenedChange(opened: boolean): void {
+    this.isPanelOpen = opened;
+    if (opened && this.resetSearchOnOpen) {
+      this.searchText = '';
+    }
+    if (opened) {
+      this.scrollPanelToOpenAnchor();
+    }
+  }
+
+  onSelectionChange(event: MatSelectChange): void {
+    const value = event.value as string | number | null;
+    const keepOpen = this.keepPanelOpenOnValues.some(optionValue => this.compareValues(optionValue, value));
+
+    if (keepOpen) {
+      const boundValue = this.normalizedValue;
+      event.source.value = boundValue;
+      this.valueChange.emit(value);
+      setTimeout(() => {
+        if (!event.source.panelOpen) {
+          event.source.open();
+        }
+      }, 0);
+      return;
+    }
+
+    this.valueChange.emit(value);
+  }
+
+  onFocusIn(select: MatSelect): void {
+    if (!this.openOnFocus || this.disabled || this.isPanelOpen) {
+      return;
+    }
+    setTimeout(() => {
+      if (!this.isPanelOpen) {
+        select.open();
+      }
+    }, 0);
+  }
+
+  onSelectKeydown(event: KeyboardEvent): void {
+    if (!this.allowSearchInput || !this.isPanelOpen || event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    if (event.key === 'Backspace') {
+      this.searchText = this.searchText.slice(0, -1);
+      event.preventDefault();
+      return;
+    }
+    if (event.key.length === 1) {
+      this.searchText += event.key;
+      event.preventDefault();
+      return;
+    }
+  }
+
+  onTriggerValueMouseDown(event: MouseEvent): void {
+    if (!this.triggerValueClickable || !this.hasConcreteSelection) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  onTriggerValueClick(event: MouseEvent): void {
+    if (!this.triggerValueClickable || !this.hasConcreteSelection) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    this.triggerValueClick.emit(event);
+  }
+  //#endregion
+
+  //#region Get Methods
   get allowSearchInput(): boolean {
     if (this.isTitleBarOfficeSelect) {
       return false;
@@ -253,10 +341,6 @@ export class SearchableSelectComponent implements OnChanges, AfterViewInit {
     return this.showInstructionOption ? (this.nullOptionLabel || '') : '';
   }
 
-  private isInstructionOptionValue(value: string | number | null | undefined): boolean {
-    return this.compareValues(value ?? null, this.instructionOptionValue);
-  }
-
   get filteredOptions(): SearchableSelectOption[] {
     if (!this.allowSearchInput) {
       return this.options;
@@ -267,15 +351,11 @@ export class SearchableSelectComponent implements OnChanges, AfterViewInit {
     }
     return this.options.filter(option => option.label.toLowerCase().includes(search));
   }
+  //#endregion
 
-  onOpenedChange(opened: boolean): void {
-    this.isPanelOpen = opened;
-    if (opened && this.resetSearchOnOpen) {
-      this.searchText = '';
-    }
-    if (opened) {
-      this.scrollPanelToOpenAnchor();
-    }
+  //#region Helper Methods
+  isInstructionOptionValue(value: string | number | null | undefined): boolean {
+    return this.compareValues(value ?? null, this.instructionOptionValue);
   }
 
   scrollPanelToOpenAnchor(): void {
@@ -300,35 +380,6 @@ export class SearchableSelectComponent implements OnChanges, AfterViewInit {
     }, 0);
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['value']) {
-      this.syncSelectValueFromInput();
-    }
-  }
-
-  ngAfterViewInit(): void {
-    this.syncSelectValueFromInput();
-  }
-
-  onSelectionChange(event: MatSelectChange): void {
-    const value = event.value as string | number | null;
-    const keepOpen = this.keepPanelOpenOnValues.some(optionValue => this.compareValues(optionValue, value));
-
-    if (keepOpen) {
-      const boundValue = this.normalizedValue;
-      event.source.value = boundValue;
-      this.valueChange.emit(value);
-      setTimeout(() => {
-        if (!event.source.panelOpen) {
-          event.source.open();
-        }
-      }, 0);
-      return;
-    }
-
-    this.valueChange.emit(value);
-  }
-
 syncSelectValueFromInput(): void {
     setTimeout(() => {
       const select = this.searchableSelectRef;
@@ -342,51 +393,9 @@ syncSelectValueFromInput(): void {
     });
   }
 
-  onFocusIn(select: MatSelect): void {
-    if (!this.openOnFocus || this.disabled || this.isPanelOpen) {
-      return;
-    }
-    setTimeout(() => {
-      if (!this.isPanelOpen) {
-        select.open();
-      }
-    }, 0);
-  }
-
-  onSelectKeydown(event: KeyboardEvent): void {
-    if (!this.allowSearchInput || !this.isPanelOpen || event.ctrlKey || event.metaKey || event.altKey) {
-      return;
-    }
-    if (event.key === 'Backspace') {
-      this.searchText = this.searchText.slice(0, -1);
-      event.preventDefault();
-      return;
-    }
-    if (event.key.length === 1) {
-      this.searchText += event.key;
-      event.preventDefault();
-      return;
-    }
-  }
-
-  onTriggerValueMouseDown(event: MouseEvent): void {
-    if (!this.triggerValueClickable || !this.hasConcreteSelection) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-  }
-
-  onTriggerValueClick(event: MouseEvent): void {
-    if (!this.triggerValueClickable || !this.hasConcreteSelection) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    this.triggerValueClick.emit(event);
-  }
-
   trackOption(index: number, option: SearchableSelectOption): string {
     return `${option.value ?? 'null'}::${option.label ?? ''}::${index}`;
   }
+  //#endregion
+
 }

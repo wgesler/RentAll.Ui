@@ -4,12 +4,7 @@ import { RouterToken } from '../app.routes';
 import { canUserAccessMobileUrl, getMobileFallbackUrl, getMobileSidebarFilterOptions, toMobileUrlForDesktopPath } from '../authenticated/mobile/mobile-nav';
 import { isUsingMobileDevice } from '../authenticated/mobile/mobile-preference';
 import { StorageService } from '../services/storage.service';
-import {
-  canPartnerAccessUrl,
-  canUserAccessUrl,
-  getAuthorizedFallbackUrl,
-  getPartnerFallbackUrl
-} from '../authenticated/shared/access/role-access';
+import { canPartnerAccessUrl, canUserAccessUrl, getAuthorizedFallbackUrl, getPartnerFallbackUrl } from '../authenticated/shared/access/role-access';
 import { AuthService } from '../services/auth.service';
 import { CommonService } from '../services/common.service';
 import { resetViewportScroll, teardownCdkOverlayState } from '../shared/utils/cdk-overlay.util';

@@ -261,7 +261,7 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
   //#endregion
 
   //#region Data Load Methods
-  protected override onAfterRecomputeBackendData(userAssignedId: string | null): void {
+  override onAfterRecomputeBackendData(userAssignedId: string | null): void {
     void userAssignedId;
     this.buildMonthlyCommissions();
     this.publishSnapshot();

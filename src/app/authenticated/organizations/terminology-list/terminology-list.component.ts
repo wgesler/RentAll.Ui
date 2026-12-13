@@ -40,6 +40,7 @@ export class TerminologyListComponent implements OnInit, OnChanges, OnDestroy {
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['terminologies']));
   destroy$ = new Subject<void>();
 
+  //#region Terminology List
   ngOnInit(): void {
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
       this.isPageReady = items.size === 0;
@@ -59,22 +60,6 @@ export class TerminologyListComponent implements OnInit, OnChanges, OnDestroy {
     this.terminologySelected.emit('new');
   }
 
-  getTerminologies(): void {
-    this.terminologyService.ensureTerminologiesLoaded().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'terminologies'))).subscribe({
-      next: response => {
-        this.allTerminologies = this.mappingService.mapTerminologies(response);
-        this.applyFilters();
-        this.markViewForCheck();
-      },
-      error: (err: HttpErrorResponse) => {
-        if (err.status !== 404) {
-          this.toastr.error('Unable to load terminology.', CommonMessage.Error);
-        }
-        this.markViewForCheck();
-      }
-    });
-  }
-
   deleteTerminology(terminology: TerminologyListDisplay): void {
     this.terminologyService.deleteTerminology(terminology.termId).pipe(take(1)).subscribe({
       next: () => {
@@ -90,13 +75,35 @@ export class TerminologyListComponent implements OnInit, OnChanges, OnDestroy {
   goToTerminology(event: TerminologyListDisplay): void {
     this.terminologySelected.emit(event.termId);
   }
+  //#endregion
 
+  //#region Filter Methods
   applyFilters(): void {
     this.terminologiesDisplay = this.officeId == null
       ? this.allTerminologies
       : this.allTerminologies.filter(terminology => terminology.officeId === this.officeId);
   }
+  //#endregion
 
+  //#region Helper Methods
+  getTerminologies(): void {
+    this.terminologyService.ensureTerminologiesLoaded().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'terminologies'))).subscribe({
+      next: response => {
+        this.allTerminologies = this.mappingService.mapTerminologies(response);
+        this.applyFilters();
+        this.markViewForCheck();
+      },
+      error: (err: HttpErrorResponse) => {
+        if (err.status !== 404) {
+          this.toastr.error('Unable to load terminology.', CommonMessage.Error);
+        }
+        this.markViewForCheck();
+      }
+    });
+  }
+  //#endregion
+
+  //#region Utility Methods
   markViewForCheck(): void {
     this.cdr.markForCheck();
   }
@@ -106,4 +113,6 @@ export class TerminologyListComponent implements OnInit, OnChanges, OnDestroy {
     this.destroy$.complete();
     this.itemsToLoad$.complete();
   }
+  //#endregion
+
 }

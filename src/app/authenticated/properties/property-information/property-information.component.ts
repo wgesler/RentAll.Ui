@@ -31,18 +31,6 @@ export class PropertyInformationComponent implements OnInit, OnDestroy, OnChange
   @Input() officeId: number | null = null;
   @Input() propertyCode: string | null = null;
   @Input() hideOfficeAndPropertyCode: boolean = false;
-  @ViewChild('departureInstructionsEditor') set departureInstructionsEditorRef(value: ElementRef<HTMLDivElement> | undefined) {
-    this.registerHtmlEditor('departureInstructions', value);
-  }
-  @ViewChild('departureCleaningEditor') set departureCleaningEditorRef(value: ElementRef<HTMLDivElement> | undefined) {
-    this.registerHtmlEditor('departureCleaning', value);
-  }
-  @ViewChild('departureMailEditor') set departureMailEditorRef(value: ElementRef<HTMLDivElement> | undefined) {
-    this.registerHtmlEditor('departureMail', value);
-  }
-  @ViewChild('departureFeesEditor') set departureFeesEditorRef(value: ElementRef<HTMLDivElement> | undefined) {
-    this.registerHtmlEditor('departureFees', value);
-  }
 
   private cdr = inject(ChangeDetectorRef);
   private host = inject(ElementRef<HTMLElement>);
@@ -399,6 +387,24 @@ export class PropertyInformationComponent implements OnInit, OnDestroy, OnChange
   }
   //#endregion
 
+  //#region Get Methods
+  @ViewChild('departureInstructionsEditor') set departureInstructionsEditorRef(value: ElementRef<HTMLDivElement> | undefined) {
+    this.registerHtmlEditor('departureInstructions', value);
+  }
+
+  @ViewChild('departureCleaningEditor') set departureCleaningEditorRef(value: ElementRef<HTMLDivElement> | undefined) {
+    this.registerHtmlEditor('departureCleaning', value);
+  }
+
+  @ViewChild('departureMailEditor') set departureMailEditorRef(value: ElementRef<HTMLDivElement> | undefined) {
+    this.registerHtmlEditor('departureMail', value);
+  }
+
+  @ViewChild('departureFeesEditor') set departureFeesEditorRef(value: ElementRef<HTMLDivElement> | undefined) {
+    this.registerHtmlEditor('departureFees', value);
+  }
+  //#endregion
+
   //#region Utility Methods
   markViewForCheck(): void {
     this.cdr.markForCheck();
@@ -514,7 +520,7 @@ export class PropertyInformationComponent implements OnInit, OnDestroy, OnChange
     }
   }
 
-  private getHtmlEditorElement(controlName: HtmlEditorControlName): HTMLDivElement | null {
+  getHtmlEditorElement(controlName: HtmlEditorControlName): HTMLDivElement | null {
     const mapped = this.htmlEditors.get(controlName);
     if (mapped) {
       return mapped;
@@ -523,12 +529,12 @@ export class PropertyInformationComponent implements OnInit, OnDestroy, OnChange
   }
 
   /** Contenteditable toolbar; execCommand is deprecated in DOM typings but has no stable replacement yet. */
-  private execEditorCommand(commandId: string, showUi = false, value?: string): boolean {
+  execEditorCommand(commandId: string, showUi = false, value?: string): boolean {
     return (document as unknown as { execCommand(commandId: string, showUI?: boolean, value?: string): boolean })
       .execCommand(commandId, showUi, value);
   }
 
-  private applyUnorderedListCommand(editor: HTMLDivElement): void {
+  applyUnorderedListCommand(editor: HTMLDivElement): void {
     editor.focus();
     const selection = window.getSelection();
     const selectedText = selection?.toString() || '';
@@ -555,7 +561,7 @@ export class PropertyInformationComponent implements OnInit, OnDestroy, OnChange
     this.execEditorCommand('insertHTML', false, '<ul><li><br></li></ul>');
   }
 
-  private escapeEditorHtml(value: string): string {
+  escapeEditorHtml(value: string): string {
     return value
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')

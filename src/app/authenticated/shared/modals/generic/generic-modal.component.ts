@@ -16,7 +16,7 @@ export class GenericModalComponent implements OnInit {
   protected dialogRef = inject<MatDialogRef<GenericModalComponent>>(MatDialogRef);
   protected data = inject<GenericModalData>(MAT_DIALOG_DATA);
 
-
+  //#region Generic Modal
   ngOnInit(): void {
     this.data = {
       // Handle default data overrides. Lookup 'JS spread syntax' if this still doesn't make sense.
@@ -24,5 +24,6 @@ export class GenericModalComponent implements OnInit {
       ...this.data
     };
   }
+  //#endregion
 
 }

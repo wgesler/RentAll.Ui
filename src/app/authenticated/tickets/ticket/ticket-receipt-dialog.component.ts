@@ -26,14 +26,7 @@ export class TicketReceiptDialogComponent {
     this.data = data;
   }
 
-  get isSubmitting(): boolean {
-    return this.receiptDetail?.isSubmitting ?? false;
-  }
-
-  get dialogTitle(): string {
-    return this.data.receiptId && this.data.receiptId !== 'new' ? 'Edit Receipt' : 'Add Receipt';
-  }
-
+  //#region Ticket Receipt Dialog
   closeDialog(): void {
     this.dialogRef.close();
   }
@@ -45,7 +38,9 @@ export class TicketReceiptDialogComponent {
   saveReceiptAndNew(): void {
     this.receiptDetail?.saveReceiptAndNew();
   }
+  //#endregion
 
+  //#region Form Response Methods
   onReceiptSaved(receipt: ReceiptResponse): void {
     this.data.onCreated?.(receipt);
     this.dialogRef.close({ saved: true, receipt });
@@ -54,4 +49,16 @@ export class TicketReceiptDialogComponent {
   onReceiptSavedAndNew(receipt: ReceiptResponse): void {
     this.data.onCreated?.(receipt);
   }
+  //#endregion
+
+  //#region Get Methods
+  get isSubmitting(): boolean {
+    return this.receiptDetail?.isSubmitting ?? false;
+  }
+
+  get dialogTitle(): string {
+    return this.data.receiptId && this.data.receiptId !== 'new' ? 'Edit Receipt' : 'Add Receipt';
+  }
+  //#endregion
+
 }

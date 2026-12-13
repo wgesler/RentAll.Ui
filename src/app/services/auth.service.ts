@@ -8,12 +8,7 @@ import { RouterToken } from '../app.routes';
 import { FeatureType } from '../authenticated/organizations/models/organization-enum';
 import { FeatureResponse } from '../authenticated/organizations/models/organization-feature.model';
 import { StartupPage } from '../authenticated/users/models/user-enums';
-import {
-  getSidebarFilterOptions,
-  getStartupPageUrlForUser,
-  hasAccountingFullAccess,
-  hasAccountingNavAccess
-} from '../authenticated/shared/access/role-access';
+import { getSidebarFilterOptions, getStartupPageUrlForUser, hasAccountingFullAccess, hasAccountingNavAccess } from '../authenticated/shared/access/role-access';
 import { StorageKey } from '../enums/storage-keys-enum';
 import { AuthResponse } from '../public/login/models/auth-response';
 import { JwtContainer, JwtUser } from '../public/login/models/jwt';

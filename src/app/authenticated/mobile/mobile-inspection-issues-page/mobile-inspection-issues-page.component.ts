@@ -20,6 +20,7 @@ export class MobileInspectionIssuesPageComponent extends MobileChecklistIssuesBa
   isMissingDraft = false;
   returnUrl = '';
 
+  //#region Mobile Inspection Issues Page
   ngOnInit(): void {
     const draft = this.draftService.getDraft();
     if (!draft) {
@@ -30,13 +31,19 @@ export class MobileInspectionIssuesPageComponent extends MobileChecklistIssuesBa
     this.returnUrl = draft.returnUrl;
     this.initializeIssueDisplay();
   }
+  //#endregion
 
-  protected override onTicketCreateSuccess(): void {
+  //#region Form Response Methods
+  override onTicketCreateSuccess(): void {
     this.back();
   }
+  //#endregion
 
+  //#region Utility Methods
   back(): void {
     this.draftService.clearDraft();
     this.pageRouter.navigateByUrl(resolveMobileReturnUrl(this.returnUrl));
   }
+  //#endregion
+
 }

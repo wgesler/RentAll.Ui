@@ -1,17 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  OnInit,
-  Output,
-  SimpleChanges,
-  inject
-} from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterUrl } from '../../../app.routes';
@@ -75,7 +63,7 @@ export class MobileInspectionDetailComponent extends InspectionComponent impleme
     this.dirtyChange.emit(this.hasUnsavedChanges());
   }
 
-  protected override emailCreateUrl(): string {
+  override emailCreateUrl(): string {
     return RouterUrl.MobileEmailCreate;
   }
 
@@ -227,7 +215,7 @@ export class MobileInspectionDetailComponent extends InspectionComponent impleme
   //#endregion
 
   //#region Data Load Methods
-  private loadMobileProperty(): void {
+  loadMobileProperty(): void {
     const propertyId = this.propertyId.trim();
     this.isMobilePageReady = false;
     this.property = null;
@@ -269,7 +257,7 @@ export class MobileInspectionDetailComponent extends InspectionComponent impleme
     });
   }
 
-  private loadMobileReservations(propertyId: string): void {
+  loadMobileReservations(propertyId: string): void {
     this.reservationService.getReservationsByPropertyId(propertyId).pipe(take(1), takeUntil(this.mobileDestroy$)).subscribe({
       next: reservations => {
         this.mobilePropertyReservations = reservations || [];
@@ -283,7 +271,7 @@ export class MobileInspectionDetailComponent extends InspectionComponent impleme
     });
   }
 
-  private syncMobileReservationDisplayText(): void {
+  syncMobileReservationDisplayText(): void {
     const reservationId = (this.titleBarReservationId || '').trim();
     if (!reservationId) {
       this.titleBarReservationDisplayText = null;
@@ -295,7 +283,7 @@ export class MobileInspectionDetailComponent extends InspectionComponent impleme
     }
   }
 
-  private navigateToMobileIssues(): void {
+  navigateToMobileIssues(): void {
     const propertyId = (this.property?.propertyId ?? '').trim();
     if (!propertyId) {
       return;
@@ -307,7 +295,7 @@ export class MobileInspectionDetailComponent extends InspectionComponent impleme
     void this.mobileRouter.navigate(['/mobile', 'maintenance', 'inspection', propertyId, 'issues']);
   }
 
-  private buildMobileIssuesDialogData(): ChecklistIssuesDialogData {
+  buildMobileIssuesDialogData(): ChecklistIssuesDialogData {
     const fromName = `${this.user?.firstName || ''} ${this.user?.lastName || ''}`.trim() || 'RentAll User';
     const fromEmail = this.user?.email || '';
     const reservationFromShell = (this.titleBarReservationId || '').trim();

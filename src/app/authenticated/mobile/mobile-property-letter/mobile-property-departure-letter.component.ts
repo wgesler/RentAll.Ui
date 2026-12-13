@@ -19,13 +19,18 @@ export class MobilePropertyDepartureLetterComponent extends PropertyDepartureLet
 
   private mobileRouter = inject(Router);
 
+  //#region Mobile Property Departure Letter
   override ngOnInit(): void {
     this.hideOfficePropertyReservation = true;
     this.showReservationOnly = true;
     super.ngOnInit();
   }
+  //#endregion
 
+  //#region Form Response Methods
   override async onEmail(): Promise<void> {
     await withMobileEmailCreateRoute(this.mobileRouter, () => super.onEmail());
   }
+  //#endregion
+
 }

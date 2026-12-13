@@ -9,16 +9,7 @@ import { MixedMappingService } from '../../../services/mixed-mapping.service';
 import { CalendarUrlResponse } from '../models/property-calendar';
 import { PropertySelectionRequest, PropertySelectionResponse } from '../models/property-selection.model';
 import { PropertySortService } from './property-sort.service';
-import {
-  PropertyCodeResponse,
-  PropertyListResponse,
-  PropertyRequest,
-  PropertyResponse,
-  PropertyTrackerResponse,
-  PropertyTrackerResponseOption,
-  PropertyTrackerResponseOptionRequest,
-  PropertyTrackerResponseRequest
-} from '../models/property.model';
+import { PropertyCodeResponse, PropertyListResponse, PropertyRequest, PropertyResponse, PropertyTrackerResponse, PropertyTrackerResponseOption, PropertyTrackerResponseOptionRequest, PropertyTrackerResponseRequest } from '../models/property.model';
 
 @Injectable({
     providedIn: 'root'

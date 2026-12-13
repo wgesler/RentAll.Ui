@@ -1,16 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  Output,
-  SimpleChanges,
-  ViewChild,
-  inject
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Subject, finalize, take, takeUntil } from 'rxjs';
 import { MaterialModule } from '../../../material.module';
@@ -91,7 +80,7 @@ export class MobileMaintenanceDetailComponent extends MaintenanceComponent imple
   //#endregion
 
   //#region Data Load Methods
-  private loadMobileProperty(): void {
+  loadMobileProperty(): void {
     const propertyId = this.propertyId.trim();
     this.isMobilePageReady = false;
     this.property = null;

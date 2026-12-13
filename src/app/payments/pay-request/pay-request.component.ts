@@ -44,32 +44,6 @@ export class PayRequestComponent implements OnInit, OnDestroy {
   cardFormError = '';
   cardResult: PayResponseResponse | null = null;
   cardAuthorized = false;
-
-  /** The office's card surcharges for the disclosure; empty when the office doesn't surcharge. */
-  get cardSurcharges(): { label: string; percent: number }[] {
-    const request = this.request;
-    if (!request) {
-      return [];
-    }
-    return [
-      { label: 'Visa', percent: Number(request.visaSurchargePercent) || 0 },
-      { label: 'MC', percent: Number(request.masterCardSurchargePercent) || 0 },
-      { label: 'Amex', percent: Number(request.amexSurchargePercent) || 0 },
-      { label: 'Discover', percent: Number(request.discoverSurchargePercent) || 0 }
-    ].filter(surcharge => surcharge.percent > 0);
-  }
-
-  /** Each card with its own rate, always in the order Visa, MC, Amex, Discover: "Visa 3.5%, MC 3.5%, Amex 4%, Discover 4%". */
-  get cardSurchargeText(): string {
-    return this.cardSurcharges
-      .map(surcharge => `${surcharge.label} ${Number(surcharge.percent.toFixed(2))}%`)
-      .join(', ');
-  }
-
-  /** The card form unlocks once the tenant checks the authorization (which includes the surcharge disclosure). */
-  get isCardFormUnlocked(): boolean {
-    return this.cardAuthorized;
-  }
   @ViewChild('cardFrame') cardFrame?: ElementRef<HTMLIFrameElement>;
 
   // ACH Debit form. The numbers are sent once to the API (then Number) and never stored on this page.
@@ -82,59 +56,10 @@ export class PayRequestComponent implements OnInit, OnDestroy {
   accountNumberVisible = false;
   confirmAccountNumberVisible = false;
 
-  private readonly onMessage = (event: MessageEvent): void => this.handleMessage(event);
-
-  ngOnInit(): void {
-    // Reserve the scrollbar's space so the page doesn't shift sideways when its height changes.
-    document.documentElement.style.scrollbarGutter = 'stable';
-    this.token = (this.route.snapshot.queryParamMap.get('token') || '').trim();
-    if (!this.token) {
-      this.isLoading = false;
-      this.errorMessage = 'This payment link is missing its code. Please use the link from your email.';
-      return;
-    }
-
-    window.addEventListener('message', this.onMessage);
-    this.payRequestService.getPayRequest(this.token).pipe(take(1)).subscribe({
-      next: (request) => {
-        this.request = request;
-        this.ach.nameOnAccount = request.tenantName || '';
-        this.isLoading = false;
-        this.loadCardFormIfNeeded();
-        this.cdr.markForCheck();
-      },
-      error: (err: HttpErrorResponse) => {
-        this.isLoading = false;
-        this.errorMessage = this.errorText(err, 'This payment request could not be loaded.');
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
-  ngOnDestroy(): void {
-    document.documentElement.style.scrollbarGutter = '';
-    window.removeEventListener('message', this.onMessage);
-  }
-
-  get showCardStep(): boolean {
-    return this.method === 'card' || this.method === 'both';
-  }
-
-  get cardSaved(): boolean {
-    return !!this.cardResult?.saved;
-  }
-
-  get achSaved(): boolean {
-    return !!this.achResult?.saved;
-  }
-
-  /** Everything the payer chose is saved: show the thank-you view in place of the forms. */
-  get allSaved(): boolean {
-    return (!this.showCardStep || this.cardSaved) && (!this.showBankStep || this.achSaved) && (this.cardSaved || this.achSaved);
-  }
+  readonly onMessage = (event: MessageEvent): void => this.handleMessage(event);
 
   //#region ACH Debit
-  private digits(value: string): string {
+  digits(value: string): string {
     return (value || '').replace(/\D/g, '');
   }
 
@@ -222,16 +147,91 @@ export class PayRequestComponent implements OnInit, OnDestroy {
       }
     });
   }
+
+  ngOnInit(): void {
+    // Reserve the scrollbar's space so the page doesn't shift sideways when its height changes.
+    document.documentElement.style.scrollbarGutter = 'stable';
+    this.token = (this.route.snapshot.queryParamMap.get('token') || '').trim();
+    if (!this.token) {
+      this.isLoading = false;
+      this.errorMessage = 'This payment link is missing its code. Please use the link from your email.';
+      return;
+    }
+
+    window.addEventListener('message', this.onMessage);
+    this.payRequestService.getPayRequest(this.token).pipe(take(1)).subscribe({
+      next: (request) => {
+        this.request = request;
+        this.ach.nameOnAccount = request.tenantName || '';
+        this.isLoading = false;
+        this.loadCardFormIfNeeded();
+        this.cdr.markForCheck();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isLoading = false;
+        this.errorMessage = this.errorText(err, 'This payment request could not be loaded.');
+        this.cdr.markForCheck();
+      }
+    });
+  }
   //#endregion
+
+  //#region Get Methods
+  /** The office's card surcharges for the disclosure; empty when the office doesn't surcharge. */
+  get cardSurcharges(): { label: string; percent: number }[] {
+    const request = this.request;
+    if (!request) {
+      return [];
+    }
+    return [
+      { label: 'Visa', percent: Number(request.visaSurchargePercent) || 0 },
+      { label: 'MC', percent: Number(request.masterCardSurchargePercent) || 0 },
+      { label: 'Amex', percent: Number(request.amexSurchargePercent) || 0 },
+      { label: 'Discover', percent: Number(request.discoverSurchargePercent) || 0 }
+    ].filter(surcharge => surcharge.percent > 0);
+  }
+
+  /** Each card with its own rate, always in the order Visa, MC, Amex, Discover: "Visa 3.5%, MC 3.5%, Amex 4%, Discover 4%". */
+  get cardSurchargeText(): string {
+    return this.cardSurcharges
+      .map(surcharge => `${surcharge.label} ${Number(surcharge.percent.toFixed(2))}%`)
+      .join(', ');
+  }
+
+  /** The card form unlocks once the tenant checks the authorization (which includes the surcharge disclosure). */
+  get isCardFormUnlocked(): boolean {
+    return this.cardAuthorized;
+  }
+
+  get showCardStep(): boolean {
+    return this.method === 'card' || this.method === 'both';
+  }
+
+  get cardSaved(): boolean {
+    return !!this.cardResult?.saved;
+  }
+
+  get achSaved(): boolean {
+    return !!this.achResult?.saved;
+  }
+
+  /** Everything the payer chose is saved: show the thank-you view in place of the forms. */
+  get allSaved(): boolean {
+    return (!this.showCardStep || this.cardSaved) && (!this.showBankStep || this.achSaved) && (this.cardSaved || this.achSaved);
+  }
 
   get showBankStep(): boolean {
     return this.method === 'bank' || this.method === 'both';
   }
+  //#endregion
 
+  //#region Form Response Methods
   onMethodChange(): void {
     this.loadCardFormIfNeeded();
   }
+  //#endregion
 
+  //#region Data Load Methods
   /** Asks the API for a fresh Number card form; each open gets a new one, so old emails keep working. */
   loadCardFormIfNeeded(): void {
     if (!this.showCardStep || this.cardFormUrl || this.isLoadingCardForm || this.cardResult?.saved) {
@@ -253,7 +253,9 @@ export class PayRequestComponent implements OnInit, OnDestroy {
       }
     });
   }
+  //#endregion
 
+  //#region Helper Methods
   retryCardForm(): void {
     this.payRequestService.clearCardForm(this.token);
     this.cardFormUrl = null;
@@ -281,4 +283,12 @@ export class PayRequestComponent implements OnInit, OnDestroy {
   errorText(err: HttpErrorResponse, fallback: string): string {
     return typeof err?.error === 'string' && err.error.trim() ? err.error : fallback;
   }
+  //#endregion
+
+  //#region Utility Methods
+  ngOnDestroy(): void {
+    document.documentElement.style.scrollbarGutter = '';
+    window.removeEventListener('message', this.onMessage);
+  }
+  //#endregion
 }

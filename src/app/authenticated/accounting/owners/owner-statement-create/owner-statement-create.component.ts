@@ -104,98 +104,6 @@ export class OwnerStatementCreateComponent extends BaseDocumentComponent impleme
     this.safePreviewIframeHtml = this.sanitizer.bypassSecurityTrustHtml('');
   }
 
-  ngOnInit(): void {
-    this.organizationId = this.authService.getUser()?.organizationId?.trim() || '';
-    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
-      this.isPageReady = items.size === 0;
-      this.markViewForCheck();
-    });
-    this.loadOffices();
-    this.loadAccountingOffices();
-    this.loadContacts();
-    this.loadOrganization();
-    this.loadEmailHtml();
-  }
-
-  loadEmailHtml(): void {
-    this.emailHtmlService.getEmailHtml(this.line?.officeId ?? null).pipe(take(1)).subscribe({
-      next: html => {
-        this.emailHtml = html;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.emailHtml = null;
-      }
-    });
-  }
-
-  async saveOwnerStatement(): Promise<void> {
-    if (!this.previewIframeHtml || !this.line) {
-      this.toastr.warning('No owner statement preview is available to save.', 'No Preview');
-      return;
-    }
-
-    this.isSubmitting = true;
-    this.cdr.markForCheck();
-    try {
-      const config = this.getDocumentConfig();
-      if (!config.organizationId || !config.selectedOfficeId) {
-        this.toastr.warning('Office or organization is not available.', 'Missing Data');
-        return;
-      }
-
-      const htmlWithStyles = this.documentHtmlService.getPdfHtmlWithStyles(
-        config.previewIframeHtml,
-        config.previewIframeStyles
-      );
-
-      const generateDto: GenerateDocumentFromHtmlDto = {
-        htmlContent: htmlWithStyles,
-        organizationId: config.organizationId,
-        officeId: config.selectedOfficeId,
-        officeName: config.selectedOfficeName || '',
-        propertyId: config.propertyId || null,
-        reservationId: null,
-        documentTypeId: DocumentType.OwnerStatement,
-        fileName: this.getOwnerStatementFileName(),
-        generatePdf: true
-      };
-
-      await firstValueFrom(this.documentService.generate(generateDto).pipe(take(1)));
-      this.toastr.success('Document generated successfully', 'Success');
-      this.documentReloadService.triggerReload();
-      this.iframeKey++;
-    } catch (error) {
-      const detail = this.utilityService.extractApiErrorMessage(error);
-      this.toastr.error(
-        detail ? `Document generation failed. ${detail}` : 'Document generation failed. Please try again.',
-        'Error'
-      );
-      this.iframeKey++;
-    } finally {
-      this.isSubmitting = false;
-      this.cdr.markForCheck();
-    }
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (!changes['line']) {
-      return;
-    }
-
-    if (!this.line) {
-      this.statementActivityLines = [];
-      this.statementAccrualActivityLines = [];
-      this.outstandingInvoices = [];
-      this.clearPreview();
-      return;
-    }
-
-    this.applyLineSelections();
-    this.loadProperty(this.line.propertyId);
-    this.loadPropertyActivityLines();
-  }
-
   //#region Data Load Methods
   loadOffices(): void {
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe(() => {
@@ -306,6 +214,98 @@ export class OwnerStatementCreateComponent extends BaseDocumentComponent impleme
         this.statementAccrualActivityLines = [];
         this.outstandingInvoices = [];
         this.tryGeneratePreview();
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.organizationId = this.authService.getUser()?.organizationId?.trim() || '';
+    this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.isPageReady = items.size === 0;
+      this.markViewForCheck();
+    });
+    this.loadOffices();
+    this.loadAccountingOffices();
+    this.loadContacts();
+    this.loadOrganization();
+    this.loadEmailHtml();
+  }
+
+  async saveOwnerStatement(): Promise<void> {
+    if (!this.previewIframeHtml || !this.line) {
+      this.toastr.warning('No owner statement preview is available to save.', 'No Preview');
+      return;
+    }
+
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+    try {
+      const config = this.getDocumentConfig();
+      if (!config.organizationId || !config.selectedOfficeId) {
+        this.toastr.warning('Office or organization is not available.', 'Missing Data');
+        return;
+      }
+
+      const htmlWithStyles = this.documentHtmlService.getPdfHtmlWithStyles(
+        config.previewIframeHtml,
+        config.previewIframeStyles
+      );
+
+      const generateDto: GenerateDocumentFromHtmlDto = {
+        htmlContent: htmlWithStyles,
+        organizationId: config.organizationId,
+        officeId: config.selectedOfficeId,
+        officeName: config.selectedOfficeName || '',
+        propertyId: config.propertyId || null,
+        reservationId: null,
+        documentTypeId: DocumentType.OwnerStatement,
+        fileName: this.getOwnerStatementFileName(),
+        generatePdf: true
+      };
+
+      await firstValueFrom(this.documentService.generate(generateDto).pipe(take(1)));
+      this.toastr.success('Document generated successfully', 'Success');
+      this.documentReloadService.triggerReload();
+      this.iframeKey++;
+    } catch (error) {
+      const detail = this.utilityService.extractApiErrorMessage(error);
+      this.toastr.error(
+        detail ? `Document generation failed. ${detail}` : 'Document generation failed. Please try again.',
+        'Error'
+      );
+      this.iframeKey++;
+    } finally {
+      this.isSubmitting = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['line']) {
+      return;
+    }
+
+    if (!this.line) {
+      this.statementActivityLines = [];
+      this.statementAccrualActivityLines = [];
+      this.outstandingInvoices = [];
+      this.clearPreview();
+      return;
+    }
+
+    this.applyLineSelections();
+    this.loadProperty(this.line.propertyId);
+    this.loadPropertyActivityLines();
+  }
+
+  loadEmailHtml(): void {
+    this.emailHtmlService.getEmailHtml(this.line?.officeId ?? null).pipe(take(1)).subscribe({
+      next: html => {
+        this.emailHtml = html;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.emailHtml = null;
       }
     });
   }
@@ -444,7 +444,7 @@ export class OwnerStatementCreateComponent extends BaseDocumentComponent impleme
   //#endregion
 
   //#region Overrides
-  protected getDocumentConfig(): DocumentConfig {
+  getDocumentConfig(): DocumentConfig {
     return {
       previewIframeHtml: this.previewIframeHtml,
       previewIframeStyles: this.previewIframeStyles,
@@ -458,7 +458,7 @@ export class OwnerStatementCreateComponent extends BaseDocumentComponent impleme
     };
   }
 
-  protected setDownloading(value: boolean): void {
+  setDownloading(value: boolean): void {
     this.isDownloading = value;
   }
 

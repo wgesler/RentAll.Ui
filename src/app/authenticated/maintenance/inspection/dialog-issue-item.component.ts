@@ -80,32 +80,10 @@ export class DialogIssueItemComponent {
   photoPreviewUrl = '';
   photoTouched = false;
 
-  get canConfirm(): boolean {
-    const issueText = (this.issueControl.value || '').trim();
-    return issueText.length > 0;
-  }
-
+  //#region Dialog Issue Item
   openPhotoPicker(): void {
     this.photoInput?.nativeElement.click();
     this.photoTouched = true;
-  }
-
-  onPhotoSelected(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    const file = target.files && target.files.length > 0 ? target.files[0] : null;
-    this.photoFile = file;
-    this.selectedPhotoName = file?.name ?? '';
-    this.photoTouched = true;
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        this.photoPreviewUrl = typeof reader.result === 'string' ? reader.result : '';
-      };
-      reader.readAsDataURL(file);
-    } else {
-      this.photoPreviewUrl = '';
-    }
-    target.value = '';
   }
 
   deletePhoto(): void {
@@ -127,4 +105,33 @@ export class DialogIssueItemComponent {
     }
     this.dialogRef.close({ issueText, photoFile: this.photoFile });
   }
+  //#endregion
+
+  //#region Form Response Methods
+  onPhotoSelected(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    const file = target.files && target.files.length > 0 ? target.files[0] : null;
+    this.photoFile = file;
+    this.selectedPhotoName = file?.name ?? '';
+    this.photoTouched = true;
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.photoPreviewUrl = typeof reader.result === 'string' ? reader.result : '';
+      };
+      reader.readAsDataURL(file);
+    } else {
+      this.photoPreviewUrl = '';
+    }
+    target.value = '';
+  }
+  //#endregion
+
+  //#region Get Methods
+  get canConfirm(): boolean {
+    const issueText = (this.issueControl.value || '').trim();
+    return issueText.length > 0;
+  }
+  //#endregion
+
 }

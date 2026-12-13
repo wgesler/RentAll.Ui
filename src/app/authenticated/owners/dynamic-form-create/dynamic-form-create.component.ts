@@ -83,10 +83,6 @@ export class DynamicFormCreateComponent extends BaseDocumentComponent implements
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
   destroy$ = new Subject<void>();
 
-  get canShowDocuSignButton(): boolean {
-    return isOwnerAuthorizedAdmin(this.ownerAuthorization) && this.canUseDocuSign;
-  }
-
   constructor() {
     super();
     }
@@ -609,7 +605,7 @@ htmlNeedsTokenReplacement(html: string): boolean {
     };
   }
 
-  protected override getDocumentConfig(): DocumentConfig {
+  override getDocumentConfig(): DocumentConfig {
     return {
       previewIframeHtml: this.previewIframeHtml,
       previewIframeStyles: this.previewIframeStyles,
@@ -624,7 +620,7 @@ htmlNeedsTokenReplacement(html: string): boolean {
     };
   }
 
-  protected override setDownloading(value: boolean): void {
+  override setDownloading(value: boolean): void {
     this.isDownloading = value;
   }
 
@@ -640,6 +636,12 @@ htmlNeedsTokenReplacement(html: string): boolean {
     this.destroy$.next();
     this.destroy$.complete();
     this.itemsToLoad$.complete();
+  }
+  //#endregion
+
+  //#region Get Methods
+  get canShowDocuSignButton(): boolean {
+    return isOwnerAuthorizedAdmin(this.ownerAuthorization) && this.canUseDocuSign;
   }
   //#endregion
 }

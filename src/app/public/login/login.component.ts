@@ -73,27 +73,6 @@ export class LoginComponent implements OnInit, AfterViewInit {
     });
   }
 
-  ngOnInit(): void {
-    teardownCdkOverlayState();
-    resetViewportScroll();
-  }
-
-  ngAfterViewInit(): void {
-    teardownCdkOverlayStateAfterPaint(() => {
-      teardownCdkOverlayState();
-      resetViewportScroll();
-      this.blurAutofillFocus();
-    });
-    if (this.isPhone()) {
-      setTimeout(() => this.blurAutofillFocus(), 400);
-    }
-  }
-
-  @HostListener('pointerdown')
-  noteUserPointer(): void {
-    this.lastUserPointerAt = Date.now();
-  }
-
   //#region Login
   onSubmit() {
     if (this.form.invalid) {
@@ -187,7 +166,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
     setTimeout(() => input.select(), 0);
   }
 
-  private blurAutofillFocus(): void {
+  blurAutofillFocus(): void {
     if (!this.isPhone() || Date.now() - this.lastUserPointerAt < 700) {
       return;
     }
@@ -198,12 +177,35 @@ export class LoginComponent implements OnInit, AfterViewInit {
     }
   }
 
-  private isPhone(): boolean {
+  isPhone(): boolean {
     return window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(max-width: 959px)').matches;
   }
 
   getLoginRequest(): LoginRequest {
     return {username: this.form.value.username, password: this.form.value.password} as LoginRequest;
+  }
+
+  ngOnInit(): void {
+    teardownCdkOverlayState();
+    resetViewportScroll();
+  }
+
+  ngAfterViewInit(): void {
+    teardownCdkOverlayStateAfterPaint(() => {
+      teardownCdkOverlayState();
+      resetViewportScroll();
+      this.blurAutofillFocus();
+    });
+    if (this.isPhone()) {
+      setTimeout(() => this.blurAutofillFocus(), 400);
+    }
+  }
+  //#endregion
+
+  //#region Helper Methods
+  @HostListener('pointerdown')
+  noteUserPointer(): void {
+    this.lastUserPointerAt = Date.now();
   }
   //#endregion
 }

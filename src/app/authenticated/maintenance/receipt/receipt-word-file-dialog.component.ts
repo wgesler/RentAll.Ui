@@ -33,7 +33,10 @@ export function isWordDocumentFile(file: { name?: string | null; type?: string |
 export class ReceiptWordFileDialogComponent {
   private dialogRef = inject(MatDialogRef<ReceiptWordFileDialogComponent>);
 
+  //#region Receipt Word File Dialog
   close(): void {
     this.dialogRef.close();
   }
+  //#endregion
+
 }

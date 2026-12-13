@@ -37,14 +37,6 @@ export abstract class BaseDocumentComponent {
   docuSignOffices: OfficeResponse[] = [];
   docuSignGlobalOfficeId: number | null = null;
 
-  get hasDocuSignAccess(): boolean {
-    return this.authService.hasDocuSignAccess();
-  }
-
-  get canUseDocuSign(): boolean {
-    return this.authService.canUseDocuSign();
-  }
-
   constructor() {
     this.docuSignOfficeService.getAllOffices().pipe(takeUntilDestroyed(this.docuSignDestroyRef)).subscribe(offices => {
       this.docuSignOffices = offices || [];
@@ -54,10 +46,7 @@ export abstract class BaseDocumentComponent {
     });
   }
 
-  protected abstract getDocumentConfig(): DocumentConfig;
-  protected abstract setDownloading(value: boolean): void;
-
-
+  //#region Form Response Methods
   async onDownload(downloadConfig: DownloadConfig): Promise<void> {
     const config = this.getDocumentConfig();
 
@@ -281,8 +270,25 @@ export abstract class BaseDocumentComponent {
       this.isSendingDocuSign = false;
     }
   }
+  //#endregion
 
-resolveDocuSignCredentials(officeId: number | null): { userId: string | null; apiAccountId: string | null; baseUri: string | null } {
+  //#region Get Methods
+  get hasDocuSignAccess(): boolean {
+    return this.authService.hasDocuSignAccess();
+  }
+
+  get canUseDocuSign(): boolean {
+    return this.authService.canUseDocuSign();
+  }
+  //#endregion
+
+  //#region Helper Methods
+  abstract getDocumentConfig(): DocumentConfig;
+
+  abstract setDownloading(value: boolean): void;
+
+resolveDocuSignCredentials(officeId: number | null): { userId: string | null; apiAccountId: string | null; baseUri: string | null }
+ {
     const docuSignUserId = this.authService.getUser()?.docuSignUserId?.trim() || null;
 
     const resolvedOfficeId = officeId ?? this.docuSignGlobalOfficeId;
@@ -354,5 +360,5 @@ getDocuSignErrorMessage(error: unknown, fallbackMsg: string): string {
 
     return fallbackMsg;
   }
-
+  //#endregion
 }

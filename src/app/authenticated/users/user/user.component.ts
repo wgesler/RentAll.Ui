@@ -29,11 +29,7 @@ import { OrganizationService } from '../../organizations/services/organization.s
 import { OrganizationFeatureService } from '../../organizations/services/organization-feature.service';
 import { PropertyListResponse } from '../../properties/models/property.model';
 import { PropertyService } from '../../properties/services/property.service';
-import {
-  getAllowedStartupPages,
-  getSidebarFilterOptionsForUser,
-  resolveStartupPageId
-} from '../../shared/access/role-access';
+import { getAllowedStartupPages, getSidebarFilterOptionsForUser, resolveStartupPageId } from '../../shared/access/role-access';
 import { UserGroups, getUserGroupOptions } from '../models/user-enums';
 import { UserDialogData, UserRequest, UserResponse } from '../models/user.model';
 import { UserService } from '../services/user.service';

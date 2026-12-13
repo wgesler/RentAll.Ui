@@ -22,6 +22,7 @@ export class MobileEmailCreatePageComponent extends EmailCreateComponent {
   private mobileDraftService = inject(EmailCreateDraftService);
   private mobileToastr = inject(ToastrService);
 
+  //#region Mobile Email Create Page
   override navigateBackAndClear(): void {
     const returnUrl = resolveMobileReturnUrl(this.draft?.returnUrl);
     this.mobileDraftService.clearDraft();
@@ -31,8 +32,12 @@ export class MobileEmailCreatePageComponent extends EmailCreateComponent {
   override openAttachment(): void {
     this.mobileToastr.warning('Attachment preview is not available on mobile.', CommonMessage.Error);
   }
+  //#endregion
 
+  //#region Helper Methods
   backToMobile(): void {
     this.navigateBackAndClear();
   }
+  //#endregion
+
 }

@@ -250,132 +250,6 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['receipts']));
   destroy$ = new Subject<void>();
 
-  get receiptDisplayedColumns(): ColumnSet {
-    const cacheKey = [
-      this.embeddedInAccounting ? '1' : '0',
-      this.embeddedInMaintenance ? '1' : '0',
-      this.accountingListMode ?? '',
-      this.isManualApplyMode ? '1' : '0',
-      this.authService.hasAccountingNavAccess() ? '1' : '0',
-      this.isShowingDrafts ? '1' : '0'
-    ].join('|');
-
-    if (this.cachedReceiptDisplayedColumns && this.cachedReceiptDisplayedColumnsKey === cacheKey) {
-      return this.cachedReceiptDisplayedColumns;
-    }
-
-    const accountingNavAccess = this.authService.hasAccountingNavAccess();
-    const hideIsUtilityColumn = !accountingNavAccess;
-
-    const stripIsUtilityColumn = (columns: ColumnSet): ColumnSet => {
-      if (!hideIsUtilityColumn) {
-        return columns;
-      }
-      const { isUtility, ...columnsWithoutIsUtility } = columns;
-      return columnsWithoutIsUtility;
-    };
-
-    if (this.isShowingDrafts) {
-      const draftColumns = stripIsUtilityColumn(this.draftReceiptDisplayedColumns);
-      this.cachedReceiptDisplayedColumns = this.embeddedInMaintenance
-        ? {
-          attentionDot: { displayAs: '', isAttentionDot: true, sort: false, maxWidth: '2ch', alignment: 'center', wrap: false },
-          ...draftColumns
-        }
-        : draftColumns;
-      this.cachedReceiptDisplayedColumnsKey = cacheKey;
-      return this.cachedReceiptDisplayedColumns;
-    }
-
-    if (!this.embeddedInAccounting) {
-      this.cachedReceiptDisplayedColumns = stripIsUtilityColumn(this.maintenanceReceiptDisplayedColumns);
-      this.cachedReceiptDisplayedColumnsKey = cacheKey;
-      return this.cachedReceiptDisplayedColumns;
-    }
-    const accountingColumns = this.accountingListMode === 'receipts'
-      ? this.accountingNonBillReceiptDisplayedColumns
-      : this.accountingReceiptDisplayedColumns;
-    let columns = accountingColumns;
-    if (!this.isManualApplyMode) {
-      const { applyAmount, ...columnsWithoutApply } = accountingColumns;
-      columns = columnsWithoutApply;
-    }
-    columns = stripIsUtilityColumn(columns);
-    if (this.accountingListMode === 'bills') {
-      columns = {
-        expand: { displayAs: ' ', maxWidth: '5ch', sort: false },
-        ...columns
-      };
-    }
-    this.cachedReceiptDisplayedColumns = columns;
-    this.cachedReceiptDisplayedColumnsKey = cacheKey;
-    return this.cachedReceiptDisplayedColumns;
-  }
-
-  get showBillsTableSelections(): boolean {
-    return this.embeddedInAccounting && this.accountingListMode === 'bills';
-  }
-
-  get showBillsDetailRows(): boolean {
-    return this.embeddedInAccounting && this.accountingListMode === 'bills';
-  }
-
-  get isShowingDrafts(): boolean {
-    return this.embeddedInMaintenance && this.showDrafts;
-  }
-
-  get showCreditReportButton(): boolean {
-    return this.embeddedInAccounting && this.accountingListMode === 'receipts';
-  }
-
-  get showCardOwnerFilter(): boolean {
-    if (this.shellContext === 'maintenance') {
-      return true;
-    }
-    return this.embeddedInAccounting && this.accountingListMode === 'receipts';
-  }
-
-  get tableData(): ReceiptDisplayList[] {
-    return this.isShowingDrafts ? this.draftsDisplay : this.receiptsDisplay;
-  }
-
-  get tableColumns(): ColumnSet {
-    return this.receiptDisplayedColumns;
-  }
-
-  get deleteConfirmTitle(): string {
-    return this.isShowingDrafts ? 'Delete Receipt Draft' : 'Delete Receipt';
-  }
-
-  get deleteConfirmMessage(): string {
-    return this.isShowingDrafts
-      ? 'Are you sure you want to delete this receipt draft?'
-      : 'Are you sure you want to delete this receipt?';
-  }
-
-  private get displayRows(): ReceiptDisplayList[] {
-    return this.isShowingDrafts ? this.allDraftDisplays : this.allReceipts;
-  }
-
-  private set displayRows(rows: ReceiptDisplayList[]) {
-    if (this.isShowingDrafts) {
-      this.allDraftDisplays = rows;
-    } else {
-      this.allReceipts = rows;
-    }
-  }
-
-  get tableNoDataMessage(): string {
-    return this.isShowingDrafts
-      ? 'No receipt drafts'
-      : (this.embeddedInAccounting ? 'No bills' : 'No unaccounted receipts');
-  }
-
-  get loadingMessage(): string {
-    return this.isShowingDrafts ? 'Loading receipt drafts...' : 'Loading receipts...';
-  }
-
-
   //#region Receipts List
   ngOnInit(): void {
     this.currencyDisplayService.getShowInUsd$().pipe(takeUntil(this.destroy$)).subscribe(showInUsd => {
@@ -602,7 +476,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     this.applyFilters();
   }
 
-  private applyDraftAttentionDots(): void {
+  applyDraftAttentionDots(): void {
     if (!this.embeddedInMaintenance || !this.isShowingDrafts || this.allDraftDisplays.length === 0) {
       return;
     }
@@ -620,7 +494,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  private removeReceiptFromListCaches(receiptId: string): void {
+  removeReceiptFromListCaches(receiptId: string): void {
     const normalizedReceiptId = (receiptId || '').trim();
     if (!normalizedReceiptId) {
       return;
@@ -1106,7 +980,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  private resolveWorkOrderIdFromReceiptRow(rowItem: ReceiptDisplayList, workOrderCode: string): string | null {
+  resolveWorkOrderIdFromReceiptRow(rowItem: ReceiptDisplayList, workOrderCode: string): string | null {
     const normalizedCode = (workOrderCode || '').trim().toLowerCase();
     if (!normalizedCode || this.mappingService.isReceiptWorkOrderMissingDisplay(workOrderCode)) {
       return null;
@@ -1126,7 +1000,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     return null;
   }
 
-  private buildReceiptListWorkOrderReturnSelection(): Pick<WorkOrderSelection, 'returnToReceiptList' | 'returnReceiptListKind'> {
+  buildReceiptListWorkOrderReturnSelection(): Pick<WorkOrderSelection, 'returnToReceiptList' | 'returnReceiptListKind'> {
     if (this.embeddedInAccounting) {
       return {
         returnToReceiptList: true,
@@ -1672,7 +1546,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     this.applyFilters();
   }
 
-  private applyInitialShowDrafts(): void {
+  applyInitialShowDrafts(): void {
     if (!this.embeddedInMaintenance || !this.initialShowDrafts) {
       return;
     }
@@ -3369,6 +3243,133 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
         this.pendingApplyAmountFocusReceiptId = null;
       }, 0);
     });
+  }
+  //#endregion
+
+  //#region Get Methods
+  get receiptDisplayedColumns(): ColumnSet {
+    const cacheKey = [
+      this.embeddedInAccounting ? '1' : '0',
+      this.embeddedInMaintenance ? '1' : '0',
+      this.accountingListMode ?? '',
+      this.isManualApplyMode ? '1' : '0',
+      this.authService.hasAccountingNavAccess() ? '1' : '0',
+      this.isShowingDrafts ? '1' : '0'
+    ].join('|');
+
+    if (this.cachedReceiptDisplayedColumns && this.cachedReceiptDisplayedColumnsKey === cacheKey) {
+      return this.cachedReceiptDisplayedColumns;
+    }
+
+    const accountingNavAccess = this.authService.hasAccountingNavAccess();
+    const hideIsUtilityColumn = !accountingNavAccess;
+
+    const stripIsUtilityColumn = (columns: ColumnSet): ColumnSet => {
+      if (!hideIsUtilityColumn) {
+        return columns;
+      }
+      const { isUtility, ...columnsWithoutIsUtility } = columns;
+      return columnsWithoutIsUtility;
+    };
+
+    if (this.isShowingDrafts) {
+      const draftColumns = stripIsUtilityColumn(this.draftReceiptDisplayedColumns);
+      this.cachedReceiptDisplayedColumns = this.embeddedInMaintenance
+        ? {
+          attentionDot: { displayAs: '', isAttentionDot: true, sort: false, maxWidth: '2ch', alignment: 'center', wrap: false },
+          ...draftColumns
+        }
+        : draftColumns;
+      this.cachedReceiptDisplayedColumnsKey = cacheKey;
+      return this.cachedReceiptDisplayedColumns;
+    }
+
+    if (!this.embeddedInAccounting) {
+      this.cachedReceiptDisplayedColumns = stripIsUtilityColumn(this.maintenanceReceiptDisplayedColumns);
+      this.cachedReceiptDisplayedColumnsKey = cacheKey;
+      return this.cachedReceiptDisplayedColumns;
+    }
+    const accountingColumns = this.accountingListMode === 'receipts'
+      ? this.accountingNonBillReceiptDisplayedColumns
+      : this.accountingReceiptDisplayedColumns;
+    let columns = accountingColumns;
+    if (!this.isManualApplyMode) {
+      const { applyAmount, ...columnsWithoutApply } = accountingColumns;
+      columns = columnsWithoutApply;
+    }
+    columns = stripIsUtilityColumn(columns);
+    if (this.accountingListMode === 'bills') {
+      columns = {
+        expand: { displayAs: ' ', maxWidth: '5ch', sort: false },
+        ...columns
+      };
+    }
+    this.cachedReceiptDisplayedColumns = columns;
+    this.cachedReceiptDisplayedColumnsKey = cacheKey;
+    return this.cachedReceiptDisplayedColumns;
+  }
+
+  get showBillsTableSelections(): boolean {
+    return this.embeddedInAccounting && this.accountingListMode === 'bills';
+  }
+
+  get showBillsDetailRows(): boolean {
+    return this.embeddedInAccounting && this.accountingListMode === 'bills';
+  }
+
+  get isShowingDrafts(): boolean {
+    return this.embeddedInMaintenance && this.showDrafts;
+  }
+
+  get showCreditReportButton(): boolean {
+    return this.embeddedInAccounting && this.accountingListMode === 'receipts';
+  }
+
+  get showCardOwnerFilter(): boolean {
+    if (this.shellContext === 'maintenance') {
+      return true;
+    }
+    return this.embeddedInAccounting && this.accountingListMode === 'receipts';
+  }
+
+  get tableData(): ReceiptDisplayList[] {
+    return this.isShowingDrafts ? this.draftsDisplay : this.receiptsDisplay;
+  }
+
+  get tableColumns(): ColumnSet {
+    return this.receiptDisplayedColumns;
+  }
+
+  get deleteConfirmTitle(): string {
+    return this.isShowingDrafts ? 'Delete Receipt Draft' : 'Delete Receipt';
+  }
+
+  get deleteConfirmMessage(): string {
+    return this.isShowingDrafts
+      ? 'Are you sure you want to delete this receipt draft?'
+      : 'Are you sure you want to delete this receipt?';
+  }
+
+  get displayRows(): ReceiptDisplayList[] {
+    return this.isShowingDrafts ? this.allDraftDisplays : this.allReceipts;
+  }
+
+  set displayRows(rows: ReceiptDisplayList[]) {
+    if (this.isShowingDrafts) {
+      this.allDraftDisplays = rows;
+    } else {
+      this.allReceipts = rows;
+    }
+  }
+
+  get tableNoDataMessage(): string {
+    return this.isShowingDrafts
+      ? 'No receipt drafts'
+      : (this.embeddedInAccounting ? 'No bills' : 'No unaccounted receipts');
+  }
+
+  get loadingMessage(): string {
+    return this.isShowingDrafts ? 'Loading receipt drafts...' : 'Loading receipts...';
   }
   //#endregion
 

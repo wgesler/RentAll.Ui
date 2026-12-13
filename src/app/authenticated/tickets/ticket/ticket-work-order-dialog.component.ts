@@ -26,14 +26,7 @@ export class TicketWorkOrderDialogComponent {
     this.data = data;
   }
 
-  get isSubmitting(): boolean {
-    return this.workOrderDetail?.isSubmitting ?? false;
-  }
-
-  get dialogTitle(): string {
-    return this.data.workOrderId && this.data.workOrderId !== 'new' ? 'Edit Work Order' : 'Add Work Order';
-  }
-
+  //#region Ticket Work Order Dialog
   closeDialog(): void {
     this.dialogRef.close();
   }
@@ -45,7 +38,9 @@ export class TicketWorkOrderDialogComponent {
   saveWorkOrderAndNew(): void {
     this.workOrderDetail?.saveWorkOrderAndNew();
   }
+  //#endregion
 
+  //#region Form Response Methods
   onWorkOrderSaved(workOrder: WorkOrderResponse): void {
     this.data.onCreated?.(workOrder);
     this.dialogRef.close({ saved: true, workOrder });
@@ -54,4 +49,16 @@ export class TicketWorkOrderDialogComponent {
   onWorkOrderSavedAndNew(workOrder: WorkOrderResponse): void {
     this.data.onCreated?.(workOrder);
   }
+  //#endregion
+
+  //#region Get Methods
+  get isSubmitting(): boolean {
+    return this.workOrderDetail?.isSubmitting ?? false;
+  }
+
+  get dialogTitle(): string {
+    return this.data.workOrderId && this.data.workOrderId !== 'new' ? 'Edit Work Order' : 'Add Work Order';
+  }
+  //#endregion
+
 }

@@ -15,10 +15,13 @@ export class InvoicePaidFullDialogComponent implements OnInit {
   private dialogRef = inject(MatDialogRef<InvoicePaidFullDialogComponent>);
   private data = inject<InvoicePaidFullDialogData>(MAT_DIALOG_DATA);
 
+  //#region Invoice Paid Full Dialog
   ngOnInit(): void {
   }
 
   close(): void {
     this.dialogRef.close();
   }
+  //#endregion
+
 }

@@ -2,12 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MaterialModule } from '../../material.module';
 import { PublicHeaderComponent } from '../public-header/public-header.component';
-
-export interface OverviewFeature {
-  icon: string;
-  title: string;
-  description: string;
-}
+import { OverviewFeature } from '../models/overview.model';
 
 @Component({
   standalone: true,

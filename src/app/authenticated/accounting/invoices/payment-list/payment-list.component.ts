@@ -147,18 +147,6 @@ export class PaymentListComponent implements OnInit, OnChanges, OnDestroy {
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['payments']));
   destroy$ = new Subject<void>();
 
-  get isOutboundPaymentList(): boolean {
-    return this.paymentKind === PaymentKind.Bill;
-  }
-
-  get isOwnerPaymentList(): boolean {
-    return this.paymentKind === PaymentKind.OwnerOutbound;
-  }
-
-  get isBillStylePaymentList(): boolean {
-    return this.isOutboundPaymentList || this.isOwnerPaymentList;
-  }
-
   //#region Payment List
   ngOnInit(): void {
     this.isAdmin = this.authService.isAdmin();
@@ -894,6 +882,20 @@ export class PaymentListComponent implements OnInit, OnChanges, OnDestroy {
   }
   //#endregion
 
+  //#region Get Methods
+  get isOutboundPaymentList(): boolean {
+    return this.paymentKind === PaymentKind.Bill;
+  }
+
+  get isOwnerPaymentList(): boolean {
+    return this.paymentKind === PaymentKind.OwnerOutbound;
+  }
+
+  get isBillStylePaymentList(): boolean {
+    return this.isOutboundPaymentList || this.isOwnerPaymentList;
+  }
+  //#endregion
+
   //#region Utility Methods
   syncSelectedCompanyContact(): void {
     const companyIdToApply = this.getCompanyIdToApply();
@@ -975,7 +977,7 @@ export class PaymentListComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  private buildPaymentDisplayList(payments: PaymentResponse[]): PaymentDisplayList[] {
+  buildPaymentDisplayList(payments: PaymentResponse[]): PaymentDisplayList[] {
     const paymentById = new Map(payments.map(payment => [payment.paymentId, payment]));
     return this.mappingService.mapPaymentDisplays(payments).map(display => {
       const payment = paymentById.get(display.paymentId);

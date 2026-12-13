@@ -74,13 +74,6 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
   @ViewChild('documentBackFileInput') documentBackFileInputRef: ElementRef<HTMLInputElement> | null = null;
   @ViewChild('identificationNumberInput') identificationNumberInputRef: ElementRef<HTMLInputElement> | null = null;
   accountNumberInputRef: ElementRef<HTMLInputElement> | null = null;
-  // The bank row only renders once a bank account is on file, so fill the masked number in when the input appears.
-  @ViewChild('accountNumberInput') set accountNumberInputElement(ref: ElementRef<HTMLInputElement> | undefined) {
-    this.accountNumberInputRef = ref ?? null;
-    if (ref) {
-      queueMicrotask(() => this.syncAccountNumberInput());
-    }
-  }
   @ViewChild('contactCardPanInput') contactCardPanInputRef: ElementRef<HTMLInputElement> | null = null;
 
   private contactService = inject(ContactService);
@@ -213,6 +206,8 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       this.globalOfficeId = officeId;
     });
   }
+
+  isSendingPaymentEmail = false;
 
   //#region Contacts
   ngAfterViewChecked(): void {
@@ -696,6 +691,171 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       error: () => {}
     });
   }
+
+  toggleIdentificationNumberVisibility(): void {
+    this.identificationNumberVisible = !this.identificationNumberVisible;
+    this.syncIdentificationNumberInput();
+  }
+
+  clearBankInformation(): void {
+    const previous = {
+      bankName: this.form?.get('bankName')?.value ?? '',
+      routingNumber: this.form?.get('routingNumber')?.value ?? '',
+      accountNumber: this.form?.get('accountNumber')?.value ?? '',
+      bankAccountTypeId: this.form?.get('bankAccountTypeId')?.value ?? null,
+      nameOnAccount: this.form?.get('nameOnAccount')?.value ?? '',
+      accountNumberLastFour: this.accountNumberLastFour,
+      revealedAccountNumber: this.revealedAccountNumber,
+      contactBankId: this.contact?.contactBankId ?? null,
+      contactBank: this.contact?.contactBank ?? null
+    };
+    this.form?.patchValue({
+      bankName: '',
+      routingNumber: '',
+      accountNumber: '',
+      bankAccountTypeId: null,
+      nameOnAccount: ''
+    }, { emitEvent: false });
+    this.accountNumberVisible = false;
+    this.accountNumberFocused = false;
+    this.accountNumberLastFour = '';
+    this.revealedAccountNumber = '';
+    if (this.contact) {
+      this.contact.contactBankId = null;
+      this.contact.contactBank = null;
+    }
+    this.markViewForCheck();
+    this.syncAccountNumberInput();
+
+    if (this.isAddMode || !this.contactId || this.contactId === 'new') {
+      return;
+    }
+
+    this.contactService.clearBankInformation(this.contactId).pipe(take(1)).subscribe({
+      error: () => {
+        this.form?.patchValue({
+          bankName: previous.bankName,
+          routingNumber: previous.routingNumber,
+          accountNumber: previous.accountNumber,
+          bankAccountTypeId: previous.bankAccountTypeId,
+          nameOnAccount: previous.nameOnAccount
+        }, { emitEvent: false });
+        this.accountNumberLastFour = previous.accountNumberLastFour;
+        this.revealedAccountNumber = previous.revealedAccountNumber;
+        if (this.contact) {
+          this.contact.contactBankId = previous.contactBankId;
+          this.contact.contactBank = previous.contactBank;
+        }
+        this.toastr.error('Failed to clear bank information.', CommonMessage.Error);
+        this.syncAccountNumberInput();
+        this.markViewForCheck();
+      }
+    });
+  }
+
+  saveBankInformationIfComplete(accountWasTyped: boolean): void {
+    if (this.isAddMode || this.isPublicOwnerTokenMode() || this.isSavingBankInformation || !this.contact || !this.form) {
+      return;
+    }
+
+    const bankName = String(this.form.get('bankName')?.value || '').trim();
+    const routingNumber = String(this.form.get('routingNumber')?.value || '').trim();
+    const bankAccountTypeId = (this.form.get('bankAccountTypeId')?.value as number | null) ?? null;
+    const nameOnAccount = String(this.form.get('nameOnAccount')?.value || '').trim();
+    const accountNumber = String(this.form.get('accountNumber')?.value || '').trim();
+    const accountDigits = accountNumber.replace(/[\s-]/g, '');
+    const hasClearAccount = accountDigits.length >= 4 && /^[0-9]+$/.test(accountDigits);
+    const hasStoredAccount = !!this.accountNumberLastFour;
+    if (!bankName || !routingNumber || (!hasClearAccount && !hasStoredAccount) || this.form.get('routingNumber')?.invalid) {
+      return;
+    }
+
+    const savedBank = this.contact.contactBank;
+    const bankChanged = bankName !== (savedBank?.bankName || '').trim()
+      || routingNumber !== (savedBank?.routingNumber || '').trim()
+      || bankAccountTypeId !== (savedBank?.bankAccountTypeId || null)
+      || nameOnAccount !== (savedBank?.nameOnAccount || '').trim();
+    const accountChanged = hasClearAccount && (
+      !hasStoredAccount
+      || !accountDigits.endsWith(this.accountNumberLastFour)
+      || accountWasTyped
+    );
+    if (!bankChanged && !accountChanged) {
+      return;
+    }
+
+    this.isSavingBankInformation = true;
+    const request = this.mappingService.mapContactResponseToUpdateRequest(this.contact, {
+      contactBank: {
+        contactBankId: savedBank?.contactBankId ?? null,
+        bankAccountTypeId: bankAccountTypeId ?? 0,
+        nameOnAccount: nameOnAccount || null,
+        bankName,
+        routingNumber,
+        accountNumber: hasClearAccount ? accountNumber : null
+      }
+    });
+    this.contactService.updateContact(request).pipe(take(1), finalize(() => {
+      this.isSavingBankInformation = false;
+      this.markViewForCheck();
+    })).subscribe({
+      next: (savedContact) => {
+        this.contact = { ...this.contact!, ...savedContact };
+        this.accountNumberLastFour = savedContact.contactBank?.lastFour || (hasClearAccount ? accountDigits.slice(-4) : this.accountNumberLastFour);
+        if (hasClearAccount) {
+          this.accountNumberVisible = false;
+          this.accountNumberFocused = false;
+          this.form?.get('accountNumber')?.setValue('', { emitEvent: false });
+          this.syncAccountNumberInput();
+        }
+        this.toastr.success('Bank information updated successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
+      },
+      error: () => {
+        this.toastr.error('Failed to update bank information.', CommonMessage.Error);
+      }
+    });
+  }
+
+  toggleAccountNumberVisibility(): void {
+    if (this.accountNumberVisible) {
+      const current = String(this.form?.get('accountNumber')?.value || '');
+      if (this.accountNumberLastFour && current === this.revealedAccountNumber) {
+        this.form?.get('accountNumber')?.setValue('', { emitEvent: false });
+      }
+      this.accountNumberVisible = false;
+      this.accountNumberFocused = false;
+      this.revealedAccountNumber = '';
+      this.syncAccountNumberInput();
+      this.markViewForCheck();
+      return;
+    }
+
+    const current = String(this.form?.get('accountNumber')?.value || '').trim();
+    if (current || !this.accountNumberLastFour || this.isAddMode) {
+      this.revealedAccountNumber = current;
+      this.accountNumberVisible = true;
+      this.syncAccountNumberInput();
+      this.markViewForCheck();
+      return;
+    }
+
+    this.isAccountNumberDecrypting = true;
+    this.contactService.getAccountNumber(this.contactId).pipe(take(1), finalize(() => {
+      this.isAccountNumberDecrypting = false;
+      this.markViewForCheck();
+    })).subscribe({
+      next: (result) => {
+        this.revealedAccountNumber = result.accountNumber || '';
+        this.form?.get('accountNumber')?.setValue(this.revealedAccountNumber, { emitEvent: false });
+        this.accountNumberVisible = true;
+        this.syncAccountNumberInput();
+        this.markViewForCheck();
+      },
+      error: () => {
+        this.toastr.error('Unable to load account number', CommonMessage.Error);
+      }
+    });
+  }
   //#endregion
 
   //#region Form Methods
@@ -904,7 +1064,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     }
   }
 
-  private resolveContactDisplayName(contact: ContactResponse): string {
+  resolveContactDisplayName(contact: ContactResponse): string {
     const stored = String(contact.displayName ?? '').trim();
     if (stored) {
       return stored;
@@ -1466,7 +1626,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     contactRequest.addAsUser = entityTypeId === EntityType.Vendor && formValue.addAsUser ? 1 : 0;
   }
 
-  private normalizeContactTypeId(value: unknown, fallback = 0): number {
+  normalizeContactTypeId(value: unknown, fallback = 0): number {
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : fallback;
   }
@@ -1491,6 +1651,80 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     } else {
       ctl.enable({ emitEvent: false });
     }
+  }
+
+  onIdentificationNumberFocus(event: FocusEvent): void {
+    this.identificationNumberFocused = true;
+    (event.target as HTMLInputElement).value = String(this.form?.get('identificationNumber')?.value || '');
+  }
+
+  onIdentificationNumberInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value.slice(0, 9);
+    this.form?.get('identificationNumber')?.setValue(value, { emitEvent: false });
+    this.form?.get('identificationNumber')?.markAsDirty();
+  }
+
+  onIdentificationNumberBlur(event: FocusEvent): void {
+    this.identificationNumberFocused = false;
+    if (!this.identificationNumberVisible) {
+      (event.target as HTMLInputElement).value = this.maskedIdentificationNumber;
+    }
+  }
+
+  onAccountNumberFocus(event: FocusEvent): void {
+    this.accountNumberFocused = true;
+    this.accountNumberTyped = false;
+    const input = event.target as HTMLInputElement;
+    const current = String(this.form?.get('accountNumber')?.value || '');
+    if (current || !this.accountNumberLastFour || this.isAddMode) {
+      this.revealedAccountNumber = current;
+      input.value = current;
+      return;
+    }
+
+    const token = ++this.accountNumberDecryptToken;
+    this.isAccountNumberDecrypting = true;
+    input.value = '';
+    this.contactService.getAccountNumber(this.contactId).pipe(take(1), finalize(() => {
+      this.isAccountNumberDecrypting = false;
+      this.markViewForCheck();
+    })).subscribe({
+      next: (result) => {
+        if (token !== this.accountNumberDecryptToken || this.accountNumberTyped) {
+          return;
+        }
+        this.revealedAccountNumber = result.accountNumber || '';
+        this.form?.get('accountNumber')?.setValue(this.revealedAccountNumber, { emitEvent: false });
+        if (this.accountNumberFocused) {
+          input.value = this.revealedAccountNumber;
+        }
+      },
+      error: () => {
+        this.toastr.error('Unable to load account number', CommonMessage.Error);
+      }
+    });
+  }
+
+  onAccountNumberInput(event: Event): void {
+    this.accountNumberTyped = true;
+    this.accountNumberDecryptToken++;
+    const value = (event.target as HTMLInputElement).value;
+    this.form?.get('accountNumber')?.setValue(value, { emitEvent: false });
+    this.form?.get('accountNumber')?.markAsDirty();
+  }
+
+  onAccountNumberBlur(event: FocusEvent): void {
+    const accountWasTyped = this.accountNumberTyped;
+    this.accountNumberFocused = false;
+    this.accountNumberTyped = false;
+    if (!this.accountNumberVisible) {
+      (event.target as HTMLInputElement).value = this.maskedAccountNumber;
+    }
+    this.saveBankInformationIfComplete(accountWasTyped);
+  }
+
+  onBankInformationBlur(): void {
+    this.saveBankInformationIfComplete(false);
   }
   //#endregion
 
@@ -1652,7 +1886,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     return !!contentType?.startsWith('image/') || !!dataUrl?.startsWith('data:image/');
   }
 
-  private async applyOptimizedContactFile(file: File, apply: (details: FileDetails) => void): Promise<void> {
+  async applyOptimizedContactFile(file: File, apply: (details: FileDetails) => void): Promise<void> {
     try {
       const payload = await this.utilityService.buildOptimizedUploadPayload(file);
       apply(payload.fileDetails);
@@ -1666,7 +1900,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     }
   }
 
-  private clearFileInput(event: Event): void {
+  clearFileInput(event: Event): void {
     const input = event.target as HTMLInputElement | null;
     if (input) {
       input.value = '';
@@ -1697,7 +1931,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     }
   }
 
-  private applyOwnerDocumentFromContact(side: 'front' | 'back'): void {
+  applyOwnerDocumentFromContact(side: 'front' | 'back'): void {
     if (!this.contact) {
       return;
     }
@@ -2141,296 +2375,6 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
   }
   //#endregion 
 
-  get maskedIdentificationNumber(): string {
-    const value = String(this.form?.get('identificationNumber')?.value || '');
-    if (value.length <= 4) {
-      return value;
-    }
-    return `${'*'.repeat(value.length - 4)}${value.slice(-4)}`;
-  }
-
-  toggleIdentificationNumberVisibility(): void {
-    this.identificationNumberVisible = !this.identificationNumberVisible;
-    this.syncIdentificationNumberInput();
-  }
-
-  onIdentificationNumberFocus(event: FocusEvent): void {
-    this.identificationNumberFocused = true;
-    (event.target as HTMLInputElement).value = String(this.form?.get('identificationNumber')?.value || '');
-  }
-
-  onIdentificationNumberInput(event: Event): void {
-    const value = (event.target as HTMLInputElement).value.slice(0, 9);
-    this.form?.get('identificationNumber')?.setValue(value, { emitEvent: false });
-    this.form?.get('identificationNumber')?.markAsDirty();
-  }
-
-  onIdentificationNumberBlur(event: FocusEvent): void {
-    this.identificationNumberFocused = false;
-    if (!this.identificationNumberVisible) {
-      (event.target as HTMLInputElement).value = this.maskedIdentificationNumber;
-    }
-  }
-
-  syncIdentificationNumberInput(): void {
-    const real = String(this.form?.get('identificationNumber')?.value || '');
-    this.writeSecretInput(this.identificationNumberInputRef?.nativeElement, this.identificationNumberVisible || this.identificationNumberFocused, real, this.maskedIdentificationNumber);
-  }
-
-  get maskedAccountNumber(): string {
-    const value = String(this.form?.get('accountNumber')?.value || '');
-    if (value.length > 4) {
-      return `${'*'.repeat(value.length - 4)}${value.slice(-4)}`;
-    }
-    if (value.length > 0) {
-      return value;
-    }
-    return this.accountNumberLastFour ? `${'*'.repeat(8)}${this.accountNumberLastFour}` : '';
-  }
-
-  clearBankInformation(): void {
-    const previous = {
-      bankName: this.form?.get('bankName')?.value ?? '',
-      routingNumber: this.form?.get('routingNumber')?.value ?? '',
-      accountNumber: this.form?.get('accountNumber')?.value ?? '',
-      bankAccountTypeId: this.form?.get('bankAccountTypeId')?.value ?? null,
-      nameOnAccount: this.form?.get('nameOnAccount')?.value ?? '',
-      accountNumberLastFour: this.accountNumberLastFour,
-      revealedAccountNumber: this.revealedAccountNumber,
-      contactBankId: this.contact?.contactBankId ?? null,
-      contactBank: this.contact?.contactBank ?? null
-    };
-    this.form?.patchValue({
-      bankName: '',
-      routingNumber: '',
-      accountNumber: '',
-      bankAccountTypeId: null,
-      nameOnAccount: ''
-    }, { emitEvent: false });
-    this.accountNumberVisible = false;
-    this.accountNumberFocused = false;
-    this.accountNumberLastFour = '';
-    this.revealedAccountNumber = '';
-    if (this.contact) {
-      this.contact.contactBankId = null;
-      this.contact.contactBank = null;
-    }
-    this.markViewForCheck();
-    this.syncAccountNumberInput();
-
-    if (this.isAddMode || !this.contactId || this.contactId === 'new') {
-      return;
-    }
-
-    this.contactService.clearBankInformation(this.contactId).pipe(take(1)).subscribe({
-      error: () => {
-        this.form?.patchValue({
-          bankName: previous.bankName,
-          routingNumber: previous.routingNumber,
-          accountNumber: previous.accountNumber,
-          bankAccountTypeId: previous.bankAccountTypeId,
-          nameOnAccount: previous.nameOnAccount
-        }, { emitEvent: false });
-        this.accountNumberLastFour = previous.accountNumberLastFour;
-        this.revealedAccountNumber = previous.revealedAccountNumber;
-        if (this.contact) {
-          this.contact.contactBankId = previous.contactBankId;
-          this.contact.contactBank = previous.contactBank;
-        }
-        this.toastr.error('Failed to clear bank information.', CommonMessage.Error);
-        this.syncAccountNumberInput();
-        this.markViewForCheck();
-      }
-    });
-  }
-
-  onAccountNumberFocus(event: FocusEvent): void {
-    this.accountNumberFocused = true;
-    this.accountNumberTyped = false;
-    const input = event.target as HTMLInputElement;
-    const current = String(this.form?.get('accountNumber')?.value || '');
-    if (current || !this.accountNumberLastFour || this.isAddMode) {
-      this.revealedAccountNumber = current;
-      input.value = current;
-      return;
-    }
-
-    const token = ++this.accountNumberDecryptToken;
-    this.isAccountNumberDecrypting = true;
-    input.value = '';
-    this.contactService.getAccountNumber(this.contactId).pipe(take(1), finalize(() => {
-      this.isAccountNumberDecrypting = false;
-      this.markViewForCheck();
-    })).subscribe({
-      next: (result) => {
-        if (token !== this.accountNumberDecryptToken || this.accountNumberTyped) {
-          return;
-        }
-        this.revealedAccountNumber = result.accountNumber || '';
-        this.form?.get('accountNumber')?.setValue(this.revealedAccountNumber, { emitEvent: false });
-        if (this.accountNumberFocused) {
-          input.value = this.revealedAccountNumber;
-        }
-      },
-      error: () => {
-        this.toastr.error('Unable to load account number', CommonMessage.Error);
-      }
-    });
-  }
-
-  onAccountNumberInput(event: Event): void {
-    this.accountNumberTyped = true;
-    this.accountNumberDecryptToken++;
-    const value = (event.target as HTMLInputElement).value;
-    this.form?.get('accountNumber')?.setValue(value, { emitEvent: false });
-    this.form?.get('accountNumber')?.markAsDirty();
-  }
-
-  onAccountNumberBlur(event: FocusEvent): void {
-    const accountWasTyped = this.accountNumberTyped;
-    this.accountNumberFocused = false;
-    this.accountNumberTyped = false;
-    if (!this.accountNumberVisible) {
-      (event.target as HTMLInputElement).value = this.maskedAccountNumber;
-    }
-    this.saveBankInformationIfComplete(accountWasTyped);
-  }
-
-  onBankInformationBlur(): void {
-    this.saveBankInformationIfComplete(false);
-  }
-
-  buildContactBankRequest(): ContactBankRequest {
-    const formValue = this.form.getRawValue();
-    return {
-      contactBankId: this.contact?.contactBankId ?? null,
-      bankAccountTypeId: formValue.bankAccountTypeId ?? 0,
-      nameOnAccount: (formValue.nameOnAccount || '').trim() || null,
-      bankName: (formValue.bankName || '').trim() || null,
-      routingNumber: (formValue.routingNumber || '').trim() || null,
-      accountNumber: (formValue.accountNumber || '').trim() || null
-    };
-  }
-
-  saveBankInformationIfComplete(accountWasTyped: boolean): void {
-    if (this.isAddMode || this.isPublicOwnerTokenMode() || this.isSavingBankInformation || !this.contact || !this.form) {
-      return;
-    }
-
-    const bankName = String(this.form.get('bankName')?.value || '').trim();
-    const routingNumber = String(this.form.get('routingNumber')?.value || '').trim();
-    const bankAccountTypeId = (this.form.get('bankAccountTypeId')?.value as number | null) ?? null;
-    const nameOnAccount = String(this.form.get('nameOnAccount')?.value || '').trim();
-    const accountNumber = String(this.form.get('accountNumber')?.value || '').trim();
-    const accountDigits = accountNumber.replace(/[\s-]/g, '');
-    const hasClearAccount = accountDigits.length >= 4 && /^[0-9]+$/.test(accountDigits);
-    const hasStoredAccount = !!this.accountNumberLastFour;
-    if (!bankName || !routingNumber || (!hasClearAccount && !hasStoredAccount) || this.form.get('routingNumber')?.invalid) {
-      return;
-    }
-
-    const savedBank = this.contact.contactBank;
-    const bankChanged = bankName !== (savedBank?.bankName || '').trim()
-      || routingNumber !== (savedBank?.routingNumber || '').trim()
-      || bankAccountTypeId !== (savedBank?.bankAccountTypeId || null)
-      || nameOnAccount !== (savedBank?.nameOnAccount || '').trim();
-    const accountChanged = hasClearAccount && (
-      !hasStoredAccount
-      || !accountDigits.endsWith(this.accountNumberLastFour)
-      || accountWasTyped
-    );
-    if (!bankChanged && !accountChanged) {
-      return;
-    }
-
-    this.isSavingBankInformation = true;
-    const request = this.mappingService.mapContactResponseToUpdateRequest(this.contact, {
-      contactBank: {
-        contactBankId: savedBank?.contactBankId ?? null,
-        bankAccountTypeId: bankAccountTypeId ?? 0,
-        nameOnAccount: nameOnAccount || null,
-        bankName,
-        routingNumber,
-        accountNumber: hasClearAccount ? accountNumber : null
-      }
-    });
-    this.contactService.updateContact(request).pipe(take(1), finalize(() => {
-      this.isSavingBankInformation = false;
-      this.markViewForCheck();
-    })).subscribe({
-      next: (savedContact) => {
-        this.contact = { ...this.contact!, ...savedContact };
-        this.accountNumberLastFour = savedContact.contactBank?.lastFour || (hasClearAccount ? accountDigits.slice(-4) : this.accountNumberLastFour);
-        if (hasClearAccount) {
-          this.accountNumberVisible = false;
-          this.accountNumberFocused = false;
-          this.form?.get('accountNumber')?.setValue('', { emitEvent: false });
-          this.syncAccountNumberInput();
-        }
-        this.toastr.success('Bank information updated successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
-      },
-      error: () => {
-        this.toastr.error('Failed to update bank information.', CommonMessage.Error);
-      }
-    });
-  }
-
-  syncAccountNumberInput(): void {
-    const real = String(this.form?.get('accountNumber')?.value || '');
-    this.writeSecretInput(this.accountNumberInputRef?.nativeElement, this.accountNumberVisible || this.accountNumberFocused, real, this.maskedAccountNumber);
-  }
-
-  writeSecretInput(input: HTMLInputElement | null | undefined, showReal: boolean, real: string, masked: string): void {
-    if (!input) {
-      return;
-    }
-    const next = showReal ? real : masked;
-    if (input.value !== next) {
-      input.value = next;
-    }
-  }
-
-  toggleAccountNumberVisibility(): void {
-    if (this.accountNumberVisible) {
-      const current = String(this.form?.get('accountNumber')?.value || '');
-      if (this.accountNumberLastFour && current === this.revealedAccountNumber) {
-        this.form?.get('accountNumber')?.setValue('', { emitEvent: false });
-      }
-      this.accountNumberVisible = false;
-      this.accountNumberFocused = false;
-      this.revealedAccountNumber = '';
-      this.syncAccountNumberInput();
-      this.markViewForCheck();
-      return;
-    }
-
-    const current = String(this.form?.get('accountNumber')?.value || '').trim();
-    if (current || !this.accountNumberLastFour || this.isAddMode) {
-      this.revealedAccountNumber = current;
-      this.accountNumberVisible = true;
-      this.syncAccountNumberInput();
-      this.markViewForCheck();
-      return;
-    }
-
-    this.isAccountNumberDecrypting = true;
-    this.contactService.getAccountNumber(this.contactId).pipe(take(1), finalize(() => {
-      this.isAccountNumberDecrypting = false;
-      this.markViewForCheck();
-    })).subscribe({
-      next: (result) => {
-        this.revealedAccountNumber = result.accountNumber || '';
-        this.form?.get('accountNumber')?.setValue(this.revealedAccountNumber, { emitEvent: false });
-        this.accountNumberVisible = true;
-        this.syncAccountNumberInput();
-        this.markViewForCheck();
-      },
-      error: () => {
-        this.toastr.error('Unable to load account number', CommonMessage.Error);
-      }
-    });
-  }
-
   //#region Card On File
   get canViewContactCardOnFile(): boolean {
     const entityTypeId = Number(this.form?.getRawValue()?.entityTypeId ?? this.contact?.entityTypeId);
@@ -2551,8 +2495,6 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       }
     });
   }
-
-  isSendingPaymentEmail = false;
 
   /**
    * Cards and bank accounts are added by the contact through the payment email. The link is the contact's: their
@@ -3007,6 +2949,69 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
 
   isValidContactCardType(cardTypeId: number): boolean {
     return this.cardTypeOptions.some(option => option.value === cardTypeId);
+  }
+  //#endregion
+
+  //#region Get Methods
+  // The bank row only renders once a bank account is on file, so fill the masked number in when the input appears.
+  @ViewChild('accountNumberInput') set accountNumberInputElement(ref: ElementRef<HTMLInputElement> | undefined) {
+    this.accountNumberInputRef = ref ?? null;
+    if (ref) {
+      queueMicrotask(() => this.syncAccountNumberInput());
+    }
+  }
+
+  get maskedIdentificationNumber(): string {
+    const value = String(this.form?.get('identificationNumber')?.value || '');
+    if (value.length <= 4) {
+      return value;
+    }
+    return `${'*'.repeat(value.length - 4)}${value.slice(-4)}`;
+  }
+
+  get maskedAccountNumber(): string {
+    const value = String(this.form?.get('accountNumber')?.value || '');
+    if (value.length > 4) {
+      return `${'*'.repeat(value.length - 4)}${value.slice(-4)}`;
+    }
+    if (value.length > 0) {
+      return value;
+    }
+    return this.accountNumberLastFour ? `${'*'.repeat(8)}${this.accountNumberLastFour}` : '';
+  }
+  //#endregion
+
+  //#region Helper Methods
+  syncIdentificationNumberInput(): void {
+    const real = String(this.form?.get('identificationNumber')?.value || '');
+    this.writeSecretInput(this.identificationNumberInputRef?.nativeElement, this.identificationNumberVisible || this.identificationNumberFocused, real, this.maskedIdentificationNumber);
+  }
+
+  buildContactBankRequest(): ContactBankRequest {
+    const formValue = this.form.getRawValue();
+    return {
+      contactBankId: this.contact?.contactBankId ?? null,
+      bankAccountTypeId: formValue.bankAccountTypeId ?? 0,
+      nameOnAccount: (formValue.nameOnAccount || '').trim() || null,
+      bankName: (formValue.bankName || '').trim() || null,
+      routingNumber: (formValue.routingNumber || '').trim() || null,
+      accountNumber: (formValue.accountNumber || '').trim() || null
+    };
+  }
+
+  syncAccountNumberInput(): void {
+    const real = String(this.form?.get('accountNumber')?.value || '');
+    this.writeSecretInput(this.accountNumberInputRef?.nativeElement, this.accountNumberVisible || this.accountNumberFocused, real, this.maskedAccountNumber);
+  }
+
+  writeSecretInput(input: HTMLInputElement | null | undefined, showReal: boolean, real: string, masked: string): void {
+    if (!input) {
+      return;
+    }
+    const next = showReal ? real : masked;
+    if (input.value !== next) {
+      input.value = next;
+    }
   }
   //#endregion
 

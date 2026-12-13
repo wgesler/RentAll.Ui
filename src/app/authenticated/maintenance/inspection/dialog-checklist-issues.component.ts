@@ -250,10 +250,6 @@ export class DialogChecklistIssuesComponent extends BaseDocumentComponent {
   initialDisplayIssues: ChecklistIssueEntryView[] = [];
   nextIssueRid = 0;
 
-  get hasRemovedIssues(): boolean {
-    return this.displayIssues.length < this.initialDisplayIssues.length;
-  }
-
   constructor() {
     super();
     this.displayIssues = (this.data?.issues || []).map(issue => ({
@@ -263,38 +259,13 @@ export class DialogChecklistIssuesComponent extends BaseDocumentComponent {
     this.initialDisplayIssues = this.displayIssues.map(issue => ({ ...issue }));
   }
 
-  groupTrackId(group: ChecklistIssueGroup, index: number): string {
-    const first = group.issues[0]?._rid ?? index;
-    return `${group.sectionTitle}|${group.setLabel || ''}|${first}`;
-  }
-
+  //#region Dialog Checklist Issues
   removeIssue(issue: ChecklistIssueEntryView): void {
     this.displayIssues = this.displayIssues.filter(i => i._rid !== issue._rid);
   }
 
   restoreRemovedIssues(): void {
     this.displayIssues = this.initialDisplayIssues.map(issue => ({ ...issue }));
-  }
-
-  buildIssuesReportText(): string {
-    const propertyCode = this.data?.propertyCode || 'N/A';
-    const dateText = this.data?.dateText || 'N/A';
-    const groupedIssues = this.getGroupedIssues();
-    const header = `Inspection Issues\nProperty: ${propertyCode}\nDate: ${dateText}\n\n`;
-    if (groupedIssues.length === 0) {
-      return `${header}No issues found.`;
-    }
-
-    const lines = groupedIssues.map(group => {
-      const setPart = group.setLabel ? ` (${group.setLabel})` : '';
-      const issueLines = group.issues.map((issue, issueIndex) => {
-        const lineText = (issue.lineText || '').trim() || 'No line text provided';
-        const issueText = (issue.issueText || '').trim() || 'No issue text provided';
-        return `${issueIndex + 1}. ${lineText}\n   Issue: ${issueText}`;
-      });
-      return `${group.sectionTitle}${setPart}\n${issueLines.join('\n')}`;
-    });
-    return `${header}${lines.join('\n\n')}`;
   }
 
   downloadIssues(): void {
@@ -356,7 +327,9 @@ export class DialogChecklistIssuesComponent extends BaseDocumentComponent {
   printIssues(): void {
     this.onPrint('No preview available to print.');
   }
+  //#endregion
 
+  //#region Form Response Methods
   onTicketCreate(): void {
     if (this.isCreatingTicket) {
       return;
@@ -411,6 +384,40 @@ export class DialogChecklistIssuesComponent extends BaseDocumentComponent {
         this.isCreatingTicket = false;
       }
     });
+  }
+  //#endregion
+
+  //#region Get Methods
+  get hasRemovedIssues(): boolean {
+    return this.displayIssues.length < this.initialDisplayIssues.length;
+  }
+  //#endregion
+
+  //#region Helper Methods
+  groupTrackId(group: ChecklistIssueGroup, index: number): string {
+    const first = group.issues[0]?._rid ?? index;
+    return `${group.sectionTitle}|${group.setLabel || ''}|${first}`;
+  }
+
+  buildIssuesReportText(): string {
+    const propertyCode = this.data?.propertyCode || 'N/A';
+    const dateText = this.data?.dateText || 'N/A';
+    const groupedIssues = this.getGroupedIssues();
+    const header = `Inspection Issues\nProperty: ${propertyCode}\nDate: ${dateText}\n\n`;
+    if (groupedIssues.length === 0) {
+      return `${header}No issues found.`;
+    }
+
+    const lines = groupedIssues.map(group => {
+      const setPart = group.setLabel ? ` (${group.setLabel})` : '';
+      const issueLines = group.issues.map((issue, issueIndex) => {
+        const lineText = (issue.lineText || '').trim() || 'No line text provided';
+        const issueText = (issue.issueText || '').trim() || 'No issue text provided';
+        return `${issueIndex + 1}. ${lineText}\n   Issue: ${issueText}`;
+      });
+      return `${group.sectionTitle}${setPart}\n${issueLines.join('\n')}`;
+    });
+    return `${header}${lines.join('\n\n')}`;
   }
 
   getDocumentConfig(): DocumentConfig {
@@ -592,4 +599,6 @@ export class DialogChecklistIssuesComponent extends BaseDocumentComponent {
       .replaceAll('"', '&quot;')
       .replaceAll("'", '&#039;');
   }
+  //#endregion
+
 }

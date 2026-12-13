@@ -25,19 +25,6 @@ import { DocumentExportService } from '../../../services/document-export.service
   imports: [CommonModule, MaterialModule, DataTableComponent]
 })
 export class DocumentHealthComponent implements OnInit, OnDestroy {
-  @Input() set officeId(value: number | null) {
-    const next = value ?? null;
-    if (this.selectedOfficeId === next) {
-      return;
-    }
-
-    if (!this.officeReady) {
-      this.selectedOfficeId = next;
-      return;
-    }
-
-    this.onOfficeSelectionChange(next);
-  }
 
   private healthService = inject(HealthService);
   private healthStateService = inject(DocumentHealthStateService);
@@ -172,14 +159,14 @@ export class DocumentHealthComponent implements OnInit, OnDestroy {
     });
   }
 
-  private buildTransactionReportFileName(): string {
+  buildTransactionReportFileName(): string {
     const office = this.offices.find(item => item.officeId === this.selectedOfficeId);
     const officeLabel = office?.officeCode?.trim() || 'AllOffices';
     const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     return `TransactionReport_${officeLabel}_${stamp}`;
   }
 
-  private buildTransactionReportSheets(exportData: TransactionChainExport) {
+  buildTransactionReportSheets(exportData: TransactionChainExport) {
     return [
       { name: 'Chain', rows: exportData.chain },
       { name: 'Invoices', rows: exportData.invoices },
@@ -297,7 +284,7 @@ export class DocumentHealthComponent implements OnInit, OnDestroy {
     });
   }
 
-  private executeFixRow(row: HealthCheckRowState): void {
+  executeFixRow(row: HealthCheckRowState): void {
     this.patchRow(row.key, { fixing: true, fixProgress: 'Fixing…', errorMessage: null });
     this.clearUnresolvedDisplay();
 
@@ -318,7 +305,7 @@ export class DocumentHealthComponent implements OnInit, OnDestroy {
     });
   }
 
-  private executeFixAll(fixableRows: HealthCheckRowState[]): void {
+  executeFixAll(fixableRows: HealthCheckRowState[]): void {
     this.clearUnresolvedDisplay();
     this.isFixingAll = true;
     let index = 0;
@@ -371,7 +358,7 @@ export class DocumentHealthComponent implements OnInit, OnDestroy {
     runNext();
   }
 
-  private confirmDocumentLinksFix(): Observable<boolean> {
+  confirmDocumentLinksFix(): Observable<boolean> {
     const officeLabel = this.describeSelectedOfficeScope();
     const dialogData: GenericModalData = {
       title: 'Run Document Links Fix?',
@@ -390,7 +377,7 @@ export class DocumentHealthComponent implements OnInit, OnDestroy {
     );
   }
 
-  private confirmFixAll(): Observable<boolean> {
+  confirmFixAll(): Observable<boolean> {
     const officeLabel = this.describeSelectedOfficeScope();
     const dialogData: GenericModalData = {
       title: 'Run Fix All?',
@@ -409,7 +396,7 @@ export class DocumentHealthComponent implements OnInit, OnDestroy {
     );
   }
 
-  private describeSelectedOfficeScope(): string {
+  describeSelectedOfficeScope(): string {
     if (this.selectedOfficeId == null) {
       return 'all offices you can access';
     }
@@ -518,6 +505,20 @@ export class DocumentHealthComponent implements OnInit, OnDestroy {
   activeRowLabel(): string {
     const row = this.rows.find(item => item.key === this.activeRowKey);
     return row?.label ?? '';
+  }
+
+  @Input() set officeId(value: number | null) {
+    const next = value ?? null;
+    if (this.selectedOfficeId === next) {
+      return;
+    }
+
+    if (!this.officeReady) {
+      this.selectedOfficeId = next;
+      return;
+    }
+
+    this.onOfficeSelectionChange(next);
   }
   //#endregion
 

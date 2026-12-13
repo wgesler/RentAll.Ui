@@ -25,17 +25,7 @@ import { PropertyService } from '../../../properties/services/property.service';
 import { ReceiptResponse } from '../../../maintenance/models/receipt.model';
 import { ReceiptComponent } from '../../../maintenance/receipt/receipt.component';
 import { ReceiptService } from '../../../maintenance/services/receipt.service';
-import {
-  ApAgingBillDetail,
-  ApAgingBucketId,
-  ApAgingDetailReportResult,
-  ApAgingDetailRow,
-  ApAgingDrillDownView,
-  ApAgingReportFilters,
-  ApAgingReportResult,
-  ApAgingVisibleRow,
-  isApAgingJournalEntryReferenceNo
-} from '../../models/ap-aging-report.model';
+import { ApAgingBillDetail, ApAgingBucketId, ApAgingDetailReportResult, ApAgingDetailRow, ApAgingDrillDownView, ApAgingReportFilters, ApAgingReportResult, ApAgingVisibleRow, isApAgingJournalEntryReferenceNo } from '../../models/ap-aging-report.model';
 import { AccountType, PostingStatus, SourceType, isJournalEntrySourceNavigable } from '../../models/accounting-enum';
 import { InvoiceComponent } from '../../invoices/invoice/invoice.component';
 import { InvoiceResponse } from '../../models/invoice.model';
@@ -141,20 +131,6 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['reportData']));
   destroy$ = new Subject<void>();
-
-  get isOwnerPayableMode(): boolean {
-    return this.payableAccountMode === 'owner';
-  }
-
-  get reportDisplayTitle(): string {
-    return this.isOwnerPayableMode ? 'Owner AP Aging Summary' : 'A/P Aging Summary';
-  }
-
-  get emptyPayablesMessage(): string {
-    return this.isOwnerPayableMode
-      ? 'No open owner AP balances for the selected filters and as-of date.'
-      : 'No open payables for the selected filters and as-of date.';
-  }
 
   //#region AP-Aging-Report
   ngOnInit(): void {
@@ -1424,7 +1400,7 @@ buildWorkOrderPropertyStub(workOrder: WorkOrderResponse): PropertyResponse {
     }
   }
 
-  protected getDocumentConfig(): DocumentConfig {
+  getDocumentConfig(): DocumentConfig {
     return {
       previewIframeHtml: this.previewIframeHtml,
       previewIframeStyles: this.previewIframeStyles,
@@ -1437,7 +1413,7 @@ buildWorkOrderPropertyStub(workOrder: WorkOrderResponse): PropertyResponse {
     };
   }
 
-  protected setDownloading(value: boolean): void {
+  setDownloading(value: boolean): void {
     this.isDownloading = value;
     this.markViewForCheck();
   }
@@ -1550,6 +1526,20 @@ clearPrintableHtml(): void {
       default:
         return '';
     }
+  }
+
+  get isOwnerPayableMode(): boolean {
+    return this.payableAccountMode === 'owner';
+  }
+
+  get reportDisplayTitle(): string {
+    return this.isOwnerPayableMode ? 'Owner AP Aging Summary' : 'A/P Aging Summary';
+  }
+
+  get emptyPayablesMessage(): string {
+    return this.isOwnerPayableMode
+      ? 'No open owner AP balances for the selected filters and as-of date.'
+      : 'No open payables for the selected filters and as-of date.';
   }
   //#endregion
 

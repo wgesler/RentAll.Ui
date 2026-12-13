@@ -24,11 +24,7 @@ import { OwnerAgreementFormComponent } from '../owner-agreement-form/owner-agree
 import { SharedFormEditorComponent } from '../../shared/forms/form-editor/form-editor.component';
 import { SharedFormCreateComponent } from '../../shared/forms/form-create/form-create.component';
 import { OwnerAgreementContext, OwnersService } from '../services/owners.service';
-import {
-  isOwnerAuthorizedAdmin,
-  isOwnerUnauthorized,
-  resolveOwnerAuthorization
-} from '../models/owner-authorization.model';
+import { isOwnerAuthorizedAdmin, isOwnerUnauthorized, resolveOwnerAuthorization } from '../models/owner-authorization.model';
 import { OwnerAuthorization } from '../models/owner-enums';
 
 @Component({

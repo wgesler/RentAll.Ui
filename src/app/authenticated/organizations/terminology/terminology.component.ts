@@ -40,6 +40,7 @@ export class TerminologyComponent implements OnInit, OnDestroy, OnChanges {
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['terminology']));
   destroy$ = new Subject<void>();
 
+  //#region Terminology
   ngOnInit(): void {
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
       this.isPageReady = items.size === 0;
@@ -52,36 +53,6 @@ export class TerminologyComponent implements OnInit, OnDestroy, OnChanges {
     if (changes['id'] && !changes['id'].firstChange) {
       this.loadForId(changes['id'].currentValue);
     }
-  }
-
-  loadForId(id: string | number | null): void {
-    this.isAddMode = id === 'new';
-    this.isServiceError = false;
-    if (this.isAddMode) {
-      this.terminology = null;
-      this.buildForm();
-      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'terminology');
-      return;
-    }
-    const termId = typeof id === 'number' ? id : parseInt(String(id ?? ''), 10);
-    if (!Number.isFinite(termId) || termId <= 0) {
-      this.isServiceError = true;
-      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'terminology');
-      return;
-    }
-    this.terminologyService.getTerminologyById(termId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'terminology'))).subscribe({
-      next: response => {
-        this.terminology = response;
-        this.buildForm();
-        this.form.patchValue({ term: response.term, replacement: response.replacement });
-        this.markViewForCheck();
-      },
-      error: () => {
-        this.isServiceError = true;
-        this.toastr.error('Unable to load term.', CommonMessage.Error);
-        this.markViewForCheck();
-      }
-    });
   }
 
   saveTerminology(): void {
@@ -124,20 +95,58 @@ export class TerminologyComponent implements OnInit, OnDestroy, OnChanges {
       error: (err: HttpErrorResponse) => this.showSaveError(err)
     });
   }
+  //#endregion
 
-  showSaveError(err: HttpErrorResponse): void {
-    this.toastr.error(err.status === 409 ? 'This term already exists for the office.' : 'Unable to save term.', CommonMessage.Error);
+  //#region Data Load Methods
+  loadForId(id: string | number | null): void {
+    this.isAddMode = id === 'new';
+    this.isServiceError = false;
+    if (this.isAddMode) {
+      this.terminology = null;
+      this.buildForm();
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'terminology');
+      return;
+    }
+    const termId = typeof id === 'number' ? id : parseInt(String(id ?? ''), 10);
+    if (!Number.isFinite(termId) || termId <= 0) {
+      this.isServiceError = true;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'terminology');
+      return;
+    }
+    this.terminologyService.getTerminologyById(termId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'terminology'))).subscribe({
+      next: response => {
+        this.terminology = response;
+        this.buildForm();
+        this.form.patchValue({ term: response.term, replacement: response.replacement });
+        this.markViewForCheck();
+      },
+      error: () => {
+        this.isServiceError = true;
+        this.toastr.error('Unable to load term.', CommonMessage.Error);
+        this.markViewForCheck();
+      }
+    });
   }
+  //#endregion
 
-  back(): void {
-    this.backEvent.emit();
-  }
-
+  //#region Build Form
   buildForm(): void {
     this.form = this.fb.group({
       term: new FormControl(this.terminology?.term || '', [Validators.required, Validators.maxLength(200)]),
       replacement: new FormControl(this.terminology?.replacement || '', [Validators.required, Validators.maxLength(200)])
     });
+  }
+  //#endregion
+
+  //#region Helper Methods
+  showSaveError(err: HttpErrorResponse): void {
+    this.toastr.error(err.status === 409 ? 'This term already exists for the office.' : 'Unable to save term.', CommonMessage.Error);
+  }
+  //#endregion
+
+  //#region Utility Methods
+  back(): void {
+    this.backEvent.emit();
   }
 
   markViewForCheck(): void {
@@ -149,4 +158,6 @@ export class TerminologyComponent implements OnInit, OnDestroy, OnChanges {
     this.destroy$.complete();
     this.itemsToLoad$.complete();
   }
+  //#endregion
+
 }

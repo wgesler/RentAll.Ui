@@ -68,7 +68,7 @@ export class MobileLayoutComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  private syncPendingReceiptDraftsPrompt(): void {
+  syncPendingReceiptDraftsPrompt(): void {
     this.showPendingReceiptDraftsPrompt = this.userReceiptDraftNoticeService.shouldShowLoginPrompt();
     this.cdr.markForCheck();
   }

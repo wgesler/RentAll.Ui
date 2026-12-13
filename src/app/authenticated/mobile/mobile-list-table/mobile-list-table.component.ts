@@ -26,12 +26,35 @@ export class MobileListTableComponent implements OnChanges {
 
   filterText = '';
 
+  //#region Mobile List Table
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['rows'] || changes['columns'] || changes['isPageReady']) {
       this.cdr.markForCheck();
     }
   }
+  //#endregion
 
+  //#region Form Response Methods
+  onFilterChange(): void {
+    this.cdr.markForCheck();
+  }
+
+  onRowClick(row: MobileListRow): void {
+    if (!this.rowsClickable) {
+      return;
+    }
+    this.rowClick.emit(row);
+  }
+  //#endregion
+
+  //#region Filter Methods
+  clearFilter(): void {
+    this.filterText = '';
+    this.cdr.markForCheck();
+  }
+  //#endregion
+
+  //#region Get Methods
   get filteredRows(): MobileListRow[] {
     const query = this.filterText.trim().toLowerCase();
     if (!query) {
@@ -40,7 +63,9 @@ export class MobileListTableComponent implements OnChanges {
     const columnNames = Object.keys(this.columns);
     return this.rows.filter(row => columnNames.some(name => String(row[name] ?? '').toLowerCase().includes(query)));
   }
+  //#endregion
 
+  //#region Helper Methods
   getColumnEntries(): { name: string; column: ColumnData }[] {
     return Object.entries(this.columns).map(([name, column]) => ({ name, column }));
   }
@@ -52,20 +77,5 @@ export class MobileListTableComponent implements OnChanges {
   hasAttentionDot(row: MobileListRow): boolean {
     return !!row['attentionDot'];
   }
-
-  onFilterChange(): void {
-    this.cdr.markForCheck();
-  }
-
-  clearFilter(): void {
-    this.filterText = '';
-    this.cdr.markForCheck();
-  }
-
-  onRowClick(row: MobileListRow): void {
-    if (!this.rowsClickable) {
-      return;
-    }
-    this.rowClick.emit(row);
-  }
+  //#endregion
 }

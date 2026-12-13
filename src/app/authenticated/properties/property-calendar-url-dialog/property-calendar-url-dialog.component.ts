@@ -19,12 +19,24 @@ export class PropertyCalendarUrlDialogComponent {
   private clipboard = inject(Clipboard);
   private toastr = inject(ToastrService);
 
+  //#region Property Calendar Url Dialog
+  copyUrl(): void {
+    const wasCopied = this.clipboard.copy(this.resolvedSubscriptionUrl);
+    if (wasCopied) {
+      this.toastr.success('Calendar URL copied to clipboard.', CommonMessage.Success);
+    } else {
+      this.toastr.error('Unable to copy the calendar URL.', CommonMessage.Error);
+    }
+  }
+  //#endregion
 
+  //#region Get Methods
   get resolvedSubscriptionUrl(): string {
     return this.extractSubscriptionUrl(this.data.subscriptionUrl);
   }
 
-  get responseKeyValuePairs(): Array<{ key: string; value: string }> {
+  get responseKeyValuePairs(): Array<{ key: string; value: string }
+> {
     const response = this.data.calendarLinkResponse;
     if (!response || typeof response !== 'object') {
       return [];
@@ -35,16 +47,9 @@ export class PropertyCalendarUrlDialogComponent {
       value: this.formatResponseValue(value)
     }));
   }
+  //#endregion
 
-  copyUrl(): void {
-    const wasCopied = this.clipboard.copy(this.resolvedSubscriptionUrl);
-    if (wasCopied) {
-      this.toastr.success('Calendar URL copied to clipboard.', CommonMessage.Success);
-    } else {
-      this.toastr.error('Unable to copy the calendar URL.', CommonMessage.Error);
-    }
-  }
-
+  //#region Helper Methods
   extractSubscriptionUrl(value: PropertyCalendarUrlDialogData['subscriptionUrl']): string {
     if (typeof value === 'string') {
       return value;
@@ -80,5 +85,6 @@ export class PropertyCalendarUrlDialogComponent {
       return String(value);
     }
   }
+  //#endregion
 }
 

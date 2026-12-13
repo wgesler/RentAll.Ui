@@ -888,7 +888,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
   //#endregion
 
   //#region Abstract BaseDocumentComponent
-  protected getDocumentConfig(): DocumentConfig {
+  getDocumentConfig(): DocumentConfig {
     const currentUser = this.authService.getUser();
     return {
       previewIframeHtml: this.previewIframeHtml,
@@ -902,7 +902,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
     };
   }
 
-  protected setDownloading(value: boolean): void {
+  setDownloading(value: boolean): void {
     this.isDownloading = value;
   }
 
@@ -975,7 +975,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
     this.navigateToEmailCreatePage();
   }
 
-  protected navigateToEmailCreatePage(): void {
+  navigateToEmailCreatePage(): void {
     this.router.navigateByUrl(RouterUrl.EmailCreate);
   }
 

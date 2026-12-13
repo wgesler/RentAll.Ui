@@ -17,6 +17,7 @@ export class MobileLeadRentalComponent extends RentalComponent {
   private mobileRouter = inject(Router);
   private mobileNgZone = inject(NgZone);
 
+  //#region Mobile Lead Rental
   override navigateToQuoteCreate(quotePath: string): void {
     const queryStart = quotePath.indexOf('?');
     const queryString = queryStart >= 0 ? quotePath.slice(queryStart + 1) : '';
@@ -39,4 +40,6 @@ export class MobileLeadRentalComponent extends RentalComponent {
       void this.mobileRouter.navigate(['/mobile', 'quote-create'], { queryParams });
     });
   }
+  //#endregion
+
 }

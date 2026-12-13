@@ -68,9 +68,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   destroy$ = new Subject<void>();
 
-  markViewForCheck(): void {
-    this.cdr.markForCheck();
-  }
+  //#region Header
   
   ngOnInit(): void {
     this.organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
@@ -88,40 +86,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     });
     this.loadGlobalOfficeOptions();
   }
-  
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-    this.userSubscription?.unsubscribe();
-  }
-  
-  loadUserProfilePicture(): void {
-    const currentUser = this.authService.getUser();
-    if (!currentUser?.userId) {
-      return;
-    }
-    
-    this.userSubscription = this.userService.getUserByGuid(currentUser.userId).pipe(take(1)).subscribe({
-      next: (userResponse: UserResponse) => {
-        // Set profile picture URL from fileDetails or profilePath
-        if (userResponse.fileDetails && userResponse.fileDetails.file) {
-          // Construct data URL from fileDetails
-          const contentType = userResponse.fileDetails.contentType || 'image/png';
-          this.profilePictureUrl = `data:${contentType};base64,${userResponse.fileDetails.file}`;
-        } else if (userResponse.profilePath) {
-          this.profilePictureUrl = userResponse.profilePath;
-        } else {
-          this.profilePictureUrl = null;
-        }
-        this.markViewForCheck();
-      },
-      error: () => {
-        // Silently fail - just don't show profile picture
-        this.profilePictureUrl = null;
-        this.markViewForCheck();
-      }
-    });
-  }
+
   
   logout(): void {
     this.authService.logout();
@@ -191,25 +156,36 @@ export class HeaderComponent implements OnInit, OnDestroy {
   openHelpGuide(): void {
     this.helpGuideService.open('welcome');
   }
+  //#endregion
 
-  onLayoutDebugToggle(checked: boolean): void {
-    this.debugLayoutBandsService.setEnabled(checked);
-  }
-
-  onGlobalOfficeSelect(officeId: number | null): void {
-    this.globalSelectionService.setUserGlobalOfficeSelection(officeId);
-  }
-
-  stopMenuPropagation(event: Event): void {
-    event.stopPropagation();
-  }
-
-  getSelectedOfficeName(): string {
-    if (this.selectedGlobalOfficeId === null) {
-      return 'All Offices';
+  //#region Data Load Methods
+  
+  loadUserProfilePicture(): void {
+    const currentUser = this.authService.getUser();
+    if (!currentUser?.userId) {
+      return;
     }
-
-    return this.offices.find(office => office.officeId === this.selectedGlobalOfficeId)?.name || 'All Offices';
+    
+    this.userSubscription = this.userService.getUserByGuid(currentUser.userId).pipe(take(1)).subscribe({
+      next: (userResponse: UserResponse) => {
+        // Set profile picture URL from fileDetails or profilePath
+        if (userResponse.fileDetails && userResponse.fileDetails.file) {
+          // Construct data URL from fileDetails
+          const contentType = userResponse.fileDetails.contentType || 'image/png';
+          this.profilePictureUrl = `data:${contentType};base64,${userResponse.fileDetails.file}`;
+        } else if (userResponse.profilePath) {
+          this.profilePictureUrl = userResponse.profilePath;
+        } else {
+          this.profilePictureUrl = null;
+        }
+        this.markViewForCheck();
+      },
+      error: () => {
+        // Silently fail - just don't show profile picture
+        this.profilePictureUrl = null;
+        this.markViewForCheck();
+      }
+    });
   }
 
   loadGlobalOfficeOptions(): void {
@@ -233,6 +209,30 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.markViewForCheck();
       });
     });
+  }
+  //#endregion
+
+  //#region Form Response Methods
+  onLayoutDebugToggle(checked: boolean): void {
+    this.debugLayoutBandsService.setEnabled(checked);
+  }
+
+  onGlobalOfficeSelect(officeId: number | null): void {
+    this.globalSelectionService.setUserGlobalOfficeSelection(officeId);
+  }
+  //#endregion
+
+  //#region Helper Methods
+  stopMenuPropagation(event: Event): void {
+    event.stopPropagation();
+  }
+
+  getSelectedOfficeName(): string {
+    if (this.selectedGlobalOfficeId === null) {
+      return 'All Offices';
+    }
+
+    return this.offices.find(office => office.officeId === this.selectedGlobalOfficeId)?.name || 'All Offices';
   }
 
   /** Keep header in sync when office cache reloads without re-seeding global office from defaults. */
@@ -261,4 +261,19 @@ reconcileGlobalOfficeSelection(): void {
 
     return /(pin|pinned|sticky)/i.test(normalizedKey);
   }
+  //#endregion
+
+  //#region Utility Methods
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+
+  
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.userSubscription?.unsubscribe();
+  }
+  //#endregion
+
 }

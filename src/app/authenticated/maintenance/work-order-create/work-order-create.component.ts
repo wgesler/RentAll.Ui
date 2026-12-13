@@ -1129,7 +1129,7 @@ initializeWorkOrderPreview(): void {
   //#endregion
 
   //#region Base Class Overrides
-  protected getDocumentConfig(): DocumentConfig {
+  getDocumentConfig(): DocumentConfig {
     return {
       previewIframeHtml: this.previewIframeHtml,
       previewIframeStyles: this.previewIframeStyles,
@@ -1143,7 +1143,7 @@ initializeWorkOrderPreview(): void {
     };
   }
 
-  protected setDownloading(value: boolean): void {
+  setDownloading(value: boolean): void {
     this.isDownloading = value;
   }
 

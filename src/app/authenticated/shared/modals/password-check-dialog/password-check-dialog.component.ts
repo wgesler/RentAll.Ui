@@ -26,14 +26,7 @@ export class PasswordCheckDialogComponent {
     password: ['', Validators.required]
   });
 
-  get title(): string {
-    return this.data.title?.trim() || 'Password Check';
-  }
-
-  get confirmLabel(): string {
-    return this.data.confirmLabel?.trim() || 'Confirm';
-  }
-
+  //#region Form Response Methods
   onCancel(): void {
     this.dialogRef.close();
   }
@@ -68,4 +61,16 @@ export class PasswordCheckDialogComponent {
       }
     });
   }
+  //#endregion
+
+  //#region Get Methods
+  get title(): string {
+    return this.data.title?.trim() || 'Password Check';
+  }
+
+  get confirmLabel(): string {
+    return this.data.confirmLabel?.trim() || 'Confirm';
+  }
+  //#endregion
+
 }

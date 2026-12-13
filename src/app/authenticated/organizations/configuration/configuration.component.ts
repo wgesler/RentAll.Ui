@@ -630,7 +630,7 @@ refreshSettingsOfficeScopedLists(): void {
     });
   }
 
-  private loadPartnerOrganizationsFallback(organizationId: string): void {
+  loadPartnerOrganizationsFallback(organizationId: string): void {
     this.organizationService.getOrganizations().pipe(take(1)).subscribe({
       next: (organizations) => {
         this.partnerOrganizations = (organizations || [])
@@ -652,7 +652,7 @@ refreshSettingsOfficeScopedLists(): void {
     this.updatePartnerShare(this.partnersOut, selected || [], false);
   }
 
-  private updatePartnerShare(current: string[], next: string[], isIn: boolean): void {
+  updatePartnerShare(current: string[], next: string[], isIn: boolean): void {
     const organizationId = this.effectiveOrganizationId;
     if (!organizationId || this.isSavingPartnerShare) {
       return;

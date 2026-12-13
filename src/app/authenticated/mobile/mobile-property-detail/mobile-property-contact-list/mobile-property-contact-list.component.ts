@@ -40,6 +40,7 @@ export class MobilePropertyContactListComponent implements OnInit, OnChanges, On
 
   destroy$ = new Subject<void>();
 
+  //#region Mobile Property Contact List
   ngOnInit(): void {
     this.loadContacts();
   }
@@ -107,79 +108,7 @@ export class MobilePropertyContactListComponent implements OnInit, OnChanges, On
     );
   }
 
-  trackByRowId(_index: number, row: PropertyContactEditRow): number {
-    return row.rowId;
-  }
-
-  showFieldError(isMissing: boolean): boolean {
-    return shouldShowMobileLineFieldError(this.saveValidationAttempted, isMissing);
-  }
-
-  isContactNameMissing(row: PropertyContactEditRow): boolean {
-    return !this.normalizeText(row.contactName) && !this.normalizeText(row.companyName);
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
-  private loadContacts(): void {
-    this.isLoading = true;
-    this.markViewForCheck();
-    this.contactService.ensureContactsLoaded().pipe(
-      take(1),
-      finalize(() => {
-        this.isLoading = false;
-        this.markViewForCheck();
-      })
-    ).subscribe({
-      next: contacts => {
-        const scoped = this.filterPropertyContacts(contacts || []);
-        this.loadedContactsById.clear();
-        scoped.forEach(contact => this.loadedContactsById.set(contact.contactId, contact));
-        this.resetRowsFromContacts(scoped);
-      },
-      error: () => {
-        this.rows = [];
-        this.originalRowsById.clear();
-        this.loadedContactsById.clear();
-        this.markViewForCheck();
-      }
-    });
-  }
-
-  private filterPropertyContacts(contacts: ContactResponse[]): ContactResponse[] {
-    const scopedPropertyCode = String(this.propertyCode || '').trim().toUpperCase();
-    const scopeOfficeId = this.officeId;
-    return (contacts || []).filter(contact => {
-      if (contact.isActive === false) {
-        return false;
-      }
-      if (contact.entityTypeId !== EntityType.Property) {
-        return false;
-      }
-      if (scopeOfficeId != null) {
-        const officeAccess = (contact.officeAccess || []).map(id => Number(id)).filter(id => Number.isFinite(id) && id > 0);
-        if (officeAccess.length > 0) {
-          if (!officeAccess.includes(scopeOfficeId)) {
-            return false;
-          }
-        } else if (Number(contact.officeId) !== scopeOfficeId) {
-          return false;
-        }
-      }
-      if (!scopedPropertyCode) {
-        return true;
-      }
-      const codes = (contact.properties || [])
-        .map(code => String(code || '').trim().toUpperCase())
-        .filter(code => code.length > 0);
-      return codes.includes(scopedPropertyCode);
-    });
-  }
-
-  private resetRowsFromContacts(contacts: ContactResponse[]): void {
+  resetRowsFromContacts(contacts: ContactResponse[]): void {
     this.originalRowsById.clear();
     this.rowCounter = 0;
     this.saveValidationAttempted = false;
@@ -191,61 +120,7 @@ export class MobilePropertyContactListComponent implements OnInit, OnChanges, On
     this.markViewForCheck();
   }
 
-  private mapContactToRow(contact: ContactResponse): PropertyContactEditRow {
-    const combinedName = `${contact.firstName ?? ''} ${contact.lastName ?? ''}`.trim();
-    const contactName = (contact.fullName ?? contact.displayName ?? '').trim() || combinedName;
-    return {
-      rowId: ++this.rowCounter,
-      contactId: contact.contactId,
-      contactCode: contact.contactCode || '',
-      companyName: contact.companyName || '',
-      contactName,
-      phone: contact.phone || '',
-      email: contact.email || ''
-    };
-  }
-
-  private buildSavePayload(): {
-    hasChanges: boolean;
-    hasInvalidRows: boolean;
-    rowsToSave: PropertyContactEditRow[];
-  } {
-    const rowsToSave = this.rows.filter(row => this.isRowDirty(row) || !row.contactId);
-    const hasInvalidRows = rowsToSave.some(row => this.isContactNameMissing(row));
-    return {
-      hasChanges: rowsToSave.length > 0,
-      hasInvalidRows,
-      rowsToSave
-    };
-  }
-
-  private persistContactRows(rowsToSave: PropertyContactEditRow[]): void {
-    if (rowsToSave.length === 0) {
-      return;
-    }
-    this.isSaving = true;
-    this.markViewForCheck();
-    forkJoin(rowsToSave.map(row => this.saveRow(row))).pipe(
-      take(1),
-      finalize(() => {
-        this.isSaving = false;
-        this.saveValidationAttempted = false;
-        this.markViewForCheck();
-      })
-    ).subscribe({
-      next: () => {
-        this.toastr.success('Contacts saved successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
-        this.contactService.refreshContacts().pipe(take(1)).subscribe({
-          next: () => this.loadContacts()
-        });
-      },
-      error: () => {
-        this.toastr.error('Unable to save contacts.', CommonMessage.Error);
-      }
-    });
-  }
-
-  private saveRow(row: PropertyContactEditRow) {
+  saveRow(row: PropertyContactEditRow) {
     const propertyCode = String(this.propertyCode || '').trim();
     if (row.contactId) {
       const contact = this.loadedContactsById.get(row.contactId);
@@ -285,8 +160,135 @@ export class MobilePropertyContactListComponent implements OnInit, OnChanges, On
     };
     return this.contactService.createContact(request);
   }
+  //#endregion
 
-  private resolveEmail(row: PropertyContactEditRow, existingEmail: string | null | undefined): string {
+  //#region Data Load Methods
+  loadContacts(): void {
+    this.isLoading = true;
+    this.markViewForCheck();
+    this.contactService.ensureContactsLoaded().pipe(
+      take(1),
+      finalize(() => {
+        this.isLoading = false;
+        this.markViewForCheck();
+      })
+    ).subscribe({
+      next: contacts => {
+        const scoped = this.filterPropertyContacts(contacts || []);
+        this.loadedContactsById.clear();
+        scoped.forEach(contact => this.loadedContactsById.set(contact.contactId, contact));
+        this.resetRowsFromContacts(scoped);
+      },
+      error: () => {
+        this.rows = [];
+        this.originalRowsById.clear();
+        this.loadedContactsById.clear();
+        this.markViewForCheck();
+      }
+    });
+  }
+  //#endregion
+
+  //#region Filter Methods
+  filterPropertyContacts(contacts: ContactResponse[]): ContactResponse[] {
+    const scopedPropertyCode = String(this.propertyCode || '').trim().toUpperCase();
+    const scopeOfficeId = this.officeId;
+    return (contacts || []).filter(contact => {
+      if (contact.isActive === false) {
+        return false;
+      }
+      if (contact.entityTypeId !== EntityType.Property) {
+        return false;
+      }
+      if (scopeOfficeId != null) {
+        const officeAccess = (contact.officeAccess || []).map(id => Number(id)).filter(id => Number.isFinite(id) && id > 0);
+        if (officeAccess.length > 0) {
+          if (!officeAccess.includes(scopeOfficeId)) {
+            return false;
+          }
+        } else if (Number(contact.officeId) !== scopeOfficeId) {
+          return false;
+        }
+      }
+      if (!scopedPropertyCode) {
+        return true;
+      }
+      const codes = (contact.properties || [])
+        .map(code => String(code || '').trim().toUpperCase())
+        .filter(code => code.length > 0);
+      return codes.includes(scopedPropertyCode);
+    });
+  }
+  //#endregion
+
+  //#region Helper Methods
+  trackByRowId(_index: number, row: PropertyContactEditRow): number {
+    return row.rowId;
+  }
+
+  showFieldError(isMissing: boolean): boolean {
+    return shouldShowMobileLineFieldError(this.saveValidationAttempted, isMissing);
+  }
+
+  isContactNameMissing(row: PropertyContactEditRow): boolean {
+    return !this.normalizeText(row.contactName) && !this.normalizeText(row.companyName);
+  }
+
+  mapContactToRow(contact: ContactResponse): PropertyContactEditRow {
+    const combinedName = `${contact.firstName ?? ''} ${contact.lastName ?? ''}`.trim();
+    const contactName = (contact.fullName ?? contact.displayName ?? '').trim() || combinedName;
+    return {
+      rowId: ++this.rowCounter,
+      contactId: contact.contactId,
+      contactCode: contact.contactCode || '',
+      companyName: contact.companyName || '',
+      contactName,
+      phone: contact.phone || '',
+      email: contact.email || ''
+    };
+  }
+
+  buildSavePayload(): {
+    hasChanges: boolean;
+    hasInvalidRows: boolean;
+    rowsToSave: PropertyContactEditRow[];
+  } {
+    const rowsToSave = this.rows.filter(row => this.isRowDirty(row) || !row.contactId);
+    const hasInvalidRows = rowsToSave.some(row => this.isContactNameMissing(row));
+    return {
+      hasChanges: rowsToSave.length > 0,
+      hasInvalidRows,
+      rowsToSave
+    };
+  }
+
+  persistContactRows(rowsToSave: PropertyContactEditRow[]): void {
+    if (rowsToSave.length === 0) {
+      return;
+    }
+    this.isSaving = true;
+    this.markViewForCheck();
+    forkJoin(rowsToSave.map(row => this.saveRow(row))).pipe(
+      take(1),
+      finalize(() => {
+        this.isSaving = false;
+        this.saveValidationAttempted = false;
+        this.markViewForCheck();
+      })
+    ).subscribe({
+      next: () => {
+        this.toastr.success('Contacts saved successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
+        this.contactService.refreshContacts().pipe(take(1)).subscribe({
+          next: () => this.loadContacts()
+        });
+      },
+      error: () => {
+        this.toastr.error('Unable to save contacts.', CommonMessage.Error);
+      }
+    });
+  }
+
+  resolveEmail(row: PropertyContactEditRow, existingEmail: string | null | undefined): string {
     const trimmed = this.normalizeText(row.email);
     if (trimmed) {
       return trimmed;
@@ -299,7 +301,7 @@ export class MobilePropertyContactListComponent implements OnInit, OnChanges, On
     return `property-contact-${fallbackOfficeId}-${Date.now()}@rentall.local`;
   }
 
-  private mergePropertyCodes(existing: string[] | undefined, propertyCode: string): string[] {
+  mergePropertyCodes(existing: string[] | undefined, propertyCode: string): string[] {
     const normalized = String(propertyCode || '').trim();
     const codes = (existing || [])
       .map(code => String(code || '').trim())
@@ -312,7 +314,7 @@ export class MobilePropertyContactListComponent implements OnInit, OnChanges, On
       : [...codes, normalized];
   }
 
-  private isRowDirty(row: PropertyContactEditRow): boolean {
+  isRowDirty(row: PropertyContactEditRow): boolean {
     if (!row.contactId) {
       return true;
     }
@@ -327,15 +329,23 @@ export class MobilePropertyContactListComponent implements OnInit, OnChanges, On
       || this.normalizeText(original.email) !== this.normalizeText(row.email);
   }
 
-  private normalizeText(value: string | null | undefined): string {
+  normalizeText(value: string | null | undefined): string {
     return String(value || '').trim();
   }
 
-  private cloneRow(row: PropertyContactEditRow): PropertyContactEditRow {
+  cloneRow(row: PropertyContactEditRow): PropertyContactEditRow {
     return { ...row };
   }
+  //#endregion
 
-  private markViewForCheck(): void {
+  //#region Utility Methods
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  markViewForCheck(): void {
     this.cdr.markForCheck();
   }
+  //#endregion
 }

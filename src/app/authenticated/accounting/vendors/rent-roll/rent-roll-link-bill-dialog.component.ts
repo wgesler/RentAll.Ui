@@ -34,26 +34,17 @@ export class RentRollLinkBillDialogComponent {
     this.loadBillOptions();
   }
 
-  onCancel(): void {
-    this.dialogRef.close();
-  }
-
-  onLink(): void {
-    const receiptId = (this.selectedReceiptId || '').trim();
-    if (!receiptId) {
-      return;
-    }
-    this.dialogRef.close({ receiptId });
-  }
-
+  //#region Rent Roll Link Bill Dialog
   selectBill(receiptId: string, selectable: boolean): void {
     if (!selectable) {
       return;
     }
     this.selectedReceiptId = receiptId;
   }
+  //#endregion
 
-  private loadBillOptions(): void {
+  //#region Data Load Methods
+  loadBillOptions(): void {
     const officeId = Number(this.data.officeId ?? 0);
     if (!Number.isFinite(officeId) || officeId <= 0) {
       this.isLoading = false;
@@ -84,8 +75,24 @@ export class RentRollLinkBillDialogComponent {
       }
     });
   }
+  //#endregion
 
-  private buildBillOptions(receipts: ReceiptResponse[]): RentRollLinkBillOption[] {
+  //#region Form Response Methods
+  onCancel(): void {
+    this.dialogRef.close();
+  }
+
+  onLink(): void {
+    const receiptId = (this.selectedReceiptId || '').trim();
+    if (!receiptId) {
+      return;
+    }
+    this.dialogRef.close({ receiptId });
+  }
+  //#endregion
+
+  //#region Helper Methods
+  buildBillOptions(receipts: ReceiptResponse[]): RentRollLinkBillOption[] {
     const propertyId = (this.data.propertyId || '').trim().toLowerCase();
     const agreementLineId = this.toAgreementLineIdNumber(this.data.agreementLineId);
     const billPeriod = this.resolveBillMatchPeriod(this.data.billDate);
@@ -101,7 +108,7 @@ export class RentRollLinkBillDialogComponent {
       );
   }
 
-  private mapBillOption(
+  mapBillOption(
     receipt: ReceiptResponse,
     propertyId: string,
     agreementLineId: number | null,
@@ -153,7 +160,7 @@ export class RentRollLinkBillDialogComponent {
     };
   }
 
-  private resolveBillMatchPeriod(value: string | null | undefined): string | null {
+  resolveBillMatchPeriod(value: string | null | undefined): string | null {
     const normalizedDate = (value || '').trim();
     if (!normalizedDate) {
       return null;
@@ -165,7 +172,7 @@ export class RentRollLinkBillDialogComponent {
     return `${match[1]}-${match[2]}`;
   }
 
-  private toAgreementLineIdNumber(value: string | number | null | undefined): number | null {
+  toAgreementLineIdNumber(value: string | number | null | undefined): number | null {
     const parsed = Number(value ?? 0);
     if (!Number.isFinite(parsed) || parsed <= 0) {
       return null;
@@ -183,4 +190,6 @@ export class RentRollLinkBillDialogComponent {
     const amount = receipt.foreignAmount != null ? Number(receipt.foreignAmount) : Math.round((Number(receipt.amount || 0) / exchangeRate) * 100) / 100;
     return `${amount < 0 ? '-' : ''}${getCurrencySymbol(currencyId)}${this.formatter.currency(Math.abs(amount))}`;
   }
+  //#endregion
+
 }

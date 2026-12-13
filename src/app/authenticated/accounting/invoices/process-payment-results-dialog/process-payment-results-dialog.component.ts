@@ -2,22 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MaterialModule } from '../../../../material.module';
-import { ChargeCardResultDialogData } from '../../../reservations/charge-card-result-dialog/charge-card-result-dialog.component';
 import { ChargeReceiptComponent } from '../../../reservations/charge-receipt/charge-receipt.component';
-
-export type ProcessPaymentStatus = 'approved' | 'partial' | 'declined' | 'error';
-
-export interface ProcessPaymentResult {
-  /** The same receipt the row's CC / ACH action shows, for this invoice. */
-  receipt: ChargeCardResultDialogData;
-  status: ProcessPaymentStatus;
-  requestedAmount: number;
-  approvedAmount: number;
-}
-
-export interface ProcessPaymentResultsDialogData {
-  results: ProcessPaymentResult[];
-}
+import { ProcessPaymentResultsDialogData } from '../../models/payment.model';
 
 /** Process Payment on the Invoices list: a summary, then one compact receipt per invoice charged. */
 @Component({

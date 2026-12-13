@@ -100,7 +100,7 @@ export class MobileDocumentsPageComponent implements OnInit, OnDestroy {
   //#endregion
 
   //#region Utility Methods
-  private mapDocumentRow(document: DocumentResponse): MobileListRow {
+  mapDocumentRow(document: DocumentResponse): MobileListRow {
     const extension = (document.fileExtension || '').trim().replace(/^\./, '');
     const name = (document.fileName || '').trim();
     const fileName = extension && !name.toLowerCase().endsWith(`.${extension.toLowerCase()}`) ? `${name}.${extension}` : name;
@@ -111,7 +111,7 @@ export class MobileDocumentsPageComponent implements OnInit, OnDestroy {
     };
   }
 
-  private resolveOfficeIds() {
+  resolveOfficeIds() {
     if (this.selectedOfficeId && this.selectedOfficeId > 0) {
       return of([this.selectedOfficeId]);
     }

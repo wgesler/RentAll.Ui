@@ -387,11 +387,11 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
     });
   }
 
-  private loadAccountingOffices() {
+  loadAccountingOffices() {
     return this.accountingOfficeService.ensureAccountingOfficesLoaded().pipe(take(1));
   }
 
-  private mapMobileReceiptRow(
+  mapMobileReceiptRow(
     receipt: ReceiptResponse,
     user: { userId?: string | null; firstName?: string | null; lastName?: string | null } | null | undefined,
     cardNameByBankCardId: Map<number, string>
@@ -403,7 +403,7 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
     return row;
   }
 
-  private mapMobileReceiptDraftRow(
+  mapMobileReceiptDraftRow(
     draft: ReceiptDraftResponse,
     user: { userId?: string | null; firstName?: string | null; lastName?: string | null } | null | undefined,
     cardNameByBankCardId: Map<number, string>
@@ -415,7 +415,7 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
     return row;
   }
 
-  private resolveReceiptDraftOfficeIds() {
+  resolveReceiptDraftOfficeIds() {
     if (this.selectedOfficeId && this.selectedOfficeId > 0) {
       return of([this.selectedOfficeId]);
     }
@@ -430,12 +430,12 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
     );
   }
 
-  private syncDraftModeFromQuery(): void {
+  syncDraftModeFromQuery(): void {
     this.showDrafts = this.userReceiptDraftNoticeService.consumeOpenReceiptsDrafts()
       || this.isDraftQueryTrue(this.route.snapshot.queryParamMap.get('drafts') || this.route.snapshot.queryParamMap.get('draft'));
   }
 
-  private isDraftQueryTrue(value: string | null | undefined): boolean {
+  isDraftQueryTrue(value: string | null | undefined): boolean {
     const normalized = (value || '').trim().toLowerCase();
     return normalized === 'true' || normalized === '1';
   }

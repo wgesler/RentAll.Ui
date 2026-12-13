@@ -8,12 +8,7 @@ import { GlobalSelectionService } from '../../organizations/services/global-sele
 import { canShowLeadsNav } from '../../shared/access/role-access';
 import { MobileLeadDetailComponent } from '../mobile-lead-detail/mobile-lead-detail.component';
 import { MobileLeadsListComponent } from '../mobile-leads-list/mobile-leads-list.component';
-import {
-  MobileNavTab,
-  getMobileLeadsTab,
-  getMobileLeadsTabs,
-  getMobileRouteParts
-} from '../mobile-nav';
+import { MobileNavTab, getMobileLeadsTab, getMobileLeadsTabs, getMobileRouteParts } from '../mobile-nav';
 import { MobileNavAttentionService, MobileNavAttentionState } from '../mobile-nav-attention.service';
 
 @Component({
@@ -46,6 +41,7 @@ export class MobileLeadsPageComponent implements OnInit, OnDestroy {
 
   destroy$ = new Subject<void>();
 
+  //#region Mobile Leads Page
   ngOnInit(): void {
     this.isOwnerAdmin = this.authService.isOwnerAdmin();
     this.enforceAccess();
@@ -75,18 +71,21 @@ export class MobileLeadsPageComponent implements OnInit, OnDestroy {
       this.markViewForCheck();
     });
   }
+  //#endregion
 
-  showTitleTabAttentionDot(menuTab: MobileNavTab): boolean {
-    return !!this.navAttention.leadTabAttention[menuTab.path];
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
+  //#region Form Response Methods
   onTitleTabSelect(menuTab: MobileNavTab): void {
     void this.router.navigate(['/mobile', 'leads', menuTab.path]);
+  }
+
+  onLeadSaved(): void {
+    this.backToList();
+  }
+  //#endregion
+
+  //#region Helper Methods
+  showTitleTabAttentionDot(menuTab: MobileNavTab): boolean {
+    return !!this.navAttention.leadTabAttention[menuTab.path];
   }
 
   isTitleTabSelected(menuTab: MobileNavTab): boolean {
@@ -101,21 +100,13 @@ export class MobileLeadsPageComponent implements OnInit, OnDestroy {
     void this.router.navigate(['/mobile', 'leads', this.tab.path]);
   }
 
-  onLeadSaved(): void {
-    this.backToList();
-  }
-
-  markViewForCheck(): void {
-    this.cdr.markForCheck();
-  }
-
-  private enforceAccess(): void {
+  enforceAccess(): void {
     if (!canShowLeadsNav(this.authService)) {
       void this.router.navigate(['/mobile', 'home']);
     }
   }
 
-  private syncFromUrl(): void {
+  syncFromUrl(): void {
     if (!canShowLeadsNav(this.authService)) {
       return;
     }
@@ -137,4 +128,17 @@ export class MobileLeadsPageComponent implements OnInit, OnDestroy {
 
     this.markViewForCheck();
   }
+  //#endregion
+
+  //#region Utility Methods
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+  //#endregion
+
 }

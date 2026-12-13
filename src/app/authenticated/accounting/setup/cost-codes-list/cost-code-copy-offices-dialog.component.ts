@@ -17,10 +17,7 @@ export class CostCodeCopyOfficesDialogComponent {
 
   selectedOfficeIds: number[] = [];
 
-  get canConfirm(): boolean {
-    return this.selectedOfficeIds.length > 0;
-  }
-
+  //#region Form Response Methods
   onConfirm(): void {
     if (!this.canConfirm) {
       return;
@@ -31,4 +28,12 @@ export class CostCodeCopyOfficesDialogComponent {
   onCancel(): void {
     this.dialogRef.close();
   }
+  //#endregion
+
+  //#region Get Methods
+  get canConfirm(): boolean {
+    return this.selectedOfficeIds.length > 0;
+  }
+  //#endregion
+
 }

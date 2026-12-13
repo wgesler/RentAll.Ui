@@ -11,12 +11,7 @@ import { DataTableComponent } from '../../shared/data-table/data-table.component
 import { ColumnSet } from '../../shared/data-table/models/column-data';
 import { ServiceType } from '../../shared/models/mixed-enums';
 import { MaintenanceListDisplay } from '../../shared/models/mixed-models';
-import {
-  DashboardCalendarFocus,
-  DashboardCompanyDataService,
-  DashboardCompanyDataSnapshot,
-  emptyDashboardCompanyDataSnapshot
-} from '../services/dashboard-company-data.service';
+import { DashboardCalendarFocus, DashboardCompanyDataService, DashboardCompanyDataSnapshot, emptyDashboardCompanyDataSnapshot } from '../services/dashboard-company-data.service';
 import { DashboardNavigationService } from '../services/dashboard-navigation.service';
 import { CalendarDayEvent, ScheduleCalendarCell, ScheduleCalendarMonth, ScheduleDotType } from '../models/dashboard-model';
 

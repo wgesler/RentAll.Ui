@@ -3,8 +3,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChild, ViewChildren, inject, ChangeDetectorRef } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { ChargeCardDialogComponent, ChargeCardDialogData, ChargeCardDialogResult } from '../charge-card-dialog/charge-card-dialog.component';
-import { ChargeCardResultDialogComponent, ChargeCardResultDialogData } from '../charge-card-result-dialog/charge-card-result-dialog.component';
+import { ChargeCardDialogComponent } from '../charge-card-dialog/charge-card-dialog.component';
+import { ChargeCardResultDialogComponent } from '../charge-card-result-dialog/charge-card-result-dialog.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, catchError, concatMap, filter, finalize, firstValueFrom, from, map, of, pairwise, startWith, switchMap, take, takeUntil, tap, toArray } from 'rxjs';
@@ -60,7 +60,7 @@ import { AdditionalContactRow, ExtraFeeLineDisplay, ExtraFeeLineRequest, Reserva
 import { LeaseReloadService } from '../services/lease-reload.service';
 import { ReservationService } from '../services/reservation.service';
 import { PaymentGatewayService } from '../../shared/services/payment-gateway.service';
-import { PaymentMethodsOnFileResponse } from '../../shared/models/payment-gateway.model';
+import { ChargeCardDialogData, ChargeCardDialogResult, ChargeCardResultDialogData, PaymentMethodsOnFileResponse } from '../../shared/models/payment-gateway.model';
 import { RentHistoryDisplay, RentHistoryResponse } from '../models/rent-history.model';
 import { UserGroups } from '../../users/models/user-enums';
 import { UserResponse } from '../../users/models/user.model';
@@ -133,79 +133,6 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   tenantIncidentalsPanelOpen: boolean = false;
   /** The reservation has Tenant Incidentals: show the Tenant Pays checkboxes (pets, maid service, extra fee lines). */
   hasTenantIncidentals = false;
-
-  get showTenantPays(): boolean {
-    return this.hasTenantIncidentals && this.form?.get('reservationTypeId')?.value === ReservationType.Corporate;
-  }
-
-  onTenantIncidentalsExistsChange(exists: boolean): void {
-    this.hasTenantIncidentals = exists;
-    this.cdr.markForCheck();
-  }
-
-  /** Tenant Incidentals removed: the API turned Tenant Pays off; match it here so a later save sends the same. */
-  onTenantIncidentalsRemoved(): void {
-    this.form?.patchValue({ tenantPaysPets: false, tenantPaysMaid: false }, { emitEvent: false });
-    this.extraFeeLines.forEach(line => line.tenantPays = false);
-    if (this.savedFormState) {
-      this.savedFormState = { ...this.savedFormState, tenantPaysPets: false, tenantPaysMaid: false };
-    }
-    this.cdr.markForCheck();
-  }
-
-  /** Extra fee Start Date (yyyy-MM-dd from the date input; empty clears it). */
-  updateExtraFeeLineStartDate(index: number, value: Date | null): void {
-    const line = this.extraFeeLines[index];
-    if (line) {
-      line.startDate = value;
-      this.form?.markAsDirty();
-    }
-  }
-
-  /** Lease Agreement section: a rental agreement was uploaded; tell the office's reservation email list. */
-  onLeaseAgreementUploaded(): void {
-    this.sendReservationChangeNotification(this.reservation, {
-      shouldNotify: true,
-      isNewReservation: false,
-      isCancellation: false,
-      arrivalDateChanged: false,
-      departureDateChanged: false,
-      leaseAgreementUploaded: true
-    });
-  }
-
-  /** Tenant Incidentals: Send Payment Email to the tenant, for this reservation. */
-  onTenantSendPaymentEmail(tenantContactId: string): void {
-    const reservationId = String(this.reservation?.reservationId || this.reservationId || '').trim();
-    if (!reservationId || reservationId === 'new' || !tenantContactId) {
-      return;
-    }
-    this.paymentGatewayService.sendPaymentRequestEmail(reservationId, tenantContactId).pipe(take(1)).subscribe({
-      next: () => this.toastr.success('Payment request email sent to the tenant.', CommonMessage.Success, { timeOut: CommonTimeouts.Success }),
-      error: (err: HttpErrorResponse) => {
-        const body = err?.error as { message?: string; Message?: string } | string | null;
-        const message = typeof body === 'string' ? body : String(body?.message || body?.Message || 'Payment request email could not be sent.');
-        this.toastr.error(message, CommonMessage.Error);
-      }
-    });
-  }
-
-  /** Tenant Incidentals: charge the tenant's card (or debit their bank account) for the tenant's invoices. */
-  onTenantChargeOnFile(event: { contactId: string; isAch: boolean }): void {
-    const reservationId = String(this.reservation?.reservationId || this.reservationId || '').trim();
-    if (!reservationId || reservationId === 'new' || this.isChargingCard || !event.contactId) {
-      return;
-    }
-    this.openChargeCardDialog(reservationId, 0, event.isAch, event.contactId);
-  }
-
-  toggleExtraFeeLineTenantPays(index: number, checked: boolean): void {
-    const line = this.extraFeeLines[index];
-    if (line) {
-      line.tenantPays = checked;
-      this.form?.markAsDirty();
-    }
-  }
   ReservationType = ReservationType;
   ReferralMethodType = ReferralMethodType;
   EntityType = EntityType;
@@ -448,6 +375,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       this.globalOfficeId = officeId;
     });
   }
+
+  isChargingCard = false;
 
   //#region Reservation
   ngOnInit(): void {
@@ -929,6 +858,23 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       });
     });
   }
+
+  /** Extra fee Start Date (yyyy-MM-dd from the date input; empty clears it). */
+  updateExtraFeeLineStartDate(index: number, value: Date | null): void {
+    const line = this.extraFeeLines[index];
+    if (line) {
+      line.startDate = value;
+      this.form?.markAsDirty();
+    }
+  }
+
+  toggleExtraFeeLineTenantPays(index: number, checked: boolean): void {
+    const line = this.extraFeeLines[index];
+    if (line) {
+      line.tenantPays = checked;
+      this.form?.markAsDirty();
+    }
+  }
   //#endregion
 
   //#region Data Load Methods
@@ -1063,8 +1009,6 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       }
     });
   }
-
-  isChargingCard = false;
 
   /** Number office, billed by card, and the reservation's contact has a card saved with Number. */
   showChargeCardOnFile(): boolean {
@@ -1993,7 +1937,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   }
 
   /** Keeps saved arrival/departure valid for matDatepickerFilter when editing in-stay reservations (e.g. extend only). */
-  private isPersistedReservationCalendarDate(day: Date): boolean {
+  isPersistedReservationCalendarDate(day: Date): boolean {
     if (this.isAddMode || !this.reservation) {
       return false;
     }
@@ -2280,7 +2224,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     return this.isReferralFeeSelectedValue(this.form?.get('referralFee')?.value);
   }
 
-  private isReferralFeeSelectedValue(value: unknown): boolean {
+  isReferralFeeSelectedValue(value: unknown): boolean {
     return value === true || value === 1 || value === '1' || value === 'true';
   }
 
@@ -3734,6 +3678,58 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       isNew: line.isNew
     }));
   }
+
+  onTenantIncidentalsExistsChange(exists: boolean): void {
+    this.hasTenantIncidentals = exists;
+    this.cdr.markForCheck();
+  }
+
+  /** Tenant Incidentals removed: the API turned Tenant Pays off; match it here so a later save sends the same. */
+  onTenantIncidentalsRemoved(): void {
+    this.form?.patchValue({ tenantPaysPets: false, tenantPaysMaid: false }, { emitEvent: false });
+    this.extraFeeLines.forEach(line => line.tenantPays = false);
+    if (this.savedFormState) {
+      this.savedFormState = { ...this.savedFormState, tenantPaysPets: false, tenantPaysMaid: false };
+    }
+    this.cdr.markForCheck();
+  }
+
+  /** Lease Agreement section: a rental agreement was uploaded; tell the office's reservation email list. */
+  onLeaseAgreementUploaded(): void {
+    this.sendReservationChangeNotification(this.reservation, {
+      shouldNotify: true,
+      isNewReservation: false,
+      isCancellation: false,
+      arrivalDateChanged: false,
+      departureDateChanged: false,
+      leaseAgreementUploaded: true
+    });
+  }
+
+  /** Tenant Incidentals: Send Payment Email to the tenant, for this reservation. */
+  onTenantSendPaymentEmail(tenantContactId: string): void {
+    const reservationId = String(this.reservation?.reservationId || this.reservationId || '').trim();
+    if (!reservationId || reservationId === 'new' || !tenantContactId) {
+      return;
+    }
+    this.paymentGatewayService.sendPaymentRequestEmail(reservationId, tenantContactId).pipe(take(1)).subscribe({
+      next: () => this.toastr.success('Payment request email sent to the tenant.', CommonMessage.Success, { timeOut: CommonTimeouts.Success }),
+      error: (err: HttpErrorResponse) => {
+        const body = err?.error as { message?: string; Message?: string } | string | null;
+        const message = typeof body === 'string' ? body : String(body?.message || body?.Message || 'Payment request email could not be sent.');
+        this.toastr.error(message, CommonMessage.Error);
+      }
+    });
+  }
+
+  /** Tenant Incidentals: charge the tenant's card (or debit their bank account) for the tenant's invoices. */
+  onTenantChargeOnFile(event: { contactId: string; isAch: boolean }): void {
+    const reservationId = String(this.reservation?.reservationId || this.reservationId || '').trim();
+    if (!reservationId || reservationId === 'new' || this.isChargingCard || !event.contactId) {
+      return;
+    }
+    this.openChargeCardDialog(reservationId, 0, event.isAch, event.contactId);
+  }
   //#endregion
 
   //#region Top Bar Response Methods
@@ -4413,6 +4409,9 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     return isValidFrequency ? numValue : null;
   }
 
+  get showTenantPays(): boolean {
+    return this.hasTenantIncidentals && this.form?.get('reservationTypeId')?.value === ReservationType.Corporate;
+  }
   //#endregion
  
   //#region Format Methods

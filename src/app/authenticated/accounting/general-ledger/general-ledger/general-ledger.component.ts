@@ -107,10 +107,6 @@ export class GeneralLedgerComponent implements OnInit, OnDestroy, OnChanges {
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['journalEntry']));
   destroy$ = new Subject<void>();
 
-  get isAddMode(): boolean {
-    return this.journalEntryId === 'new';
-  }
-
   //#region General-Ledger
   ngOnInit(): void {
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
@@ -645,6 +641,10 @@ export class GeneralLedgerComponent implements OnInit, OnDestroy, OnChanges {
 
     const total = (this.journalEntry?.journalEntryLines ?? []).reduce((sum, line) => sum + (Number(line.credit) || 0), 0);
     return this.formatter.currency(total);
+  }
+
+  get isAddMode(): boolean {
+    return this.journalEntryId === 'new';
   }
   //#endregion
 
@@ -1600,7 +1600,7 @@ export class GeneralLedgerComponent implements OnInit, OnDestroy, OnChanges {
     this.toastr.error(apiMessage || 'Unable to save journal entry.', 'Error');
   }
 
-  private isExpectedManualJournalEntryGuardMessage(message: string | null | undefined): boolean {
+  isExpectedManualJournalEntryGuardMessage(message: string | null | undefined): boolean {
     const normalized = (message || '').trim().toLowerCase();
     return normalized.includes('only manual journal entries can be updated')
       || normalized.includes('only open manual journal entries can be deleted')

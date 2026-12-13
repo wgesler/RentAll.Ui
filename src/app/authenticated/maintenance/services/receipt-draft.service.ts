@@ -5,12 +5,7 @@ import { map } from 'rxjs/operators';
 import { ConfigService } from '../../../services/config.service';
 import { MappingService } from '../../../services/mapping.service';
 import { isReceiptCompanyPropertyId, RECEIPT_COMPANY_PROPERTY_ID } from '../models/receipt.model';
-import {
-  PromoteReceiptDraftResponse,
-  ReceiptDraftRequest,
-  ReceiptDraftResponse,
-  ReceiptDraftSearchRequest
-} from '../models/receipt-draft.model';
+import { PromoteReceiptDraftResponse, ReceiptDraftRequest, ReceiptDraftResponse, ReceiptDraftSearchRequest } from '../models/receipt-draft.model';
 import { ReceiptDraftSourceFlags } from '../models/maintenance-enums';
 
 @Injectable({

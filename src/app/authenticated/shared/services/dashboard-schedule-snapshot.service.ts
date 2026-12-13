@@ -7,12 +7,7 @@ import { MaintenanceListResponse } from '../../maintenance/models/maintenance.mo
 import { PropertyStatus, formatPropertyBedTypesSummary } from '../../properties/models/property-enums';
 import { DashboardServiceProviderOption, ScheduleDateCell } from '../../dashboards/models/dashboard-model';
 import { ServiceType, getServiceType } from '../models/mixed-enums';
-import {
-  MaintenanceListDisplay,
-  MaintenanceListMappingContext,
-  PropertyMaintenance,
-  ReservationPropertyMaintenance
-} from '../models/mixed-models';
+import { MaintenanceListDisplay, MaintenanceListMappingContext, PropertyMaintenance, ReservationPropertyMaintenance } from '../models/mixed-models';
 import { ColumnSet } from '../data-table/models/column-data';
 import { UserResponse } from '../../users/models/user.model';
 import { PropertySortService } from '../../properties/services/property-sort.service';

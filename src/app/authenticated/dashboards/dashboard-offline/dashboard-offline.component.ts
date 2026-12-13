@@ -7,11 +7,7 @@ import { getPropertyStatus, PropertyLeaseType } from '../../properties/models/pr
 import { DataTableFilterActionsDirective } from '../../shared/data-table/data-table-filter-actions.directive';
 import { DataTableComponent } from '../../shared/data-table/data-table.component';
 import { ColumnSet } from '../../shared/data-table/models/column-data';
-import {
-  DashboardPropertyTurnoverRow,
-  MaintenanceListDisplay,
-  PropertyInProcessDisplay
-} from '../../shared/models/mixed-models';
+import { DashboardPropertyTurnoverRow, MaintenanceListDisplay, PropertyInProcessDisplay } from '../../shared/models/mixed-models';
 import { DashboardCompanyDataService, DashboardCompanyDataSnapshot, emptyDashboardCompanyDataSnapshot } from '../services/dashboard-company-data.service';
 import { DashboardNavigationService } from '../services/dashboard-navigation.service';
 import { OfflineLeaseTypeSection, OfflineTabRow } from '../models/dashboard-model';

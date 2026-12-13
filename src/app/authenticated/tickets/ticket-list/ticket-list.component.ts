@@ -922,7 +922,7 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
       width: '35rem'
     });
   }
-  // #endregion
+  //#endregion
 
   //#region Utility Methods
   markViewForCheck(): void {

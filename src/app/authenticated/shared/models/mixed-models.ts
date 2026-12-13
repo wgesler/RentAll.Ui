@@ -1,8 +1,4 @@
-import type {
-  MaintenanceListResponse,
-  MaintenanceListStatusDropdownCell,
-  MaintenanceListUserDropdownCell
-} from '../../maintenance/models/maintenance.model';
+import type { MaintenanceListResponse, MaintenanceListStatusDropdownCell, MaintenanceListUserDropdownCell } from '../../maintenance/models/maintenance.model';
 import type { PropertyBedDropdownCell, PropertyListDisplay, PropertyListResponse } from '../../properties/models/property.model';
 import type { UserResponse } from '../../users/models/user.model';
 import { ServiceType } from './mixed-enums';

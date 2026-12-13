@@ -86,6 +86,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     });
   }
 
+  //#region Bill Report
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['receiptIds']) {
       this.loadReport();
@@ -96,6 +97,44 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     }
   }
 
+  async saveDocument(): Promise<void> {
+    if (!this.previewIframeHtml) {
+      this.toastr.warning('No bill report is available to save.', 'No Preview');
+      return;
+    }
+    const config = this.getDocumentConfig();
+    if (!config.organizationId || !config.selectedOfficeId) {
+      this.toastr.warning('Office or organization is not available.', 'Missing Data');
+      return;
+    }
+    this.isSubmitting = true;
+    try {
+      const generateDto: GenerateDocumentFromHtmlDto = {
+        htmlContent: this.documentHtmlService.getPdfHtmlWithStyles(config.previewIframeHtml, config.previewIframeStyles),
+        organizationId: config.organizationId,
+        officeId: config.selectedOfficeId,
+        officeName: config.selectedOfficeName || '',
+        propertyId: null,
+        reservationId: null,
+        documentTypeId: DocumentType.Attachment,
+        fileName: this.buildFileName(),
+        generatePdf: true
+      };
+      await new Promise<void>((resolve, reject) => {
+        this.documentService.generate(generateDto).pipe(take(1)).subscribe({ next: () => resolve(), error: reject });
+      });
+      this.toastr.success('Document generated successfully', 'Success');
+      this.documentReloadService.triggerReload();
+    } catch {
+      this.toastr.error('Document generation failed. Please try again.', 'Error');
+    } finally {
+      this.isSubmitting = false;
+      this.cdr.markForCheck();
+    }
+  }
+  //#endregion
+
+  //#region Data Load Methods
   loadContacts(): void {
     this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
       next: () => {
@@ -106,11 +145,49 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     });
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
+  loadReport(): void {
+    const receiptIds = (this.receiptIds || []).map(id => String(id || '').trim()).filter(id => id.length > 0);
+    const organizationId = (this.auth.getUser()?.organizationId || '').trim();
+    this.previewIframeHtml = '';
+    this.safePreviewIframeHtml = this.sanitizer.bypassSecurityTrustHtml('');
+    this.bills = [];
+    this.loadFailed = false;
+    if (receiptIds.length === 0 || !organizationId) {
+      this.loadFailed = true;
+      this.cdr.markForCheck();
+      return;
+    }
 
+    this.isLoading = true;
+    this.cdr.markForCheck();
+    forkJoin({
+      receipts: forkJoin(receiptIds.map(receiptId =>
+        this.receiptService.getReceipt(organizationId, receiptId).pipe(catchError(() => of(null)))
+      )),
+      offices: this.accountingOfficeService.ensureAccountingOfficesLoaded().pipe(take(1), catchError(() => of([] as AccountingOfficeResponse[]))),
+      contactsReady: this.contactService.ensureContactsLoaded().pipe(take(1), map(() => true), catchError(() => of(false)))
+    }).pipe(take(1), takeUntil(this.destroy$)).subscribe({
+      next: result => {
+        this.offices = result.offices || [];
+        const loaded = new Map((result.receipts || []).filter((bill): bill is ReceiptResponse => !!bill).map(bill => [bill.receiptId, bill]));
+        this.bills = receiptIds.map(id => loaded.get(id)).filter((bill): bill is ReceiptResponse => !!bill);
+        this.loadFailed = this.bills.length === 0;
+        this.isLoading = false;
+        if (!this.loadFailed) {
+          this.renderReport();
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.loadFailed = true;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+  //#endregion
+
+  //#region Form Response Methods
   override onPrint(): void {
     super.onPrint('No bill report is available to print.');
   }
@@ -174,42 +251,6 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     await this.router.navigateByUrl(RouterUrl.EmailCreate);
   }
 
-  async saveDocument(): Promise<void> {
-    if (!this.previewIframeHtml) {
-      this.toastr.warning('No bill report is available to save.', 'No Preview');
-      return;
-    }
-    const config = this.getDocumentConfig();
-    if (!config.organizationId || !config.selectedOfficeId) {
-      this.toastr.warning('Office or organization is not available.', 'Missing Data');
-      return;
-    }
-    this.isSubmitting = true;
-    try {
-      const generateDto: GenerateDocumentFromHtmlDto = {
-        htmlContent: this.documentHtmlService.getPdfHtmlWithStyles(config.previewIframeHtml, config.previewIframeStyles),
-        organizationId: config.organizationId,
-        officeId: config.selectedOfficeId,
-        officeName: config.selectedOfficeName || '',
-        propertyId: null,
-        reservationId: null,
-        documentTypeId: DocumentType.Attachment,
-        fileName: this.buildFileName(),
-        generatePdf: true
-      };
-      await new Promise<void>((resolve, reject) => {
-        this.documentService.generate(generateDto).pipe(take(1)).subscribe({ next: () => resolve(), error: reject });
-      });
-      this.toastr.success('Document generated successfully', 'Success');
-      this.documentReloadService.triggerReload();
-    } catch {
-      this.toastr.error('Document generation failed. Please try again.', 'Error');
-    } finally {
-      this.isSubmitting = false;
-      this.cdr.markForCheck();
-    }
-  }
-
   onPreviewIframeLoad(): void {
     const iframe = this.previewIframe?.nativeElement;
     const doc = iframe?.contentDocument || iframe?.contentWindow?.document;
@@ -222,7 +263,13 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     }
   }
 
-  protected getDocumentConfig(): DocumentConfig {
+  onShowInUsdToggleChange(showInUsd: boolean): void {
+    this.currencyDisplayService.setShowInUsd(showInUsd);
+  }
+  //#endregion
+
+  //#region Helper Methods
+  getDocumentConfig(): DocumentConfig {
     const bill = this.bills[0];
     return {
       previewIframeHtml: this.previewIframeHtml,
@@ -237,53 +284,12 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     };
   }
 
-  protected setDownloading(value: boolean): void {
+  setDownloading(value: boolean): void {
     this.isDownloading = value;
     this.cdr.markForCheck();
   }
 
-  private loadReport(): void {
-    const receiptIds = (this.receiptIds || []).map(id => String(id || '').trim()).filter(id => id.length > 0);
-    const organizationId = (this.auth.getUser()?.organizationId || '').trim();
-    this.previewIframeHtml = '';
-    this.safePreviewIframeHtml = this.sanitizer.bypassSecurityTrustHtml('');
-    this.bills = [];
-    this.loadFailed = false;
-    if (receiptIds.length === 0 || !organizationId) {
-      this.loadFailed = true;
-      this.cdr.markForCheck();
-      return;
-    }
-
-    this.isLoading = true;
-    this.cdr.markForCheck();
-    forkJoin({
-      receipts: forkJoin(receiptIds.map(receiptId =>
-        this.receiptService.getReceipt(organizationId, receiptId).pipe(catchError(() => of(null)))
-      )),
-      offices: this.accountingOfficeService.ensureAccountingOfficesLoaded().pipe(take(1), catchError(() => of([] as AccountingOfficeResponse[]))),
-      contactsReady: this.contactService.ensureContactsLoaded().pipe(take(1), map(() => true), catchError(() => of(false)))
-    }).pipe(take(1), takeUntil(this.destroy$)).subscribe({
-      next: result => {
-        this.offices = result.offices || [];
-        const loaded = new Map((result.receipts || []).filter((bill): bill is ReceiptResponse => !!bill).map(bill => [bill.receiptId, bill]));
-        this.bills = receiptIds.map(id => loaded.get(id)).filter((bill): bill is ReceiptResponse => !!bill);
-        this.loadFailed = this.bills.length === 0;
-        this.isLoading = false;
-        if (!this.loadFailed) {
-          this.renderReport();
-        }
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.isLoading = false;
-        this.loadFailed = true;
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
-  private renderReport(): void {
+  renderReport(): void {
     const html = this.buildReportHtml(this.bills);
     const processed = this.documentHtmlService.processHtml(html, false);
     this.previewIframeHtml = processed.processedHtml;
@@ -293,7 +299,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     this.iframeKey++;
   }
 
-  private buildReportHtml(bills: ReceiptResponse[]): string {
+  buildReportHtml(bills: ReceiptResponse[]): string {
     const office = this.offices.find(item => Number(item.officeId) === Number(bills[0]?.officeId));
     const groups = this.groupBillsByVendor(bills);
     const sections = groups.map(group => this.buildVendorSection(group)).join('');
@@ -302,7 +308,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     return `<!DOCTYPE html><html><head><style>${this.reportStyles()}</style></head><body><div class="page">${this.buildLetterhead(office)}<div class="title-block"><h3>Bills</h3>${rangeLine}</div><div class="sheet">${sections}</div></div></body></html>`;
   }
 
-  private buildLetterhead(office: AccountingOfficeResponse | undefined): string {
+  buildLetterhead(office: AccountingOfficeResponse | undefined): string {
     const logo = this.officeLogo(office);
     const logoCell = logo
       ? `<td class="logo-cell"><div class="logo-wrap"><img src="${logo}" alt=""></div></td>`
@@ -328,7 +334,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
       </div>`;
   }
 
-  private buildVendorSection(group: { vendorName: string; addressLines: string[]; bills: ReceiptResponse[] }): string {
+  buildVendorSection(group: { vendorName: string; addressLines: string[]; bills: ReceiptResponse[] }): string {
     const showBillNumber = group.bills.some(bill => (bill.billNumber || '').trim().length > 0);
     const billNumberHeader = showBillNumber ? '<th>Bill No.</th>' : '';
     const totalSpan = showBillNumber ? 6 : 5;
@@ -411,7 +417,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
   }
 
   /** A converted bill in its own currency (ShowUSD off), with its USD amounts for the small print; otherwise USD. */
-  private getBillDisplayAmounts(bill: ReceiptResponse): { currencyId: number; amount: number; open: number; usdAmount: number; usdOpen: number } {
+  getBillDisplayAmounts(bill: ReceiptResponse): { currencyId: number; amount: number; open: number; usdAmount: number; usdOpen: number } {
     const usdAmount = Number(bill.amount || 0);
     const usdOpen = usdAmount - Number(bill.paidAmount || 0);
     const exchangeRate = Number(bill.exchangeRate || 0);
@@ -425,15 +431,11 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     return { currencyId, amount, open, usdAmount, usdOpen };
   }
 
-  private currencyCode(currencyId: number): string {
+  currencyCode(currencyId: number): string {
     return getCurrency(currencyId).substring(0, 3) || 'USD';
   }
 
-  onShowInUsdToggleChange(showInUsd: boolean): void {
-    this.currencyDisplayService.setShowInUsd(showInUsd);
-  }
-
-  private groupBillsByVendor(bills: ReceiptResponse[]): Array<{ vendorName: string; addressLines: string[]; bills: ReceiptResponse[] }> {
+  groupBillsByVendor(bills: ReceiptResponse[]): Array<{ vendorName: string; addressLines: string[]; bills: ReceiptResponse[] }> {
     const groups = new Map<string, { vendorName: string; addressLines: string[]; bills: ReceiptResponse[] }>();
     bills.forEach(bill => {
       const vendor = this.findVendor(bill);
@@ -452,12 +454,12 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     return Array.from(groups.values());
   }
 
-  private findVendor(bill: ReceiptResponse): ContactResponse | undefined {
+  findVendor(bill: ReceiptResponse): ContactResponse | undefined {
     const vendorId = String(bill.vendorId || '').trim().toLowerCase();
     return this.contacts.find(contact => String(contact.contactId || '').trim().toLowerCase() === vendorId);
   }
 
-  private officeLogo(office: AccountingOfficeResponse | undefined): string {
+  officeLogo(office: AccountingOfficeResponse | undefined): string {
     const file = office?.fileDetails;
     if (file?.dataUrl) {
       return file.dataUrl;
@@ -468,14 +470,14 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     return '';
   }
 
-  private officeStreet(office: AccountingOfficeResponse | undefined): string {
+  officeStreet(office: AccountingOfficeResponse | undefined): string {
     if (!office) {
       return '';
     }
     return [office.address1, office.suite, office.address2].map(part => (part || '').trim()).filter(part => part.length > 0).join(' ');
   }
 
-  private officeCityLine(office: AccountingOfficeResponse | undefined): string {
+  officeCityLine(office: AccountingOfficeResponse | undefined): string {
     if (!office) {
       return '';
     }
@@ -483,7 +485,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     return [cityLine, (office.zip || '').trim()].filter(part => part.length > 0).join(' ');
   }
 
-  private reportDateRange(): string {
+  reportDateRange(): string {
     const start = this.formatRangeDate(this.startDate);
     const end = this.formatRangeDate(this.endDate);
     if (start && end) {
@@ -492,7 +494,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     return start || end;
   }
 
-  private formatRangeDate(value: Date | string | null): string {
+  formatRangeDate(value: Date | string | null): string {
     if (!value) {
       return '';
     }
@@ -500,7 +502,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     return this.formatter.formatDateString(raw);
   }
 
-  private vendorAddressLines(vendor: ContactResponse | undefined): string[] {
+  vendorAddressLines(vendor: ContactResponse | undefined): string[] {
     if (!vendor) {
       return [];
     }
@@ -510,7 +512,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     return [street, cityZip];
   }
 
-  private defaultBillReportEmail(): string {
+  defaultBillReportEmail(): string {
     return `<div style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.5;">
   <p>Dear {{salutationName}},</p>
   <p>Please find your bill report attached.</p>
@@ -519,7 +521,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
 </div>`;
   }
 
-  private findSingleVendor(): ContactResponse | undefined {
+  findSingleVendor(): ContactResponse | undefined {
     const vendorIds = [...new Set(this.bills.map(bill => String(bill.vendorId || '').trim().toLowerCase()).filter(id => id.length > 0))];
     if (vendorIds.length !== 1) {
       return undefined;
@@ -527,7 +529,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     return this.contacts.find(contact => String(contact.contactId || '').trim().toLowerCase() === vendorIds[0]);
   }
 
-  private resolveEmailRecipient(): { email: string; name: string } | null {
+  resolveEmailRecipient(): { email: string; name: string } | null {
     const vendor = this.findSingleVendor();
     const email = this.utility.getDisplayContactEmail(vendor?.companyEmail || vendor?.email || '');
     const name = vendor ? this.utility.getVendorDropdownLabel(vendor) : '';
@@ -537,7 +539,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     return { email, name };
   }
 
-  private buildFileName(): string {
+  buildFileName(): string {
     if (this.bills.length === 1) {
       const code = (this.bills[0].receiptCode || 'Bill').replace(/[^a-zA-Z0-9-]/g, '');
       return `Bill_${code}.pdf`;
@@ -545,14 +547,14 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     return `Bills_${this.utility.todayAsCalendarDateString()}.pdf`;
   }
 
-  private money(amount: number, currencyId: number = Currency.Usd): string {
+  money(amount: number, currencyId: number = Currency.Usd): string {
     const value = Number(amount) || 0;
     const display = this.formatter.currency(Math.abs(value));
     const symbol = getCurrencySymbol(currencyId);
     return value < 0 ? `-${symbol}${display}` : `${symbol}${display}`;
   }
 
-  private escape(value: string): string {
+  escape(value: string): string {
     return String(value || '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -560,7 +562,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
       .replace(/"/g, '&quot;');
   }
 
-  private reportStyles(): string {
+  reportStyles(): string {
     return `
       @page { size: letter; margin: 0.5in; }
       html, body { margin: 0; background: #f5f5f5; color: #1f2933; font-family: Arial, Helvetica, sans-serif; font-size: 10pt; }
@@ -593,4 +595,12 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
       .lines tr.totals-row td.amount { border-top: 2px solid #1f2933; }
     `;
   }
+  //#endregion
+
+  //#region Utility Methods
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+  //#endregion
 }

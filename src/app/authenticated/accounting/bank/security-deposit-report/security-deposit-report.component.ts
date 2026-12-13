@@ -474,7 +474,7 @@ export class SecurityDepositReportComponent extends BaseDocumentComponent implem
     }
   }
 
-  protected getDocumentConfig(): DocumentConfig {
+  getDocumentConfig(): DocumentConfig {
     return {
       previewIframeHtml: this.previewIframeHtml,
       previewIframeStyles: this.previewIframeStyles,
@@ -488,7 +488,7 @@ export class SecurityDepositReportComponent extends BaseDocumentComponent implem
     };
   }
 
-  protected setDownloading(value: boolean): void {
+  setDownloading(value: boolean): void {
     this.isDownloading = value;
     this.markViewForCheck();
   }

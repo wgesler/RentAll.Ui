@@ -2597,7 +2597,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
     void this.router.navigateByUrl(this.emailCreateUrl());
   }
 
-  protected emailCreateUrl(): string {
+  emailCreateUrl(): string {
     return RouterUrl.EmailCreate;
   }
 

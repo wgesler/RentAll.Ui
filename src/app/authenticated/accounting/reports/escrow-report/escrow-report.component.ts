@@ -25,7 +25,6 @@ import { EscrowReportCacheService } from '../../services/owner-reports-cache.ser
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EscrowReportComponent extends BaseDocumentComponent implements OnInit, OnChanges, OnDestroy {
-
   @Input() officeId: number | null = null;
   @Input() asOfDate: string | null = null;
   @Input() propertyId: string | null = null;
@@ -58,6 +57,7 @@ export class EscrowReportComponent extends BaseDocumentComponent implements OnIn
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
   destroy$ = new Subject<void>();
 
+  //#region Escrow Report
   ngOnInit(): void {
     this.organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
     this.itemsToLoad$.pipe(takeUntil(this.destroy$)).subscribe(items => {
@@ -78,150 +78,8 @@ export class EscrowReportComponent extends BaseDocumentComponent implements OnIn
     }
   }
 
-  hasFilterInputChange(changes: SimpleChanges): boolean {
-    return ['officeId', 'asOfDate', 'propertyId'].some(key => {
-      const change = changes[key];
-      return !!change && !change.firstChange;
-    });
-  }
-
-  ngOnDestroy(): void {
-    this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'escrowReport');
-    this.destroy$.next();
-    this.destroy$.complete();
-    this.itemsToLoad$.complete();
-  }
-
-  loadReport(): void {
-    this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'escrowReport');
-
-    const request = this.buildEscrowSearchRequest();
-    if (request.officeIds.length === 0) {
-      this.reportResult = null;
-      this.noDataMessage = 'Select an office, then press Go to run the report.';
-      this.clearPrintableHtml();
-      this.markViewForCheck();
-      return;
-    }
-
-    const cachedReport = this.escrowReportCacheService.getReport();
-    if (!cachedReport || !this.escrowReportCacheService.matchesSearchRequest(request)) {
-      this.reportResult = null;
-      this.noDataMessage = 'Press Go to run the report.';
-      this.clearPrintableHtml();
-      this.markViewForCheck();
-      return;
-    }
-
-    this.reportResult = this.mappingService.filterEscrowReportByProperty(cachedReport, this.propertyId);
-    this.cushionInput = cachedReport.cushion;
-    this.reportResult = this.mappingService.recalculateEscrowTransfer(this.reportResult, this.cushionInput);
-    this.noDataMessage = this.emptyResultMessage;
-    this.refreshPrintableHtml();
-    this.markViewForCheck();
-  }
-
-  buildEscrowSearchRequest() {
-    return {
-      officeIds: this.resolveOfficeIds(),
-      endDate: this.asOfDate
-    };
-  }
-
-  onCushionChange(value: number | string | null): void {
-    if (!this.reportResult) {
-      return;
-    }
-
-    const parsed = Number(value);
-    this.cushionInput = Number.isFinite(parsed)
-      ? this.mappingService.normalizeEscrowOwnerEscrowAmount(parsed)
-      : 0;
-    this.reportResult = this.mappingService.recalculateEscrowTransfer(this.reportResult, this.cushionInput);
-    this.refreshPrintableHtml();
-    this.markViewForCheck();
-  }
-
-  formatAmount(value: number): string {
-    return this.formatter.currencyUsd(value);
-  }
-
-  resolveOfficeIds(): number[] {
-    if (this.officeId != null && this.officeId > 0) {
-      return [this.officeId];
-    }
-
-    return [];
-  }
-
-  markViewForCheck(): void {
-    this.cdr.markForCheck();
-  }
-
   openTransferReports(): void {
     this.transferNavigate.emit();
-  }
-
-  onAmountCellClick(
-    metric: EscrowReportDrillDownMetric,
-    amount: number,
-    propertyId?: string | null
-  ): void {
-    if (!this.canDrillDownAmount(amount)) {
-      return;
-    }
-
-    this.amountDrillDownSelect.emit({
-      officeIds: this.resolveOfficeIds(),
-      propertyId: propertyId ?? null,
-      metric
-    });
-  }
-
-  canDrillDownAmount(amount: number): boolean {
-    return Math.abs(Number(amount) || 0) > 0.005;
-  }
-
-  hasEscrowReportContent(result: EscrowReportResult | null): boolean {
-    if (!result) {
-      return false;
-    }
-
-    if ((result.rows || []).length > 0) {
-      return true;
-    }
-
-    return Math.abs(result.escrowBankBalance) > 0.005
-      || Math.abs(result.transfer) > 0.005
-      || Math.abs(result.cushion) > 0.005;
-  }
-
-  get canUseReportDocuments(): boolean {
-    return this.hasEscrowReportContent(this.reportResult);
-  }
-
-  override onPrint(): void {
-    super.onPrint('No escrow report is available to print.');
-  }
-
-  override async onDownload(): Promise<void> {
-    const downloadConfig: DownloadConfig = {
-      fileName: this.buildReportFileName(),
-      documentType: DocumentType.Escrow,
-      noPreviewMessage: 'No escrow report is available to download.',
-      noSelectionMessage: 'Organization or office is not available.'
-    };
-    await super.onDownload(downloadConfig);
-  }
-
-  exportReportToExcel(): void {
-    if (!this.canUseReportDocuments || !this.reportResult) {
-      this.toastr.warning('No escrow report is available to export.', 'No Preview');
-      return;
-    }
-
-    const printableDocument = this.mappingService.mapEscrowReportToPrintableDocument(this.reportResult);
-    this.documentExportService.exportExcelTableDocument(printableDocument, this.buildReportFileName());
   }
 
   async saveReportDocument(): Promise<void> {
@@ -271,43 +129,6 @@ export class EscrowReportComponent extends BaseDocumentComponent implements OnIn
     }
   }
 
-  protected getDocumentConfig(): DocumentConfig {
-    return {
-      previewIframeHtml: this.previewIframeHtml,
-      previewIframeStyles: this.previewIframeStyles,
-      organizationId: this.organizationId || null,
-      selectedOfficeId: this.resolveDocumentOfficeId(),
-      selectedOfficeName: this.displayOfficeName,
-      propertyId: null,
-      selectedReservationId: null,
-      isDownloading: this.isDownloading
-    };
-  }
-
-  protected setDownloading(value: boolean): void {
-    this.isDownloading = value;
-    this.markViewForCheck();
-  }
-
-  buildReportFileName(): string {
-    const officeSegment = this.utilityService.sanitizeFileNameSegment(this.displayOfficeName || 'Office');
-    const dateStamp = this.utilityService.sanitizeFileNameSegment(
-      this.asOfDate || this.utilityService.todayAsCalendarDateString()
-    );
-    return `${officeSegment}_Escrow_${dateStamp}.pdf`;
-  }
-
-  get displayOfficeName(): string {
-    return this.reportResult?.entityLineLabel?.trim() || '';
-  }
-
-  resolveDocumentOfficeId(): number | null {
-    if (this.officeId != null && this.officeId > 0) {
-      return this.officeId;
-    }
-    return null;
-  }
-
   refreshPrintableHtml(): void {
     if (!this.hasEscrowReportContent(this.reportResult) || !this.reportResult) {
       this.clearPrintableHtml();
@@ -324,4 +145,195 @@ export class EscrowReportComponent extends BaseDocumentComponent implements OnIn
     this.previewIframeHtml = '';
     this.previewIframeStyles = '';
   }
+  //#endregion
+
+  //#region Data Load Methods
+  loadReport(): void {
+    this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'escrowReport');
+
+    const request = this.buildEscrowSearchRequest();
+    if (request.officeIds.length === 0) {
+      this.reportResult = null;
+      this.noDataMessage = 'Select an office, then press Go to run the report.';
+      this.clearPrintableHtml();
+      this.markViewForCheck();
+      return;
+    }
+
+    const cachedReport = this.escrowReportCacheService.getReport();
+    if (!cachedReport || !this.escrowReportCacheService.matchesSearchRequest(request)) {
+      this.reportResult = null;
+      this.noDataMessage = 'Press Go to run the report.';
+      this.clearPrintableHtml();
+      this.markViewForCheck();
+      return;
+    }
+
+    this.reportResult = this.mappingService.filterEscrowReportByProperty(cachedReport, this.propertyId);
+    this.cushionInput = cachedReport.cushion;
+    this.reportResult = this.mappingService.recalculateEscrowTransfer(this.reportResult, this.cushionInput);
+    this.noDataMessage = this.emptyResultMessage;
+    this.refreshPrintableHtml();
+    this.markViewForCheck();
+  }
+  //#endregion
+
+  //#region Form Response Methods
+  onCushionChange(value: number | string | null): void {
+    if (!this.reportResult) {
+      return;
+    }
+
+    const parsed = Number(value);
+    this.cushionInput = Number.isFinite(parsed)
+      ? this.mappingService.normalizeEscrowOwnerEscrowAmount(parsed)
+      : 0;
+    this.reportResult = this.mappingService.recalculateEscrowTransfer(this.reportResult, this.cushionInput);
+    this.refreshPrintableHtml();
+    this.markViewForCheck();
+  }
+
+  onAmountCellClick(
+    metric: EscrowReportDrillDownMetric,
+    amount: number,
+    propertyId?: string | null
+  ): void {
+    if (!this.canDrillDownAmount(amount)) {
+      return;
+    }
+
+    this.amountDrillDownSelect.emit({
+      officeIds: this.resolveOfficeIds(),
+      propertyId: propertyId ?? null,
+      metric
+    });
+  }
+
+  override onPrint(): void {
+    super.onPrint('No escrow report is available to print.');
+  }
+
+  override async onDownload(): Promise<void> {
+    const downloadConfig: DownloadConfig = {
+      fileName: this.buildReportFileName(),
+      documentType: DocumentType.Escrow,
+      noPreviewMessage: 'No escrow report is available to download.',
+      noSelectionMessage: 'Organization or office is not available.'
+    };
+    await super.onDownload(downloadConfig);
+  }
+  //#endregion
+
+  //#region Get Methods
+  get canUseReportDocuments(): boolean {
+    return this.hasEscrowReportContent(this.reportResult);
+  }
+
+  get displayOfficeName(): string {
+    return this.reportResult?.entityLineLabel?.trim() || '';
+  }
+  //#endregion
+
+  //#region Helper Methods
+  hasFilterInputChange(changes: SimpleChanges): boolean {
+    return ['officeId', 'asOfDate', 'propertyId'].some(key => {
+      const change = changes[key];
+      return !!change && !change.firstChange;
+    });
+  }
+
+  buildEscrowSearchRequest() {
+    return {
+      officeIds: this.resolveOfficeIds(),
+      endDate: this.asOfDate
+    };
+  }
+
+  formatAmount(value: number): string {
+    return this.formatter.currencyUsd(value);
+  }
+
+  resolveOfficeIds(): number[] {
+    if (this.officeId != null && this.officeId > 0) {
+      return [this.officeId];
+    }
+
+    return [];
+  }
+
+  canDrillDownAmount(amount: number): boolean {
+    return Math.abs(Number(amount) || 0) > 0.005;
+  }
+
+  hasEscrowReportContent(result: EscrowReportResult | null): boolean {
+    if (!result) {
+      return false;
+    }
+
+    if ((result.rows || []).length > 0) {
+      return true;
+    }
+
+    return Math.abs(result.escrowBankBalance) > 0.005
+      || Math.abs(result.transfer) > 0.005
+      || Math.abs(result.cushion) > 0.005;
+  }
+
+  exportReportToExcel(): void {
+    if (!this.canUseReportDocuments || !this.reportResult) {
+      this.toastr.warning('No escrow report is available to export.', 'No Preview');
+      return;
+    }
+
+    const printableDocument = this.mappingService.mapEscrowReportToPrintableDocument(this.reportResult);
+    this.documentExportService.exportExcelTableDocument(printableDocument, this.buildReportFileName());
+  }
+
+  getDocumentConfig(): DocumentConfig {
+    return {
+      previewIframeHtml: this.previewIframeHtml,
+      previewIframeStyles: this.previewIframeStyles,
+      organizationId: this.organizationId || null,
+      selectedOfficeId: this.resolveDocumentOfficeId(),
+      selectedOfficeName: this.displayOfficeName,
+      propertyId: null,
+      selectedReservationId: null,
+      isDownloading: this.isDownloading
+    };
+  }
+
+  setDownloading(value: boolean): void {
+    this.isDownloading = value;
+    this.markViewForCheck();
+  }
+
+  buildReportFileName(): string {
+    const officeSegment = this.utilityService.sanitizeFileNameSegment(this.displayOfficeName || 'Office');
+    const dateStamp = this.utilityService.sanitizeFileNameSegment(
+      this.asOfDate || this.utilityService.todayAsCalendarDateString()
+    );
+    return `${officeSegment}_Escrow_${dateStamp}.pdf`;
+  }
+
+  resolveDocumentOfficeId(): number | null {
+    if (this.officeId != null && this.officeId > 0) {
+      return this.officeId;
+    }
+    return null;
+  }
+  //#endregion
+
+  //#region Utility Methods
+  ngOnDestroy(): void {
+    this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'escrowReport');
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.itemsToLoad$.complete();
+  }
+
+  markViewForCheck(): void {
+    this.cdr.markForCheck();
+  }
+  //#endregion
+
 }

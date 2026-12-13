@@ -34,31 +34,15 @@ export class SendGridTemplateListComponent implements OnChanges, OnDestroy {
 
   rows: SendGridTemplateRow[] = [];
   isLoading = false;
-  private destroy$ = new Subject<void>();
-  private loadToken = 0;
+  destroy$ = new Subject<void>();
+  loadToken = 0;
 
   // SendGrid templates apply to every office in the organization.
   readonly scopeOfficeId: number | null = null;
 
-  get scopeLabel(): string {
-    return this.organizationName;
-  }
-
-  get isSystemOrganization(): boolean {
-    return (this.organizationId || '').toLowerCase() === SYSTEM_ORGANIZATION_ID;
-  }
-
+  //#region Send Grid Template List
   ngOnChanges(): void {
     this.load();
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
-  isDirty(row: SendGridTemplateRow): boolean {
-    return row.templateId.trim() !== (row.saved?.templateId || '');
   }
 
   save(row: SendGridTemplateRow): void {
@@ -112,8 +96,10 @@ export class SendGridTemplateListComponent implements OnChanges, OnDestroy {
         error: (err: HttpErrorResponse) => this.toastr.error(this.errorMessage(err, `${row.displayName} template could not be removed.`))
       });
   }
+  //#endregion
 
-  private load(): void {
+  //#region Data Load Methods
+  load(): void {
     const organizationId = this.organizationId;
     const token = ++this.loadToken;
     if (!organizationId) {
@@ -157,15 +143,40 @@ export class SendGridTemplateListComponent implements OnChanges, OnDestroy {
       }
     });
   }
+  //#endregion
 
-  private find(templates: EmailTemplateResponse[], emailName: string, officeId: number | null): EmailTemplateResponse | null {
+  //#region Get Methods
+  get scopeLabel(): string {
+    return this.organizationName;
+  }
+
+  get isSystemOrganization(): boolean {
+    return (this.organizationId || '').toLowerCase() === SYSTEM_ORGANIZATION_ID;
+  }
+  //#endregion
+
+  //#region Helper Methods
+  isDirty(row: SendGridTemplateRow): boolean {
+    return row.templateId.trim() !== (row.saved?.templateId || '');
+  }
+
+  find(templates: EmailTemplateResponse[], emailName: string, officeId: number | null): EmailTemplateResponse | null {
     return (templates || []).find(template =>
       template.emailName.toLowerCase() === emailName.toLowerCase()
       && (template.officeId ?? null) === officeId) || null;
   }
 
-  private errorMessage(err: HttpErrorResponse, fallback: string): string {
+  errorMessage(err: HttpErrorResponse, fallback: string): string {
     const body = err?.error as { message?: string; Message?: string } | string | null;
     return typeof body === 'string' && body ? body : String((body as { message?: string })?.message || (body as { Message?: string })?.Message || fallback);
   }
+  //#endregion
+
+  //#region Utility Methods
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+  //#endregion
+
 }

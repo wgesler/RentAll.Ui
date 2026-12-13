@@ -51,64 +51,13 @@ export class CheckLayoutEditorDialogComponent implements OnInit, OnDestroy {
 
   destroy$ = new Subject<void>();
 
-  get pageWidthPx(): number {
-    return 8.5 * this.pxPerIn * this.displayScale;
-  }
-
-  get pageHeightPx(): number {
-    return 11 * this.pxPerIn * this.displayScale;
-  }
-
+  //#region Check Layout Editor Dialog
   ngOnInit(): void {
     this.loadEditor();
   }
+  //#endregion
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
-  onFieldDragEnded(field: LayoutField, event: CdkDragEnd): void {
-    if (!field.editable) {
-      event.source.reset();
-      return;
-    }
-
-    const scale = this.displayScale || 1;
-    field.leftIn = Math.max(0, field.leftIn + event.distance.x / (this.pxPerIn * scale));
-    field.topIn = Math.max(0, field.topIn + event.distance.y / (this.pxPerIn * scale));
-    event.source.reset();
-    this.cdr.markForCheck();
-  }
-
-  fieldTopPx(field: LayoutField): number {
-    return field.topIn * this.pxPerIn * this.displayScale;
-  }
-
-  fieldLeftPx(field: LayoutField): number {
-    return field.leftIn * this.pxPerIn * this.displayScale;
-  }
-
-  fieldWidthPx(field: LayoutField): number {
-    return field.widthIn * this.pxPerIn * this.displayScale;
-  }
-
-  fieldFontSizePx(field: LayoutField): number {
-    return field.fontSizePx * this.displayScale;
-  }
-
-  onCancel(): void {
-    this.dialogRef.close(false);
-  }
-
-  onSave(): void {
-    if (!this.templateHtml || this.isSaving) {
-      return;
-    }
-
-    this.dialogRef.close(this.buildUpdatedTemplateHtml());
-  }
-
+  //#region Data Load Methods
 loadEditor(): void {
     this.isLoading = true;
     this.cdr.markForCheck();
@@ -165,6 +114,61 @@ loadStockBackground(fileDetails?: FileDetails | null, previewDataUrl?: string | 
         );
       })
     );
+  }
+  //#endregion
+
+  //#region Form Response Methods
+  onFieldDragEnded(field: LayoutField, event: CdkDragEnd): void {
+    if (!field.editable) {
+      event.source.reset();
+      return;
+    }
+
+    const scale = this.displayScale || 1;
+    field.leftIn = Math.max(0, field.leftIn + event.distance.x / (this.pxPerIn * scale));
+    field.topIn = Math.max(0, field.topIn + event.distance.y / (this.pxPerIn * scale));
+    event.source.reset();
+    this.cdr.markForCheck();
+  }
+
+  onCancel(): void {
+    this.dialogRef.close(false);
+  }
+
+  onSave(): void {
+    if (!this.templateHtml || this.isSaving) {
+      return;
+    }
+
+    this.dialogRef.close(this.buildUpdatedTemplateHtml());
+  }
+  //#endregion
+
+  //#region Get Methods
+  get pageWidthPx(): number {
+    return 8.5 * this.pxPerIn * this.displayScale;
+  }
+
+  get pageHeightPx(): number {
+    return 11 * this.pxPerIn * this.displayScale;
+  }
+  //#endregion
+
+  //#region Helper Methods
+  fieldTopPx(field: LayoutField): number {
+    return field.topIn * this.pxPerIn * this.displayScale;
+  }
+
+  fieldLeftPx(field: LayoutField): number {
+    return field.leftIn * this.pxPerIn * this.displayScale;
+  }
+
+  fieldWidthPx(field: LayoutField): number {
+    return field.widthIn * this.pxPerIn * this.displayScale;
+  }
+
+  fieldFontSizePx(field: LayoutField): number {
+    return field.fontSizePx * this.displayScale;
   }
 
 resolveCheckStockImageDataUrl(fileDetails?: FileDetails | null, previewDataUrl?: string | null): string | null {
@@ -271,4 +275,12 @@ parseCssValue(body: string, prop: string): string | null {
 escapeRegExp(value: string): string {
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
+  //#endregion
+
+  //#region Utility Methods
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+  //#endregion
 }

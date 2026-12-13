@@ -1575,7 +1575,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
     });
   }
 
-  private getDetailLineSortValue(line: JournalEntryLineListDisplay, columnName: string): string | number {
+  getDetailLineSortValue(line: JournalEntryLineListDisplay, columnName: string): string | number {
     switch (columnName) {
       case 'lineNo':
         return 0;

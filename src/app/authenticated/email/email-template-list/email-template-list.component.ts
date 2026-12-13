@@ -75,6 +75,7 @@ export class EmailTemplateListComponent implements OnInit, OnChanges, OnDestroy 
   isPageReady = false;
   destroy$ = new Subject<void>();
 
+  //#region Email Template List
   ngOnInit(): void {
     combineLatest([
       this.emailHtmlService.getEmailHtml$(),
@@ -90,11 +91,6 @@ export class EmailTemplateListComponent implements OnInit, OnChanges, OnDestroy 
 
   ngOnChanges(): void {
     this.ensureTemplate();
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
   }
 
   openTemplate(row: EmailTemplateRow): void {
@@ -119,36 +115,7 @@ export class EmailTemplateListComponent implements OnInit, OnChanges, OnDestroy 
     });
   }
 
-  private ensureTemplate(): void {
-    if (!this.organizationId) {
-      this.rows = [];
-      this.template = null;
-      this.isPageReady = true;
-      return;
-    }
-    if (this.officeId != null && this.officeId > 0 && this.officeCount === 0) {
-      return;
-    }
-    this.emailHtmlService.ensureEmailHtmlLoaded(this.organizationId, this.templateOfficeId()).pipe(take(1), takeUntil(this.destroy$)).subscribe({
-      next: emailHtml => {
-        if (!emailHtml) {
-          this.rows = [];
-          this.template = null;
-          this.sourceLabel = '';
-          this.isPageReady = true;
-        }
-      },
-      error: () => {
-        this.rows = [];
-        this.template = null;
-        this.sourceLabel = '';
-        this.isPageReady = true;
-        this.toastr.error('Email templates could not be loaded.');
-      }
-    });
-  }
-
-  private applyTemplate(emailHtml: EmailHtmlResponse): void {
+  applyTemplate(emailHtml: EmailHtmlResponse): void {
     this.template = this.mappingService.mapEmailHtml(emailHtml);
     this.resolvedOrganizationId = this.template.organizationId || '';
     this.resolvedOfficeId = this.template.officeId ?? null;
@@ -161,11 +128,7 @@ export class EmailTemplateListComponent implements OnInit, OnChanges, OnDestroy 
     this.isPageReady = true;
   }
 
-  private templateOfficeId(): number | null {
-    return this.officeCount > 1 && this.officeId != null && this.officeId > 0 ? this.officeId : null;
-  }
-
-  private save(row: EmailTemplateRow, result: EmailTemplateDialogResult): void {
+  save(row: EmailTemplateRow, result: EmailTemplateDialogResult): void {
     if (!this.template || !this.organizationId) {
       return;
     }
@@ -198,14 +161,49 @@ export class EmailTemplateListComponent implements OnInit, OnChanges, OnDestroy 
       }
     });
   }
+  //#endregion
 
-  private hasFeature(features: FeatureResponse[], featureTypeId: FeatureType): boolean {
+  //#region Helper Methods
+  ensureTemplate(): void {
+    if (!this.organizationId) {
+      this.rows = [];
+      this.template = null;
+      this.isPageReady = true;
+      return;
+    }
+    if (this.officeId != null && this.officeId > 0 && this.officeCount === 0) {
+      return;
+    }
+    this.emailHtmlService.ensureEmailHtmlLoaded(this.organizationId, this.templateOfficeId()).pipe(take(1), takeUntil(this.destroy$)).subscribe({
+      next: emailHtml => {
+        if (!emailHtml) {
+          this.rows = [];
+          this.template = null;
+          this.sourceLabel = '';
+          this.isPageReady = true;
+        }
+      },
+      error: () => {
+        this.rows = [];
+        this.template = null;
+        this.sourceLabel = '';
+        this.isPageReady = true;
+        this.toastr.error('Email templates could not be loaded.');
+      }
+    });
+  }
+
+  templateOfficeId(): number | null {
+    return this.officeCount > 1 && this.officeId != null && this.officeId > 0 ? this.officeId : null;
+  }
+
+  hasFeature(features: FeatureResponse[], featureTypeId: FeatureType): boolean {
     return (features || []).some(feature =>
       Number(feature.featureTypeId) === featureTypeId
       && this.organizationFeatureService.coerceHasAccess(feature.hasAccess));
   }
 
-  private visibleTemplates(features: FeatureResponse[]): Array<Pick<EmailTemplateRow, 'key' | 'name' | 'subjectField' | 'bodyField'>> {
+  visibleTemplates(features: FeatureResponse[]): Array<Pick<EmailTemplateRow, 'key' | 'name' | 'subjectField' | 'bodyField'>> {
     const hasManagement = this.hasFeature(features, FeatureType.Management);
     const hasLease = this.hasFeature(features, FeatureType.Leasing);
     const isSuperAdmin = this.authService.hasRole(UserGroups.SuperAdmin);
@@ -223,7 +221,7 @@ export class EmailTemplateListComponent implements OnInit, OnChanges, OnDestroy 
     });
   }
 
-  private resolveSourceLabel(): string {
+  resolveSourceLabel(): string {
     const resolvedOrg = (this.resolvedOrganizationId || '').toLowerCase();
     const requestedOrg = (this.organizationId || '').toLowerCase();
     if (resolvedOrg === SYSTEM_ORGANIZATION_ID && resolvedOrg !== requestedOrg) {
@@ -235,8 +233,17 @@ export class EmailTemplateListComponent implements OnInit, OnChanges, OnDestroy 
     return 'Showing the organization template';
   }
 
-  private preview(html: string): string {
+  preview(html: string): string {
     const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     return text.length > 90 ? `${text.slice(0, 90)}…` : text;
   }
+  //#endregion
+
+  //#region Utility Methods
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+  //#endregion
+
 }

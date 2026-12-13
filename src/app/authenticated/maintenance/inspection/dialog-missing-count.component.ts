@@ -42,6 +42,7 @@ export class DialogMissingCountComponent {
 
   countControl = new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]);
 
+  //#region Dialog Missing Count
   confirm(): void {
     if (this.countControl.invalid) {
       this.countControl.markAsTouched();
@@ -49,4 +50,6 @@ export class DialogMissingCountComponent {
     }
     this.dialogRef.close(this.countControl.value);
   }
+  //#endregion
+
 }

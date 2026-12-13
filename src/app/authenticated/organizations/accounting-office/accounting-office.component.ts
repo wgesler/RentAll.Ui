@@ -744,7 +744,7 @@ parseOfficeId(id: string | number | null): number | null {
     });
   }
 
-  private syncPrimaryBankAccountValidators(): void {
+  syncPrimaryBankAccountValidators(): void {
     const control = this.form?.get('bankAccount');
     if (!control || this.isPartnerOrganization) {
       return;
@@ -758,7 +758,7 @@ parseOfficeId(id: string | number | null): number | null {
     control.updateValueAndValidity({ emitEvent: false });
   }
 
-  private maskLoadedBank(bank: BankAccountResponse): BankAccountResponse {
+  maskLoadedBank(bank: BankAccountResponse): BankAccountResponse {
     bank.accountNoLastFour = this.accountLastFour(bank.accountNoLastFour, bank.accountNo);
     bank.accountNo = '';
     bank.bankAccountVisible = false;
@@ -767,12 +767,12 @@ parseOfficeId(id: string | number | null): number | null {
     return bank;
   }
 
-  private maskedAccount(lastFour: string | null | undefined): string {
+  maskedAccount(lastFour: string | null | undefined): string {
     const suffix = this.accountLastFour(lastFour);
     return suffix ? `********${suffix}` : '';
   }
 
-  private accountLastFour(lastFour: string | null | undefined, accountNo?: string | null): string {
+  accountLastFour(lastFour: string | null | undefined, accountNo?: string | null): string {
     const stored = (lastFour || '').replace(/\D/g, '').slice(-4);
     if (stored) {
       return stored;
@@ -781,11 +781,11 @@ parseOfficeId(id: string | number | null): number | null {
     return digits.length >= 4 ? digits.slice(-4) : '';
   }
 
-  private typedAccountDigits(value: string | null | undefined): string {
+  typedAccountDigits(value: string | null | undefined): string {
     return String(value ?? '').replace(/\D/g, '').slice(0, 25);
   }
 
-  private clearAccountDigits(value: string | null | undefined): string {
+  clearAccountDigits(value: string | null | undefined): string {
     const text = String(value ?? '');
     if (!text || text.includes('*')) {
       return '';
@@ -2029,7 +2029,7 @@ clearCheckStockLocal(): void {
     return this.bankCardPanLoadingIndexes.has(index);
   }
 
-  private focusBankCardPanInput(index: number, value?: string): void {
+  focusBankCardPanInput(index: number, value?: string): void {
     setTimeout(() => {
       const input = this.bankCardPanInputs?.get(index)?.nativeElement;
       if (!input) {
@@ -2218,7 +2218,7 @@ clearCheckStockLocal(): void {
     this.runResyncPostingStatus().pipe(take(1)).subscribe();
   }
 
-  private buildAccountingOfficeUpdateRequest(): AccountingOfficeRequest | null {
+  buildAccountingOfficeUpdateRequest(): AccountingOfficeRequest | null {
     if (this.isAddMode || !this.form || !this.accountingOffice) {
       return null;
     }
@@ -2236,7 +2236,7 @@ clearCheckStockLocal(): void {
     );
   }
 
-  private buildAccountingOfficeRequestFromForm(
+  buildAccountingOfficeRequestFromForm(
     formValue: Record<string, unknown>,
     organizationId: string,
     officeId: number
@@ -2316,7 +2316,7 @@ clearCheckStockLocal(): void {
     };
   }
 
-  private updateAccountingOfficeFromForm(): Observable<AccountingOfficeResponse> {
+  updateAccountingOfficeFromForm(): Observable<AccountingOfficeResponse> {
     const officeRequest = this.buildAccountingOfficeUpdateRequest();
     if (!officeRequest) {
       return throwError(() => new Error('Unable to build accounting office update request.'));
@@ -2325,7 +2325,7 @@ clearCheckStockLocal(): void {
     return this.accountingOfficeService.updateAccountingOffice(officeRequest);
   }
 
-  private applySavedAccountingOfficeResponse(response: AccountingOfficeResponse): void {
+  applySavedAccountingOfficeResponse(response: AccountingOfficeResponse): void {
     this.accountingOffice = response;
     this.applyDepositTermLabels();
     this.banks = (response?.banks || this.banks).map(bank => this.maskLoadedBank(this.withBankStockPreview(bank)));
@@ -2341,7 +2341,7 @@ clearCheckStockLocal(): void {
     this.cdr.markForCheck();
   }
 
-  private saveAccountingOfficeAfterClosedPeriodChange(): Observable<boolean> {
+  saveAccountingOfficeAfterClosedPeriodChange(): Observable<boolean> {
     if (!this.form?.valid) {
       this.toastr.error('Unable to save accounting office until all required fields are valid.', CommonMessage.Error);
       return of(false);
@@ -2374,7 +2374,7 @@ clearCheckStockLocal(): void {
     );
   }
 
-  private persistAfterClosedPeriodSync(
+  persistAfterClosedPeriodSync(
     sync$: Observable<{ successCount: number; failedCount: number; errors: string[] } | null>
   ): Observable<boolean> {
     return sync$.pipe(
@@ -2388,7 +2388,7 @@ clearCheckStockLocal(): void {
     );
   }
 
-  private runResyncPostingStatus(): Observable<{ successCount: number; failedCount: number; errors: string[] } | null> {
+  runResyncPostingStatus(): Observable<{ successCount: number; failedCount: number; errors: string[] } | null> {
     const officeId = this.resolveOfficeIdForResync();
     const request = this.buildResyncPostingStatusRequest();
     if (!officeId || !request) {
@@ -2414,7 +2414,7 @@ clearCheckStockLocal(): void {
     );
   }
 
-  private runReopenHardClosedPostingStatus(): Observable<{ successCount: number; failedCount: number; errors: string[] } | null> {
+  runReopenHardClosedPostingStatus(): Observable<{ successCount: number; failedCount: number; errors: string[] } | null> {
     if (!this.isSuperAdmin) {
       this.toastr.error('Only SuperAdmin can reopen hard closed posting status.', CommonMessage.Error);
       return of(null);
@@ -2436,7 +2436,7 @@ clearCheckStockLocal(): void {
     );
   }
 
-  private handlePostingStatusResyncResult(result: { successCount: number; failedCount: number; errors: string[] }): void {
+  handlePostingStatusResyncResult(result: { successCount: number; failedCount: number; errors: string[] }): void {
     if ((result.failedCount ?? 0) > 0) {
       const firstError = (result.errors ?? []).find(message => (message || '').trim().length > 0);
       this.toastr.warning(
@@ -2450,18 +2450,18 @@ clearCheckStockLocal(): void {
     this.toastr.success(`Posting status resync completed (${result.successCount ?? 0} updates).`, CommonMessage.Success, { timeOut: CommonTimeouts.Success });
   }
 
-  private areClosedPeriodResyncFieldsValid(): boolean {
+  areClosedPeriodResyncFieldsValid(): boolean {
     const fieldNames = ['startMonth', 'startYear', 'softClosedMonth', 'softClosedYear', 'hardClosedMonth', 'hardClosedYear'];
     return fieldNames.every(fieldName => this.form.get(fieldName)?.valid === true);
   }
 
-  private resolveOfficeIdForResync(): number | null {
+  resolveOfficeIdForResync(): number | null {
     const idToUse = this.id ?? this.accountingOffice?.officeId;
     const resolvedOfficeId = typeof idToUse === 'number' ? idToUse : parseInt(String(idToUse ?? ''), 10);
     return Number.isFinite(resolvedOfficeId) && resolvedOfficeId > 0 ? resolvedOfficeId : null;
   }
 
-  private buildResyncPostingStatusRequest(): ResyncAccountingOfficePostingStatusRequest | null {
+  buildResyncPostingStatusRequest(): ResyncAccountingOfficePostingStatusRequest | null {
     const formValue = this.form.getRawValue();
     const organizationId = (this.accountingOffice?.organizationId || this.organizationId || '').trim();
     if (!organizationId) {
@@ -2492,7 +2492,7 @@ clearCheckStockLocal(): void {
     };
   }
 
-  private buildReopenHardClosedPostingStatusRequest(): ReopenHardClosedPostingStatusRequest | null {
+  buildReopenHardClosedPostingStatusRequest(): ReopenHardClosedPostingStatusRequest | null {
     const formValue = this.form.getRawValue();
     const organizationId = (this.accountingOffice?.organizationId || this.organizationId || '').trim();
     if (!organizationId) {
@@ -2512,7 +2512,7 @@ clearCheckStockLocal(): void {
     };
   }
 
-  private handleHardClosedReopenResult(result: { successCount: number; failedCount: number; errors: string[] }): void {
+  handleHardClosedReopenResult(result: { successCount: number; failedCount: number; errors: string[] }): void {
     if ((result.failedCount ?? 0) > 0) {
       const firstError = (result.errors ?? []).find(message => (message || '').trim().length > 0);
       this.toastr.warning(
@@ -2601,7 +2601,7 @@ clearCheckStockLocal(): void {
     this.handleClosedPeriodFieldChange(kind);
   }
 
-  private handleClosedPeriodFieldChange(kind: 'soft' | 'hard'): void {
+  handleClosedPeriodFieldChange(kind: 'soft' | 'hard'): void {
     if (this.isAddMode || !this.accountingOffice || !this.form || this.suppressClosedPeriodRevert || this.closedPeriodValidationPending) {
       return;
     }
@@ -2645,7 +2645,7 @@ clearCheckStockLocal(): void {
     });
   }
 
-  private validateClosedPeriodFieldChange(kind: 'soft' | 'hard', snapshot: ClosedPeriodSnapshot): Observable<boolean> {
+  validateClosedPeriodFieldChange(kind: 'soft' | 'hard', snapshot: ClosedPeriodSnapshot): Observable<boolean> {
     if (kind === 'soft') {
       return this.validateSoftClosedPeriodChange(snapshot);
     }
@@ -2689,7 +2689,7 @@ clearCheckStockLocal(): void {
     );
   }
 
-  private validateSoftClosedPeriodSaveChange(softClosedChanged: boolean): Observable<boolean> {
+  validateSoftClosedPeriodSaveChange(softClosedChanged: boolean): Observable<boolean> {
     if (!softClosedChanged || this.closedPeriodReversalAcknowledged.soft) {
       return of(true);
     }
@@ -2706,7 +2706,7 @@ clearCheckStockLocal(): void {
     );
   }
 
-  private validateSoftClosedPeriodChange(snapshot: ClosedPeriodSnapshot): Observable<boolean> {
+  validateSoftClosedPeriodChange(snapshot: ClosedPeriodSnapshot): Observable<boolean> {
     return this.confirmSoftClosedPeriodChange(snapshot).pipe(
       switchMap(confirmed => {
         if (!confirmed) {
@@ -2719,12 +2719,12 @@ clearCheckStockLocal(): void {
     );
   }
 
-  private markSoftClosedPeriodChangeAcknowledged(): void {
+  markSoftClosedPeriodChangeAcknowledged(): void {
     this.closedPeriodReversalAcknowledged.soft = true;
     this.closedPeriodAdvanceAcknowledged.soft = true;
   }
 
-  private confirmSoftClosedPeriodChange(snapshot?: ClosedPeriodSnapshot): Observable<boolean> {
+  confirmSoftClosedPeriodChange(snapshot?: ClosedPeriodSnapshot): Observable<boolean> {
     const decreased = snapshot
       ? this.isClosedPeriodDecreased(snapshot.existingMonth, snapshot.existingYear, snapshot.nextMonth, snapshot.nextYear)
       : false;
@@ -2738,7 +2738,7 @@ clearCheckStockLocal(): void {
     }).pipe(map(password => !!password));
   }
 
-  private getClosedPeriodSnapshot(kind: 'soft' | 'hard'): ClosedPeriodSnapshot {
+  getClosedPeriodSnapshot(kind: 'soft' | 'hard'): ClosedPeriodSnapshot {
     const formValue = this.form.getRawValue();
     return {
       existingMonth: Number(kind === 'soft' ? this.accountingOffice!.softClosedMonth : this.accountingOffice!.hardClosedMonth),
@@ -2748,7 +2748,7 @@ clearCheckStockLocal(): void {
     };
   }
 
-  private revertAllChangedClosedPeriodFields(formValue: Record<string, unknown>): void {
+  revertAllChangedClosedPeriodFields(formValue: Record<string, unknown>): void {
     if (!this.accountingOffice) {
       return;
     }
@@ -2767,12 +2767,12 @@ clearCheckStockLocal(): void {
     }
   }
 
-  private resetClosedPeriodChangeAcknowledgments(): void {
+  resetClosedPeriodChangeAcknowledgments(): void {
     this.closedPeriodAdvanceAcknowledged = { soft: false, hard: false };
     this.closedPeriodReversalAcknowledged = { soft: false, hard: false };
   }
 
-  private getAccountingYearValidationMessage(control: AbstractControl): string {
+  getAccountingYearValidationMessage(control: AbstractControl): string {
     if (control.hasError('required')) {
       return 'Year is required.';
     }
@@ -2788,7 +2788,7 @@ clearCheckStockLocal(): void {
     return 'Enter a valid year.';
   }
 
-  private showClosedPeriodPermissionDenied(message: string): void {
+  showClosedPeriodPermissionDenied(message: string): void {
     const dialogData: GenericModalData = {
       title: 'Closed Period Change Not Allowed',
       message,
@@ -2804,7 +2804,7 @@ clearCheckStockLocal(): void {
     this.dialog.open(GenericModalComponent, { data: dialogData, width: '35rem' });
   }
 
-  private revertClosedPeriodFields(kind: 'soft' | 'hard', month: number, year: number): void {
+  revertClosedPeriodFields(kind: 'soft' | 'hard', month: number, year: number): void {
     if (!this.form) {
       return;
     }
@@ -2821,7 +2821,7 @@ clearCheckStockLocal(): void {
     this.cdr.markForCheck();
   }
 
-  private promptClosedPeriodAdvanceWarning(kind: 'soft' | 'hard'): Observable<boolean> {
+  promptClosedPeriodAdvanceWarning(kind: 'soft' | 'hard'): Observable<boolean> {
     const message = kind === 'soft'
       ? 'This will prevent editing documents prior to this month by anyone other than Admin or an Accountant.'
       : 'This will prevent documents from any future edits.';
@@ -2843,7 +2843,7 @@ clearCheckStockLocal(): void {
     );
   }
 
-  private confirmClosedPeriodAdvanceWarnings(softClosedChanged: boolean, hardClosedChanged: boolean, softClosedDecreased: boolean, hardClosedDecreased: boolean): Observable<boolean> {
+  confirmClosedPeriodAdvanceWarnings(softClosedChanged: boolean, hardClosedChanged: boolean, softClosedDecreased: boolean, hardClosedDecreased: boolean): Observable<boolean> {
     const warnings: string[] = [];
 
     if (softClosedChanged && !softClosedDecreased && !this.closedPeriodAdvanceAcknowledged.soft) {
@@ -2875,7 +2875,7 @@ clearCheckStockLocal(): void {
     );
   }
 
-  private confirmClosedPeriodReversal(softClosedDecreased: boolean, hardClosedDecreased: boolean): Observable<boolean> {
+  confirmClosedPeriodReversal(softClosedDecreased: boolean, hardClosedDecreased: boolean): Observable<boolean> {
     const reversedLabels: string[] = [];
     if (softClosedDecreased) {
       reversedLabels.push('soft closed period');
@@ -2905,11 +2905,11 @@ clearCheckStockLocal(): void {
     return this.getClosedPeriodOrdinal(nextMonth, nextYear) < this.getClosedPeriodOrdinal(existingMonth, existingYear);
   }
 
-  private accountingYearValidators(): ValidatorFn[] {
+  accountingYearValidators(): ValidatorFn[] {
     return [Validators.required, this.accountingYearRangeValidator()];
   }
 
-  private accountingYearRangeValidator(): ValidatorFn {
+  accountingYearRangeValidator(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const raw = String(control.value ?? '').trim();
       if (!raw) {

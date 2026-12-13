@@ -16,10 +16,7 @@ export class PropertyCodeDialogComponent {
 
   code = '';
 
-  get canConfirm(): boolean {
-    return this.code.trim().length > 0;
-  }
-
+  //#region Form Response Methods
   onConfirm(): void {
     if (!this.canConfirm) {
       return;
@@ -38,4 +35,12 @@ export class PropertyCodeDialogComponent {
     event.preventDefault();
     this.onConfirm();
   }
+  //#endregion
+
+  //#region Get Methods
+  get canConfirm(): boolean {
+    return this.code.trim().length > 0;
+  }
+  //#endregion
+
 }

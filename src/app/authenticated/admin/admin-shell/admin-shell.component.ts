@@ -66,20 +66,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
     });
   }
 
-  get organizationOptions(): SearchableSelectOption[] {
-    return this.organizations.map(organization => ({
-      value: organization.organizationId,
-      label: organization.name
-    }));
-  }
-
-  get officeOptions(): SearchableSelectOption[] {
-    return this.offices.map(office => ({
-      value: office.officeId,
-      label: office.name
-    }));
-  }
-
+  //#region Admin Shell
   ngOnInit(): void {
     window.addEventListener(this.clearPinsEventName, this.onClearPins);
     this.applyPinnedTopBarFromStorage();
@@ -90,10 +77,54 @@ export class AdminShellComponent implements OnInit, OnDestroy {
     this.loadOffices();
   }
 
-  onTabIndexChange(tabIndex: number): void {
-    this.selectedTabIndex = tabIndex;
+  runSearch(): void {
+    this.normalizeDateRange();
+    this.appliedOrganizationId = this.organizationId;
+    this.appliedOfficeId = this.selectedOfficeId;
+    this.appliedOfficeIds = this.selectedOfficeId != null
+      ? [this.selectedOfficeId]
+      : this.offices.map(office => office.officeId);
+    this.appliedStartDate = this.utilityService.formatDateOnlyForApi(this.startDate);
+    this.appliedEndDate = this.utilityService.formatDateOnlyForApi(this.endDate);
+    this.searchNonce += 1;
+    this.persistPinnedTopBarIfActive();
   }
 
+  toggleDateRangePin(): void {
+    this.dateRangePinned = !this.dateRangePinned;
+    if (this.dateRangePinned) {
+      this.persistPinnedTopBar();
+      return;
+    }
+    this.clearPinnedTopBarStorage();
+    this.setDefaultTopBar();
+    this.loadOffices();
+  }
+
+  applyPinnedTopBarFromStorage(): void {
+    const stored = this.readPinnedTopBarFromStorage();
+    if (!stored) {
+      this.dateRangePinned = false;
+      return;
+    }
+    stored.startDate.setHours(0, 0, 0, 0);
+    stored.endDate.setHours(0, 0, 0, 0);
+    this.dateRangePinned = true;
+    this.organizationId = stored.organizationId;
+    this.selectedOfficeId = stored.officeId;
+    this.startDate = stored.startDate;
+    this.endDate = stored.endDate;
+  }
+
+  clearPinnedTopBarStorage(): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+    localStorage.removeItem(this.getPinnedTopBarStorageKey());
+  }
+  //#endregion
+
+  //#region Data Load Methods
   loadOrganizations(): void {
     this.organizationService.getOrganizations().pipe(take(1), takeUntil(this.destroy$)).subscribe({
       next: (organizations) => {
@@ -139,6 +170,12 @@ export class AdminShellComponent implements OnInit, OnDestroy {
       }
     });
   }
+  //#endregion
+
+  //#region Form Response Methods
+  onTabIndexChange(tabIndex: number): void {
+    this.selectedTabIndex = tabIndex;
+  }
 
   onOrganizationDropdownChange(value: string | number | null): void {
     const organizationId = value == null || value === '' ? '' : String(value);
@@ -161,7 +198,25 @@ export class AdminShellComponent implements OnInit, OnDestroy {
     this.normalizeDateRange(changedField);
     this.runSearch();
   }
+  //#endregion
 
+  //#region Get Methods
+  get organizationOptions(): SearchableSelectOption[] {
+    return this.organizations.map(organization => ({
+      value: organization.organizationId,
+      label: organization.name
+    }));
+  }
+
+  get officeOptions(): SearchableSelectOption[] {
+    return this.offices.map(office => ({
+      value: office.officeId,
+      label: office.name
+    }));
+  }
+  //#endregion
+
+  //#region Helper Methods
   normalizeDateRange(changedField?: 'start' | 'end'): void {
     if (changedField === 'start') {
       const nextEnd = this.utilityService.endDateOneMonthAfterStart(this.startDate, this.endDate);
@@ -177,19 +232,6 @@ export class AdminShellComponent implements OnInit, OnDestroy {
     }
   }
 
-  runSearch(): void {
-    this.normalizeDateRange();
-    this.appliedOrganizationId = this.organizationId;
-    this.appliedOfficeId = this.selectedOfficeId;
-    this.appliedOfficeIds = this.selectedOfficeId != null
-      ? [this.selectedOfficeId]
-      : this.offices.map(office => office.officeId);
-    this.appliedStartDate = this.utilityService.formatDateOnlyForApi(this.startDate);
-    this.appliedEndDate = this.utilityService.formatDateOnlyForApi(this.endDate);
-    this.searchNonce += 1;
-    this.persistPinnedTopBarIfActive();
-  }
-
   setDefaultTopBar(): void {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -197,17 +239,6 @@ export class AdminShellComponent implements OnInit, OnDestroy {
     this.startDate = new Date(today.getFullYear(), today.getMonth(), 1);
     this.organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
     this.selectedOfficeId = this.globalOfficeId;
-  }
-
-  toggleDateRangePin(): void {
-    this.dateRangePinned = !this.dateRangePinned;
-    if (this.dateRangePinned) {
-      this.persistPinnedTopBar();
-      return;
-    }
-    this.clearPinnedTopBarStorage();
-    this.setDefaultTopBar();
-    this.loadOffices();
   }
 
   persistPinnedTopBarIfActive(): void {
@@ -234,22 +265,8 @@ export class AdminShellComponent implements OnInit, OnDestroy {
     }));
   }
 
-  applyPinnedTopBarFromStorage(): void {
-    const stored = this.readPinnedTopBarFromStorage();
-    if (!stored) {
-      this.dateRangePinned = false;
-      return;
-    }
-    stored.startDate.setHours(0, 0, 0, 0);
-    stored.endDate.setHours(0, 0, 0, 0);
-    this.dateRangePinned = true;
-    this.organizationId = stored.organizationId;
-    this.selectedOfficeId = stored.officeId;
-    this.startDate = stored.startDate;
-    this.endDate = stored.endDate;
-  }
-
-  readPinnedTopBarFromStorage(): { organizationId: string; officeId: number | null; startDate: Date; endDate: Date } | null {
+  readPinnedTopBarFromStorage(): { organizationId: string; officeId: number | null; startDate: Date; endDate: Date }
+ | null {
     if (typeof localStorage === 'undefined') {
       return null;
     }
@@ -280,21 +297,17 @@ export class AdminShellComponent implements OnInit, OnDestroy {
     }
   }
 
-  clearPinnedTopBarStorage(): void {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-    localStorage.removeItem(this.getPinnedTopBarStorageKey());
-  }
-
   getPinnedTopBarStorageKey(): string {
     const userKey = this.authService.getUser()?.userId?.trim() || 'anonymous';
     return `${this.pinnedTopBarStorageKeyPrefix}-${userKey}`;
   }
+  //#endregion
 
+  //#region Utility Methods
   ngOnDestroy(): void {
     window.removeEventListener(this.clearPinsEventName, this.onClearPins);
     this.destroy$.next();
     this.destroy$.complete();
   }
+  //#endregion
 }

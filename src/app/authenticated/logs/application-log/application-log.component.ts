@@ -1,14 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { MaterialModule } from '../../../material.module';
-import { ApplicationLogResponse } from '../models/log.model';
-
-/** A JSON body stored in the log row's Properties (e.g. an Number request or response), shown formatted. */
-interface LogJsonBlock {
-  label: string;
-  text: string;
-  copied: boolean;
-}
+import { ApplicationLogResponse, LogJsonBlock } from '../models/log.model';
 
 @Component({
   standalone: true,
@@ -22,7 +15,7 @@ export class ApplicationLogComponent implements OnInit, OnDestroy {
   @Output() closed = new EventEmitter<void>();
 
   /** Properties that hold whole bodies, each shown in its own copyable block (e.g. a Number request or response). */
-  private static readonly BodyProperties: Record<string, string> = {
+  static readonly BodyProperties: Record<string, string> = {
     Request: 'Request sent to Number',
     Response: 'Response from Number',
     Body: 'Body received from Number'
