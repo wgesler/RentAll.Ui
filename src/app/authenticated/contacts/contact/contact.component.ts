@@ -5,7 +5,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { BehaviorSubject, Subject, filter, finalize, forkJoin, of, skip, switchMap, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, filter, finalize, of, skip, switchMap, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
 import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
@@ -451,9 +451,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       take(1)
     );
 
-    forkJoin({
-      offices: officesLoaded$
-    }).pipe(take(1),switchMap(() => this.contactService.getContactByGuid(sourceContactId).pipe(take(1))),
+    officesLoaded$.pipe(switchMap(() => this.contactService.getContactByGuid(sourceContactId).pipe(take(1))),
       finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'contact'); })
     ).subscribe({
       next: (response: ContactResponse) => {

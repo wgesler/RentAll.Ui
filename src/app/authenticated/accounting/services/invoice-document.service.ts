@@ -324,14 +324,6 @@ loadInvoiceDocumentData(invoiceSummary: InvoiceResponse): Observable<InvoiceDown
         }
 
         return forkJoin({
-          invoice: of(base.invoice),
-          reservation: of(base.reservation),
-          organization: of(base.organization),
-          accountingOffices: of(base.accountingOffices),
-          offices: of(base.offices),
-          contacts: of(base.contacts),
-          costCodes: of(base.costCodes),
-          office: of(office),
           property: this.propertyService.getPropertyByGuid(propertyId).pipe(take(1)),
           propertyHtml: this.propertyHtmlService.getPropertyHtmlByPropertyId(propertyId).pipe(take(1)),
           canonicalInvoiceTemplate: this.http.get('assets/invoice.html', { responseType: 'text' }).pipe(
@@ -342,7 +334,7 @@ loadInvoiceDocumentData(invoiceSummary: InvoiceResponse): Observable<InvoiceDown
             base.accountingOffices.find(item => item.officeId === office.officeId) ?? null
           ).pipe(take(1)),
           tenantBillingMethodId: this.loadTenantBillingMethodId(base.invoice, base.reservation)
-        });
+        }).pipe(map(loaded => ({ ...base, office, ...loaded })));
       }),
       switchMap((data: InvoiceDownloadData) => {
         const templateHtml = this.invoiceHtmlBuilder.resolveInvoiceTemplateHtml(

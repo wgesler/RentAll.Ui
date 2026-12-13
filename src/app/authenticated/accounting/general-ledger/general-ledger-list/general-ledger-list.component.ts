@@ -3359,9 +3359,9 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
 
           return forkJoin({
             template: this.checkHtmlService.getCheckHtmlByScope(this.officeId),
-            accountingOffice: this.accountingOfficeService.getAccountingOfficeById(this.officeId!).pipe(catchError(() => of(null))),
-            checkNumberByJournalEntryId: of(checkNumberByJournalEntryId)
+            accountingOffice: this.accountingOfficeService.getAccountingOfficeById(this.officeId!).pipe(catchError(() => of(null)))
           }).pipe(
+            map(loaded => ({ ...loaded, checkNumberByJournalEntryId })),
             switchMap(loaded => {
               const loadedBank = this.resolvePrintingBank(loaded.accountingOffice, chartOfAccountId) ?? printingBank;
               const resolvedTemplate = this.resolveCheckTemplate(loaded.template, loaded.accountingOffice, loadedBank);
