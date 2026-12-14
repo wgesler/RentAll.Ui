@@ -2347,7 +2347,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     this.availableClientTypes = getReservationTypes();
     this.allReservationStatuses = getReservationStatuses();
     this.updateReservationStatusesByReservationType();
-    this.colorService.getColors().pipe(take(1), takeUntil(this.destroy$)).subscribe({
+    this.colorService.ensureColorsLoaded().pipe(take(1), takeUntil(this.destroy$)).subscribe({
       next: colors => {
         this.enabledReservationStatusIds = enabledStatusIdsFromColors(colors);
         this.updateReservationStatusesByReservationType();

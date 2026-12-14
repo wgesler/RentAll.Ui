@@ -122,11 +122,11 @@ export class GeneralErrorLogListComponent implements OnInit, OnChanges, OnDestro
     let invoices: InvoiceResponse[] = [];
 
     try {
-      properties = await firstValueFrom(this.propertyService.getActivePropertyList().pipe(take(1)));
+      properties = await firstValueFrom(this.propertyService.ensureActivePropertyListLoaded().pipe(take(1)));
     } catch {}
 
     try {
-      reservations = await firstValueFrom(this.reservationService.getReservationList().pipe(take(1)));
+      reservations = await firstValueFrom(this.reservationService.ensureReservationListLoaded().pipe(take(1)));
     } catch {}
 
     const officeIds = Array.from(new Set(rows.map(row => row.officeId || 0).filter(id => id > 0)));

@@ -3,9 +3,10 @@ import { AfterViewChecked, ChangeDetectionStrategy, ChangeDetectorRef, Component
 import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenuTrigger } from '@angular/material/menu';
+import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { BehaviorSubject, Subject, catchError, distinctUntilChanged, filter, finalize, forkJoin, interval, map, of, skip, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription, catchError, distinctUntilChanged, filter, finalize, forkJoin, interval, map, of, skip, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
 import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
@@ -59,6 +60,8 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   @Input() showReservationNames: boolean = true;
   @ViewChild('boardContextMenuTrigger') boardContextMenuTrigger?: MatMenuTrigger;
   @ViewChild('partnerPropertyDescriptionContent') partnerPropertyDescriptionContent?: ElementRef<HTMLElement>;
+  @ViewChild('boardCellTooltipAnchor') boardCellTooltipAnchor?: ElementRef<HTMLElement>;
+  @ViewChild('boardCellTooltipAnchor', { read: MatTooltip }) boardCellTooltip?: MatTooltip;
 
   private propertyService = inject(PropertyService);
   private propertySortService = inject(PropertySortService);
@@ -166,6 +169,10 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   updatingPropertyStatusIds = new Set<string>();
   isLoadingReservations = false;
   lastLoadedOfficeId: number | null | undefined = undefined;
+  loadedWindowStart: Date | null = null;
+  loadedWindowEnd: Date | null = null;
+  reservationListSubscription?: Subscription;
+  boardTooltipCell: HTMLElement | null = null;
   officeUseDailyOnBoardById = new Map<number, boolean>();
   externalCalendarLoadSequence = 0;
   externalCalendarLoadPending = false;
@@ -366,6 +373,9 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
     if (this.dateRangeSticky) {
       this.persistStickyDateRange();
     }
+    if (this.isDisplayRangeOutsideLoadedWindow()) {
+      this.loadReservations(true);
+    }
     this.markViewForCheck();
   }
   //#endregion
@@ -422,14 +432,16 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   }
 
   loadColors(): void {
-    this.colorService.getColors().pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'colors'); })).subscribe({
-      next: (colors: ColorResponse[]) => {
-        this.colors = colors;
-        this.colorMap = this.mappingService.createColorMap(colors);
-        this.checkedInNoticeColorMap = this.buildCheckedInNoticeColorMap(colors);
-        const enabled = enabledStatusIdsFromColors(colors);
-        this.reservationBoardLegendStatusIds = this.reservationBoardLegendStatusIdSource.filter(statusId => enabled.has(statusId));
-        this.markViewForCheck();
+    this.colorService.ensureColorsLoaded().pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'colors'); })).subscribe({
+      next: () => {
+        this.colorService.getAllColors().pipe(takeUntil(this.destroy$)).subscribe((colors: ColorResponse[]) => {
+          this.colors = colors;
+          this.colorMap = this.mappingService.createColorMap(colors);
+          this.checkedInNoticeColorMap = this.buildCheckedInNoticeColorMap(colors);
+          const enabled = enabledStatusIdsFromColors(colors);
+          this.reservationBoardLegendStatusIds = this.reservationBoardLegendStatusIdSource.filter(statusId => enabled.has(statusId));
+          this.markViewForCheck();
+        });
       },
       error: () => {
         this.colors = [];
@@ -490,45 +502,74 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
     const currentOfficeId = this.selectedOfficeId ?? null;
     if (!force && (this.isLoadingReservations || this.lastLoadedOfficeId === currentOfficeId)) return;
 
+    this.reservationListSubscription?.unsubscribe();
     const scopedOwnerId = this.getScopedOwnerId();
-    const reservations$ = this.partnersBoardToggleChecked
-      ? this.partnerService.getReservationListByUser(this.userId)
-      : scopedOwnerId
-        ? this.reservationService.getReservationsByOwner(scopedOwnerId)
-        : this.reservationService.getReservationList();
+    const isWindowedLoad = !this.partnersBoardToggleChecked && !scopedOwnerId;
+    const reservationWindow = this.getReservationWindow();
 
     this.isLoadingReservations = true;
     if (!silent) {
       this.utilityService.addLoadItem(this.itemsToLoad$, 'reservations');
     }
+
+    if (isWindowedLoad) {
+      this.reservationService.ensureReservationListLoaded(reservationWindow.startDate, reservationWindow.endDate).pipe(take(1), finalize(() => { if (!silent) { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'); } })).subscribe({
+        next: () => {
+          this.reservationListSubscription = this.reservationService.getAllReservationList(reservationWindow.startDate, reservationWindow.endDate).pipe(takeUntil(this.destroy$)).subscribe((reservations: ReservationListResponse[]) => {
+            this.applyBoardReservations(reservations, reservationWindow);
+          });
+        },
+        error: () => this.applyBoardReservationsError(currentOfficeId)
+      });
+      return;
+    }
+
+    const reservations$ = this.partnersBoardToggleChecked ? this.partnerService.getReservationListByUser(this.userId) : this.reservationService.getReservationsByOwner(scopedOwnerId);
     reservations$.pipe(take(1), finalize(() => { if (!silent) { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'); } })).subscribe({
-      next: (reservations: ReservationListResponse[]) => {
-        const workingOfficeId = this.selectedOfficeId;
-        const normalizedReservations = this.mappingService.normalizeReservationListResponses(reservations || []);
-        this.apiReservations = this.partnersBoardToggleChecked
-          ? normalizedReservations
-          : normalizedReservations.filter(r => workingOfficeId == null || r.officeId === workingOfficeId);
-        this.combineBoardReservations();
-        this.lastLoadedOfficeId = workingOfficeId ?? null;
-        this.displayTextCache.clear();
-        this.isLoadingReservations = false;
-        if (this.externalCalendarLoadPending) {
-          this.loadExternalCalendarReservations();
-        }
-        this.markViewForCheck();
-      },
-      error: () => {
-        this.apiReservations = [];
-        this.externalCalendarReservations = [];
-        this.combineBoardReservations();
-        this.lastLoadedOfficeId = currentOfficeId;
-        this.isLoadingReservations = false;
-        if (this.externalCalendarLoadPending) {
-          this.loadExternalCalendarReservations();
-        }
-        this.markViewForCheck();
-      }
+      next: (reservations: ReservationListResponse[]) => this.applyBoardReservations(reservations, null),
+      error: () => this.applyBoardReservationsError(currentOfficeId)
     });
+  }
+
+  applyBoardReservations(reservations: ReservationListResponse[], reservationWindow: { startDate: Date; endDate: Date } | null): void {
+    const workingOfficeId = this.selectedOfficeId;
+    const normalizedReservations = this.mappingService.normalizeReservationListResponses(reservations || []);
+    this.apiReservations = this.partnersBoardToggleChecked
+      ? normalizedReservations
+      : normalizedReservations.filter(r => workingOfficeId == null || r.officeId === workingOfficeId);
+    this.combineBoardReservations();
+    this.lastLoadedOfficeId = workingOfficeId ?? null;
+    this.loadedWindowStart = reservationWindow?.startDate ?? null;
+    this.loadedWindowEnd = reservationWindow?.endDate ?? null;
+    this.displayTextCache.clear();
+    this.isLoadingReservations = false;
+    if (this.externalCalendarLoadPending) {
+      this.loadExternalCalendarReservations();
+    }
+    this.markViewForCheck();
+  }
+
+  applyBoardReservationsError(currentOfficeId: number | null): void {
+    this.apiReservations = [];
+    this.externalCalendarReservations = [];
+    this.combineBoardReservations();
+    this.lastLoadedOfficeId = currentOfficeId;
+    this.isLoadingReservations = false;
+    if (this.externalCalendarLoadPending) {
+      this.loadExternalCalendarReservations();
+    }
+    this.markViewForCheck();
+  }
+
+  getReservationWindow(): { startDate: Date; endDate: Date } {
+    return this.reservationService.getBoardReservationWindow(this.startDate, this.endDate);
+  }
+
+  isDisplayRangeOutsideLoadedWindow(): boolean {
+    if (!this.loadedWindowStart || !this.loadedWindowEnd || !this.startDate || !this.endDate) {
+      return false;
+    }
+    return this.startDate.getTime() < this.loadedWindowStart.getTime() || this.endDate.getTime() > this.loadedWindowEnd.getTime();
   }
 
   initializeOfficeScope(): void {
@@ -846,7 +887,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
       return;
     }
 
-    this.propertyService.getActivePropertiesBySelectionCriteria(this.userId).pipe(take(1), finalize(() => this.completeBoardPropertyLoad())).subscribe({
+    this.propertyService.ensureActivePropertySelectionListLoaded(this.userId).pipe(take(1), finalize(() => this.completeBoardPropertyLoad())).subscribe({
       next: (properties: PropertyListResponse[]) => {
         this.standardPropertyRowsCache = properties || [];
         onReady();
@@ -870,7 +911,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
       return;
     }
 
-    this.propertyService.getPropertiesBySelectionCriteria(this.userId).pipe(take(1), finalize(() => this.completeBoardPropertyLoad())).subscribe({
+    this.propertyService.ensurePropertySelectionListLoaded(this.userId).pipe(take(1), finalize(() => this.completeBoardPropertyLoad())).subscribe({
       next: (properties: PropertyListResponse[]) => {
         this.inactivePropertyRowsCache = (properties || []).filter(property => !this.mappingService.toBooleanValue(property.isActive));
         onReady();
@@ -920,7 +961,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
     }
 
     forkJoin({
-      standard: this.propertyService.getActivePropertiesBySelectionCriteria(this.userId),
+      standard: this.propertyService.ensureActivePropertySelectionListLoaded(this.userId),
       partner: this.partnerService.getActivePropertiesBySelectionCriteria(this.userId)
     }).pipe(take(1), finalize(() => this.completeBoardPropertyLoad())).subscribe({
       next: ({ standard, partner }) => {
@@ -1066,6 +1107,10 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   //#endregion
 
   //#region Get Methods
+  getBoardCellTooltip(reservationId: string): string | null {
+    return !this.partnersBoardToggleChecked && this.isExternalCalendarReservation(reservationId) ? 'External Reseration' : null;
+  }
+
 
   get furnishedFilterLabel(): string {
     return getFiveWayFilterLabel(this.furnishedSliderIndex, this.hasPartnerIntegration);
@@ -1617,6 +1662,32 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   //#endregion
 
   //#region Board Supporting Methods
+  /** One shared tooltip for the calendar cells: positioned over the hovered cell instead of a tooltip per cell. */
+  onBoardCellMouseOver(event: MouseEvent): void {
+    const cell = (event.target as HTMLElement | null)?.closest('td[data-board-tooltip]') as HTMLElement | null;
+    if (cell === this.boardTooltipCell) {
+      return;
+    }
+    this.boardTooltipCell = cell;
+    const anchor = this.boardCellTooltipAnchor?.nativeElement;
+    if (!cell || !anchor || !this.boardCellTooltip) {
+      this.boardCellTooltip?.hide(0);
+      return;
+    }
+    const rect = cell.getBoundingClientRect();
+    anchor.style.left = rect.left + 'px';
+    anchor.style.top = rect.top + 'px';
+    anchor.style.width = rect.width + 'px';
+    anchor.style.height = rect.height + 'px';
+    this.boardCellTooltip.message = cell.getAttribute('data-board-tooltip') || '';
+    this.boardCellTooltip.show();
+  }
+
+  hideBoardCellTooltip(): void {
+    this.boardTooltipCell = null;
+    this.boardCellTooltip?.hide(0);
+  }
+
   beginPartnerBoardTransition(): void {
     this.externalCalendarLoadSequence++;
     this.allPropertyRows = [];

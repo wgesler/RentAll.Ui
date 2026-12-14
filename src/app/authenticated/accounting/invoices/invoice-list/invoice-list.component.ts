@@ -1758,25 +1758,27 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
 
   loadReservations(): void {
     this.utilityService.addLoadItem(this.itemsToLoad$, 'reservations');
-    this.reservationService.getReservationList().pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'); })).subscribe({
-      next: (reservations) => {
-        this.reservations = reservations || [];
-        this.filterReservations();
+    this.reservationService.ensureReservationListLoaded().pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'); })).subscribe({
+      next: () => {
+        this.reservationService.getAllReservationList().pipe(takeUntil(this.destroy$)).subscribe((reservations) => {
+          this.reservations = reservations || [];
+          this.filterReservations();
         
-        if (this.reservationId) {
-          const matchingReservation = this.reservations.find(r => r.reservationId === this.reservationId) || null;
-          if (matchingReservation !== this.selectedReservation) {
-            this.selectedReservation = matchingReservation;
-            this.applyFilters();
+          if (this.reservationId) {
+            const matchingReservation = this.reservations.find(r => r.reservationId === this.reservationId) || null;
+            if (matchingReservation !== this.selectedReservation) {
+              this.selectedReservation = matchingReservation;
+              this.applyFilters();
+            }
           }
-        }
-        this.refreshReservationContext();
+          this.refreshReservationContext();
 
-        // Re-apply filters once reservations load: company matching and the CC / ACH badge
-        // both read reservation fields.
-        this.applyFilters();
-        this.loadTenantIncidentalsForInvoices();
-        this.markViewForCheck();
+          // Re-apply filters once reservations load: company matching and the CC / ACH badge
+          // both read reservation fields.
+          this.applyFilters();
+          this.loadTenantIncidentalsForInvoices();
+          this.markViewForCheck();
+        });
       },
       error: () => {
         this.reservations = [];

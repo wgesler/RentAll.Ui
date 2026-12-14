@@ -1372,3 +1372,8 @@ td.address-cell.address-cell-link {
   color: var(--color-link);
   text-decoration: underline;
 }
+
+.board-cell-tooltip-anchor {
+  position: fixed;
+  pointer-events: none;
+}

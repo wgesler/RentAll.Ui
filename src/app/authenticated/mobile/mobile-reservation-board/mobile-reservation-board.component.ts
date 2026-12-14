@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, AfterViewInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BehaviorSubject, Subject, finalize, skip, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription, finalize, skip, take, takeUntil } from 'rxjs';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { MappingService } from '../../../services/mapping.service';
@@ -48,6 +48,9 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
   selectedOfficeId: number | null = null;
   startDate: Date | null = null;
   endDate: Date | null = null;
+  loadedWindowStart: Date | null = null;
+  loadedWindowEnd: Date | null = null;
+  propertyListSubscription?: Subscription;
   calendarDays: CalendarDay[] = [];
   monthGroups: { monthName: string; days: number }[] = [];
   properties: BoardProperty[] = [];
@@ -87,6 +90,7 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
       this.syncBoardQueryParams();
       this.generateCalendarDays();
       this.applyBoard();
+      this.reloadReservationsIfOutsideLoadedWindow();
       this.markViewForCheck();
     });
     this.generateCalendarDays();
@@ -155,6 +159,7 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
       this.endDate = tmp;
     }
     this.generateCalendarDays();
+    this.reloadReservationsIfOutsideLoadedWindow();
     this.markViewForCheck();
   }
 
@@ -264,10 +269,12 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
 
   //#region Data Load Methods
   loadColors(): void {
-    this.colorService.getColors().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'colors'))).subscribe({
-      next: colors => {
-        this.colorMap = this.mappingService.createColorMap(colors || []);
-        this.markViewForCheck();
+    this.colorService.ensureColorsLoaded().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'colors'))).subscribe({
+      next: () => {
+        this.colorService.getAllColors().pipe(takeUntil(this.destroy$)).subscribe(colors => {
+          this.colorMap = this.mappingService.createColorMap(colors || []);
+          this.markViewForCheck();
+        });
       },
       error: () => {
         this.colorMap = new Map();
@@ -277,6 +284,7 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
   }
 
   loadProperties(): void {
+    this.propertyListSubscription?.unsubscribe();
     if (this.ownerContactId) {
       this.loadPropertiesForOwner();
       return;
@@ -288,13 +296,15 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
       this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'properties');
       return;
     }
-    this.propertyService.getPropertiesBySelectionCriteria(userId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'properties'))).subscribe({
-      next: properties => {
-        this.propertyRows = (properties || []).filter(property => property.isActive !== false && this.mappingService.matchesMobileOfficeScope(property.officeId, this.selectedOfficeId));
-        if (this.filteredPropertyIds?.size) {
-          this.propertyRows = this.propertyRows.filter(property => this.filteredPropertyIds!.has(String(property.propertyId || '').trim()));
-        }
-        this.applyBoard();
+    this.propertyService.ensurePropertySelectionListLoaded(userId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'properties'))).subscribe({
+      next: () => {
+        this.propertyListSubscription = this.propertyService.getAllPropertySelectionList(userId).pipe(takeUntil(this.destroy$)).subscribe(properties => {
+          this.propertyRows = (properties || []).filter(property => property.isActive !== false && this.mappingService.matchesMobileOfficeScope(property.officeId, this.selectedOfficeId));
+          if (this.filteredPropertyIds?.size) {
+            this.propertyRows = this.propertyRows.filter(property => this.filteredPropertyIds!.has(String(property.propertyId || '').trim()));
+          }
+          this.applyBoard();
+        });
       },
       error: () => {
         this.propertyRows = [];
@@ -317,9 +327,13 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
   }
 
   loadReservations(): void {
-    const reservations$ = this.ownerContactId ? this.reservationService.getReservationsByOwner(this.ownerContactId) : this.reservationService.getReservationList();
+    const isWindowedLoad = !this.ownerContactId;
+    const reservationWindow = this.reservationService.getBoardReservationWindow(this.startDate, this.endDate);
+    const reservations$ = this.ownerContactId ? this.reservationService.getReservationsByOwner(this.ownerContactId) : this.reservationService.getReservationListByDateRange(this.utilityService.formatDateOnlyForApi(reservationWindow.startDate) ?? '', this.utilityService.formatDateOnlyForApi(reservationWindow.endDate) ?? '');
     reservations$.pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'))).subscribe({
       next: reservations => {
+        this.loadedWindowStart = isWindowedLoad ? reservationWindow.startDate : null;
+        this.loadedWindowEnd = isWindowedLoad ? reservationWindow.endDate : null;
         this.reservations = this.mappingService.normalizeReservationListResponses(reservations || []).filter(reservation => reservation.isActive !== false && this.mappingService.matchesMobileOfficeScope(reservation.officeId, this.selectedOfficeId));
         this.applyBoard();
       },
@@ -328,6 +342,17 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
         this.applyBoard();
       }
     });
+  }
+
+  reloadReservationsIfOutsideLoadedWindow(): void {
+    if (!this.loadedWindowStart || !this.loadedWindowEnd || !this.startDate || !this.endDate) {
+      return;
+    }
+    if (this.startDate.getTime() >= this.loadedWindowStart.getTime() && this.endDate.getTime() <= this.loadedWindowEnd.getTime()) {
+      return;
+    }
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'reservations');
+    this.loadReservations();
   }
   //#endregion
 

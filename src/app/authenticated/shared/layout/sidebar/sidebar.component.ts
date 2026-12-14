@@ -2,8 +2,8 @@ import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { MatSidenav } from '@angular/material/sidenav';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { Observable, Subject, map, shareReplay, take, takeUntil } from 'rxjs';
+import { ActivatedRoute, NavigationCancel, NavigationEnd, NavigationError, Router, RouterOutlet } from '@angular/router';
+import { Observable, Subject, filter, map, shareReplay, take, takeUntil } from 'rxjs';
 import { MaterialModule } from '../../../../material.module';
 import { AuthService } from '../../../../services/auth.service';
 import { CommonService } from '../../../../services/common.service';
@@ -20,7 +20,7 @@ import { SidebarAttentionService } from '../services/sidebar-attention.service';
 @Component({
     standalone: true,
     selector: 'app-sidebar',
-    imports: [CommonModule, MaterialModule, RouterOutlet, RouterLink, RouterLinkActive],
+    imports: [CommonModule, MaterialModule, RouterOutlet],
     templateUrl: './sidebar.component.html',
     styleUrl: './sidebar.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -30,6 +30,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   @ViewChild('sideNav') sideNav: MatSidenav;
 
   protected router = inject(Router);
+  private route = inject(ActivatedRoute);
   private authService = inject(AuthService);
   private commonService = inject(CommonService);
   private breakpointObserver = inject(BreakpointObserver);
@@ -58,11 +59,17 @@ export class SidebarComponent implements OnInit, OnDestroy {
   hasNewLeadBadge = false;
   hasSecurityDepositsOutstanding = false;
   hasPendingUserReceiptDrafts = false;
+  pendingNavUrl: string | null = null;
   destroy$ = new Subject<void>();
 
   //#region Sidebar
   ngOnInit(): void {
     this.filterNavItemsByRole();
+
+    this.router.events.pipe(filter(event => event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError), takeUntil(this.destroy$)).subscribe(() => {
+      this.pendingNavUrl = null;
+      this.markViewForCheck();
+    });
 
     this.securityDepositService.securityDepositsOutstanding$.pipe(takeUntil(this.destroy$)).subscribe(outstanding => {
       this.hasSecurityDepositsOutstanding = outstanding;
@@ -129,6 +136,20 @@ export class SidebarComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Highlights the clicked item and paints it before navigating, so the click is acknowledged at once. */
+  onNavItemClick(event: MouseEvent, url: string): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    event.preventDefault();
+    if (this.sideNav?.mode === 'over') {
+      this.sideNav.toggle();
+    }
+    this.pendingNavUrl = url;
+    this.cdr.detectChanges();
+    setTimeout(() => this.router.navigateByUrl(this.getNavItemPath(url)));
+  }
+
   refreshAttentionSummary(): void {
     if (!this.authService.getIsLoggedIn()) {
       this.hasAssignedTicketBadge = false;
@@ -183,6 +204,17 @@ export class SidebarComponent implements OnInit, OnDestroy {
     
   get desktopSidebarWidth(): number {
     return this.isExpanded ? this.expandedSidebarWidth : this.collapsedSidebarWidth;
+  }
+
+  getNavItemPath(url: string): string {
+    return this.router.serializeUrl(this.router.createUrlTree([url], { relativeTo: this.route }));
+  }
+
+  isNavItemActive(url: string): boolean {
+    if (this.pendingNavUrl !== null) {
+      return this.pendingNavUrl === url;
+    }
+    return this.router.isActive(this.getNavItemPath(url), { paths: 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' });
   }
   //#endregion
 

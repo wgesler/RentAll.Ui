@@ -415,7 +415,7 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
       take(1),
       switchMap(() => this.chartOfAccountsService.ensureChartOfAccountsLoaded().pipe(take(1))),
       switchMap(() => this.contactService.ensureContactsLoaded().pipe(take(1))),
-      switchMap(() => this.propertyService.getPropertyList().pipe(
+      switchMap(() => this.propertyService.ensurePropertyListLoaded().pipe(
         catchError(() => of([] as PropertyListResponse[])),
         tap(properties => {
           this.ownerIdByPropertyId = this.mappingService.buildPropertyPrimaryOwnerIdByPropertyId(properties || []);

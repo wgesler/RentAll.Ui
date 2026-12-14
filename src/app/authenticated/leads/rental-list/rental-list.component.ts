@@ -159,7 +159,7 @@ export class RentalListComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
 
-    this.propertyService.getActivePropertiesBySelectionCriteria(userId).pipe(take(1)).subscribe({
+    this.propertyService.ensureActivePropertySelectionListLoaded(userId).pipe(take(1)).subscribe({
       next: properties => {
         const options: RentalQuotePropertyOption[] = (properties || [])
           .map(property => ({

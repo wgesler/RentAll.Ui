@@ -602,13 +602,15 @@ export class RentalComponent implements OnInit, OnChanges, OnDestroy {
       this.activeProperties = [];
       return;
     }
-    this.propertyService.getActivePropertiesBySelectionCriteria(userId).pipe(take(1)).subscribe({
-      next: p => {
-        this.activeProperties = p || [];
-        if (this.lead) {
-          this.populateForm(this.lead);
-        }
-        this.normalizePropertyRefToKnownPropertyCode();
+    this.propertyService.ensureActivePropertySelectionListLoaded(userId).pipe(take(1)).subscribe({
+      next: () => {
+        this.propertyService.getAllActivePropertySelectionList(userId).pipe(takeUntil(this.destroy$)).subscribe(p => {
+          this.activeProperties = p || [];
+          if (this.lead) {
+            this.populateForm(this.lead);
+          }
+          this.normalizePropertyRefToKnownPropertyCode();
+        });
       },
       error: () => (this.activeProperties = [])
     });

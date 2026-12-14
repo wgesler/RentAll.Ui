@@ -76,6 +76,7 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
   searchStartDate: Date = this.reservationService.getDefaultReservationListDateRange().startDate;
   searchEndDate: Date = this.reservationService.getDefaultReservationListDateRange().endDate;
   reservationListSubscription?: Subscription;
+  propertyListSubscription?: Subscription;
   allReservations: ReservationListDisplay[] = [];
   reservationsDisplay: ReservationListDisplay[] = [];
   allowedPropertyIds: Set<string> | null = null;
@@ -485,6 +486,7 @@ resolveOfficeIdsForInvoiceCheck(): number[] {
 
   //#region Data Load Methods
   loadProperties(): void {
+    this.propertyListSubscription?.unsubscribe();
     if (!this.userId) {
       this.allowedPropertyIds = null;
       this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'properties');
@@ -492,12 +494,21 @@ resolveOfficeIdsForInvoiceCheck(): number[] {
       return;
     }
 
-    this.propertyService.getPropertiesBySelectionCriteria(this.userId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'properties'))).subscribe({
-      next: (props: PropertyListResponse[]) => {
-        const properties = props || [];
-        this.allowedPropertyIds = this.propertiesFiltered ? new Set(properties.map(p => p.propertyId)) : null;
-        this.applyFilters();
-        this.markViewForCheck();
+    if (!this.propertiesFiltered) {
+      this.allowedPropertyIds = null;
+      this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'properties');
+      this.applyFilters();
+      return;
+    }
+
+    this.propertyService.ensurePropertySelectionListLoaded(this.userId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'properties'))).subscribe({
+      next: () => {
+        this.propertyListSubscription = this.propertyService.getAllPropertySelectionList(this.userId).pipe(takeUntil(this.destroy$)).subscribe((props: PropertyListResponse[]) => {
+          const properties = props || [];
+          this.allowedPropertyIds = this.propertiesFiltered ? new Set(properties.map(p => p.propertyId)) : null;
+          this.applyFilters();
+          this.markViewForCheck();
+        });
       },
       error: () => {
         this.toastr.warning('Could not load property selection; showing all reservations.', CommonMessage.ServiceError);
@@ -841,6 +852,7 @@ resolveOfficeIdsForInvoiceCheck(): number[] {
       : this.reservationService.deactivateReservation(reservationId);
     void firstValueFrom(activeState$).then(result => {
       this.toastr.success('Reservation updated.', CommonMessage.Success);
+      this.reservationService.notifyReservationCodesChanged();
       const invoicesAffected = result?.invoicesAffected ?? 0;
       if (this.invoiceService.shouldShowAssociatedInvoicesActiveChangeMessage(nextValue, invoicesAffected)) {
         const invoiceMessage = this.invoiceService.formatAssociatedInvoicesActiveChangeMessage(nextValue, invoicesAffected);
@@ -882,6 +894,7 @@ resolveOfficeIdsForInvoiceCheck(): number[] {
     // Reads the whole reservation, changes only the billing method, and saves it back.
     void this.reservationService.updateModifiedReservation(event.reservationId, { billingMethodId: selected.value }).then(() => {
       this.toastr.success('Reservation updated.', CommonMessage.Success);
+      this.reservationService.notifyReservationCodesChanged();
     }).catch(() => {
       this.applyReservationBillingMethodValue(event.reservationId, previousBillingMethodId);
       this.toastr.error('Unable to update reservation.', CommonMessage.Error);

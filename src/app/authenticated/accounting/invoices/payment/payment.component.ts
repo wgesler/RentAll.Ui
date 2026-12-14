@@ -1428,17 +1428,19 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
 
-    this.propertyService.getPropertyList().pipe(take(1), takeUntil(this.destroy$)).subscribe({
-      next: properties => {
-        this.ownerInboundProperties = (properties || []).filter(property =>
-          Number(property.officeId) === officeId && !!(property.propertyId || '').trim());
-        this.ownerApPropertyOptions = this.ownerInboundProperties
-          .map(property => ({
-            value: property.propertyId,
-            label: (property.propertyCode || '').trim() || property.propertyId
-          }))
-          .sort((left, right) => left.label.localeCompare(right.label, undefined, { numeric: true, sensitivity: 'base' }));
-        this.cdr.markForCheck();
+    this.propertyService.ensurePropertyListLoaded().pipe(take(1), takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.propertyService.getAllPropertyList().pipe(takeUntil(this.destroy$)).subscribe(properties => {
+          this.ownerInboundProperties = (properties || []).filter(property =>
+            Number(property.officeId) === officeId && !!(property.propertyId || '').trim());
+          this.ownerApPropertyOptions = this.ownerInboundProperties
+            .map(property => ({
+              value: property.propertyId,
+              label: (property.propertyCode || '').trim() || property.propertyId
+            }))
+            .sort((left, right) => left.label.localeCompare(right.label, undefined, { numeric: true, sensitivity: 'base' }));
+          this.cdr.markForCheck();
+        });
       }
     });
 

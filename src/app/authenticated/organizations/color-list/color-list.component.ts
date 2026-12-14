@@ -57,11 +57,13 @@ export class ColorListComponent implements OnInit, OnDestroy {
   }
 
   getColors(): void {
-    this.colorService.getColors().pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'colors'); })).subscribe({
-      next: (response: ColorResponse[]) => {
-        this.allColors = this.mappingService.mapColors(response);
-        this.applyFilters();
-        this.markViewForCheck();
+    this.colorService.ensureColorsLoaded().pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'colors'); })).subscribe({
+      next: () => {
+        this.colorService.getAllColors().pipe(takeUntil(this.destroy$)).subscribe((response: ColorResponse[]) => {
+          this.allColors = this.mappingService.mapColors(response);
+          this.applyFilters();
+          this.markViewForCheck();
+        });
       },
       error: (_err: HttpErrorResponse) => {
         this.isServiceError = true;

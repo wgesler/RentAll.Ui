@@ -872,10 +872,12 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
   
   loadReservations(): void {
     this.utilityService.addLoadItem(this.itemsToLoad$, 'reservations');
-    this.reservationService.getReservationList().pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'); })).subscribe({
-      next: (reservations) => {
-        this.reservations = reservations || [];
-        this.filterReservations();
+    this.reservationService.ensureReservationListLoaded().pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'); })).subscribe({
+      next: () => {
+        this.reservationService.getAllReservationList().pipe(takeUntil(this.destroy$)).subscribe((reservations) => {
+          this.reservations = reservations || [];
+          this.filterReservations();
+        });
       },
       error: () => {
         this.reservations = [];

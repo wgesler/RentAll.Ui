@@ -1765,12 +1765,14 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
   }
 
   loadAllProperties(): void {
-    this.propertyService.getPropertyList().pipe(take(1)).subscribe({
-      next: (list) => {
-        this.allProperties = list || [];
-        this.mergePreselectPropertiesFromContext();
-        this.filterPropertiesByGlobalOffice();
-        this.patchPreselectedPropertyCodesForAdd();
+    this.propertyService.ensurePropertyListLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.propertyService.getAllPropertyList().pipe(takeUntil(this.destroy$)).subscribe((list) => {
+          this.allProperties = list || [];
+          this.mergePreselectPropertiesFromContext();
+          this.filterPropertiesByGlobalOffice();
+          this.patchPreselectedPropertyCodesForAdd();
+        });
       },
       error: () => {}
     });

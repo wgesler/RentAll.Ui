@@ -115,7 +115,7 @@ export class AccountingLogListComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   loadCodeDisplays(rows: AccountingLogResponse[], emitCallback = false): void {
-    this.propertyService.getActivePropertyList().pipe(take(1)).subscribe({
+    this.propertyService.ensureActivePropertyListLoaded().pipe(take(1)).subscribe({
       next: (properties: PropertyListResponse[]) => {
         const officeIds = Array.from(new Set(rows.map(row => row.officeId || 0).filter(id => id > 0)));
         if (officeIds.length === 0) {

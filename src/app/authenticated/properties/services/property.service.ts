@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Observable, catchError, finalize, firstValueFrom, of, shareReplay, switchMap, take, tap } from 'rxjs';
+import { BehaviorSubject, Observable, asyncScheduler, catchError, finalize, firstValueFrom, observeOn, of, shareReplay, switchMap, take, tap } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ConfigService } from '../../../services/config.service';
 import { AuthService } from '../../../services/auth.service';
@@ -30,6 +30,10 @@ export class PropertyService {
   private loadedOrganizationId: string | null = null;
   private propertyCodesLoad$: Observable<PropertyCodeResponse[]> | null = null;
   private propertyCodesLoadOrganizationId: string | null = null;
+  private propertyLists = new Map<string, BehaviorSubject<PropertyListResponse[]>>();
+  private propertyListLoads = new Map<string, Observable<PropertyListResponse[]>>();
+  private propertyListOrganizationId: string | null = null;
+  private propertyListSources = new Map<string, () => Observable<PropertyListResponse[]>>();
 
 getOrganizationId(): string {
     return this.authService.getUser()?.organizationId?.trim() ?? '';
@@ -112,6 +116,7 @@ refreshCachedPropertyCodesAfterMutation(): void {
       return;
     }
     this.refreshPropertyCodes().pipe(take(1)).subscribe();
+    this.refreshCachedPropertyListsAfterMutation();
   }
 
   clearPropertyCodes(): void {
@@ -120,11 +125,106 @@ refreshCachedPropertyCodesAfterMutation(): void {
     this.allPropertyCodes$.next([]);
     this.propertyCodesLoaded$.next(false);
     this.loadedOrganizationId = null;
+    this.clearPropertyLists();
   }
 
   getAllPropertyCodes(): Observable<PropertyCodeResponse[]> {
     // Sorted on read so a change to an office's Sort Properties Numerically applies without reloading the codes.
     return this.allPropertyCodes$.asObservable().pipe(map(codes => this.sortPropertyCodes(codes)));
+  }
+
+  ensurePropertyListLoaded(): Observable<PropertyListResponse[]> {
+    return this.ensureCachedPropertyList('all', () => this.getPropertyList());
+  }
+
+  getAllPropertyList(): Observable<PropertyListResponse[]> {
+    return this.getCachedPropertyList('all');
+  }
+
+  ensureActivePropertyListLoaded(): Observable<PropertyListResponse[]> {
+    return this.ensureCachedPropertyList('active', () => this.getActivePropertyList());
+  }
+
+  getAllActivePropertyList(): Observable<PropertyListResponse[]> {
+    return this.getCachedPropertyList('active');
+  }
+
+  ensurePropertySelectionListLoaded(userId: string): Observable<PropertyListResponse[]> {
+    return this.ensureCachedPropertyList('user:' + userId, () => this.getPropertiesBySelectionCriteria(userId));
+  }
+
+  getAllPropertySelectionList(userId: string): Observable<PropertyListResponse[]> {
+    return this.getCachedPropertyList('user:' + userId);
+  }
+
+  ensureActivePropertySelectionListLoaded(userId: string): Observable<PropertyListResponse[]> {
+    return this.ensureCachedPropertyList('user-active:' + userId, () => this.getActivePropertiesBySelectionCriteria(userId));
+  }
+
+  getAllActivePropertySelectionList(userId: string): Observable<PropertyListResponse[]> {
+    return this.getCachedPropertyList('user-active:' + userId);
+  }
+
+  /** Reload every property list already in the cache and push to their subscribers. */
+  refreshCachedPropertyListsAfterMutation(): void {
+    this.propertyLists.forEach((_, key) => this.loadCachedPropertyList(key).subscribe({ error: () => {} }));
+  }
+
+  clearPropertyLists(): void {
+    this.propertyLists.clear();
+    this.propertyListLoads.clear();
+    this.propertyListSources.clear();
+    this.propertyListOrganizationId = null;
+  }
+
+  /** Loads a property list once per session; later calls return the cache and refresh it in the background. */
+  ensureCachedPropertyList(key: string, source: () => Observable<PropertyListResponse[]>): Observable<PropertyListResponse[]> {
+    const id = this.getOrganizationId();
+    if (!id) {
+      return of([]);
+    }
+    if (this.propertyListOrganizationId !== id) {
+      this.clearPropertyLists();
+      this.propertyListOrganizationId = id;
+    }
+    this.propertyListSources.set(key, source);
+    const cached = this.propertyLists.get(key);
+    if (cached) {
+      this.loadCachedPropertyList(key).subscribe({ error: () => {} });
+      return cached.pipe(take(1), observeOn(asyncScheduler));
+    }
+    return this.loadCachedPropertyList(key);
+  }
+
+  getCachedPropertyList(key: string): Observable<PropertyListResponse[]> {
+    const cached = this.propertyLists.get(key);
+    return cached ? cached.asObservable() : of([]);
+  }
+
+  loadCachedPropertyList(key: string): Observable<PropertyListResponse[]> {
+    const inFlight = this.propertyListLoads.get(key);
+    if (inFlight) {
+      return inFlight;
+    }
+    const source = this.propertyListSources.get(key);
+    if (!source) {
+      return of([]);
+    }
+    const load$ = source().pipe(
+      map(list => list || []),
+      tap(list => {
+        const cached = this.propertyLists.get(key);
+        if (cached) {
+          cached.next(list);
+        } else {
+          this.propertyLists.set(key, new BehaviorSubject<PropertyListResponse[]>(list));
+        }
+      }),
+      finalize(() => this.propertyListLoads.delete(key)),
+      shareReplay({ bufferSize: 1, refCount: false })
+    );
+    this.propertyListLoads.set(key, load$);
+    return load$;
   }
 
   // GET: Get property by ID
@@ -181,7 +281,7 @@ refreshCachedPropertyCodesAfterMutation(): void {
 
   // PUT: Save property selection criteria for a user
   putPropertySelection(selection: PropertySelectionRequest): Observable<PropertySelectionResponse> {
-    return this.http.put<PropertySelectionResponse>(this.controller + 'selection/', selection);
+    return this.http.put<PropertySelectionResponse>(this.controller + 'selection/', selection).pipe(tap(() => this.refreshCachedPropertyListsAfterMutation()));
   }
 
   resetPropertySelection(userId: string): Observable<PropertySelectionResponse> {

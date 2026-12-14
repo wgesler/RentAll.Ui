@@ -6,7 +6,7 @@ import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import {BehaviorSubject, Subject, filter, finalize, skip, take, takeUntil} from 'rxjs';
+import {BehaviorSubject, Subject, Subscription, filter, finalize, skip, take, takeUntil} from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
 import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
@@ -75,6 +75,7 @@ export class PropertyListComponent implements OnInit, OnDestroy, OnChanges {
   propertyListFilterIndex: PropertyListFilterToggleValue = PropertyListFilterIndex.Active;
   hasPartnerIntegration = false;
   allProperties: PropertyListDisplayRow[] = [];
+  propertyListSubscription?: Subscription;
   partnerProperties: PropertyListDisplayRow[] | null = null;
   propertiesDisplay: PropertyListDisplayRow[] = [];
 
@@ -197,6 +198,7 @@ export class PropertyListComponent implements OnInit, OnDestroy, OnChanges {
 
   getProperties(): void {
     if (!this.itemsToLoad$.value.has('properties')) return;
+    this.propertyListSubscription?.unsubscribe();
     this.isServiceError = false;
     if (!this.userId) {
       this.allProperties = [];
@@ -205,23 +207,25 @@ export class PropertyListComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
 
-    this.propertyService.getPropertiesBySelectionCriteria(this.userId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'properties'))).subscribe({
-      next: (properties) => {
-        const mappedRows = this.mappingService.mapPropertyListRows(properties || []);
-        this.allProperties = this.applyPropertyContactDisplayNames(
-          mappedRows.map(row => ({
-            ...row,
-            propertyLeaseType: this.getPropertyLeaseTypeListLabel(row.propertyLeaseTypeId)
-          }))
-        );
-        const validPropertyIds = new Set(this.allProperties.map(property => property.propertyId));
-        this.selectedPropertyIds.forEach(propertyId => {
-          if (!validPropertyIds.has(propertyId)) {
-            this.selectedPropertyIds.delete(propertyId);
-          }
+    this.propertyService.ensurePropertySelectionListLoaded(this.userId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'properties'))).subscribe({
+      next: () => {
+        this.propertyListSubscription = this.propertyService.getAllPropertySelectionList(this.userId).pipe(takeUntil(this.destroy$)).subscribe((properties) => {
+          const mappedRows = this.mappingService.mapPropertyListRows(properties || []);
+          this.allProperties = this.applyPropertyContactDisplayNames(
+            mappedRows.map(row => ({
+              ...row,
+              propertyLeaseType: this.getPropertyLeaseTypeListLabel(row.propertyLeaseTypeId)
+            }))
+          );
+          const validPropertyIds = new Set(this.allProperties.map(property => property.propertyId));
+          this.selectedPropertyIds.forEach(propertyId => {
+            if (!validPropertyIds.has(propertyId)) {
+              this.selectedPropertyIds.delete(propertyId);
+            }
+          });
+          this.applyFilters();
+          this.markViewForCheck();
         });
-        this.applyFilters();
-        this.markViewForCheck();
       },
       error: (_err: HttpErrorResponse) => {
         this.isServiceError = true;

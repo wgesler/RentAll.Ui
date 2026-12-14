@@ -216,7 +216,7 @@ export class ColorComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
 
-    this.colorService.getColors().pipe(take(1)).subscribe({
+    this.colorService.ensureColorsLoaded().pipe(take(1)).subscribe({
       next: colors => {
         const checkedInRows = (colors || []).filter(c => c.reservationStatusId === ReservationStatus.CheckedIn);
         const notice60 = checkedInRows.find(c => c.noticeDays === 60) || checkedInRows.find(c => c.colorId === this.checkedInNotice60FallbackColorId) || null;

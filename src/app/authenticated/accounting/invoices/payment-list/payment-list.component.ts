@@ -447,13 +447,15 @@ export class PaymentListComponent implements OnInit, OnChanges, OnDestroy {
 
   loadReservations(): void {
     this.utilityService.addLoadItem(this.itemsToLoad$, 'reservations');
-    this.reservationService.getReservationList().pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'); })).subscribe({
-      next: (reservations) => {
-        this.reservations = reservations || [];
-        if (this.selectedCompanyContact) {
-          this.applyFilters();
-        }
-        this.markViewForCheck();
+    this.reservationService.ensureReservationListLoaded().pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'); })).subscribe({
+      next: () => {
+        this.reservationService.getAllReservationList().pipe(takeUntil(this.destroy$)).subscribe((reservations) => {
+          this.reservations = reservations || [];
+          if (this.selectedCompanyContact) {
+            this.applyFilters();
+          }
+          this.markViewForCheck();
+        });
       },
       error: () => {
         this.reservations = [];

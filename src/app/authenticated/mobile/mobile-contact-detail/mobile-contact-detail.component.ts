@@ -161,7 +161,7 @@ export class MobileContactDetailComponent implements OnChanges, OnDestroy {
           this.propertyCodes = [];
           return of(contact);
         }
-        return this.propertyService.getPropertiesBySelectionCriteria(userId).pipe(take(1), map(properties => {
+        return this.propertyService.ensurePropertySelectionListLoaded(userId).pipe(take(1), map(properties => {
           this.propertyCodes = this.mappingService.mapMobileContactPropertyOptions(properties || []);
           return contact;
         }));

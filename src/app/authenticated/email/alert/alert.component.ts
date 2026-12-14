@@ -469,8 +469,8 @@ export class AlertComponent implements OnInit, OnChanges, OnDestroy {
 
     forkJoin({
       offices: this.officeService.ensureOfficesLoaded(organizationId).pipe(take(1)),
-      properties: this.propertyService.getPropertiesBySelectionCriteria(userId),
-      reservations: this.reservationService.getReservationList()
+      properties: this.propertyService.ensurePropertySelectionListLoaded(userId),
+      reservations: this.reservationService.ensureReservationListLoaded()
     }).pipe(take(1)).subscribe({
       next: ({ properties, reservations }) => {
         this.propertyOptions = (properties || []).map((property: PropertyListResponse) => ({

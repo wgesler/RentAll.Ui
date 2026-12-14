@@ -669,15 +669,17 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
   }
 
   loadProperties(): void {
-    this.propertyService.getActivePropertyList().pipe(take(1)).subscribe({
-      next: (properties: PropertyListResponse[]) => {
-        this.properties = properties || [];
-        this.availableProperties = this.properties
-          .map(property => ({
-            value: property.propertyId,
-            label: property.propertyCode
-          }))
-          .sort((a, b) => a.label.localeCompare(b.label));
+    this.propertyService.ensureActivePropertyListLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.propertyService.getAllActivePropertyList().pipe(takeUntil(this.destroy$)).subscribe((properties: PropertyListResponse[]) => {
+          this.properties = properties || [];
+          this.availableProperties = this.properties
+            .map(property => ({
+              value: property.propertyId,
+              label: property.propertyCode
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label));
+        });
       },
       error: () => {
         this.properties = [];

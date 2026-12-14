@@ -7,14 +7,14 @@
     [class.sidenav-collapsed]="!isExpanded || (isHandset$ | async)">
 
     @for (navItem of navItems; track navItem; let i = $index) {
-      <a mat-list-item [routerLink]="navItem.url"
+      <a mat-list-item [attr.href]="getNavItemPath(navItem.url)"
         [ngClass]="{'mat-list-item-closed': !isExpanded || (isHandset$ | async)}"
         [disableRipple]="true"
         [matTooltip]="(!isExpanded || (isHandset$ | async)) ? navItem.displayName : ''" matTooltipPosition="after"
         [matTooltipClass]="'sidenav-tooltip'"
         [id]="'sidenav-list-item-' + i"
-        (click)="sideNav.mode === 'over' ? sideNav.toggle() : ''">
-        <div class="mat-list-item-content-open" [ngClass]="{'mat-list-item-content-closed': !isExpanded || (isHandset$ | async)}" routerLinkActive="active-list-item">
+        (click)="onNavItemClick($event, navItem.url)">
+        <div class="mat-list-item-content-open" [ngClass]="{'mat-list-item-content-closed': !isExpanded || (isHandset$ | async)}" [class.active-list-item]="isNavItemActive(navItem.url)">
           @if (navItem.url === 'tickets' && hasAssignedTicketBadge) {
             <span class="sidebar-ticket-badge-dot" aria-hidden="true"></span>
           }

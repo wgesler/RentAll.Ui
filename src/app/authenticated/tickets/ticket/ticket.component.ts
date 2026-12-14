@@ -1197,13 +1197,15 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   }
 
   loadProperties(): void {
-    this.propertyService.getPropertyList().pipe(take(1)).subscribe({
-      next: properties => {
-        this.properties = (properties || []).slice().sort((a, b) =>
-          this.propertySortService.compare(a.propertyCode, b.propertyCode)
-        );
-        const selectedPropertyId = this.form?.get('propertyId')?.value == null ? this.selectedPropertyIdFromShell : String(this.form.get('propertyId')?.value);
-        this.applyPropertySelection(selectedPropertyId);
+    this.propertyService.ensurePropertyListLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.propertyService.getAllPropertyList().pipe(takeUntil(this.destroy$)).subscribe(properties => {
+          this.properties = (properties || []).slice().sort((a, b) =>
+            this.propertySortService.compare(a.propertyCode, b.propertyCode)
+          );
+          const selectedPropertyId = this.form?.get('propertyId')?.value == null ? this.selectedPropertyIdFromShell : String(this.form.get('propertyId')?.value);
+          this.applyPropertySelection(selectedPropertyId);
+        });
       },
       error: () => {
         this.properties = [];

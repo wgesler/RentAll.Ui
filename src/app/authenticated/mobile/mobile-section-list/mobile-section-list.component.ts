@@ -62,6 +62,7 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
   isSuperAdminUser = false;
   showDrafts = false;
   reservationListSubscription?: Subscription;
+  propertyListSubscription?: Subscription;
 
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['list']));
@@ -119,6 +120,7 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
 
   loadList(): void {
     this.reservationListSubscription?.unsubscribe();
+    this.propertyListSubscription?.unsubscribe();
     this.columns = this.getColumns();
     this.showFilter = this.sectionPath === 'properties' || this.sectionPath === 'reservations' || this.sectionPath === 'contacts';
     if (this.sectionPath === 'properties' || this.tabPath === 'inspection' || this.tabPath === 'maintenance') {
@@ -287,10 +289,12 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
       });
       return;
     }
-    this.propertyService.getPropertiesBySelectionCriteria(userId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'list'))).subscribe({
-      next: properties => {
-        this.rows = this.mappingService.mapPropertyListRows(properties || []).filter(property => property.isActive !== false && this.mappingService.matchesMobileOfficeScope(property.officeId, this.selectedOfficeId)).map(property => this.mappingService.mapMobilePropertyListDisplay(property));
-        this.markViewForCheck();
+    this.propertyService.ensurePropertySelectionListLoaded(userId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'list'))).subscribe({
+      next: () => {
+        this.propertyListSubscription = this.propertyService.getAllPropertySelectionList(userId).pipe(takeUntil(this.destroy$)).subscribe(properties => {
+          this.rows = this.mappingService.mapPropertyListRows(properties || []).filter(property => property.isActive !== false && this.mappingService.matchesMobileOfficeScope(property.officeId, this.selectedOfficeId)).map(property => this.mappingService.mapMobilePropertyListDisplay(property));
+          this.markViewForCheck();
+        });
       },
       error: () => {
         this.rows = [];

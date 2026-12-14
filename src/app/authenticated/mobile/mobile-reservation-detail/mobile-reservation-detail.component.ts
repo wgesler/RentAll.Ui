@@ -121,7 +121,7 @@ export class MobileReservationDetailComponent implements OnInit, OnChanges, OnDe
   }
 
   ngOnInit(): void {
-    this.colorService.getColors().pipe(take(1), takeUntil(this.destroy$)).subscribe(colors => {
+    this.colorService.ensureColorsLoaded().pipe(take(1), takeUntil(this.destroy$)).subscribe(colors => {
       this.enabledReservationStatusIds = enabledStatusIdsFromColors(colors);
       this.applyFields();
       this.markViewForCheck();

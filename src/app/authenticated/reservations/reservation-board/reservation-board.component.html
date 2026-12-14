@@ -305,7 +305,7 @@
               }
             </tr>
           </thead>
-          <tbody>
+          <tbody (mouseover)="onBoardCellMouseOver($event)" (mouseleave)="hideBoardCellTooltip()">
             @for (property of properties; track property.propertyId) {
               <tr class="property-row"
                   [class.row-selected]="isPropertySelected(property.propertyId)"
@@ -377,8 +377,7 @@
                               [ngClass]="getReservationStatusClass(reservation, day.date)" 
                               [style.backgroundColor]="bgColor"
                               [style.color]="getTextColor(bgColor)"
-                              [matTooltip]="isExternalCalendarReservation(reservation.reservationId) ? 'External Reseration' : ''"
-                              [matTooltipDisabled]="partnersBoardToggleChecked || !isExternalCalendarReservation(reservation.reservationId)"
+                              [attr.data-board-tooltip]="getBoardCellTooltip(reservation.reservationId)"
                               (click)="onReservationCellClick(reservation.reservationId, property.propertyId, $event)">
                             @if (readOnly) {
                               <span class="reservation-link">{{ getReservationDisplayText(reservation, day.date) }}</span>
@@ -391,8 +390,7 @@
                               [ngClass]="getReservationStatusClass(reservation, day.date)" 
                               [style.backgroundColor]="bgColor"
                               [style.color]="getTextColor(bgColor)"
-                              [matTooltip]="isExternalCalendarReservation(reservation.reservationId) ? 'External Reseration' : ''"
-                              [matTooltipDisabled]="partnersBoardToggleChecked || !isExternalCalendarReservation(reservation.reservationId)"
+                              [attr.data-board-tooltip]="getBoardCellTooltip(reservation.reservationId)"
                               (click)="onReservationCellClick(reservation.reservationId, property.propertyId, $event)">
                             {{ getReservationDisplayText(reservation, day.date) }}
                           </td>
@@ -402,8 +400,7 @@
                             [ngClass]="getReservationStatusClass(reservation, day.date)" 
                             [style.backgroundColor]="bgColor"
                             [style.color]="getTextColor(bgColor)"
-                            [matTooltip]="isExternalCalendarReservation(reservation.reservationId) ? 'External Reseration' : ''"
-                            [matTooltipDisabled]="partnersBoardToggleChecked || !isExternalCalendarReservation(reservation.reservationId)"
+                            [attr.data-board-tooltip]="getBoardCellTooltip(reservation.reservationId)"
                             (click)="onReservationCellClick(reservation.reservationId, property.propertyId, $event)">
                           {{ getReservationDisplayText(reservation, day.date) }}
                         </td>
@@ -411,7 +408,7 @@
                     } @else {
                       @if (getReservationDisplayText(reservation, day.date) === 'A' || getReservationDisplayText(reservation, day.date) === 'D') {
                         @if (getReservationStatusClass(reservation, day.date) === 'reservation-arrival' || getReservationStatusClass(reservation, day.date) === 'reservation-departure') {
-                          <td class="calendar-cell" [ngClass]="getReservationStatusClass(reservation, day.date)" [matTooltip]="isExternalCalendarReservation(reservation.reservationId) ? 'External Reseration' : ''" [matTooltipDisabled]="partnersBoardToggleChecked || !isExternalCalendarReservation(reservation.reservationId)" (click)="onReservationCellClick(reservation.reservationId, property.propertyId, $event)">
+                          <td class="calendar-cell" [ngClass]="getReservationStatusClass(reservation, day.date)" [attr.data-board-tooltip]="getBoardCellTooltip(reservation.reservationId)" (click)="onReservationCellClick(reservation.reservationId, property.propertyId, $event)">
                             @if (readOnly) {
                               <span class="reservation-link">{{ getReservationDisplayText(reservation, day.date) }}</span>
                             } @else {
@@ -419,12 +416,12 @@
                             }
                           </td>
                         } @else {
-                          <td class="calendar-cell" [ngClass]="getReservationStatusClass(reservation, day.date)" [matTooltip]="isExternalCalendarReservation(reservation.reservationId) ? 'External Reseration' : ''" [matTooltipDisabled]="partnersBoardToggleChecked || !isExternalCalendarReservation(reservation.reservationId)" (click)="onReservationCellClick(reservation.reservationId, property.propertyId, $event)">
+                          <td class="calendar-cell" [ngClass]="getReservationStatusClass(reservation, day.date)" [attr.data-board-tooltip]="getBoardCellTooltip(reservation.reservationId)" (click)="onReservationCellClick(reservation.reservationId, property.propertyId, $event)">
                             {{ getReservationDisplayText(reservation, day.date) }}
                           </td>
                         }
                       } @else {
-                        <td class="calendar-cell" [ngClass]="getReservationStatusClass(reservation, day.date)" [matTooltip]="isExternalCalendarReservation(reservation.reservationId) ? 'External Reseration' : ''" [matTooltipDisabled]="partnersBoardToggleChecked || !isExternalCalendarReservation(reservation.reservationId)" (click)="onReservationCellClick(reservation.reservationId, property.propertyId, $event)">
+                        <td class="calendar-cell" [ngClass]="getReservationStatusClass(reservation, day.date)" [attr.data-board-tooltip]="getBoardCellTooltip(reservation.reservationId)" (click)="onReservationCellClick(reservation.reservationId, property.propertyId, $event)">
                           {{ getReservationDisplayText(reservation, day.date) }}
                         </td>
                       }
@@ -437,6 +434,7 @@
             }
           </tbody>
         </table>
+        <div #boardCellTooltipAnchor class="board-cell-tooltip-anchor" matTooltip=""></div>
         }
       </div>
 

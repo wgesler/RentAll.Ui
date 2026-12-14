@@ -227,12 +227,14 @@ export class PropertyMaintenanceBase implements OnInit, OnDestroy {
   }
 
    loadActiveReservations(): void {
-    this.reservationService.getReservationList().pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'activeReservations'); })).subscribe({
-      next: (response: ReservationListResponse[]) => {
-        const mappedRows = this.mappingService.mapReservationList(response);
-        this.applyReservationListMappingsFromServer(
-          this.mixedMappingService.mapReservationListDisplayWithProviderFields(response, mappedRows)
-        );
+    this.reservationService.ensureReservationListLoaded().pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'activeReservations'); })).subscribe({
+      next: () => {
+        this.reservationService.getAllReservationList().pipe(takeUntil(this.destroy$)).subscribe((response: ReservationListResponse[]) => {
+          const mappedRows = this.mappingService.mapReservationList(response);
+          this.applyReservationListMappingsFromServer(
+            this.mixedMappingService.mapReservationListDisplayWithProviderFields(response, mappedRows)
+          );
+        });
       },
       error: () => {
         this.reservationList = [];
@@ -243,7 +245,7 @@ export class PropertyMaintenanceBase implements OnInit, OnDestroy {
 
    loadPropertyMaintenance(): void {
     this.isServiceError = false;
-    this.propertyService.getActivePropertyList().pipe(take(1),
+    this.propertyService.ensureActivePropertyListLoaded().pipe(take(1),
       switchMap(properties => this.maintenanceService.getMaintenanceList().pipe(take(1),
       map(maintenanceList => ({properties, maintenanceList, propertyMaintenanceList: this.mixedMappingService.mapPropertyMaintenenace(properties, maintenanceList)})))),
         finalize(() => {this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'propertyMaintenanceList');})).subscribe({

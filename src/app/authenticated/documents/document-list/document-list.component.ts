@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import {BehaviorSubject, Subject, finalize, skip, take, takeUntil} from 'rxjs';
+import {BehaviorSubject, Subject, Subscription, finalize, skip, take, takeUntil} from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
 import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
@@ -90,6 +90,8 @@ export class DocumentListComponent implements OnInit, OnDestroy, OnChanges {
 
   selectedPropertyId: string | null = null;
   properties: PropertyListDisplay[] = [];
+  reservationListSubscription?: Subscription;
+  propertyListSubscription?: Subscription;
   availableProperties: { value: PropertyListDisplay, label: string }[] = [];
   
   selectedDocumentTypeId: number | null = null;
@@ -845,16 +847,19 @@ resolveOfficeIdsForRequest(): number[] {
   }
   
   loadReservations(): void {
-    this.reservationService.getReservationList().pipe(take(1)).subscribe({
-      next: (reservations) => {
-        this.reservations = reservations || [];
-        this.filterReservations();
-        if (this.reservationId) {
-          this.selectedReservationId = this.reservationId;
-        }
-        this.allDocuments = this.enrichReservationCodes(this.allDocuments);
-        this.applyFilters();
-        this.markViewForCheck();
+    this.reservationListSubscription?.unsubscribe();
+    this.reservationService.ensureReservationListLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.reservationListSubscription = this.reservationService.getAllReservationList().pipe(takeUntil(this.destroy$)).subscribe((reservations) => {
+          this.reservations = reservations || [];
+          this.filterReservations();
+          if (this.reservationId) {
+            this.selectedReservationId = this.reservationId;
+          }
+          this.allDocuments = this.enrichReservationCodes(this.allDocuments);
+          this.applyFilters();
+          this.markViewForCheck();
+        });
       },
       error: () => {
         this.reservations = [];
@@ -865,17 +870,20 @@ resolveOfficeIdsForRequest(): number[] {
   }
 
   loadProperties(): void {
-    this.propertyService.getPropertyList().pipe(take(1)).subscribe({
-      next: (properties) => {
-        this.properties = this.mappingService.mapProperties(properties) || [];
-        this.filterProperties();
-        if (this.propertyId && this.selectedOfficeId) {
-          const matchingProperty = this.availableProperties.find(p => p.value.propertyId === this.propertyId);
-          if (matchingProperty) {
-            this.selectedPropertyId = this.propertyId;
+    this.propertyListSubscription?.unsubscribe();
+    this.propertyService.ensurePropertyListLoaded().pipe(take(1)).subscribe({
+      next: () => {
+        this.propertyListSubscription = this.propertyService.getAllPropertyList().pipe(takeUntil(this.destroy$)).subscribe((properties) => {
+          this.properties = this.mappingService.mapProperties(properties) || [];
+          this.filterProperties();
+          if (this.propertyId && this.selectedOfficeId) {
+            const matchingProperty = this.availableProperties.find(p => p.value.propertyId === this.propertyId);
+            if (matchingProperty) {
+              this.selectedPropertyId = this.propertyId;
+            }
           }
-        }
-        this.markViewForCheck();
+          this.markViewForCheck();
+        });
       },
       error: () => {
         this.properties = [];

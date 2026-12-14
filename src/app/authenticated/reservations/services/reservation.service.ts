@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, Injector, inject } from '@angular/core';
-import { BehaviorSubject, Observable, catchError, finalize, firstValueFrom, forkJoin, map, of, shareReplay, switchMap, take, tap } from 'rxjs';
+import { BehaviorSubject, Observable, asyncScheduler, catchError, finalize, firstValueFrom, forkJoin, map, observeOn, of, shareReplay, switchMap, take, tap } from 'rxjs';
 import { InvoiceService } from '../../accounting/services/invoice.service';
 import { ReservationEventsService } from './reservation-events.service';
 import { AuthService } from '../../../services/auth.service';
@@ -145,8 +145,30 @@ export class ReservationService {
     return { startDate, endDate };
   }
 
-  /** Loads the date-range reservation list once per session; later calls return the cache and refresh it in the background. */
-  ensureReservationListLoaded(startDate: Date, endDate: Date): Observable<ReservationListResponse[]> {
+  /** Board load window: 6 months before the board start through 12 months after, stretched to cover the board end and today. */
+  getBoardReservationWindow(displayStartDate: Date | null, displayEndDate: Date | null): { startDate: Date; endDate: Date } {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const anchor = displayStartDate ? new Date(displayStartDate) : new Date(today);
+    anchor.setHours(0, 0, 0, 0);
+    const startDate = new Date(anchor);
+    startDate.setMonth(startDate.getMonth() - 6);
+    const endDate = new Date(anchor);
+    endDate.setMonth(endDate.getMonth() + 12);
+    if (displayEndDate && displayEndDate.getTime() > endDate.getTime()) {
+      endDate.setTime(displayEndDate.getTime());
+    }
+    if (today.getTime() < startDate.getTime()) {
+      startDate.setTime(today.getTime());
+    }
+    if (today.getTime() > endDate.getTime()) {
+      endDate.setTime(today.getTime());
+    }
+    return { startDate, endDate };
+  }
+
+  /** Loads the reservation list (a date range, or all when no dates) once per session; later calls return the cache and refresh it in the background. */
+  ensureReservationListLoaded(startDate: Date | null = null, endDate: Date | null = null): Observable<ReservationListResponse[]> {
     const key = this.getReservationListKey(startDate, endDate);
     const id = this.getOrganizationId();
     if (!key || !id) {
@@ -159,12 +181,12 @@ export class ReservationService {
     const cached = this.reservationLists.get(key);
     if (cached) {
       this.loadReservationList(key).subscribe({ error: () => {} });
-      return cached.pipe(take(1));
+      return cached.pipe(take(1), observeOn(asyncScheduler));
     }
     return this.loadReservationList(key);
   }
 
-  getAllReservationList(startDate: Date, endDate: Date): Observable<ReservationListResponse[]> {
+  getAllReservationList(startDate: Date | null = null, endDate: Date | null = null): Observable<ReservationListResponse[]> {
     const key = this.getReservationListKey(startDate, endDate);
     const cached = key ? this.reservationLists.get(key) : undefined;
     return cached ? cached.asObservable() : of([]);
@@ -186,7 +208,8 @@ export class ReservationService {
       return inFlight;
     }
     const [startDate, endDate] = key.split('|');
-    const load$ = this.getReservationListByDateRange(startDate, endDate).pipe(
+    const source$ = key === 'all' ? this.getReservationList() : this.getReservationListByDateRange(startDate, endDate);
+    const load$ = source$.pipe(
       map(list => list || []),
       tap(list => {
         const cached = this.reservationLists.get(key);
@@ -203,7 +226,11 @@ export class ReservationService {
     return load$;
   }
 
-  getReservationListKey(startDate: Date, endDate: Date): string {
+  /** Cache key for a date range; no dates means the full list ('all'). */
+  getReservationListKey(startDate: Date | null, endDate: Date | null): string {
+    if (!startDate && !endDate) {
+      return 'all';
+    }
     const start = this.utilityService.formatDateOnlyForApi(startDate);
     const end = this.utilityService.formatDateOnlyForApi(endDate);
     return start && end ? start + '|' + end : '';
