@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Page load performance effort
 
-**Status:** Holistic audit — reservation-only hotfixes **reverted** (not production-validated).
+**Status:** Caching round shipped 2026-12-14 (see **Done** below). User reports pages switching and the board working well.
 **Validate in production only.** One hypothesis → one change → deploy → observe.
 
 ## User goals
@@ -45,14 +45,31 @@ ngOnInit(): void {
 
 Template: `@if (!isPageReady) { spinner } @else { content }`
 
+## Done (2026-12-14)
+
+- **Shared caches, loaded on demand (not at login), `ensure...Loaded()` → live `getAll...()`** — see `global-cache-access.mdc` Group C:
+  - Reservation list by date range (`reservation/search`, overlap filter, default −6 / +12 months) and the full list (no dates).
+  - Property lists: all, active, user selection, active user selection.
+  - Colors.
+- **Cache returns to a page one tick later** (`observeOn(asyncScheduler)`), so the page paints its spinner first instead of freezing the old page. Keep this.
+- **Refresh:** a cached read refreshes in the background; saves refresh through the service (`refreshCached...AfterMutation`, `notifyReservationCodesChanged`).
+- **Reservation list:** title-bar Start / End Date (−6 / +12); properties are only loaded when a property selection filter is on.
+- **Reservation board:**
+  - Loads a window around its dates (`getBoardReservationWindow`: −6 / +12 around the board start, always including today), refetches outside it, shares the reservation list cache.
+  - **Kept alive** when leaving (`services/board-route-reuse-strategy.ts`): the 60-second poll pauses while hidden; on return it reloads property rows and refreshes reservations. Logout destroys the kept board.
+  - **One shared cell tooltip** instead of a `matTooltip` per calendar cell (tooltip teardown made leaving slow).
+- **Mobile board:** same window and cache as the desktop board.
+- **Sidebar:** highlights the clicked item immediately, then navigates one tick later.
+- **Lease:** no longer downloads the reservation list; it uses the reservation it loads by id.
+
 ## Likely systemic causes of slow loads (hypotheses — unconfirmed)
 
 1. **Too many gate keys** — e.g. invoice-list gates on `reservations` + `invoices`; reservation-list on `reservations` + `properties` + `officeScope`.
-2. **Heavy shared HTTP** — `getReservationList()` (full org) called from many tabs with no cache.
+2. **Heavy shared HTTP** — ~~`getReservationList()` (full org) called from many tabs with no cache~~ **done 2026-12-14** (caches).
 3. **Accounting shell** — invoice tab always mounted; `refreshTrigger` shotgun on JE changes; lazy `@if` on other tabs but tab 0 always live.
 4. **Re-gating on broadcasts** — e.g. `propertiesFiltered$` → `addLoadItem('properties')` puts spinner back up.
 5. **officeScope never clearing** — early return when `offices.length === 0` before retry.
-6. **Board render cost** — template method per cell (separate from gate, causes slowness after load).
+6. **Board render cost** — template method per cell (separate from gate, causes slowness after load). Per-cell tooltips removed and board kept alive 2026-12-14; template methods per cell remain.
 
 ## Reverted local changes (do not re-apply piecemeal)
 
@@ -81,3 +98,10 @@ Template: `@if (!isPageReady) { spinner } @else { content }`
 - Network slow calls:
 - Flash of wrong data (Y/N):
 - Result:
+
+### 2026-12-14 — caching round
+- Route/tab tested: Reservations ↔ Properties, Reservation board, sidebar navigation
+- Spinner duration (rough): Reservations ↔ Properties instant; board leave/return fast after keep-alive
+- Network slow calls: not recorded
+- Flash of wrong data (Y/N): not reported
+- Result: user reports "working well"

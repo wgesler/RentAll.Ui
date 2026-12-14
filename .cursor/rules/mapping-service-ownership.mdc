@@ -10,3 +10,4 @@ alwaysApply: true
 - Components may call `MappingService` methods and then handle view flow only (filters, navigation, UI state).
 - Add or extend `MappingService` methods when new mapping requirements appear.
 - Keep mapping logic reusable and composable; prefer method extraction in `MappingService` over duplicated mapping code across components.
+- `MixedMappingService` is for mapping that combines several domains, mainly to support the boards (property + reservation + maintenance). Single-domain mapping stays in `MappingService`.

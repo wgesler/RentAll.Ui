@@ -4,7 +4,7 @@ import { ApplicationConfig, isDevMode } from '@angular/core';
 import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialogConfig } from '@angular/material/dialog';
 import { MAT_TABS_CONFIG } from '@angular/material/tabs';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideRouter, withRouterConfig } from '@angular/router';
+import { RouteReuseStrategy, provideRouter, withRouterConfig } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { Idle } from '@ng-idle/core';
 import { Keepalive } from '@ng-idle/keepalive';
@@ -12,6 +12,7 @@ import { provideEnvironmentNgxMask } from 'ngx-mask';
 import { provideToastr } from 'ngx-toastr';
 import { routes } from './app.routes';
 import { authInterceptor } from './interceptor/auth.interceptor';
+import { BoardRouteReuseStrategy } from './services/board-route-reuse-strategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -19,6 +20,7 @@ export const appConfig: ApplicationConfig = {
       routes,
       withRouterConfig({ onSameUrlNavigation: 'reload' })
     ), 
+    { provide: RouteReuseStrategy, useClass: BoardRouteReuseStrategy },
     provideHttpClient(withInterceptors([authInterceptor])),
     provideEnvironmentNgxMask(),
     provideAnimationsAsync(),

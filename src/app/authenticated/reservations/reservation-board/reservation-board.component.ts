@@ -4,10 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
-import { Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, Subscription, catchError, distinctUntilChanged, filter, finalize, forkJoin, interval, map, of, skip, take, takeUntil } from 'rxjs';
-import { RouterUrl } from '../../../app.routes';
+import { RouterToken, RouterUrl } from '../../../app.routes';
 import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
@@ -71,6 +71,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   private colorService = inject(ColorService);
   private commonService = inject(CommonService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private authService = inject(AuthService);
   private mappingService = inject(MappingService);
   private utilityService = inject(UtilityService);
@@ -168,6 +169,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   contextMenuPosition = { x: 0, y: 0 };
   updatingPropertyStatusIds = new Set<string>();
   isLoadingReservations = false;
+  isBoardVisible = true;
   lastLoadedOfficeId: number | null | undefined = undefined;
   loadedWindowStart: Date | null = null;
   loadedWindowEnd: Date | null = null;
@@ -293,7 +295,26 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
     this.reservationService.reservationSaved$.pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.loadReservations(true, true);
     });
+    if (this.isRoutedBoard()) {
+      this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd), takeUntil(this.destroy$)).subscribe(event => {
+        this.onBoardRouteVisibilityChange(event.urlAfterRedirects);
+      });
+    }
     this.startReservationPolling();
+  }
+
+  /** The routed board is kept alive when leaving it (BoardRouteReuseStrategy): pause while hidden, refresh on return. */
+  onBoardRouteVisibilityChange(url: string): void {
+    const path = url.split('?')[0].split('#')[0];
+    const isVisible = path.endsWith('/' + RouterToken.ReservationBoard);
+    if (!isVisible) {
+      this.hideBoardCellTooltip();
+    } else if (!this.isBoardVisible) {
+      this.invalidateBoardPropertyCaches();
+      this.loadBoardProperties();
+      this.loadReservations(true, true);
+    }
+    this.isBoardVisible = isVisible;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -325,7 +346,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   }
 
   startReservationPolling(): void {
-    interval(this.reservationPollIntervalMs).pipe(filter(() => !document.hidden && this.officeScopeResolved && !this.authService.isLoggingOut() && this.authService.getIsLoggedIn()), takeUntil(this.destroy$)).subscribe(() => this.loadReservations(true, true));
+    interval(this.reservationPollIntervalMs).pipe(filter(() => this.isBoardVisible && !document.hidden && this.officeScopeResolved && !this.authService.isLoggingOut() && this.authService.getIsLoggedIn()), takeUntil(this.destroy$)).subscribe(() => this.loadReservations(true, true));
   }
 
   setDefaultDateRange(): void {
@@ -1107,8 +1128,12 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   //#endregion
 
   //#region Get Methods
+  isRoutedBoard(): boolean {
+    return this.route.routeConfig?.path === RouterToken.ReservationBoard;
+  }
+
   getBoardCellTooltip(reservationId: string): string | null {
-    return !this.partnersBoardToggleChecked && this.isExternalCalendarReservation(reservationId) ? 'External Reseration' : null;
+    return !this.partnersBoardToggleChecked && this.isExternalCalendarReservation(reservationId) ? 'External Reservation' : null;
   }
 
 

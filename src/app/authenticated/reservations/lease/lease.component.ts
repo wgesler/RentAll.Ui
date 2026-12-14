@@ -39,7 +39,7 @@ import { BaseDocumentComponent } from '../../shared/base-document.component';
 import { DocumentConfig, DownloadConfig, EmailConfig } from '../../shared/models/base-document.model';
 import { LeaseInformationResponse } from '../models/lease-information.model';
 import { BillingType, DepositType, ReservationNotice, ReservationType } from '../models/reservation-enum';
-import { ReservationListResponse, ReservationResponse } from '../models/reservation-model';
+import { ReservationResponse } from '../models/reservation-model';
 import { LeaseInformationService } from '../services/lease-information.service';
 import { LeaseReloadService } from '../services/lease-reload.service';
 import { ReservationService } from '../services/reservation.service';
@@ -100,8 +100,6 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
   organization: OrganizationResponse | null = null;
   organizationId: string = '';
 
-  reservations: ReservationListResponse[] = [];
-  availableReservations: { value: ReservationListResponse, label: string }[] = [];
   selectedReservation: ReservationResponse | null = null;
 
   contacts: ContactResponse[] = [];
@@ -149,7 +147,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
   logoSourcesLoaded = { offices: false, organization: false };
 
   isPageReady: boolean = false;
-  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['organization', 'property', 'leaseInformation', 'reservation', 'reservations', 'emailHtml', 'buildings', 'logo'])); 
+  itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['organization', 'property', 'leaseInformation', 'reservation', 'emailHtml', 'buildings', 'logo'])); 
   destroy$ = new Subject<void>();
 
   constructor() {
@@ -180,7 +178,6 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
     this.loadOffices();
     this.loadAccountingOffices();
     this.loadBuildings();
-    this.loadReservations();
     if (this.officeId != null && this.propertyId) {
       this.applyShellScopeFromInputs();
       if (this.openInViewOnTabSelect) {
@@ -230,12 +227,12 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
           this.selectedOffice = this.offices.find(o => o.officeId === newOfficeId) || null;
           if (this.selectedOffice) {
             this.form.patchValue({ selectedOfficeId: this.selectedOffice.officeId });
-            this.filterReservations();
+            this.updateReservationControlState();
           }
         } else if (newOfficeId === null || newOfficeId === undefined) {
           this.selectedOffice = null;
           this.form.patchValue({ selectedOfficeId: null });
-          this.filterReservations();
+          this.updateReservationControlState();
         }
 
         this.utilityService.addLoadItem(this.itemsToLoad$, 'leaseInformation');
@@ -540,29 +537,15 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
     });
   }
 
-  filterReservations(): void {
+  updateReservationControlState(): void {
     if (!this.selectedOffice) {
-      this.availableReservations = [];
       // Disable the reservation dropdown when no office is selected
       this.form.get('selectedReservationId')?.disable();
       return;
     }
-    
+
     // Enable the reservation dropdown when an office is selected
     this.form.get('selectedReservationId')?.enable();
-    
-    // Filter reservations by office
-    let filteredReservations = this.reservations.filter(r => r.officeId === this.selectedOffice.officeId);
-    
-    // If reservationId is provided (coming from reservation), only show that reservation
-    if (this.reservationId && this.reservationId !== '') {
-      filteredReservations = filteredReservations.filter(r => r.reservationId === this.reservationId);
-    }
-    
-    this.availableReservations = filteredReservations.map(r => ({
-      value: r,
-      label: this.utilityService.getReservationDropdownLabel(r, this.contacts.find(c => c.contactId === r.contactId) ?? null)
-    }));
   }
 
   onIncludeCheckboxChange(controlName: string, event: MatCheckboxChange): void {
@@ -604,7 +587,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
       this.selectedOffice = this.offices.find(o => o.officeId === this.officeId) || null;
       if (this.selectedOffice) {
         this.form.patchValue({ selectedOfficeId: this.selectedOffice.officeId }, { emitEvent: false });
-        this.filterReservations();
+        this.updateReservationControlState();
       }
     }
 
@@ -643,7 +626,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
     }
 
     this.form.patchValue({ selectedOfficeId: this.selectedOffice.officeId }, { emitEvent: false });
-    this.filterReservations();
+    this.updateReservationControlState();
     return true;
   }
 
@@ -870,22 +853,6 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
     });
   }
   
-  loadReservations(): void {
-    this.utilityService.addLoadItem(this.itemsToLoad$, 'reservations');
-    this.reservationService.ensureReservationListLoaded().pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'); })).subscribe({
-      next: () => {
-        this.reservationService.getAllReservationList().pipe(takeUntil(this.destroy$)).subscribe((reservations) => {
-          this.reservations = reservations || [];
-          this.filterReservations();
-        });
-      },
-      error: () => {
-        this.reservations = [];
-        this.availableReservations = [];
-      }
-    });
-  }
-
   loadEmailHtml(): void {
     this.emailHtmlService.getEmailHtml(this.officeId ?? this.selectedOffice?.officeId ?? null).pipe(take(1),finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'emailHtml'); })).subscribe({
       next: (response: EmailHtmlResponse) => {

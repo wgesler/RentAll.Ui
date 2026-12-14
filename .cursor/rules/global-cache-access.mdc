@@ -103,6 +103,23 @@ this.globalSelectionService.getSelectedOfficeId$().pipe(skip(1), takeUntil(this.
 Keep the selected office in a field via this subscription; read the field in
 handlers instead of `getSelectedOfficeIdValue()`.
 
+## Group C — feature list caches (added 2026-12-14)
+
+Same pattern as Group B (`ensure...Loaded()` → live `getAll...()`, one-line chains, read fields in handlers), but **loaded on demand, not at login**. A cached read also refreshes in the background, and the cached value is returned one tick later (`observeOn(asyncScheduler)`) so pages paint their spinner first.
+
+| Cache | Ensure / live | Refreshed by |
+|---|---|---|
+| Reservation list by date range | `reservationService.ensureReservationListLoaded(start, end)` / `getAllReservationList(start, end)` | reservation saves (`notifyReservationCodesChanged`), background refresh, board poll |
+| Reservation list, all (no dates) | `ensureReservationListLoaded()` / `getAllReservationList()` | same |
+| Property list, all / active | `propertyService.ensurePropertyListLoaded()` / `getAllPropertyList()`; `ensureActivePropertyListLoaded()` / `getAllActivePropertyList()` | property create / update / delete, background refresh |
+| Property list by user selection / active | `ensurePropertySelectionListLoaded(userId)` / `getAllPropertySelectionList(userId)`; `ensureActivePropertySelectionListLoaded(userId)` / `getAllActivePropertySelectionList(userId)` | also property selection save |
+| Colors | `colorService.ensureColorsLoaded()` / `getAllColors()` | color create / update / status-enabled |
+
+- Default reservation window: `reservationService.getDefaultReservationListDateRange()` (−6 / +12 months). Boards: `getBoardReservationWindow(start, end)`.
+- When a loader can run more than once, keep the live subscription in a field and unsubscribe it at the start of the loader.
+- **Known one-shot reads** (cache used inside a chain, forkJoin or handler, not live-subscribed; convert when touched): ap-aging-report, property-maintenance `loadPropertyMaintenance`, mobile-contact-detail, accounting-log-list, general-error-log-list, alert, add-alert-dialog, rental-list `generateQuote`, reservation-board six-way property caches (by design), reservation page / mobile reservation detail / color form colors.
+- Raw `getReservationList()`, `getPropertyList()`, `getActivePropertyList()`, `getPropertiesBySelectionCriteria()`, `getActivePropertiesBySelectionCriteria()` and `getColors()` from a feature component are violations.
+
 ## Allowed raw-HTTP exceptions (only these three)
 
 1. `office-list.component` — owning admin screen, refresh after edits.

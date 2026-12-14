@@ -55,6 +55,10 @@
   <app-mobile-work-order-detail [workOrderId]="detailId" (workOrderTitleChange)="onWorkOrderTitleChange($event)" />
 } @else if (section?.path === 'properties' && detailId && (tab?.path === 'welcome-letter' || tab?.path === 'departure-letter')) {
   <app-mobile-property-letter [propertyId]="detailId" [letterPath]="tab?.path ?? 'welcome-letter'" />
+} @else if (section?.path === 'properties' && detailId && tab?.path === 'listing') {
+  <app-property-listing [propertyId]="detailId" />
+} @else if (section?.path === 'properties' && detailId && tab?.path === 'history') {
+  <app-property-reservation-history [propertyId]="detailId" />
 } @else if (section?.path === 'properties' && detailId) {
   <app-mobile-property-detail #propertyDetail [propertyId]="detailId" (dirtyChange)="onPropertyDirtyChange($event)" (propertyCodeChange)="onPropertyCodeChange($event)" />
 } @else if (section) {

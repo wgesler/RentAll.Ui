@@ -187,6 +187,22 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
         title: { displayAs: 'Title', maxWidth: '40ch', wrap: false }
       };
     }
+    if (this.sectionPath === 'properties') {
+      return {
+        property: { displayAs: 'Property', maxWidth: '12ch', wrap: false },
+        externalRefNo: { displayAs: 'Ref No', maxWidth: '14ch', wrap: false },
+        contact: { displayAs: 'Owner/Vendor', maxWidth: '25ch', wrap: false },
+        status: { displayAs: 'Status', maxWidth: '15ch', wrap: false },
+        beds: { displayAs: 'Beds', maxWidth: '10ch', wrap: false },
+        baths: { displayAs: 'Baths', maxWidth: '10ch', wrap: false },
+        accom: { displayAs: 'Accom', maxWidth: '10ch', wrap: false },
+        level: { displayAs: 'Level', maxWidth: '10ch', wrap: false },
+        sqft: { displayAs: 'Sq Ft', maxWidth: '15ch', wrap: false },
+        lease: { displayAs: 'Lease', maxWidth: '18ch', wrap: false },
+        type: { displayAs: 'Type', maxWidth: '13ch', wrap: false },
+        rate: { displayAs: 'Rate', maxWidth: '15ch', wrap: false }
+      };
+    }
     return {
       property: { displayAs: 'Property', maxWidth: '12ch', wrap: false }
     };
@@ -292,7 +308,11 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
     this.propertyService.ensurePropertySelectionListLoaded(userId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'list'))).subscribe({
       next: () => {
         this.propertyListSubscription = this.propertyService.getAllPropertySelectionList(userId).pipe(takeUntil(this.destroy$)).subscribe(properties => {
-          this.rows = this.mappingService.mapPropertyListRows(properties || []).filter(property => property.isActive !== false && this.mappingService.matchesMobileOfficeScope(property.officeId, this.selectedOfficeId)).map(property => this.mappingService.mapMobilePropertyListDisplay(property));
+          this.rows = this.mappingService.mapPropertyListRows(properties || []).filter(property => property.isActive !== false && this.mappingService.matchesMobileOfficeScope(property.officeId, this.selectedOfficeId)).map(property => this.mappingService.mapMobilePropertyListRowDisplay(property));
+          this.columns = this.getColumns();
+          if (!this.rows.some(row => row['externalRefNo'])) {
+            delete this.columns['externalRefNo'];
+          }
           this.markViewForCheck();
         });
       },

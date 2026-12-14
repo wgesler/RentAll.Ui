@@ -213,7 +213,9 @@ export const MOBILE_NAV_ITEMS: MobileNavItem[] = [
 export const MOBILE_PROPERTY_DETAIL_TABS: MobileNavTab[] = [
   { label: 'Property', path: 'property' },
   { label: 'Welcome Letter', path: 'welcome-letter' },
-  { label: 'Departure Letter', path: 'departure-letter' }
+  { label: 'Departure Letter', path: 'departure-letter' },
+  { label: 'Listing', path: 'listing' },
+  { label: 'History', path: 'history' }
 ];
 
 export function getMobileNavItems(

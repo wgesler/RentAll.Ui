@@ -7,6 +7,8 @@ import { MobileInspectionDetailComponent } from '../mobile-inspection-detail/mob
 import { MobileMaintenanceDetailComponent } from '../mobile-maintenance-detail/mobile-maintenance-detail.component';
 import { MobilePropertyDetailComponent } from '../mobile-property-detail/mobile-property-detail.component';
 import { MobilePropertyLetterComponent } from '../mobile-property-letter/mobile-property-letter.component';
+import { PropertyListingComponent } from '../../properties/property-listing/property-listing.component';
+import { PropertyReservationHistoryComponent } from '../../properties/property-reservation-history/property-reservation-history.component';
 import { MobileReceiptDetailComponent } from '../mobile-receipt-detail/mobile-receipt-detail.component';
 import { MobileWorkOrderDetailComponent } from '../mobile-work-order-detail/mobile-work-order-detail.component';
 import { MobileInvoiceListPageComponent } from '../mobile-invoice-list-page/mobile-invoice-list-page.component';
@@ -24,7 +26,7 @@ import { UserReceiptDraftNoticeService } from '../../maintenance/services/user-r
 @Component({
   standalone: true,
   selector: 'app-mobile-section-page',
-  imports: [MaterialModule, MobileTicketListComponent, MobileTicketDetailComponent, MobileInspectionDetailComponent, MobileMaintenanceDetailComponent, MobileReceiptDetailComponent, MobileWorkOrderDetailComponent, MobileSectionListComponent, MobileContactDetailComponent, MobileReservationDetailComponent, MobilePropertyDetailComponent, MobilePropertyLetterComponent, MobileLeasePageComponent, MobileInvoiceListPageComponent, MobileInvoicePageComponent],
+  imports: [MaterialModule, PropertyListingComponent, PropertyReservationHistoryComponent, MobileTicketListComponent, MobileTicketDetailComponent, MobileInspectionDetailComponent, MobileMaintenanceDetailComponent, MobileReceiptDetailComponent, MobileWorkOrderDetailComponent, MobileSectionListComponent, MobileContactDetailComponent, MobileReservationDetailComponent, MobilePropertyDetailComponent, MobilePropertyLetterComponent, MobileLeasePageComponent, MobileInvoiceListPageComponent, MobileInvoicePageComponent],
   templateUrl: './mobile-section-page.component.html',
   styleUrl: './mobile-section-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

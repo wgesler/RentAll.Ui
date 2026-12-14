@@ -51,6 +51,7 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
   loadedWindowStart: Date | null = null;
   loadedWindowEnd: Date | null = null;
   propertyListSubscription?: Subscription;
+  reservationListSubscription?: Subscription;
   calendarDays: CalendarDay[] = [];
   monthGroups: { monthName: string; days: number }[] = [];
   properties: BoardProperty[] = [];
@@ -327,21 +328,35 @@ export class MobileReservationBoardComponent implements OnInit, AfterViewInit, O
   }
 
   loadReservations(): void {
-    const isWindowedLoad = !this.ownerContactId;
+    this.reservationListSubscription?.unsubscribe();
     const reservationWindow = this.reservationService.getBoardReservationWindow(this.startDate, this.endDate);
-    const reservations$ = this.ownerContactId ? this.reservationService.getReservationsByOwner(this.ownerContactId) : this.reservationService.getReservationListByDateRange(this.utilityService.formatDateOnlyForApi(reservationWindow.startDate) ?? '', this.utilityService.formatDateOnlyForApi(reservationWindow.endDate) ?? '');
-    reservations$.pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'))).subscribe({
-      next: reservations => {
-        this.loadedWindowStart = isWindowedLoad ? reservationWindow.startDate : null;
-        this.loadedWindowEnd = isWindowedLoad ? reservationWindow.endDate : null;
-        this.reservations = this.mappingService.normalizeReservationListResponses(reservations || []).filter(reservation => reservation.isActive !== false && this.mappingService.matchesMobileOfficeScope(reservation.officeId, this.selectedOfficeId));
-        this.applyBoard();
+    if (this.ownerContactId) {
+      this.reservationService.getReservationsByOwner(this.ownerContactId).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'))).subscribe({
+        next: reservations => this.applyLoadedReservations(reservations, null),
+        error: () => this.applyLoadedReservationsError()
+      });
+      return;
+    }
+    this.reservationService.ensureReservationListLoaded(reservationWindow.startDate, reservationWindow.endDate).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'))).subscribe({
+      next: () => {
+        this.reservationListSubscription = this.reservationService.getAllReservationList(reservationWindow.startDate, reservationWindow.endDate).pipe(takeUntil(this.destroy$)).subscribe(reservations => {
+          this.applyLoadedReservations(reservations, reservationWindow);
+        });
       },
-      error: () => {
-        this.reservations = [];
-        this.applyBoard();
-      }
+      error: () => this.applyLoadedReservationsError()
     });
+  }
+
+  applyLoadedReservations(reservations: ReservationListResponse[], reservationWindow: { startDate: Date; endDate: Date } | null): void {
+    this.loadedWindowStart = reservationWindow?.startDate ?? null;
+    this.loadedWindowEnd = reservationWindow?.endDate ?? null;
+    this.reservations = this.mappingService.normalizeReservationListResponses(reservations || []).filter(reservation => reservation.isActive !== false && this.mappingService.matchesMobileOfficeScope(reservation.officeId, this.selectedOfficeId));
+    this.applyBoard();
+  }
+
+  applyLoadedReservationsError(): void {
+    this.reservations = [];
+    this.applyBoard();
   }
 
   reloadReservationsIfOutsideLoadedWindow(): void {

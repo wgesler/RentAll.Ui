@@ -27,7 +27,7 @@
             <th class="col-attention" aria-hidden="true"></th>
           }
           @for (entry of getColumnEntries(); track entry.name) {
-            <th [style.width]="entry.column.maxWidth" [style.min-width]="entry.column.maxWidth">{{ entry.column.displayAs }}</th>
+            <th><span class="mobile-list-cell" [style.max-width]="entry.column.maxWidth">{{ entry.column.displayAs }}</span></th>
           }
         </tr>
       </thead>
@@ -43,7 +43,7 @@
               </td>
             }
             @for (entry of getColumnEntries(); track entry.name) {
-              <td [style.width]="entry.column.maxWidth" [style.min-width]="entry.column.maxWidth">{{ getCellValue(row, entry.name) }}</td>
+              <td><span class="mobile-list-cell" [style.max-width]="entry.column.maxWidth">{{ getCellValue(row, entry.name) }}</span></td>
             }
           </tr>
         }

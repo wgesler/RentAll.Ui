@@ -50,7 +50,7 @@ import { RegionListDisplay, RegionResponse } from '../authenticated/organization
 import { TerminologyListDisplay, TerminologyResponse } from '../authenticated/organizations/models/terminology.model';
 import { StateFormListDisplay, StateFormResponse } from '../authenticated/organizations/models/state-form.model';
 import { TrackerConfigurationDefinitionResponse, TrackerDefinitionListDisplay, TrackerDefinitionResponse } from '../authenticated/organizations/models/tracker.model';
-import { ManagementFeeType, PropertyLeaseType, PropertyType, TrashDays, effectiveBedTypeIdForPropertySlot, getBedSizeType, getBedSizeTypes, getCheckInTimes, getCheckOutTimes, getPropertyLeaseTypes, getPropertyStatus, getPropertyStatusLetter, getPropertyStatuses, getPropertyStyles, getPropertyType, getPropertyTypes, getTrashPickupDay } from '../authenticated/properties/models/property-enums';
+import { ManagementFeeType, PropertyLeaseType, PropertyType, TrashDays, effectiveBedTypeIdForPropertySlot, getBedSizeType, getBedSizeTypes, getCheckInTimes, getCheckOutTimes, getPropertyLeaseType, getPropertyLeaseTypes, getPropertyStatus, getPropertyStatusLetter, getPropertyStatuses, getPropertyStyles, getPropertyType, getPropertyTypes, getTrashPickupDay } from '../authenticated/properties/models/property-enums';
 import { PropertyAgreementLineResponse } from '../authenticated/properties/models/property-agreement.model';
 import { PropertySortService } from '../authenticated/properties/services/property-sort.service';
 import { PropertyBedDropdownCell, PropertyListDisplay, PropertyListResponse, PropertyRequest, PropertyResponse } from '../authenticated/properties/models/property.model';
@@ -1748,10 +1748,28 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
     };
   }
 
-  mapMobilePropertyListDisplay(property: { propertyId?: string; propertyCode?: string | null }): MobileListRow {
+  getPropertyLeaseTypeListLabel(propertyLeaseTypeId: number): string {
+    if (Number(propertyLeaseTypeId) === PropertyLeaseType.PropertyManagement) {
+      return 'Management';
+    }
+    return getPropertyLeaseType(propertyLeaseTypeId);
+  }
+
+  mapMobilePropertyListRowDisplay(property: PropertyListDisplay & { propertyStatusText: string }): MobileListRow {
     return {
       id: property.propertyId || '',
-      property: property.propertyCode || ''
+      property: property.propertyCode || '',
+      externalRefNo: property.externalRefNo || '',
+      contact: property.contactName || '',
+      status: property.propertyStatusText || '',
+      beds: String(property.bedrooms ?? ''),
+      baths: String(property.bathrooms ?? ''),
+      accom: String(property.accommodates ?? ''),
+      level: String(property.unitLevel ?? ''),
+      sqft: String(property.squareFeet ?? ''),
+      lease: this.getPropertyLeaseTypeListLabel(property.propertyLeaseTypeId),
+      type: property.propertyType || '',
+      rate: property.rateDisplay || ''
     };
   }
 

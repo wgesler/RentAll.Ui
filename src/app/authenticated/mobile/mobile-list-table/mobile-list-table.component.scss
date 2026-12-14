@@ -91,6 +91,11 @@
   max-width: 100%;
 }
 
+/* Row numbers sit right against the left edge (only the device safe area is kept). */
+.tableDiv.mobile-page-inline-padding {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
 .mobile-list-table {
   width: max-content;
   min-width: 100%;
@@ -113,6 +118,24 @@
   text-align: left;
 }
 
+/* Columns shrink to their content; leftover width goes to the last column, so columns sit next to each other. */
+.mobile-list-table th,
+.mobile-list-table td {
+  width: 1%;
+}
+
+.mobile-list-table th:last-child,
+.mobile-list-table td:last-child {
+  width: auto;
+}
+
+.mobile-list-cell {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .mobile-list-table thead tr,
 .mobile-list-table tbody tr {
   border-bottom: 1px solid var(--color-border);
@@ -132,8 +155,10 @@
 }
 
 .mobile-list-table .col-no {
-  width: 2.25rem;
-  text-align: center;
+  width: 1%;
+  padding-left: 0;
+  padding-right: 6px;
+  text-align: left;
 }
 
 .mobile-list-table .col-attention {
