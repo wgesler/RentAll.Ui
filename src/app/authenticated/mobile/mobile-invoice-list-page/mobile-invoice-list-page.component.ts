@@ -47,7 +47,9 @@ export class MobileInvoiceListPageComponent implements OnInit, OnChanges, OnDest
   invoiceColumns: ColumnSet = {
     invoiceCode: { displayAs: 'Invoice Code', maxWidth: '20ch', wrap: false },
     date: { displayAs: 'Date', maxWidth: '12ch', wrap: false },
-    amount: { displayAs: 'Amount', maxWidth: '12ch', wrap: false }
+    amount: { displayAs: 'Amount', maxWidth: '12ch', wrap: false },
+    paid: { displayAs: 'Paid', maxWidth: '12ch', wrap: false },
+    owed: { displayAs: 'Owed', maxWidth: '12ch', wrap: false }
   };
   selectedOfficeId: number | null = null;
   reservationCodesSubscription?: Subscription;
@@ -165,12 +167,16 @@ export class MobileInvoiceListPageComponent implements OnInit, OnChanges, OnDest
 
   mapInvoiceRow(invoice: InvoiceResponse): MobileListRow {
     const dateSort = String(invoice.invoiceDate || '').slice(0, 10);
+    const total = Number(invoice.totalAmount) || 0;
+    const paid = Number(invoice.paidAmount) || 0;
     return {
       id: invoice.invoiceId,
       invoiceCode: (invoice.invoiceCode || '').trim(),
       date: this.formatDate(invoice.invoiceDate),
       dateSort,
-      amount: this.formatter.currencyUsd(Number(invoice.totalAmount) || 0)
+      amount: this.formatter.currencyUsd(total),
+      paid: this.formatter.currencyUsd(paid),
+      owed: this.formatter.currencyUsd(Math.round((total - paid) * 100) / 100)
     };
   }
 

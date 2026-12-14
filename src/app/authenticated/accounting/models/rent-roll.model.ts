@@ -161,3 +161,36 @@ export interface RentRollLinkBillOption {
 export interface RentRollLinkBillDialogResult {
   receiptId: string;
 }
+
+export interface RentRollSearchDateRange {
+  startDate: string | null;
+  endDate: string | null;
+}
+
+export interface RentRollBillMatch {
+  billDate: string | null;
+  dueDate: string | null;
+  receiptId: string | null;
+  officeId: number | null;
+  propertyId: string | null;
+}
+
+export interface RentRollBillMatches {
+  byMatchKey: Map<string, RentRollBillMatch>;
+  byAgreementLinePeriodKey: Map<string, RentRollBillMatch>;
+}
+
+export interface RentRollMobileLine {
+  row: RentRollRow;
+  billDate: string | null;
+  dueDate: string | null;
+  receiptId: string | null;
+}
+
+export type MobileRentRollAction = 'open' | 'create' | 'edit';
+
+export interface MobileRentRollActionSheetData {
+  title: string;
+  canOpenBill: boolean;
+  canCreateBill: boolean;
+}

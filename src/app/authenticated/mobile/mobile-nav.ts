@@ -1,6 +1,7 @@
 import { RouterToken } from '../../app.routes.tokens';
 import { AuthService } from '../../services/auth.service';
-import { canPartnerAccessUrl, canUserAccessUrl, getFilteredSidebarNavItems, getSidebarFilterOptions, type NavItemDefinition, type SidebarNavFilterOptions, type UserGroupInput } from '../shared/access/role-access';
+import { UserGroups } from '../users/models/user-enums';
+import { canPartnerAccessUrl, canUserAccessUrl, getFilteredSidebarNavItems, hasAccountingNavAccess, isInspectorOnlyUser, getSidebarFilterOptions, type NavItemDefinition, type SidebarNavFilterOptions, type UserGroupInput } from '../shared/access/role-access';
 
 export interface MobileNavTab {
   label: string;
@@ -197,7 +198,8 @@ export const MOBILE_NAV_ITEMS: MobileNavItem[] = [
     { label: 'Inspection', path: 'inspection' },
     { label: 'Maintenance', path: 'maintenance' },
     { label: 'Receipts', path: 'receipts' },
-    { label: 'Work Orders', path: 'work-orders' }
+    { label: 'Work Orders', path: 'work-orders' },
+    { label: 'Rent Roll', path: 'rent-roll' }
   ] },
   { icon: 'description', label: 'Documents', path: 'documents', tabs: [] },
   { icon: 'handshake', label: 'Reservations', path: 'reservations', tabs: MOBILE_RESERVATION_TABS },
@@ -387,6 +389,18 @@ export function getMobilePrimaryLink(item: MobileNavItem): string {
     return `/mobile/${item.path}`;
   }
   return `/mobile/${item.path}/${item.tabs[0].path}`;
+}
+
+/** Same rule as the desktop Maintenance Rent Roll tab: accounting access or Rent Roll Admin. */
+export function canViewMobileRentRoll(authService: AuthService): boolean {
+  return hasAccountingNavAccess(authService.getUser()?.userGroups as UserGroupInput) || authService.hasRole(UserGroups.RentRollAdmin);
+}
+
+/** Maintenance tabs this user can see: no Work Orders for inspectors, Rent Roll only with access. */
+export function getMobileMaintenanceTabs(tabs: MobileNavTab[], authService: AuthService): MobileNavTab[] {
+  const isInspector = isInspectorOnlyUser(authService.getUser()?.userGroups as UserGroupInput);
+  const canViewRentRoll = canViewMobileRentRoll(authService);
+  return tabs.filter(tab => !(tab.path === 'work-orders' && isInspector) && !(tab.path === 'rent-roll' && !canViewRentRoll));
 }
 
 export function getMobileTab(item: MobileNavItem, tabPath: string | null | undefined): MobileNavTab | null {

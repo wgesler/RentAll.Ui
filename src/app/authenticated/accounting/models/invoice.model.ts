@@ -1,4 +1,6 @@
 import type { CalendarDateString } from '../../../services/utility.service';
+import type { MatDialogRef } from '@angular/material/dialog';
+import type { ReservationResponse } from '../../reservations/models/reservation-model';
 
 /** Body for POST accounting/invoice/pre-billing/search — matches API GetPreBillingInvoicesDto. */
 export interface PreBillingInvoiceSearchRequest {
@@ -333,7 +335,7 @@ export interface InvoiceListDisplayRow extends Omit<InvoiceResponse, 'totalAmoun
   dueAmount: string;
   dueAmountValue: number;
   // "CC" / "ACH" when the payer (company or Tenant Incidentals tenant) pays through Number: the Process Payment action charges it.
-  chargeBadge?: 'CC' | 'ACH' | null;
+  chargeBadge?: InvoiceChargeBadge;
   originalDueAmountValue?: number;
   applyAmount: string;
   applyAmountValue: number;
@@ -349,4 +351,23 @@ export interface InvoiceListDisplayRow extends Omit<InvoiceResponse, 'totalAmoun
   expanded: boolean;
   ledgerLines: LedgerLineListDisplay[];
   expandClick: (event: Event, item: InvoiceListDisplayRow) => void;
+}
+
+/** Number payment badge: CC (card on file), ACH (bank on file) or null (not charged through Number). */
+export type InvoiceChargeBadge = 'CC' | 'ACH' | null;
+
+/** What the shared CC / ACH charge action needs from an invoice (desktop row or mobile invoice). */
+export interface InvoiceChargeRequest {
+  invoiceId: string;
+  reservationId: string | null | undefined;
+  contactId: string | null | undefined;
+  dueAmount: number;
+  chargeBadge: InvoiceChargeBadge;
+  reservation: Pick<ReservationResponse, 'reservationCode' | 'companyId' | 'reservationTypeId'> | null | undefined;
+}
+
+/** How a CC / ACH charge came out: approved or not, and Number's answer dialog (still open). */
+export interface InvoiceChargeOutcome {
+  approved: boolean;
+  resultDialog: MatDialogRef<unknown>;
 }

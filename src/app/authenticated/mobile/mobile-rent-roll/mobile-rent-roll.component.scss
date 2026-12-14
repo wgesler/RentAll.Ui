@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Same date row as the mobile reservation board. */
+.mobile-rent-roll-dates {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+  padding: 0.35rem 1rem 4px;
+}
+
+.mobile-rent-roll-date-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+:host ::ng-deep .mobile-rent-roll-date-field.mat-mdc-form-field {
+  margin-bottom: 0;
+}
+
+:host ::ng-deep .mobile-rent-roll-date-field .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+:host ::ng-deep .mobile-rent-roll-date-field .mat-mdc-text-field-wrapper {
+  margin-bottom: 0;
+}

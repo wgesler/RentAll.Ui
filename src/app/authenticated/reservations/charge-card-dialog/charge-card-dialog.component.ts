@@ -6,6 +6,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { take } from 'rxjs';
 import { MaterialModule } from '../../../material.module';
 import { ChargeCardDialogData, ChargeCardDialogResult, ChargeCardInvoiceDue, ChargeCardOption } from '../../shared/models/payment-gateway.model';
+import { InvoiceChargeService } from '../../accounting/services/invoice-charge.service';
 import { PaymentGatewayService } from '../../shared/services/payment-gateway.service';
 
 @Component({
@@ -21,6 +22,7 @@ export class ChargeCardDialogComponent implements OnInit {
   private dialogRef = inject<MatDialogRef<ChargeCardDialogComponent, ChargeCardDialogResult | undefined>>(MatDialogRef);
   private fb = inject(FormBuilder);
   private paymentGatewayService = inject(PaymentGatewayService);
+  private invoiceChargeService = inject(InvoiceChargeService);
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
 
@@ -111,8 +113,7 @@ export class ChargeCardDialogComponent implements OnInit {
   //#region Get Methods
   /** What the picked invoices owe before surcharge: the most this charge can be. */
   get selectedInvoicesTotal(): number {
-    const ids = this.form.get('invoiceIds')?.value ?? [];
-    return Math.round(this.invoices.filter(invoice => ids.includes(invoice.invoiceId)).reduce((sum, invoice) => sum + (Number(invoice.balanceDue) || 0), 0) * 100) / 100;
+    return this.invoiceChargeService.getSelectedInvoicesTotal(this.invoices, this.form.get('invoiceIds')?.value ?? []);
   }
 
   get selectedCard(): ChargeCardOption | undefined {
@@ -121,12 +122,11 @@ export class ChargeCardDialogComponent implements OnInit {
   }
 
   get enteredAmount(): number {
-    const value = Number(String(this.form.get('amount')?.value ?? '').replace(/[$,\s]/g, ''));
-    return Number.isFinite(value) && value > 0 ? Math.round(value * 100) / 100 : 0;
+    return this.invoiceChargeService.parseChargeAmount(this.form.get('amount')?.value);
   }
 
   get surchargeAmount(): number {
-    return Math.round(this.enteredAmount * (this.selectedCard?.surchargePercent ?? 0)) / 100;
+    return this.invoiceChargeService.getSurchargeAmount(this.enteredAmount, this.selectedCard?.surchargePercent);
   }
 
   get totalAmount(): number {

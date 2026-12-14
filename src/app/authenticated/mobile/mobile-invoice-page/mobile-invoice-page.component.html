@@ -10,6 +10,10 @@
       <mat-icon>email</mat-icon>
       Email
     </button>
+    <button mat-raised-button color="primary" type="button" (click)="chargeInvoice()" [disabled]="chargeBadge !== 'CC'">
+      <mat-icon>credit_card</mat-icon>
+      Charge Card
+    </button>
   </div>
   <div class="mobile-invoice">
     <h2 class="mobile-invoice-code">{{ invoice.invoiceCode }}</h2>

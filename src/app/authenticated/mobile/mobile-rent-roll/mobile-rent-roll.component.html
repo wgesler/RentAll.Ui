@@ -1,0 +1,40 @@
+<div class="mobile-rent-roll-dates">
+  <mat-form-field appearance="outline" class="mobile-rent-roll-date-field">
+    <mat-label>Start Date</mat-label>
+    <input
+      matInput
+      [matDatepicker]="mobileRentRollStartPicker"
+      [(ngModel)]="startDate"
+      [ngModelOptions]="{ standalone: true }"
+      (dateChange)="onDateRangeChange()">
+    <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="mobileRentRollStartPicker"></mat-datepicker-toggle>
+    <mat-datepicker #mobileRentRollStartPicker></mat-datepicker>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="mobile-rent-roll-date-field">
+    <mat-label>End Date</mat-label>
+    <input
+      matInput
+      [matDatepicker]="mobileRentRollEndPicker"
+      [(ngModel)]="endDate"
+      [ngModelOptions]="{ standalone: true }"
+      (dateChange)="onDateRangeChange()"
+      [min]="startDate">
+    <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="mobileRentRollEndPicker"></mat-datepicker-toggle>
+    <mat-datepicker #mobileRentRollEndPicker></mat-datepicker>
+  </mat-form-field>
+</div>
+<div class="mobile-list-actions">
+  <button mat-raised-button color="accent" type="button" class="text-nowrap flex-shrink-0" (click)="addLine()">
+    <mat-icon>add</mat-icon>
+    Add
+  </button>
+</div>
+<app-mobile-list-table
+  [rows]="rows"
+  [columns]="columns"
+  [isPageReady]="isPageReady"
+  [showFilter]="true"
+  [rowsClickable]="true"
+  rowNumberLabel="No"
+  (rowClick)="onRowClick($event)" />

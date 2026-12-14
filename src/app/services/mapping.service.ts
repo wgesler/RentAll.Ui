@@ -14,7 +14,7 @@ import { OwnerInvoiceOutstandingResponse, OwnerPaymentsRequest, OwnerStatementLi
 import { OwnerAccrualReportResponse, OwnerAccrualReportRowResponse, OwnerCashReportResponse, OwnerCashReportRowResponse, OwnerReportsBundleResponse } from '../authenticated/accounting/models/owner-report.model';
 import { EscrowOfficeBalance, EscrowReportResult, EscrowReportRow } from '../authenticated/accounting/models/escrow-report.model';
 import { SecurityDepositDetailLineResponse, SecurityDepositDetailResponse, SecurityDepositDetailReturnLineResponse } from '../authenticated/accounting/models/security-deposit-report.model';
-import { RentRollPropertyAgreement, RentRollRow } from '../authenticated/accounting/models/rent-roll.model';
+import { RentRollMobileLine, RentRollPropertyAgreement, RentRollRow } from '../authenticated/accounting/models/rent-roll.model';
 import { CreditReportLineDisplay, CreditReportLineResponse, CreditReportResponse } from '../authenticated/accounting/vendors/credit-report/credit-report.model';
 import { EntityType, getEntityType, getPaymentTermDays, getTermType, getTermTypes } from '../authenticated/contacts/models/contact-enum';
 import { ContactCardResponse, ContactListDisplay, ContactRequest, ContactResponse } from '../authenticated/contacts/models/contact.model';
@@ -55,7 +55,7 @@ import { PropertyAgreementLineResponse } from '../authenticated/properties/model
 import { PropertySortService } from '../authenticated/properties/services/property-sort.service';
 import { PropertyBedDropdownCell, PropertyListDisplay, PropertyListResponse, PropertyRequest, PropertyResponse } from '../authenticated/properties/models/property.model';
 import { BoardProperty, CalendarDay, PropertyHoverFieldGroups } from '../authenticated/reservations/models/reservation-board-model';
-import { getBillingMethods, getBillingTypes, getDepositTypes, getFrequencies, getFrequency, getNoticeStatusTypes, getProrateTypes, getReservationNotices, getReservationStatus, getReservationStatuses, getReservationTypes, NoticeStatusType, ReservationStatus, ReservationType } from '../authenticated/reservations/models/reservation-enum';
+import { getBillingMethod, getBillingMethods, getBillingTypes, getDepositTypes, getFrequencies, getFrequency, getNoticeStatusTypes, getProrateTypes, getReservationNotices, getReservationStatus, getReservationStatuses, getReservationTypes, NoticeStatusType, ReservationStatus, ReservationType } from '../authenticated/reservations/models/reservation-enum';
 import { ExternalCalendarImportEvent } from '../authenticated/reservations/models/external-calendar-import.model';
 import { AccountingErrorLogResponse, NumberMessageLogResponse } from '../authenticated/logs/models/log.model';
 import { ExtraFeeLineRequest, ExtraFeeLineResponse, ReservationCodeResponse, ReservationDepartureResponse, ReservationListDisplay, ReservationListResponse, ReservationRequest, ReservationResponse, UnreturnedSecurityDepositsResponse, UnreturnedSecurityDepositDisplay } from '../authenticated/reservations/models/reservation-model';
@@ -1773,12 +1773,52 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
     };
   }
 
-  mapMobileReservationListDisplay(reservation: { reservationId?: string; propertyCode?: string | null; tenantName?: string | null; contactName?: string | null; companyName?: string | null; arrivalDate?: string | null; departureDate?: string | null }): MobileListRow {
+  /** Rent roll on mobile: one row per line; receiptId (not shown) is the existing bill a tap opens. */
+  mapMobileRentRollDisplays(lines: RentRollMobileLine[]): MobileListRow[] {
+    return lines.map((line, index) => ({
+      id: String(index + 1),
+      receiptId: line.receiptId || '',
+      property: line.row.propertyCode || '',
+      vendor: line.row.vendorName || '—',
+      type: getReceiptType(line.row.receiptTypeId),
+      billDate: this.formatter.formatDateString(line.billDate ?? undefined) || '—',
+      dueDate: this.formatter.formatDateString(line.dueDate ?? undefined) || '—',
+      monthly: this.mapMobileRentRollAmount(line.row.monthlyAmount, line.row.currencyId),
+      total: this.mapMobileRentRollAmount(line.row.totalAmount, line.row.currencyId),
+      billed: line.receiptId ? 'Billed' : ''
+    }));
+  }
+
+  mapMobileRentRollAmount(value: number, currencyId: number | null | undefined): string {
+    const numericValue = Number(value || 0);
+    if (!Number.isFinite(numericValue) || numericValue <= 0) {
+      return '—';
+    }
+    return this.formatter.currencyWithSymbol(numericValue, Number(currencyId ?? Currency.Usd));
+  }
+
+  /** Property history on mobile: one row per reservation, newest arrival first. */
+  mapMobilePropertyHistoryDisplays(reservations: ReservationListResponse[]): MobileListRow[] {
+    return [...reservations]
+      .sort((a, b) => String(b.arrivalDate || '').localeCompare(String(a.arrivalDate || '')))
+      .map(reservation => ({
+        id: reservation.reservationId || '',
+        reservation: reservation.reservationCode || '',
+        occupant: String(reservation.tenantName || reservation.contactName || '').trim(),
+        company: String(reservation.companyName || '').trim(),
+        arrival: this.formatter.formatDateString(reservation.arrivalDate),
+        departure: this.formatter.formatDateString(reservation.departureDate),
+        rate: this.formatter.currencyWithSymbol(Number(reservation.billingRate ?? 0), reservation.currencyId)
+      }));
+  }
+
+  mapMobileReservationListDisplay(reservation: { reservationId?: string; propertyCode?: string | null; tenantName?: string | null; contactName?: string | null; companyName?: string | null; billingMethodId?: number | null; arrivalDate?: string | null; departureDate?: string | null }): MobileListRow {
     return {
       id: reservation.reservationId || '',
       property: reservation.propertyCode || '',
       occupant: String(reservation.tenantName || reservation.contactName || '').trim(),
       company: String(reservation.companyName || '').trim(),
+      billing: getBillingMethod(reservation.billingMethodId ?? undefined),
       arrival: reservation.arrivalDate || '',
       departure: reservation.departureDate || ''
     };

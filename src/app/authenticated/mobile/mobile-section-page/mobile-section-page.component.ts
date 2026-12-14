@@ -8,7 +8,8 @@ import { MobileMaintenanceDetailComponent } from '../mobile-maintenance-detail/m
 import { MobilePropertyDetailComponent } from '../mobile-property-detail/mobile-property-detail.component';
 import { MobilePropertyLetterComponent } from '../mobile-property-letter/mobile-property-letter.component';
 import { PropertyListingComponent } from '../../properties/property-listing/property-listing.component';
-import { PropertyReservationHistoryComponent } from '../../properties/property-reservation-history/property-reservation-history.component';
+import { MobilePropertyHistoryComponent } from '../mobile-property-history/mobile-property-history.component';
+import { MobileRentRollComponent } from '../mobile-rent-roll/mobile-rent-roll.component';
 import { MobileReceiptDetailComponent } from '../mobile-receipt-detail/mobile-receipt-detail.component';
 import { MobileWorkOrderDetailComponent } from '../mobile-work-order-detail/mobile-work-order-detail.component';
 import { MobileInvoiceListPageComponent } from '../mobile-invoice-list-page/mobile-invoice-list-page.component';
@@ -19,14 +20,14 @@ import { MobileSectionListComponent } from '../mobile-section-list/mobile-sectio
 import { MobileTicketDetailComponent } from '../mobile-ticket-detail/mobile-ticket-detail.component';
 import { MobileTicketListComponent } from '../mobile-ticket-list/mobile-ticket-list.component';
 import { AuthService } from '../../../services/auth.service';
-import { MOBILE_PROPERTY_DETAIL_TABS, MOBILE_RESERVATION_TABS, MobileNavItem, MobileNavTab, MobileTicketFilterMode, getMobileNavItem, getMobileRouteParts, getMobileTab, getMobileTicketFilterMode, getMobileTicketTab, getMobileTicketTabs, getMobilePropertyBackUrl, getMobileReservationBackUrl, resolveMobilePropertyReturnTo, resolveMobileReservationReturnTo } from '../mobile-nav';
+import { MOBILE_PROPERTY_DETAIL_TABS, MOBILE_RESERVATION_TABS, MobileNavItem, MobileNavTab, MobileTicketFilterMode, canViewMobileRentRoll, getMobileMaintenanceTabs, getMobileNavItem, getMobileRouteParts, getMobileTab, getMobileTicketFilterMode, getMobileTicketTab, getMobileTicketTabs, getMobilePropertyBackUrl, getMobileReservationBackUrl, resolveMobilePropertyReturnTo, resolveMobileReservationReturnTo } from '../mobile-nav';
 import { getMobileTicketReturnRoute } from '../mobile-ticket-return.util';
 import { UserReceiptDraftNoticeService } from '../../maintenance/services/user-receipt-draft-notice.service';
 
 @Component({
   standalone: true,
   selector: 'app-mobile-section-page',
-  imports: [MaterialModule, PropertyListingComponent, PropertyReservationHistoryComponent, MobileTicketListComponent, MobileTicketDetailComponent, MobileInspectionDetailComponent, MobileMaintenanceDetailComponent, MobileReceiptDetailComponent, MobileWorkOrderDetailComponent, MobileSectionListComponent, MobileContactDetailComponent, MobileReservationDetailComponent, MobilePropertyDetailComponent, MobilePropertyLetterComponent, MobileLeasePageComponent, MobileInvoiceListPageComponent, MobileInvoicePageComponent],
+  imports: [MaterialModule, PropertyListingComponent, MobilePropertyHistoryComponent, MobileRentRollComponent, MobileTicketListComponent, MobileTicketDetailComponent, MobileInspectionDetailComponent, MobileMaintenanceDetailComponent, MobileReceiptDetailComponent, MobileWorkOrderDetailComponent, MobileSectionListComponent, MobileContactDetailComponent, MobileReservationDetailComponent, MobilePropertyDetailComponent, MobilePropertyLetterComponent, MobileLeasePageComponent, MobileInvoiceListPageComponent, MobileInvoicePageComponent],
   templateUrl: './mobile-section-page.component.html',
   styleUrl: './mobile-section-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -58,6 +59,7 @@ export class MobileSectionPageComponent implements OnInit, OnDestroy {
   ticketCode = '';
   ticketFilterMode: MobileTicketFilterMode = 'assignedToMe';
   isAdmin = false;
+  canViewRentRoll = false;
   reservationReturnTo: 'board' | 'list' = 'list';
   propertyReturnTo: 'board' | 'list' = 'list';
   titleTabs: MobileNavTab[] = [];
@@ -68,6 +70,7 @@ export class MobileSectionPageComponent implements OnInit, OnDestroy {
   //#region Mobile-Section
   ngOnInit(): void {
     this.isAdmin = this.authService.isAdmin();
+    this.canViewRentRoll = canViewMobileRentRoll(this.authService);
     this.syncFromUrl();
     this.router.events.pipe(filter(event => event instanceof NavigationEnd), takeUntil(this.destroy$)).subscribe(() => {
       this.syncFromUrl();
@@ -224,6 +227,10 @@ export class MobileSectionPageComponent implements OnInit, OnDestroy {
     const queryParams = this.router.parseUrl(this.router.url).queryParams;
     if (this.section.path === 'maintenance' && this.detailId) {
       if (this.tab?.path === 'receipts') {
+        if (queryParams['returnTo'] === 'rent-roll') {
+          void this.router.navigate(['/mobile', 'maintenance', 'rent-roll']);
+          return;
+        }
         const ticketRoute = getMobileTicketReturnRoute(queryParams['returnTicketId'], queryParams['returnTicketTab']);
         if (ticketRoute) {
           void this.router.navigate(ticketRoute);
@@ -297,7 +304,9 @@ export class MobileSectionPageComponent implements OnInit, OnDestroy {
         ? ticketTabs
         : this.section?.path === 'reservations'
           ? (this.detailId && this.detailId !== 'new' ? MOBILE_RESERVATION_TABS : [])
-          : (this.section?.tabs ?? []);
+          : this.section?.path === 'maintenance'
+            ? getMobileMaintenanceTabs(this.section.tabs ?? [], this.authService)
+            : (this.section?.tabs ?? []);
     this.tab = this.section?.path === 'properties' && this.detailId
       ? (MOBILE_PROPERTY_DETAIL_TABS.find(tab => tab.path === parts.tabPath) ?? MOBILE_PROPERTY_DETAIL_TABS[0])
       : this.section?.path === 'tickets'

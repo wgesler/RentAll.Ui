@@ -13,10 +13,11 @@ import { MappingService } from '../../../../services/mapping.service';
 import { UtilityService } from '../../../../services/utility.service';
 import { ChartOfAccountsService } from '../../services/chart-of-accounts.service';
 import { CurrencyDisplayService } from '../../services/currency-display.service';
+import { RentRollService } from '../../services/rent-roll.service';
 import { Currency } from '../../models/accounting-enum';
 import { ChartOfAccountResponse } from '../../models/chart-of-accounts.model';
 import { ReceiptService } from '../../../maintenance/services/receipt.service';
-import { ReceiptResponse, ReceiptSelection, ReceiptRequest, isReceiptCompanyPropertyId, RECEIPT_COMPANY_PROPERTY_ID } from '../../../maintenance/models/receipt.model';
+import { ReceiptResponse, ReceiptSelection, ReceiptRequest, isReceiptCompanyPropertyId } from '../../../maintenance/models/receipt.model';
 import { MaintenanceListSearchRequest } from '../../../maintenance/models/maintenance-search.model';
 import { DataTableFilterActionsDirective } from '../../../shared/data-table/data-table-filter-actions.directive';
 import { ReceiptType, getReceiptType } from '../../../maintenance/models/maintenance-enums';
@@ -25,8 +26,7 @@ import { ColumnSet } from '../../../shared/data-table/models/column-data';
 import { PropertyAgreementLineResponse } from '../../../properties/models/property-agreement.model';
 import { PropertyAgreementLineRequest, PropertyAgreementRequest } from '../../../properties/models/property-agreement.model';
 import { PropertyAgreementService } from '../../../properties/services/property-agreement.service';
-import { ManagementFeeType, OwnerPaymentType } from '../../../properties/models/property-enums';
-import { RentRollCreateBillRequest, RentRollEditLineDialogData, RentRollEditLineDialogResult, RentRollLinkBillDialogData, RentRollLinkBillDialogResult, RentRollPropertyAgreement, RentRollRow, RentRollRowDisplay } from '../../models/rent-roll.model';
+import { RentRollBillMatches, RentRollCreateBillRequest, RentRollEditLineDialogResult, RentRollLinkBillDialogData, RentRollLinkBillDialogResult, RentRollPropertyAgreement, RentRollRow, RentRollRowDisplay } from '../../models/rent-roll.model';
 import { RentRollEditLineDialogComponent } from './rent-roll-edit-line-dialog.component';
 import { RentRollLinkBillDialogComponent } from './rent-roll-link-bill-dialog.component';
 
@@ -60,6 +60,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private currencyDisplayService = inject(CurrencyDisplayService);
+  private rentRollService = inject(RentRollService);
 
   isAdmin = false;
   canSkipRentRollLine = false;
@@ -182,11 +183,8 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   filterPropertyAgreementsByOffice(propertyAgreements: RentRollPropertyAgreement[]): RentRollPropertyAgreement[] {
-    if (this.officeId == null) {
-      return propertyAgreements;
-    }
     // Company lines carry their own office like property lines, so they are filtered the same way.
-    return propertyAgreements.filter(propertyAgreement => propertyAgreement.officeId === this.officeId);
+    return this.rentRollService.filterPropertyAgreementsByOffice(propertyAgreements, this.officeId);
   }
 
   /** Top bar Properties: one property, or Company for the lines with no property. */
@@ -490,50 +488,14 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     }
     const dialogRef = this.dialog.open(RentRollEditLineDialogComponent, {
       width: '88rem',
-      data: {
-        isEdit: true,
-        propertyCode: row.propertyCode,
-        officeId: row.officeId,
-        vendorId: row.vendorId,
-        vendorName: row.vendorName,
-        bankCardId: row.bankCardId,
-        terms: row.terms,
-        chartOfAccountId: row.chartOfAccountId,
-        startDate: row.startDate,
-        endDate: row.endDate,
-        depositAmount: row.depositAmount,
-        oneTimeAmount: row.oneTimeAmount,
-        monthlyAmount: row.monthlyAmount,
-        dailyAmount: row.dailyAmount,
-        currencyId: row.currencyId ?? Currency.Usd,
-        isRent: row.isRent,
-        receiptTypeId: row.receiptTypeId,
-        notes: row.notes
-      }
+      data: this.rentRollService.buildEditLineDialogData(row)
     });
 
     dialogRef.afterClosed().pipe(take(1)).subscribe(result => {
       if (!result) {
         return;
       }
-      this.updateAgreementLine(row, {
-        officeId: result.officeId ?? row.officeId ?? null,
-        vendorId: result.vendorId,
-        vendorName: result.vendorName,
-        bankCardId: result.bankCardId,
-        chartOfAccountId: result.chartOfAccountId,
-        startDate: result.startDate,
-        endDate: result.endDate,
-        deposit: result.deposit,
-        oneTime: result.oneTime,
-        monthly: result.monthly,
-        daily: result.daily,
-        currencyId: result.currencyId,
-        isRent: result.isRent,
-        receiptTypeId: result.receiptTypeId,
-        notes: result.notes,
-        title: null
-      }, {
+      this.updateAgreementLine(row, this.rentRollService.buildAgreementLineUpdates(row, result), {
         vendorName: result.vendorName,
         terms: result.terms
       });
@@ -603,28 +565,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
   openAddAgreementLineDialog(row: RentRollRow | null): void {
     const dialogRef = this.dialog.open(RentRollEditLineDialogComponent, {
       width: '88rem',
-      data: {
-        propertyId: row?.propertyId ?? null,
-        propertyCode: row?.propertyCode || '',
-        allowPropertySelection: true,
-        // The top bar's office first; a row's office only when the top bar is on All Offices.
-        officeId: this.officeId ?? row?.officeId ?? null,
-        vendorId: null,
-        vendorName: '',
-        bankCardId: null,
-        terms: 'Due on receipt',
-        chartOfAccountId: null,
-        startDate: null,
-        endDate: null,
-        depositAmount: 0,
-        oneTimeAmount: 0,
-        monthlyAmount: 0,
-        dailyAmount: 0,
-        currencyId: Currency.Usd,
-        isRent: false,
-        receiptTypeId: ReceiptType.Company,
-        notes: ''
-      } as RentRollEditLineDialogData
+      data: this.rentRollService.buildAddLineDialogData(row, this.officeId)
     });
 
     dialogRef.afterClosed().pipe(take(1)).subscribe(result => {
@@ -636,90 +577,13 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   createAgreementLine(result: RentRollEditLineDialogResult): void {
-    const propertyId = (result.propertyId || '').trim();
-    if (!propertyId) {
-      this.toastr.error('Unable to add agreement line: missing property.', 'Error');
-      return;
-    }
-    if (!result.officeId) {
-      this.toastr.error('Unable to add agreement line: missing office.', 'Error');
-      return;
-    }
-
-    const newLine: PropertyAgreementLineRequest = {
-      agreementLineId: null,
-      propertyId: isReceiptCompanyPropertyId(propertyId) ? RECEIPT_COMPANY_PROPERTY_ID : propertyId,
-      officeId: result.officeId ?? null,
-      title: null,
-      vendorId: result.vendorId ?? null,
-      vendorName: result.vendorName || null,
-      bankCardId: result.bankCardId ?? null,
-      chartOfAccountId: result.chartOfAccountId ?? null,
-      startDate: result.startDate ?? null,
-      endDate: result.endDate ?? null,
-      deposit: result.deposit ?? 0,
-      oneTime: result.oneTime ?? 0,
-      monthly: result.monthly ?? 0,
-      daily: result.daily ?? 0,
-      currencyId: result.currencyId ?? Currency.Usd,
-      isRent: !!result.isRent,
-      receiptTypeId: result.receiptTypeId,
-      notes: (result.notes || '').trim() || null
-    };
-
-    if (isReceiptCompanyPropertyId(propertyId)) {
-      this.propertyAgreementService.createRentRollAgreementLine(newLine).pipe(take(1)).subscribe({
-        next: () => {
-          this.toastr.success('Agreement line added.', 'Success');
-          this.loadRentRoll();
-        },
-        error: () => {
-          this.toastr.error('Unable to add company agreement line.', 'Error');
-        }
-      });
-      return;
-    }
-
-    this.propertyAgreementService.getPropertyAgreement(propertyId).pipe(take(1)).subscribe({
-      next: agreement => {
-        if (!agreement) {
-          const createPayload: PropertyAgreementRequest = {
-            propertyId,
-            managementFeeTypeId: ManagementFeeType.FlatRate,
-            flatRateAmount: 0,
-            ownerPaymentTypeId: OwnerPaymentType.Ach,
-            agreementLines: [newLine]
-          };
-          this.propertyAgreementService.createPropertyAgreement(createPayload).pipe(take(1)).subscribe({
-            next: () => {
-              this.toastr.success('Agreement line added.', 'Success');
-              this.loadRentRoll();
-            },
-            error: () => {
-              this.toastr.error('Unable to create property agreement and add line.', 'Error');
-            }
-          });
-          return;
-        }
-
-        const existingLines = [...(agreement.agreementLines || [])];
-        const updatePayload: PropertyAgreementRequest = {
-          ...agreement,
-          agreementLines: [...existingLines, newLine]
-        };
-
-        this.propertyAgreementService.updatePropertyAgreement(updatePayload).pipe(take(1)).subscribe({
-          next: () => {
-            this.toastr.success('Agreement line added.', 'Success');
-            this.loadRentRoll();
-          },
-          error: () => {
-            this.toastr.error('Unable to add agreement line.', 'Error');
-          }
-        });
+    this.rentRollService.addAgreementLine(result).pipe(take(1)).subscribe({
+      next: () => {
+        this.toastr.success('Agreement line added.', 'Success');
+        this.loadRentRoll();
       },
-      error: () => {
-        this.toastr.error('Unable to load property agreement.', 'Error');
+      error: (error: Error) => {
+        this.toastr.error(error?.message || 'Unable to add agreement line.', 'Error');
       }
     });
   }
@@ -788,26 +652,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   buildCreateBillRequest(row: RentRollRow, rowDisplay?: RentRollRowDisplay): RentRollCreateBillRequest | null {
-    const description = (row.vendorName || '').trim() || `Rent Roll - ${row.propertyCode}`;
-    const dueDate = this.resolveDueDateForRow(row);
-    const amount = Number(rowDisplay?.totalAmountValue ?? row.totalAmount ?? 0);
-    return {
-      propertyId: row.propertyId,
-      officeId: row.officeId,
-      agreementLineId: row.agreementLineId,
-      notes: row.notes || null,
-      billDate: row.billDate,
-      dueDate,
-      vendorId: row.vendorId,
-      vendorName: row.vendorName,
-      bankCardId: row.bankCardId ?? null,
-      chartOfAccountId: row.chartOfAccountId,
-      receiptTypeId: row.receiptTypeId,
-      terms: row.terms,
-      description,
-      amount: Number.isFinite(amount) ? amount : Number(row.totalAmount || 0),
-      currencyId: row.currencyId ?? Currency.Usd
-    };
+    return this.rentRollService.buildCreateBillRequest(row, this.searchDateRange, rowDisplay?.totalAmountValue);
   }
 
   initializeChartOfAccounts(): void {
@@ -883,236 +728,75 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   buildBillSearchRequest(): MaintenanceListSearchRequest | null {
-    const officeIds = this.resolveOfficeIdsForBillSearch();
-    if (officeIds.length === 0) {
-      return null;
-    }
-    return {
-      officeIds,
-      startDate: this.searchDateRange.startDate ?? null,
-      endDate: this.searchDateRange.endDate ?? null,
-      // Bills and card charges both settle a rent roll line, so search all receipts (no receiptKind).
-      includeInactive: false
-    };
+    return this.rentRollService.buildBillSearchRequest(this.officeId, this.propertyAgreements, this.searchDateRange);
   }
 
   resolveOfficeIdsForBillSearch(): number[] {
-    const explicitOfficeId = Number(this.officeId || 0);
-    if (Number.isFinite(explicitOfficeId) && explicitOfficeId > 0) {
-      return [explicitOfficeId];
-    }
-    const officeIds = new Set<number>();
-    (this.propertyAgreements || []).forEach(agreement => {
-      const officeId = Number(agreement.officeId || 0);
-      if (Number.isFinite(officeId) && officeId > 0) {
-        officeIds.add(officeId);
-      }
-    });
-    return Array.from(officeIds.values());
+    return this.rentRollService.resolveOfficeIdsForBillSearch(this.officeId, this.propertyAgreements);
   }
 
   buildExistingBillMatchKeys(receipts: ReceiptResponse[]): Map<string, { billDate: string | null; dueDate: string | null; receiptId: string | null; officeId: number | null; propertyId: string | null }> {
-    const keys = new Map<string, { billDate: string | null; dueDate: string | null; receiptId: string | null; officeId: number | null; propertyId: string | null }>();
-    (receipts || []).forEach(receipt => {
-      const vendorId = (receipt.vendorId || '').trim().toLowerCase();
-      const propertyIds = (receipt.propertyIds || []).map(propertyId => (propertyId || '').trim()).filter(id => !!id);
-      if (!vendorId || propertyIds.length === 0) {
-        return;
-      }
-
-      (receipt.splits || []).forEach(split => {
-        const chartOfAccountId = Number(split.chartOfAccountId || 0);
-        const amountCents = Math.round(Number(split.amount || 0) * 100);
-        const billPeriod = this.resolveBillMatchPeriod(receipt.receiptDate);
-        if (!Number.isFinite(chartOfAccountId) || chartOfAccountId <= 0 || !Number.isFinite(amountCents) || amountCents <= 0) {
-          return;
-        }
-        if (!billPeriod) {
-          return;
-        }
-        propertyIds.forEach(propertyId => {
-          const key = this.buildBillMatchKey(propertyId, vendorId, chartOfAccountId, amountCents, billPeriod);
-          if (!keys.has(key)) {
-            keys.set(key, {
-              billDate: receipt.receiptDate ?? null,
-              dueDate: receipt.dueDate ?? null,
-              receiptId: receipt.receiptId ?? null,
-              officeId: receipt.officeId ?? null,
-              propertyId: propertyId ?? null
-            });
-          }
-        });
-      });
-    });
-    return keys;
+    return this.rentRollService.buildExistingBillMatchKeys(receipts);
   }
 
   hasExistingBillForRow(row: RentRollRow): boolean {
-    const agreementLineMatch = this.getExistingBillByAgreementLineMatchForRow(row);
-    if (agreementLineMatch) {
-      return true;
-    }
-
-    const propertyId = (row.propertyId || '').trim();
-    const vendorId = (row.vendorId || '').trim().toLowerCase();
-    const chartOfAccountId = Number(row.chartOfAccountId || 0);
-    const amountCents = Math.round(Number(row.totalAmount || 0) * 100);
-    const billPeriod = this.resolveBillMatchPeriod(row.billDate) || this.resolveBillMatchPeriod(this.resolveDefaultBillDateForDisplay());
-    if (!propertyId || !vendorId || chartOfAccountId <= 0 || amountCents <= 0 || !billPeriod) {
-      return false;
-    }
-    const key = this.buildBillMatchKey(propertyId, vendorId, chartOfAccountId, amountCents, billPeriod);
-    return this.existingBillByMatchKey.has(key);
+    return !!this.getExistingBillMatchForRow(row);
   }
 
   buildBillMatchKey(propertyId: string, vendorId: string, chartOfAccountId: number, amountCents: number, billPeriod: string): string {
-    return `${propertyId.trim().toLowerCase()}|${vendorId.trim().toLowerCase()}|${chartOfAccountId}|${amountCents}|${billPeriod.trim()}`;
+    return this.rentRollService.buildBillMatchKey(propertyId, vendorId, chartOfAccountId, amountCents, billPeriod);
   }
 
   getBillDateDisplayForRow(row: RentRollRow): string {
     const match = this.getExistingBillMatchForRow(row);
-    const rawDate = match?.billDate ?? row.billDate ?? this.resolveDefaultBillDateForDisplay();
-    return this.formatter.formatDateString(rawDate) || '—';
+    const rawDate = this.rentRollService.getBillDateForRow(row, match, this.searchDateRange);
+    return this.formatter.formatDateString(rawDate ?? undefined) || '—';
   }
 
   getDueDateDisplayForRow(row: RentRollRow): string {
     const match = this.getExistingBillMatchForRow(row);
-    const rawDate = match?.dueDate ?? this.resolveDueDateForRow(row);
-    return this.formatter.formatDateString(rawDate) || '—';
+    const rawDate = this.rentRollService.getDueDateForRow(row, match, this.searchDateRange);
+    return this.formatter.formatDateString(rawDate ?? undefined) || '—';
   }
 
   getExistingBillMatchForRow(row: RentRollRow): { billDate: string | null; dueDate: string | null; receiptId: string | null; officeId: number | null; propertyId: string | null } | null {
-    const agreementLineMatch = this.getExistingBillByAgreementLineMatchForRow(row);
-    if (agreementLineMatch) {
-      return agreementLineMatch;
-    }
-
-    const propertyId = (row.propertyId || '').trim();
-    const vendorId = (row.vendorId || '').trim().toLowerCase();
-    const chartOfAccountId = Number(row.chartOfAccountId || 0);
-    const amountCents = Math.round(Number(row.totalAmount || 0) * 100);
-    const billPeriod = this.resolveBillMatchPeriod(row.billDate) || this.resolveBillMatchPeriod(this.resolveDefaultBillDateForDisplay());
-    if (!propertyId || !vendorId || chartOfAccountId <= 0 || amountCents <= 0 || !billPeriod) {
-      return null;
-    }
-    const key = this.buildBillMatchKey(propertyId, vendorId, chartOfAccountId, amountCents, billPeriod);
-    return this.existingBillByMatchKey.get(key) || null;
+    return this.rentRollService.getExistingBillMatchForRow(row, this.getBillMatches(), this.searchDateRange);
   }
 
   buildExistingBillByAgreementLinePeriodKeys(receipts: ReceiptResponse[]): Map<string, { billDate: string | null; dueDate: string | null; receiptId: string | null; officeId: number | null; propertyId: string | null }> {
-    const keys = new Map<string, { billDate: string | null; dueDate: string | null; receiptId: string | null; officeId: number | null; propertyId: string | null }>();
-    (receipts || []).forEach(receipt => {
-      // The bill's own agreement line, plus each split's (Group Items bills link every row through its split).
-      const agreementLineIds = [...new Set([receipt.agreementLineId, ...(receipt.splits || []).map(split => split.agreementLineId)]
-        .map(id => this.toAgreementLineIdNumber(id))
-        .filter((id): id is number => !!id))];
-      const billPeriod = this.resolveBillMatchPeriod(receipt.receiptDate);
-      const propertyIds = (receipt.propertyIds || []).map(propertyId => (propertyId || '').trim()).filter(id => !!id);
-      if (agreementLineIds.length === 0 || !billPeriod || propertyIds.length === 0) {
-        return;
-      }
-
-      agreementLineIds.forEach(agreementLineId => propertyIds.forEach(propertyId => {
-        const key = this.buildAgreementLinePeriodKey(propertyId, agreementLineId, billPeriod);
-        if (!keys.has(key)) {
-          keys.set(key, {
-            billDate: receipt.receiptDate ?? null,
-            dueDate: receipt.dueDate ?? null,
-            receiptId: receipt.receiptId ?? null,
-            officeId: receipt.officeId ?? null,
-            propertyId: propertyId ?? null
-          });
-        }
-      }));
-    });
-    return keys;
+    return this.rentRollService.buildExistingBillByAgreementLinePeriodKeys(receipts);
   }
 
   getExistingBillByAgreementLineMatchForRow(row: RentRollRow): { billDate: string | null; dueDate: string | null; receiptId: string | null; officeId: number | null; propertyId: string | null } | null {
-    const propertyId = (row.propertyId || '').trim();
-    const agreementLineId = this.toAgreementLineIdNumber(row.agreementLineId);
-    const billPeriod = this.resolveBillMatchPeriod(row.billDate) || this.resolveBillMatchPeriod(this.resolveDefaultBillDateForDisplay());
-    if (!propertyId || !agreementLineId || !billPeriod) {
-      return null;
-    }
+    return this.rentRollService.getExistingBillByAgreementLineMatchForRow(row, this.getBillMatches(), this.searchDateRange);
+  }
 
-    const key = this.buildAgreementLinePeriodKey(propertyId, agreementLineId, billPeriod);
-    return this.existingBillByAgreementLinePeriodKey.get(key) || null;
+  getBillMatches(): RentRollBillMatches {
+    return { byMatchKey: this.existingBillByMatchKey, byAgreementLinePeriodKey: this.existingBillByAgreementLinePeriodKey };
   }
 
   buildAgreementLinePeriodKey(propertyId: string, agreementLineId: number, billPeriod: string): string {
-    return `${propertyId.trim().toLowerCase()}|${agreementLineId}|${billPeriod.trim()}`;
+    return this.rentRollService.buildAgreementLinePeriodKey(propertyId, agreementLineId, billPeriod);
   }
 
   resolveDefaultBillDateForDisplay(): string | null {
-    return this.searchDateRange.endDate || this.searchDateRange.startDate || this.utilityService.formatDateOnlyForApi(new Date());
+    return this.rentRollService.resolveDefaultBillDate(this.searchDateRange);
   }
 
   resolveDueDateForRow(row: RentRollRow): string | null {
-    const billDate = this.normalizeDateOnlyString(row.billDate) || this.normalizeDateOnlyString(this.resolveDefaultBillDateForDisplay());
-    if (!billDate) {
-      return null;
-    }
-    if (row.isRent) {
-      const billDateValue = this.utilityService.parseDateOnlyStringToDate(billDate);
-      if (!billDateValue) {
-        return billDate;
-      }
-      const startDate = this.utilityService.parseDateOnlyStringToDate(row.startDate);
-      const isMoveInMonth = !!startDate
-        && startDate.getFullYear() === billDateValue.getFullYear()
-        && startDate.getMonth() === billDateValue.getMonth();
-      if (isMoveInMonth && startDate.getDate() > 1) {
-        return billDate;
-      }
-      const firstOfMonth = new Date(billDateValue.getFullYear(), billDateValue.getMonth(), 1);
-      return this.utilityService.formatDateOnlyForApi(firstOfMonth) || billDate;
-    }
-    const netDays = this.resolveNetDaysFromTerms(row.terms);
-    if (netDays <= 0) {
-      return billDate;
-    }
-    const billDateValue = this.utilityService.parseDateOnlyStringToDate(billDate);
-    if (!billDateValue) {
-      return billDate;
-    }
-    const dueDateValue = this.utilityService.addCalendarDaysToDate(billDateValue, netDays);
-    return this.utilityService.formatDateOnlyForApi(dueDateValue || billDateValue) || billDate;
+    return this.rentRollService.resolveDueDateForRow(row, this.searchDateRange);
   }
 
   resolveNetDaysFromTerms(terms: string | null | undefined): number {
-    const normalizedTerms = String(terms || '').trim();
-    if (!normalizedTerms) {
-      return 0;
-    }
-    const netMatch = /\bnet\s*-?\s*(\d+)\b/i.exec(normalizedTerms);
-    if (!netMatch) {
-      return 0;
-    }
-    const days = Number(netMatch[1]);
-    if (!Number.isFinite(days) || days <= 0) {
-      return 0;
-    }
-    return Math.trunc(days);
+    return this.rentRollService.resolveNetDaysFromTerms(terms);
   }
 
   normalizeDateOnlyString(value: string | null | undefined): string | null {
-    if (!value) {
-      return null;
-    }
-    const parsed = this.utilityService.parseDateOnlyStringToDate(value);
-    if (!parsed) {
-      return null;
-    }
-    return this.utilityService.formatDateOnlyForApi(parsed);
+    return this.rentRollService.normalizeDateOnlyString(value);
   }
 
   toAgreementLineIdNumber(value: string | number | null | undefined): number | null {
-    const parsed = Number(value ?? 0);
-    if (!Number.isFinite(parsed) || parsed <= 0) {
-      return null;
-    }
-    return Math.trunc(parsed);
+    return this.rentRollService.toAgreementLineIdNumber(value);
   }
 
   hasAgreementLineIdentifier(row: RentRollRow): boolean {
@@ -1127,15 +811,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   resolveBillMatchPeriod(value: string | null | undefined): string | null {
-    const normalizedDate = this.normalizeDateOnlyString(value);
-    if (!normalizedDate) {
-      return null;
-    }
-    const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(normalizedDate);
-    if (!match) {
-      return null;
-    }
-    return `${match[1]}-${match[2]}`;
+    return this.rentRollService.resolveBillMatchPeriod(value);
   }
 
   updateAgreementLine(
@@ -1152,53 +828,13 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     const propertyAgreementsSnapshot = this.clonePropertyAgreements();
     this.applyOptimisticAgreementLineUpdate(row, updates, optimisticDisplayUpdates);
 
-    if (isReceiptCompanyPropertyId(propertyId)) {
-      const payload: PropertyAgreementLineRequest & { agreementLineId: string } = {
-        agreementLineId,
-        propertyId: RECEIPT_COMPANY_PROPERTY_ID,
-        ...updates
-      };
-      this.propertyAgreementService.updateRentRollAgreementLine(payload).pipe(take(1)).subscribe({
-        next: () => {
-          this.toastr.success('Agreement line updated.', 'Success');
-        },
-        error: () => {
-          this.restorePropertyAgreementsFromSnapshot(propertyAgreementsSnapshot);
-          this.toastr.error('Unable to update agreement line.', 'Error');
-        }
-      });
-      return;
-    }
-
-    this.propertyAgreementService.getPropertyAgreement(propertyId).pipe(take(1)).subscribe({
-      next: agreement => {
-        if (!agreement) {
+    this.rentRollService.saveAgreementLine(row, updates).pipe(take(1)).subscribe({
+      next: saved => {
+        if (!saved) {
           this.restorePropertyAgreementsFromSnapshot(propertyAgreementsSnapshot);
           return;
         }
-        const lines = [...(agreement.agreementLines || [])];
-        const lineIndex = lines.findIndex(line => (line.agreementLineId || null) === agreementLineId);
-        if (lineIndex < 0) {
-          this.restorePropertyAgreementsFromSnapshot(propertyAgreementsSnapshot);
-          return;
-        }
-        lines[lineIndex] = {
-          ...lines[lineIndex],
-          ...updates
-        };
-        const payload: PropertyAgreementRequest = {
-          ...agreement,
-          agreementLines: lines
-        };
-        this.propertyAgreementService.updatePropertyAgreement(payload).pipe(take(1)).subscribe({
-          next: () => {
-            this.toastr.success('Agreement line updated.', 'Success');
-          },
-          error: () => {
-            this.restorePropertyAgreementsFromSnapshot(propertyAgreementsSnapshot);
-            this.toastr.error('Unable to update agreement line.', 'Error');
-          }
-        });
+        this.toastr.success('Agreement line updated.', 'Success');
       },
       error: () => {
         this.restorePropertyAgreementsFromSnapshot(propertyAgreementsSnapshot);

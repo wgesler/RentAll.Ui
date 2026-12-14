@@ -1,0 +1,14 @@
+.mobile-rent-roll-actions-title {
+  padding: 0.5rem 0 0.75rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.mobile-rent-roll-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+}

@@ -45,6 +45,10 @@
   <app-mobile-invoice-list-page [reservationId]="detailId" />
 } @else if (section?.path === 'reservations' && detailId) {
   <app-mobile-reservation-detail #reservationDetail [reservationId]="detailId" (dirtyChange)="onReservationDirtyChange($event)" />
+} @else if (section?.path === 'maintenance' && tab?.path === 'rent-roll') {
+  @if (canViewRentRoll) {
+    <app-mobile-rent-roll />
+  }
 } @else if (section?.path === 'maintenance' && tab?.path === 'inspection' && detailId) {
   <app-mobile-inspection-detail #inspectionDetail [propertyId]="detailId" (propertyCodeChange)="onPropertyCodeChange($event)" (dirtyChange)="onInspectionDirtyChange($event)" />
 } @else if (section?.path === 'maintenance' && tab?.path === 'maintenance' && detailId) {
@@ -58,7 +62,7 @@
 } @else if (section?.path === 'properties' && detailId && tab?.path === 'listing') {
   <app-property-listing [propertyId]="detailId" />
 } @else if (section?.path === 'properties' && detailId && tab?.path === 'history') {
-  <app-property-reservation-history [propertyId]="detailId" />
+  <app-mobile-property-history [propertyId]="detailId" />
 } @else if (section?.path === 'properties' && detailId) {
   <app-mobile-property-detail #propertyDetail [propertyId]="detailId" (dirtyChange)="onPropertyDirtyChange($event)" (propertyCodeChange)="onPropertyCodeChange($event)" />
 } @else if (section) {

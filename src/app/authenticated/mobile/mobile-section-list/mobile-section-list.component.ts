@@ -157,6 +157,7 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
         property: { displayAs: 'Property', maxWidth: '12ch', wrap: false },
         occupant: { displayAs: 'Occupant', maxWidth: '16ch', wrap: false },
         company: { displayAs: 'Company', maxWidth: '14ch', wrap: false },
+        billing: { displayAs: 'Billing', maxWidth: '12ch', wrap: false },
         arrival: { displayAs: 'Arrival', maxWidth: '14ch', wrap: false },
         departure: { displayAs: 'Departure', maxWidth: '14ch', wrap: false }
       };

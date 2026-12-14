@@ -1,0 +1,84 @@
+<div class="mobile-charge-page">
+  <div class="flex items-center gap-3 mobile-sub-titlebar">
+    <button mat-icon-button type="button" (click)="back()" aria-label="Back to invoice">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="mobile-sub-titlebar-static">
+      <mat-icon class="mobile-sub-titlebar-icon">credit_card</mat-icon>
+      <span class="mobile-sub-titlebar-label">Charge Card</span>
+    </div>
+  </div>
+
+  @if (!isPageReady) {
+    <div class="mobile-charge-status">
+      <mat-spinner [diameter]="36"></mat-spinner>
+    </div>
+  } @else {
+    <div class="mobile-charge-card">
+      <dl class="mobile-charge-facts">
+        <div><dt>Reservation</dt><dd>{{ reservation?.reservationCode || '—' }}</dd></div>
+        <div><dt>Invoice</dt><dd>{{ invoice?.invoiceCode || '—' }}</dd></div>
+      </dl>
+
+      @if (loadError) {
+        <p class="mobile-charge-error">{{ loadError }}</p>
+      } @else {
+        <form [formGroup]="form" class="mobile-charge-form form-hide-error-text" (ngSubmit)="charge()">
+          @if (cardsError) {
+            <p class="mobile-charge-error">{{ cardsError }}</p>
+          } @else {
+            <mat-form-field appearance="outline" class="mobile-charge-field">
+              <mat-label>Card</mat-label>
+              <mat-select formControlName="contactCardId">
+                @for (card of cards; track card.contactCardId) {
+                  <mat-option [value]="card.contactCardId">
+                    {{ card.label }}@if (card.expirationDate) { (exp {{ card.expirationDate }})}@if (card.isDefault) { - Default}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+          @if (invoices.length > 0) {
+            <mat-form-field appearance="outline" class="mobile-charge-field">
+              <mat-label>Invoices</mat-label>
+              <mat-select formControlName="invoiceIds" multiple>
+                @for (item of invoices; track item.invoiceId) {
+                  <mat-option [value]="item.invoiceId">{{ item.invoiceCode }} &mdash; {{ item.balanceDue | currency }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+          <mat-form-field appearance="outline" class="mobile-charge-field">
+            <mat-label>Amount</mat-label>
+            <span matTextPrefix>$&nbsp;</span>
+            <input matInput type="text" formControlName="amount" inputmode="decimal" autocomplete="off" (blur)="formatAmount()">
+          </mat-form-field>
+          @if (form.get('amount')?.hasError('max')) {
+            <p class="mobile-charge-error">Pick at least one invoice; the amount can't be more than {{ selectedInvoicesTotal | currency }}.</p>
+          } @else if (form.get('amount')?.invalid && form.get('amount')?.touched) {
+            <p class="mobile-charge-error">Enter an amount greater than zero, like 1250.00.</p>
+          }
+
+          @if (selectedCard) {
+            <dl class="mobile-charge-totals">
+              <div><dt>Amount</dt><dd>{{ enteredAmount | currency }}</dd></div>
+              <div><dt>Surcharge ({{ selectedCard.surchargePercent | number: '1.0-2' }}%)</dt><dd>{{ surchargeAmount | currency }}</dd></div>
+              <div class="mobile-charge-total"><dt>Total charged</dt><dd>{{ totalAmount | currency }}</dd></div>
+            </dl>
+          }
+        </form>
+      }
+
+      <div class="mobile-charge-actions">
+        <button mat-raised-button color="accent" type="button" (click)="back()">
+          <mat-icon>close</mat-icon>
+          Cancel
+        </button>
+        <button mat-raised-button color="primary" type="button" (click)="charge()" [disabled]="!canCharge || isCharging">
+          <mat-icon>payments</mat-icon>
+          Charge
+        </button>
+      </div>
+    </div>
+  }
+</div>

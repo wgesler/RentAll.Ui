@@ -23,6 +23,7 @@ import { UtilityService } from '../../../services/utility.service';
 import { MobileChromeOverlayService } from '../mobile-chrome-overlay.service';
 import { getMobileTicketReturnRoute } from '../mobile-ticket-return.util';
 
+import { MobileRentRollBillHandoffService } from '../mobile-rent-roll-bill-handoff.service';
 @Component({
   standalone: true,
   selector: 'app-mobile-receipt-detail',
@@ -45,6 +46,7 @@ export class MobileReceiptDetailComponent extends ReceiptComponent implements On
   private userReceiptDraftNoticeService = inject(UserReceiptDraftNoticeService);
   private mobileUtilityService = inject(UtilityService);
   private mobileCdr = inject(ChangeDetectorRef);
+  private rentRollBillHandoffService = inject(MobileRentRollBillHandoffService);
 
   mobileReturnTicketId: string | null = null;
   mobileReturnTicketTab: string | null = null;
@@ -56,6 +58,7 @@ export class MobileReceiptDetailComponent extends ReceiptComponent implements On
   receiptPreviewOpen = false;
   receiptPreviewViewerSrc: SafeResourceUrl | null = null;
   receiptPreviewObjectUrl: string | null = null;
+  returnToRentRoll = false;
 
   //#region Mobile-Receipt-Detail
   override ngOnInit(): void {
@@ -81,6 +84,19 @@ export class MobileReceiptDetailComponent extends ReceiptComponent implements On
       this.receiptDraftId = queryReceiptDraftId;
       this.openedExistingReceiptDraft = !!queryReceiptDraftId;
     }
+
+    // Create Bill from mobile Rent Roll: the same pre-filled bill desktop opens.
+    const rentRollEditor = this.receiptId === 'new' && !captureDraft && !queryReceiptDraftId ? this.rentRollBillHandoffService.consumeEditor() : null;
+    if (rentRollEditor) {
+      this.property = rentRollEditor.property;
+      this.prefill = rentRollEditor.prefill;
+      this.agreementLineIdOverride = rentRollEditor.agreementLineId;
+      this.agreementLineNotesOverride = rentRollEditor.agreementLineNotes;
+      if (rentRollEditor.resolvedOfficeId) {
+        this.officeId = rentRollEditor.resolvedOfficeId;
+      }
+    }
+    this.returnToRentRoll = queryParams.get('returnTo') === 'rent-roll';
 
     this.shellContext = this.authService.hasAccountingNavAccess() && this.authService.hasAccountingAccess()
       ? 'accounting'
@@ -441,6 +457,10 @@ export class MobileReceiptDetailComponent extends ReceiptComponent implements On
 
   //#region Utility Methods
   override back(): void {
+    if (this.returnToRentRoll) {
+      void this.mobileRouter.navigate(['/mobile', 'maintenance', 'rent-roll']);
+      return;
+    }
     const ticketRoute = getMobileTicketReturnRoute(this.mobileReturnTicketId, this.mobileReturnTicketTab);
     if (ticketRoute) {
       void this.mobileRouter.navigate(ticketRoute);

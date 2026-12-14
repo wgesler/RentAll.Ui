@@ -19,11 +19,10 @@ import { OfficeResponse } from '../../../organizations/models/office.model';
 import { OfficeService } from '../../../organizations/services/office.service';
 import { TerminologyService } from '../../../organizations/services/terminology.service';
 import { ReservationListResponse, ReservationResponse } from '../../../reservations/models/reservation-model';
-import { ChargeCardDialogData, ChargeCardDialogResult, ChargeCardOnFileResponse, ChargeCardResultDialogData } from '../../../shared/models/payment-gateway.model';
-import { BillingMethod, isCreditCardBillingMethod, ReservationStatus, ReservationType } from '../../../reservations/models/reservation-enum';
+import { ChargeCardOnFileResponse, ChargeCardResultDialogData } from '../../../shared/models/payment-gateway.model';
+import { ReservationStatus, ReservationType } from '../../../reservations/models/reservation-enum';
 import { ProcessPaymentResultsDialogComponent } from '../process-payment-results-dialog/process-payment-results-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
-import { ChargeCardDialogComponent } from '../../../reservations/charge-card-dialog/charge-card-dialog.component';
 import { ChargeCardResultDialogComponent } from '../../../reservations/charge-card-result-dialog/charge-card-result-dialog.component';
 import { ReservationService } from '../../../reservations/services/reservation.service';
 import { PaymentGatewayService } from '../../../shared/services/payment-gateway.service';
@@ -35,8 +34,9 @@ import { UserGroups } from '../../../users/models/user-enums';
 import { ChargeGrouping, Currency, PaymentType, TransactionType, TransactionTypeLabels } from '../../models/accounting-enum';
 import { ChartOfAccountResponse } from '../../models/chart-of-accounts.model';
 import { CostCodesResponse } from '../../models/cost-codes.model';
-import { InvoiceGetRequest, InvoiceLedgerLineLike, InvoiceListDisplayRow, InvoicePreviewSelection, InvoiceResponse, InvoiceSelection, LedgerLineDisplayRow } from '../../models/invoice.model';
+import { InvoiceChargeBadge, InvoiceGetRequest, InvoiceLedgerLineLike, InvoiceListDisplayRow, InvoicePreviewSelection, InvoiceResponse, InvoiceSelection, LedgerLineDisplayRow } from '../../models/invoice.model';
 import { ApplyInvoicePaymentRequest, ProcessPaymentResult, ProcessPaymentResultsDialogData } from '../../models/payment.model';
+import { InvoiceChargeService } from '../../services/invoice-charge.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { PaymentService } from '../../services/payment.service';
 import { ChartOfAccountsService } from '../../services/chart-of-accounts.service';
@@ -96,6 +96,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   private terminologyService = inject(TerminologyService);
   private reservationService = inject(ReservationService);
   private paymentGatewayService = inject(PaymentGatewayService);
+  private invoiceChargeService = inject(InvoiceChargeService);
   private tenantIncidentalsService = inject(TenantIncidentalsService);
   private propertyService = inject(PropertyService);
   private contactService = inject(ContactService);
@@ -800,29 +801,10 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
 
-  /** Reservations billed by credit card are charged through Number instead of a manual payment. */
-  isCardBillingReservation(reservationId: string | null | undefined): boolean {
-    if (!reservationId) {
-      return false;
-    }
-    const billingMethodId = Number(this.reservations.find(r => r.reservationId === reservationId)?.billingMethodId);
-    return isCreditCardBillingMethod(billingMethodId);
-  }
-
   /** Number payment badge: CC (card on file) or ACH (bank on file). A tenant invoice uses the Tenant Billing Method, otherwise the reservation's. */
-  getChargeBadge(invoice: InvoiceResponse): 'CC' | 'ACH' | null {
+  getChargeBadge(invoice: InvoiceResponse): InvoiceChargeBadge {
     const reservation = this.reservations.find(r => r.reservationId === invoice.reservationId);
-    const tenantContactId = getTenantInvoiceContactId(invoice, reservation);
-    if (!tenantContactId) {
-      return this.isCardBillingReservation(invoice.reservationId) ? 'CC' : null;
-    }
-    // Only the reservation's current Tenant Incidentals tenant can be charged for a tenant invoice.
-    const tenantIncidentals = this.tenantIncidentalsByReservationId.get(invoice.reservationId || '');
-    if (!tenantIncidentals || tenantIncidentals.tenantContactId !== tenantContactId) {
-      return null;
-    }
-    const billingMethodId = Number(tenantIncidentals.billingMethodId);
-    return isCreditCardBillingMethod(billingMethodId) ? 'CC' : billingMethodId === BillingMethod.AchDebit ? 'ACH' : null;
+    return this.invoiceChargeService.getChargeBadge(invoice, reservation, this.tenantIncidentalsByReservationId.get(invoice.reservationId || ''));
   }
 
   /** ShowPaid is remembered in this browser (on by default). */
@@ -874,35 +856,11 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
 
   /** CC / ACH action: charge the payer's card or bank account on file, starting from this invoice's balance due. */
   chargeInvoiceCardOnFile(row: InvoiceListDisplayRow): void {
-    const reservationId = String(row?.reservationId || '').trim();
-    if (!reservationId) {
-      return;
-    }
-    const isAch = row.chargeBadge === 'ACH';
-    const reservation = this.reservations.find(r => r.reservationId === reservationId);
-    // Tenant Incidentals: a tenant invoice is charged to the tenant (their card, their invoices), not the company.
-    const contactId = getTenantInvoiceContactId(row, reservation);
-    const dialogRef = this.dialog.open<ChargeCardDialogComponent, ChargeCardDialogData, ChargeCardDialogResult | undefined>(ChargeCardDialogComponent, {
-      data: { reservationId, reservationCode: reservation?.reservationCode || '', suggestedAmount: Math.max(0, Number(row.dueAmountValue) || 0), invoiceId: row.invoiceId, isAch, contactId },
-      autoFocus: 'first-tabbable'
-    });
-
-    dialogRef.afterClosed().pipe(take(1)).subscribe(result => {
-      if (!result || !(result.amount > 0)) {
-        return;
+    const reservation = this.reservations.find(r => r.reservationId === row?.reservationId);
+    this.invoiceChargeService.chargeInvoiceOnFile({ invoiceId: row.invoiceId, reservationId: row.reservationId, contactId: row.contactId, dueAmount: Number(row.dueAmountValue) || 0, chargeBadge: row.chargeBadge ?? null, reservation }).pipe(take(1)).subscribe(approved => {
+      if (approved) {
+        this.loadInvoicesForCurrentSearchCriteria(true);
       }
-      const charge$ = isAch
-        ? this.paymentGatewayService.chargeBankOnFile(reservationId, result.amount, contactId, result.invoiceIds)
-        : this.paymentGatewayService.chargeCardOnFile(reservationId, result.amount, result.contactCardId, contactId, result.invoiceIds);
-      charge$.pipe(take(1)).subscribe({
-        next: (response) => {
-          this.openChargeCardResultDialog({ reservationCode: reservation?.reservationCode || '', response, isAch });
-          if (response?.approved) {
-            this.loadInvoicesForCurrentSearchCriteria(true);
-          }
-        },
-        error: (err: HttpErrorResponse) => this.openChargeCardResultDialog(ChargeCardResultDialogComponent.fromHttpError(reservation?.reservationCode || '', err, isAch))
-      });
     });
   }
 
@@ -1023,14 +981,6 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       map(response => toResult({ reservationCode, response, isAch })),
       catchError((err: HttpErrorResponse) => of(toResult(ChargeCardResultDialogComponent.fromHttpError(reservationCode, err, isAch))))
     );
-  }
-
-  /** Shows Number's answer (approved, partial, declined or error) in a dialog staff can read, instead of a toast. */
-  openChargeCardResultDialog(data: ChargeCardResultDialogData): void {
-    this.dialog.open<ChargeCardResultDialogComponent, ChargeCardResultDialogData>(ChargeCardResultDialogComponent, {
-      data,
-      autoFocus: 'first-tabbable'
-    });
   }
 
   onPayable(event: InvoiceListDisplayRow): void {

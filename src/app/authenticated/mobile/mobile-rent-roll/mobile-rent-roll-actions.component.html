@@ -1,0 +1,19 @@
+<div class="mobile-rent-roll-actions-title">{{ data.title }}</div>
+<div class="mobile-rent-roll-actions">
+  @if (data.canOpenBill) {
+    <button mat-raised-button color="primary" type="button" (click)="choose('open')">
+      <mat-icon>receipt_long</mat-icon>
+      Open Bill
+    </button>
+  }
+  @if (data.canCreateBill) {
+    <button mat-raised-button color="accent" type="button" (click)="choose('create')">
+      <mat-icon>receipt_long</mat-icon>
+      Create Bill
+    </button>
+  }
+  <button mat-raised-button color="primary" type="button" (click)="choose('edit')">
+    <mat-icon>edit</mat-icon>
+    Edit Line
+  </button>
+</div>

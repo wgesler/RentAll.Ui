@@ -88,6 +88,7 @@ const mobileRoutes: Routes = [
   { path: 'documents', loadComponent: () => import('./authenticated/mobile/mobile-documents-page/mobile-documents-page.component').then(m => m.MobileDocumentsPageComponent) },
   { path: 'documents/:id', loadComponent: () => import('./authenticated/mobile/mobile-document-view-page/mobile-document-view-page.component').then(m => m.MobileDocumentViewPageComponent) },
   { path: 'reservations', redirectTo: 'reservations/reservation', pathMatch: 'full' },
+  { path: 'reservations/invoices/:id/:childId/charge', loadComponent: () => import('./authenticated/mobile/mobile-charge-card-page/mobile-charge-card-page.component').then(m => m.MobileChargeCardPageComponent) },
   { path: 'reservations/:tab', loadComponent: () => import('./authenticated/mobile/mobile-section-page/mobile-section-page.component').then(m => m.MobileSectionPageComponent) },
   { path: 'reservations/:tab/:id', loadComponent: () => import('./authenticated/mobile/mobile-section-page/mobile-section-page.component').then(m => m.MobileSectionPageComponent) },
   { path: 'reservations/:tab/:id/:childId', loadComponent: () => import('./authenticated/mobile/mobile-section-page/mobile-section-page.component').then(m => m.MobileSectionPageComponent) },

@@ -1,0 +1,113 @@
+/* Mobile only: the Rent Roll Edit / Add Line dialog opened from mobile Rent Roll (panelClass mobile-rent-roll-edit-line-dialog).
+   The desktop layout is a wide multi-column grid; on a phone every field stacks, and the amounts sit two per row. */
+.mobile-rent-roll-edit-line-dialog {
+  .rent-roll-edit-line-body {
+    min-width: 0 !important;
+    padding: 1rem !important;
+    overflow-x: hidden !important;
+  }
+
+  .rent-roll-edit-line-form {
+    min-width: 0 !important;
+  }
+
+  .rent-roll-edit-line-row,
+  .rent-roll-edit-line-row--meta,
+  .rent-roll-edit-line-row--values,
+  .rent-roll-edit-line-row--extra {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .rent-roll-edit-line-row--amounts {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .rent-roll-edit-line-field,
+  .rent-roll-edit-line-form-field {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* Same compact field sizes as the mobile receipt screen (mobile-receipt-field): 36px fields, 13px text. */
+.mobile-rent-roll-edit-line-dialog {
+  .text-2xl {
+    font-size: 1.125rem !important;
+    line-height: 1.5rem !important;
+  }
+
+  .rent-roll-edit-line-form {
+    gap: 0 !important;
+  }
+
+  .rent-roll-edit-line-row {
+    gap: 0 0.5rem !important;
+  }
+
+  mat-form-field.mat-mdc-form-field {
+    margin-top: 0 !important;
+    margin-bottom: 10px !important;
+
+    .mat-mdc-form-field-subscript-wrapper {
+      display: none !important;
+      min-height: 0 !important;
+      margin-top: 0 !important;
+      padding: 0 !important;
+    }
+
+    .mat-mdc-text-field-wrapper {
+      min-height: 36px !important;
+      padding: 0 10px !important;
+    }
+
+    .mat-mdc-form-field-flex {
+      min-height: 36px !important;
+      align-items: center !important;
+    }
+
+    .mat-mdc-form-field-infix {
+      min-height: 32px !important;
+      padding: 2px 0 !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+
+    .mat-mdc-form-field-input-control {
+      display: flex !important;
+      align-items: center !important;
+    }
+
+    .mat-mdc-form-field-input-control input,
+    .mat-mdc-form-field-input-control textarea {
+      padding: 2px 0 !important;
+      font-size: 13px !important;
+      line-height: 1.25 !important;
+    }
+
+    .mat-mdc-select-value,
+    .mat-mdc-select-min-line,
+    .searchable-trigger-value {
+      font-size: 13px !important;
+      line-height: 1.25 !important;
+    }
+
+    .mat-datepicker-toggle .mat-mdc-icon-button {
+      width: 28px !important;
+      height: 28px !important;
+      padding: 0 !important;
+    }
+
+    .mat-datepicker-toggle .mat-mdc-icon-button .mat-icon {
+      width: 18px !important;
+      height: 18px !important;
+      font-size: 18px !important;
+    }
+
+    .mat-mdc-floating-label.mdc-floating-label:not(.mdc-floating-label--float-above) {
+      top: 50% !important;
+      bottom: auto !important;
+      transform: translateY(-50%) !important;
+      line-height: 1.2 !important;
+    }
+  }
+}

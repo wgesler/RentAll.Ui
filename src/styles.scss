@@ -5,6 +5,7 @@
 @use "./styles/financial-report-header";
 @use "./styles/three-way-toggle";
 @use "app/authenticated/mobile/mobile-list-actions.scss";
+@use "app/authenticated/mobile/mobile-rent-roll-dialog.scss";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
