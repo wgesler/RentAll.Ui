@@ -73,8 +73,8 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
   globalOfficeId: number | null = null;
   panelOpenState: boolean = true;
   showInactive: boolean = false;
-  startDate: Date = this.reservationService.getDefaultReservationListDateRange().startDate;
-  endDate: Date = this.reservationService.getDefaultReservationListDateRange().endDate;
+  searchStartDate: Date = this.reservationService.getDefaultReservationListDateRange().startDate;
+  searchEndDate: Date = this.reservationService.getDefaultReservationListDateRange().endDate;
   reservationListSubscription?: Subscription;
   allReservations: ReservationListDisplay[] = [];
   reservationsDisplay: ReservationListDisplay[] = [];
@@ -246,8 +246,8 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
   getReservations(): void {
     if (!this.itemsToLoad$.value.has('reservations')) return;
 
-    const startDate = this.startDate;
-    const endDate = this.endDate;
+    const startDate = this.searchStartDate;
+    const endDate = this.searchEndDate;
     this.reservationListSubscription?.unsubscribe();
     this.reservationService.ensureReservationListLoaded(startDate, endDate).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'); })).subscribe({
       next: () => {
@@ -536,7 +536,7 @@ resolveOfficeIdsForInvoiceCheck(): number[] {
 
   //#region Filtering Methods
   onDateRangeChange(): void {
-    if (!this.startDate || !this.endDate || this.startDate > this.endDate) {
+    if (!this.searchStartDate || !this.searchEndDate || this.searchStartDate > this.searchEndDate) {
       return;
     }
     this.utilityService.addLoadItem(this.itemsToLoad$, 'reservations');

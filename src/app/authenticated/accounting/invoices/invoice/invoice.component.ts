@@ -26,7 +26,6 @@ import { ContactResponse } from '../../../contacts/models/contact.model';
 import { ContactService } from '../../../contacts/services/contact.service';
 import { PropertyCodeResponse } from '../../../properties/models/property.model';
 import { SearchableSelectComponent } from '../../../shared/searchable-select/searchable-select.component';
-import { TitleBarSelectComponent } from '../../../shared/titlebar-select/titlebar-select.component';
 import { Currency, LedgerLineUnit, TransactionType, TransactionTypeLabels, getCurrency, getCurrencySymbol, getLedgerLineUnits } from '../../models/accounting-enum';
 import { CostCodesResponse } from '../../models/cost-codes.model';
 import { InvoiceMonthlyDataRequest, InvoiceMonthlyDataResponse, InvoicePreviewSelection, InvoiceRequest, InvoiceResponse, LedgerLineListDisplay, LedgerLineRequest, TenantInvoiceDraft } from '../../models/invoice.model';
@@ -38,7 +37,7 @@ import { CostCodesService } from '../../services/cost-codes.service';
 @Component({
     standalone: true,
     selector: 'app-invoice',
-    imports: [CommonModule, MaterialModule, FormsModule, ReactiveFormsModule, SearchableSelectComponent, TitleBarSelectComponent],
+    imports: [CommonModule, MaterialModule, FormsModule, ReactiveFormsModule, SearchableSelectComponent],
     templateUrl: './invoice.component.html',
     styleUrl: './invoice.component.scss'
 })
