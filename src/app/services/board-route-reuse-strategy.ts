@@ -20,6 +20,11 @@ export class BoardRouteReuseStrategy extends BaseRouteReuseStrategy {
     if (!this.isBoardRoute(route)) {
       return;
     }
+    // A null handle means Angular is reattaching the stored board: forget it, never destroy it.
+    if (!handle) {
+      this.storedBoardHandle = null;
+      return;
+    }
     if (this.storedBoardHandle && this.storedBoardHandle !== handle) {
       this.destroyStoredBoard();
     }
