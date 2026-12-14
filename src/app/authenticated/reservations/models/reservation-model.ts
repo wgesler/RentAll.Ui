@@ -256,6 +256,9 @@ export interface ReservationCodeResponse {
   companyName?: string | null;
   tenantName: string;
   reservationTypeId: number;
+  reservationStatusId: number;
+  arrivalDate: CalendarDateString;
+  departureDate: CalendarDateString;
   isActive: boolean;
 }
 

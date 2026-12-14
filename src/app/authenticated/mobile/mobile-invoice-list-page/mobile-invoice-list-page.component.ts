@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Subject, finalize, map, of, skip, switchMap, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription, finalize, map, of, skip, switchMap, take, takeUntil } from 'rxjs';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { FormatterService } from '../../../services/formatter-service';
@@ -50,6 +50,7 @@ export class MobileInvoiceListPageComponent implements OnInit, OnChanges, OnDest
     amount: { displayAs: 'Amount', maxWidth: '12ch', wrap: false }
   };
   selectedOfficeId: number | null = null;
+  reservationCodesSubscription?: Subscription;
 
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['invoices']));
@@ -86,6 +87,7 @@ export class MobileInvoiceListPageComponent implements OnInit, OnChanges, OnDest
   }
 
   reload(): void {
+    this.reservationCodesSubscription?.unsubscribe();
     this.utilityService.addLoadItem(this.itemsToLoad$, 'invoices');
     if (this.reservationId.trim()) {
       this.columns = this.invoiceColumns;
@@ -120,12 +122,12 @@ export class MobileInvoiceListPageComponent implements OnInit, OnChanges, OnDest
 
   //#region Data Load Methods
   loadReservationList(): void {
-    this.reservationService.getReservationList().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'invoices'))).subscribe({
-      next: reservations => {
-        this.rows = this.mappingService.mapReservationList(reservations || [])
-          .filter(reservation => reservation.isActive !== false && this.mappingService.matchesMobileOfficeScope(reservation.officeId, this.selectedOfficeId))
-          .map(reservation => this.mappingService.mapMobileReservationListDisplay(reservation));
-        this.markViewForCheck();
+    this.reservationService.ensureReservationCodesLoaded().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'invoices'))).subscribe({
+      next: () => {
+        this.reservationCodesSubscription = this.reservationService.getAllReservationCodes().pipe(takeUntil(this.destroy$)).subscribe(reservations => {
+          this.rows = this.mappingService.mapMobileReservationCodeDisplays(reservations || [], this.selectedOfficeId);
+          this.markViewForCheck();
+        });
       },
       error: () => {
         this.rows = [];

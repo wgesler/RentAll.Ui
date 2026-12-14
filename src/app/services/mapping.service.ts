@@ -1766,6 +1766,12 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
     };
   }
 
+  mapMobileReservationCodeDisplays(reservations: ReservationCodeResponse[], officeId: number | null): MobileListRow[] {
+    return reservations
+      .filter(reservation => reservation.isActive !== false && this.matchesMobileOfficeScope(reservation.officeId, officeId))
+      .map(reservation => this.mapMobileReservationListDisplay({ ...reservation, arrivalDate: this.formatter.formatDateString(reservation.arrivalDate), departureDate: this.formatter.formatDateString(reservation.departureDate) }));
+  }
+
   mapMobileOwnerPropertyListDisplay(property: PropertyListResponse): MobileListRow {
     return {
       id: property.propertyId || '',
@@ -9427,6 +9433,9 @@ buildEscrowLastRecapAmountsByProperty(
       companyName: reservation.companyName ?? null,
       tenantName: reservation.tenantName ?? '',
       reservationTypeId: reservation.reservationTypeId,
+      reservationStatusId: reservation.reservationStatusId,
+      arrivalDate: reservation.arrivalDate,
+      departureDate: reservation.departureDate,
       isActive: reservation.isActive
     };
   }
@@ -9473,6 +9482,9 @@ buildEscrowLastRecapAmountsByProperty(
       companyName: invoice.companyName ?? null,
       tenantName: invoice.contactName ?? '',
       reservationTypeId: 0,
+      reservationStatusId: 0,
+      arrivalDate: '',
+      departureDate: '',
       isActive: true
     };
   }

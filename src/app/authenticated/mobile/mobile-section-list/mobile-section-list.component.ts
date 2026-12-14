@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BehaviorSubject, Subject, finalize, forkJoin, map, of, skip, switchMap, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription, finalize, forkJoin, map, of, skip, switchMap, take, takeUntil } from 'rxjs';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { MappingService } from '../../../services/mapping.service';
@@ -61,6 +61,7 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
   selectedOfficeId: number | null = null;
   isSuperAdminUser = false;
   showDrafts = false;
+  reservationListSubscription?: Subscription;
 
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['list']));
@@ -117,6 +118,7 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   loadList(): void {
+    this.reservationListSubscription?.unsubscribe();
     this.columns = this.getColumns();
     this.showFilter = this.sectionPath === 'properties' || this.sectionPath === 'reservations' || this.sectionPath === 'contacts';
     if (this.sectionPath === 'properties' || this.tabPath === 'inspection' || this.tabPath === 'maintenance') {
@@ -298,10 +300,13 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   loadReservations(): void {
-    this.reservationService.getReservationList().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'list'))).subscribe({
-      next: reservations => {
-        this.rows = this.mappingService.mapReservationList(reservations || []).filter(reservation => reservation.isActive !== false && this.mappingService.matchesMobileOfficeScope(reservation.officeId, this.selectedOfficeId)).map(reservation => this.mappingService.mapMobileReservationListDisplay(reservation));
-        this.markViewForCheck();
+    const range = this.reservationService.getDefaultReservationListDateRange();
+    this.reservationService.ensureReservationListLoaded(range.startDate, range.endDate).pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'list'))).subscribe({
+      next: () => {
+        this.reservationListSubscription = this.reservationService.getAllReservationList(range.startDate, range.endDate).pipe(takeUntil(this.destroy$)).subscribe(reservations => {
+          this.rows = this.mappingService.mapReservationList(reservations || []).filter(reservation => reservation.isActive !== false && this.mappingService.matchesMobileOfficeScope(reservation.officeId, this.selectedOfficeId)).map(reservation => this.mappingService.mapMobileReservationListDisplay(reservation));
+          this.markViewForCheck();
+        });
       },
       error: () => {
         this.rows = [];

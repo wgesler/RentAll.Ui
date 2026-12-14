@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import {BehaviorSubject, Subject, filter, finalize, firstValueFrom, map, skip, take, takeUntil} from 'rxjs';
+import {BehaviorSubject, Subject, Subscription, filter, finalize, firstValueFrom, map, skip, take, takeUntil} from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
 import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
@@ -73,6 +73,9 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
   globalOfficeId: number | null = null;
   panelOpenState: boolean = true;
   showInactive: boolean = false;
+  startDate: Date = this.reservationService.getDefaultReservationListDateRange().startDate;
+  endDate: Date = this.reservationService.getDefaultReservationListDateRange().endDate;
+  reservationListSubscription?: Subscription;
   allReservations: ReservationListDisplay[] = [];
   reservationsDisplay: ReservationListDisplay[] = [];
   allowedPropertyIds: Set<string> | null = null;
@@ -243,14 +246,19 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
   getReservations(): void {
     if (!this.itemsToLoad$.value.has('reservations')) return;
 
-    this.reservationService.getReservationList().pipe(take(1),finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'); })).subscribe({
-      next: (reservations: ReservationListResponse[]) => {
-        this.isServiceError = false;
-        this.allReservations = this.mappingService.mapReservationList(
-          this.mappingService.normalizeReservationListResponses(reservations || [])
-        ).map(reservation => this.withBillingMethodCell(reservation));
-        this.applyFilters();
-        this.markViewForCheck();
+    const startDate = this.startDate;
+    const endDate = this.endDate;
+    this.reservationListSubscription?.unsubscribe();
+    this.reservationService.ensureReservationListLoaded(startDate, endDate).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservations'); })).subscribe({
+      next: () => {
+        this.reservationListSubscription = this.reservationService.getAllReservationList(startDate, endDate).pipe(takeUntil(this.destroy$)).subscribe((reservations: ReservationListResponse[]) => {
+          this.isServiceError = false;
+          this.allReservations = this.mappingService.mapReservationList(
+            this.mappingService.normalizeReservationListResponses(reservations || [])
+          ).map(reservation => this.withBillingMethodCell(reservation));
+          this.applyFilters();
+          this.markViewForCheck();
+        });
       },
       error: () => {
         this.isServiceError = true;
@@ -527,6 +535,14 @@ resolveOfficeIdsForInvoiceCheck(): number[] {
   //#endregion
 
   //#region Filtering Methods
+  onDateRangeChange(): void {
+    if (!this.startDate || !this.endDate || this.startDate > this.endDate) {
+      return;
+    }
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'reservations');
+    this.getReservations();
+  }
+
   toggleInactive(): void {
     this.showInactive = !this.showInactive;
     this.applyFilters();

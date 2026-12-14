@@ -7,7 +7,7 @@ import { ChargeCardDialogComponent } from '../charge-card-dialog/charge-card-dia
 import { ChargeCardResultDialogComponent } from '../charge-card-result-dialog/charge-card-result-dialog.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { BehaviorSubject, Subject, catchError, concatMap, filter, finalize, firstValueFrom, from, map, of, pairwise, startWith, switchMap, take, takeUntil, tap, toArray } from 'rxjs';
+import { BehaviorSubject, Subject, concatMap, filter, finalize, firstValueFrom, from, map, of, pairwise, startWith, switchMap, take, takeUntil, tap, toArray } from 'rxjs';
 import { InvoiceService } from '../../accounting/services/invoice.service';
 import { RouterUrl } from '../../../app.routes';
 import { CanComponentDeactivate } from '../../../guards/can-deactivate-guard';
@@ -52,7 +52,7 @@ import { AddAlertDialogData } from '../../shared/models/dialog.model';
 import { UnsavedChangesDialogService } from '../../shared/modals/unsaved-changes/unsaved-changes-dialog.service';
 import { BillingMethod, BillingType, DepositType, Frequency, ProrateType, ReferralMethodType, ReservationNotice, ReservationStatus, ReservationType, enabledStatusIdsFromColors, filterEnabledReservationStatuses, getBillingMethods, getBillingTypes, getDepositTypes, getFrequencies, getProrateTypes, getReferralMethodTypes, getReservationNotices, getReservationStatus, getReservationStatuses, getReservationTypes, isClientPaymentBillingMethod, resolveBillingArrivalDate, resolveBillingDepartureDate } from '../models/reservation-enum';
 import { Currency, InvoiceMethod, PaymentIntegrationType, getCurrencies, getInvoiceMethods, normalizeInvoiceMethodId } from '../../accounting/models/accounting-enum';
-import { AdditionalContactRow, ExtraFeeLineDisplay, ExtraFeeLineRequest, ReservationListResponse, ReservationLoadedContext, ReservationNotificationContext, ReservationNotificationFormValue, ReservationRequest, ReservationResponse, ValidationProblemDetails } from '../models/reservation-model';
+import { AdditionalContactRow, ExtraFeeLineDisplay, ExtraFeeLineRequest, ReservationCodeResponse, ReservationLoadedContext, ReservationNotificationContext, ReservationNotificationFormValue, ReservationRequest, ReservationResponse, ValidationProblemDetails } from '../models/reservation-model';
 import { LeaseReloadService } from '../services/lease-reload.service';
 import { ReservationService } from '../services/reservation.service';
 import { PaymentGatewayService } from '../../shared/services/payment-gateway.service';
@@ -162,6 +162,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   additionalContactRows: AdditionalContactRow[] = [];
   propertyCodes: PropertyCodeResponse[] = [];
   availablePropertyCodes: PropertyCodeResponse[] = [];
+  reservationCodes: ReservationCodeResponse[] = [];
   selectedProperty: PropertyResponse | null = null;
   selectedHeaderReservationId: string | null | undefined = undefined;
   organizationId: string = '';
@@ -383,6 +384,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     this.loadContacts();  
     this.loadOrganization();
     this.loadPropertyCodes();
+    this.loadReservationCodes();
     this.loadOffices();
     this.loadAccountingOffices();
 
@@ -944,6 +946,17 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
             this.propertyCodes = [];
             this.availablePropertyCodes = [];
           }
+        });
+      }
+    });
+  }
+
+  loadReservationCodes(): void {
+    this.reservationService.refreshReservationCodes().pipe(take(1)).subscribe({
+      next: () => {
+        this.reservationService.getAllReservationCodes().pipe(takeUntil(this.destroy$)).subscribe((codes: ReservationCodeResponse[]) => {
+          this.reservationCodes = codes || [];
+          this.filterPropertiesByOffice();
         });
       }
     });
@@ -3303,22 +3316,20 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     const currentReservationId = this.reservation.reservationId;
     const currentPropertyId = this.reservation.propertyId;
 
-    this.reservationService.getReservationList().pipe(take(1), catchError(() => of([] as ReservationListResponse[]))).subscribe(list => {
-      const propertyIdsWithConflict = new Set<string>();
-      for (const r of list) {
-        if (r.reservationId === currentReservationId || !r.isActive) continue;
-        if (!r.arrivalDate || !r.departureDate) continue;
-        const rArr = this.normalizeDateForConflict(r.arrivalDate);
-        const rDep = this.normalizeDateForConflict(r.departureDate);
-        if (arrival <= rDep && departure >= rArr) {
-          propertyIdsWithConflict.add(r.propertyId);
-        }
+    const propertyIdsWithConflict = new Set<string>();
+    for (const r of this.reservationCodes) {
+      if (r.reservationId === currentReservationId || !r.isActive) continue;
+      if (!r.arrivalDate || !r.departureDate) continue;
+      const rArr = this.normalizeDateForConflict(r.arrivalDate);
+      const rDep = this.normalizeDateForConflict(r.departureDate);
+      if (arrival <= rDep && departure >= rArr) {
+        propertyIdsWithConflict.add(r.propertyId);
       }
-      this.availablePropertyCodes = officeFiltered.filter(p =>
-        !propertyIdsWithConflict.has(p.propertyId) || p.propertyId === currentPropertyId
-      );
-      this.applySelectedPropertyClearIfOfficeMismatch();
-    });
+    }
+    this.availablePropertyCodes = officeFiltered.filter(p =>
+      !propertyIdsWithConflict.has(p.propertyId) || p.propertyId === currentPropertyId
+    );
+    this.applySelectedPropertyClearIfOfficeMismatch();
   }
 
   normalizeDateForConflict(value: string | Date | null | undefined): Date {

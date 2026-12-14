@@ -18,6 +18,18 @@
               </mat-select>
             </mat-form-field>
           }
+          <mat-form-field appearance="outline" class="titlebar-field-office">
+            <mat-label>Start Date</mat-label>
+            <input matInput [matDatepicker]="reservationListStartPicker" [(ngModel)]="startDate" [ngModelOptions]="{ standalone: true }" (dateChange)="onDateRangeChange()" />
+            <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="reservationListStartPicker"></mat-datepicker-toggle>
+            <mat-datepicker #reservationListStartPicker></mat-datepicker>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="titlebar-field-office">
+            <mat-label>End Date</mat-label>
+            <input matInput [matDatepicker]="reservationListEndPicker" [(ngModel)]="endDate" [ngModelOptions]="{ standalone: true }" (dateChange)="onDateRangeChange()" />
+            <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="reservationListEndPicker"></mat-datepicker-toggle>
+            <mat-datepicker #reservationListEndPicker></mat-datepicker>
+          </mat-form-field>
         </div>
       </div>
       <div class="form-titlebar-actions-wrap uniform-gap">

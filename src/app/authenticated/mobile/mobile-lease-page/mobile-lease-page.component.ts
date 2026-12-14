@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Subject, finalize, skip, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription, finalize, skip, take, takeUntil } from 'rxjs';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { MappingService } from '../../../services/mapping.service';
@@ -45,6 +45,7 @@ export class MobileLeasePageComponent implements OnInit, OnChanges, OnDestroy {
   loadFailed = false;
   isSendingDocuSign = false;
   selectedOfficeId: number | null = null;
+  reservationCodesSubscription?: Subscription;
   leaseFitTimer: ReturnType<typeof setInterval> | null = null;
 
   isPageReady = false;
@@ -120,6 +121,7 @@ export class MobileLeasePageComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   reload(): void {
+    this.reservationCodesSubscription?.unsubscribe();
     this.utilityService.addLoadItem(this.itemsToLoad$, 'lease');
     if (this.reservationId.trim()) {
       this.loadReservation();
@@ -176,12 +178,12 @@ export class MobileLeasePageComponent implements OnInit, OnChanges, OnDestroy {
 
   //#region Data Load Methods
   loadReservationList(): void {
-    this.reservationService.getReservationList().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'lease'))).subscribe({
-      next: reservations => {
-        this.rows = this.mappingService.mapReservationList(reservations || [])
-          .filter(reservation => reservation.isActive !== false && this.mappingService.matchesMobileOfficeScope(reservation.officeId, this.selectedOfficeId))
-          .map(reservation => this.mappingService.mapMobileReservationListDisplay(reservation));
-        this.markViewForCheck();
+    this.reservationService.ensureReservationCodesLoaded().pipe(take(1), finalize(() => this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'lease'))).subscribe({
+      next: () => {
+        this.reservationCodesSubscription = this.reservationService.getAllReservationCodes().pipe(takeUntil(this.destroy$)).subscribe(reservations => {
+          this.rows = this.mappingService.mapMobileReservationCodeDisplays(reservations || [], this.selectedOfficeId);
+          this.markViewForCheck();
+        });
       },
       error: () => {
         this.rows = [];

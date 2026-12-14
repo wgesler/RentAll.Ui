@@ -6,6 +6,7 @@ import { ReservationEventsService } from './reservation-events.service';
 import { AuthService } from '../../../services/auth.service';
 import { ConfigService } from '../../../services/config.service';
 import { MixedMappingService } from '../../../services/mixed-mapping.service';
+import { UtilityService } from '../../../services/utility.service';
 import { ReservationCodeResponse, ReservationListResponse, ReservationActiveStateResponse, ReservationRequest, ReservationResponse, ReservationTrackerResponse, ReservationTrackerResponseGetByIdsRequest, ReservationTrackerResponseGetByIdsResponse, ReservationTrackerResponseOption, ReservationTrackerResponseOptionRequest, ReservationTrackerResponseRequest } from '../models/reservation-model';
 import { ApplyReservationRentChangeRequest, RentHistoryRequest, RentHistoryResponse } from '../models/rent-history.model';
 import { BilledMatchupResponse } from '../models/billed-matchup.model';
@@ -23,6 +24,7 @@ export class ReservationService {
   private securityDepositService = inject(SecurityDepositService);
   private reservationEvents = inject(ReservationEventsService);
   private injector = inject(Injector);
+  private utilityService = inject(UtilityService);
 
   private readonly controller = this.configService.config().apiUrl + 'reservation/';
   reservationSaved$ = this.reservationEvents.reservationSaved$;
@@ -31,6 +33,9 @@ export class ReservationService {
   private loadedOrganizationId: string | null = null;
   private reservationCodesLoad$: Observable<ReservationCodeResponse[]> | null = null;
   private reservationCodesLoadOrganizationId: string | null = null;
+  private reservationLists = new Map<string, BehaviorSubject<ReservationListResponse[]>>();
+  private reservationListLoads = new Map<string, Observable<ReservationListResponse[]>>();
+  private reservationListOrganizationId: string | null = null;
 
   getOrganizationId(): string {
     return this.authService.getUser()?.organizationId?.trim() ?? '';
@@ -39,6 +44,11 @@ export class ReservationService {
   // GET: Get reservation list (summary view)
   getReservationList(): Observable<ReservationListResponse[]> {
     return this.http.get<ReservationListResponse[]>(this.controller + 'list');
+  }
+
+  // GET: Reservation list rows that overlap the date range (arrival <= endDate and departure >= startDate)
+  getReservationListByDateRange(startDate: string, endDate: string): Observable<ReservationListResponse[]> {
+    return this.http.post<ReservationListResponse[]>(this.controller + 'search', { startDate, endDate });
   }
 
   getReservationsByOwner(ownerId: string): Observable<ReservationListResponse[]> {
@@ -112,6 +122,7 @@ export class ReservationService {
       return;
     }
     this.refreshReservationCodes().pipe(take(1)).subscribe();
+    this.refreshCachedReservationListsAfterMutation();
   }
 
   clearReservationCodes(): void {
@@ -120,6 +131,82 @@ export class ReservationService {
     this.allReservationCodes$.next([]);
     this.reservationCodesLoaded$.next(false);
     this.loadedOrganizationId = null;
+    this.clearReservationLists();
+  }
+
+  /** Default reservation list window: 6 months back through 12 months ahead. */
+  getDefaultReservationListDateRange(): { startDate: Date; endDate: Date } {
+    const startDate = new Date();
+    startDate.setHours(0, 0, 0, 0);
+    startDate.setMonth(startDate.getMonth() - 6);
+    const endDate = new Date();
+    endDate.setHours(0, 0, 0, 0);
+    endDate.setMonth(endDate.getMonth() + 12);
+    return { startDate, endDate };
+  }
+
+  /** Loads the date-range reservation list once per session; later calls return the cache and refresh it in the background. */
+  ensureReservationListLoaded(startDate: Date, endDate: Date): Observable<ReservationListResponse[]> {
+    const key = this.getReservationListKey(startDate, endDate);
+    const id = this.getOrganizationId();
+    if (!key || !id) {
+      return of([]);
+    }
+    if (this.reservationListOrganizationId !== id) {
+      this.clearReservationLists();
+      this.reservationListOrganizationId = id;
+    }
+    const cached = this.reservationLists.get(key);
+    if (cached) {
+      this.loadReservationList(key).subscribe({ error: () => {} });
+      return cached.pipe(take(1));
+    }
+    return this.loadReservationList(key);
+  }
+
+  getAllReservationList(startDate: Date, endDate: Date): Observable<ReservationListResponse[]> {
+    const key = this.getReservationListKey(startDate, endDate);
+    const cached = key ? this.reservationLists.get(key) : undefined;
+    return cached ? cached.asObservable() : of([]);
+  }
+
+  refreshCachedReservationListsAfterMutation(): void {
+    this.reservationLists.forEach((_, key) => this.loadReservationList(key).subscribe({ error: () => {} }));
+  }
+
+  clearReservationLists(): void {
+    this.reservationLists.clear();
+    this.reservationListLoads.clear();
+    this.reservationListOrganizationId = null;
+  }
+
+  loadReservationList(key: string): Observable<ReservationListResponse[]> {
+    const inFlight = this.reservationListLoads.get(key);
+    if (inFlight) {
+      return inFlight;
+    }
+    const [startDate, endDate] = key.split('|');
+    const load$ = this.getReservationListByDateRange(startDate, endDate).pipe(
+      map(list => list || []),
+      tap(list => {
+        const cached = this.reservationLists.get(key);
+        if (cached) {
+          cached.next(list);
+        } else {
+          this.reservationLists.set(key, new BehaviorSubject<ReservationListResponse[]>(list));
+        }
+      }),
+      finalize(() => this.reservationListLoads.delete(key)),
+      shareReplay({ bufferSize: 1, refCount: false })
+    );
+    this.reservationListLoads.set(key, load$);
+    return load$;
+  }
+
+  getReservationListKey(startDate: Date, endDate: Date): string {
+    const start = this.utilityService.formatDateOnlyForApi(startDate);
+    const end = this.utilityService.formatDateOnlyForApi(endDate);
+    return start && end ? start + '|' + end : '';
   }
 
   getAllReservationCodes(): Observable<ReservationCodeResponse[]> {
