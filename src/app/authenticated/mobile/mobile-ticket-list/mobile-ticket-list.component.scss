@@ -15,6 +15,11 @@
   max-width: 100%;
 }
 
+/* Row numbers sit right against the left edge (only the device safe area is kept), matching the other mobile lists. */
+.tableDiv.mobile-page-inline-padding {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
 .mobile-ticket-table {
   width: 100%;
   border-collapse: collapse;
@@ -56,7 +61,9 @@
 
 .mobile-ticket-table .col-no {
   width: 2.25rem;
-  text-align: center;
+  padding-left: 6px;
+  padding-right: 6px;
+  text-align: left;
 }
 
 .mobile-ticket-table .col-attention {

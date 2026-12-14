@@ -25,6 +25,7 @@ import { ColumnSet } from '../../shared/data-table/models/column-data';
 import { MobileListTableComponent } from '../mobile-list-table/mobile-list-table.component';
 import { MobileListRow } from '../mobile-list-table/mobile-list.model';
 
+import { OfficeResponse } from '../../organizations/models/office.model';
 @Component({
   standalone: true,
   selector: 'app-mobile-section-list',
@@ -61,6 +62,7 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
   selectedOfficeId: number | null = null;
   isSuperAdminUser = false;
   showDrafts = false;
+  offices: OfficeResponse[] = [];
   reservationListSubscription?: Subscription;
   propertyListSubscription?: Subscription;
 
@@ -99,6 +101,7 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
       this.showDrafts = nextShowDrafts;
     });
     this.syncDraftModeFromQuery();
+    this.loadOffices();
     this.loadList();
   }
 
@@ -188,7 +191,7 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
       };
     }
     if (this.sectionPath === 'properties') {
-      return {
+      const propertyColumns: ColumnSet = {
         property: { displayAs: 'Property', maxWidth: '12ch', wrap: false },
         externalRefNo: { displayAs: 'Ref No', maxWidth: '14ch', wrap: false },
         contact: { displayAs: 'Owner/Vendor', maxWidth: '25ch', wrap: false },
@@ -202,6 +205,10 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
         type: { displayAs: 'Type', maxWidth: '13ch', wrap: false },
         rate: { displayAs: 'Rate', maxWidth: '15ch', wrap: false }
       };
+      if (!this.officeUsesExternalRefNo()) {
+        delete propertyColumns['externalRefNo'];
+      }
+      return propertyColumns;
     }
     return {
       property: { displayAs: 'Property', maxWidth: '12ch', wrap: false }
@@ -284,6 +291,32 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
   //#endregion
 
   //#region Data Load Methods
+  loadOffices(): void {
+    const organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
+    if (!organizationId) {
+      return;
+    }
+    this.officeService.ensureOfficesLoaded(organizationId).pipe(take(1)).subscribe({
+      next: () => {
+        this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe(offices => {
+          this.offices = offices || [];
+          if (this.sectionPath === 'properties') {
+            this.columns = this.getColumns();
+            this.markViewForCheck();
+          }
+        });
+      }
+    });
+  }
+
+  /** Same rule as the desktop property list: the selected office's setting, or any office when all offices are shown. */
+  officeUsesExternalRefNo(): boolean {
+    if (this.selectedOfficeId != null && this.selectedOfficeId > 0) {
+      return !!this.offices.find(office => office.officeId === this.selectedOfficeId)?.useExternalRefNo;
+    }
+    return this.offices.some(office => !!office.useExternalRefNo);
+  }
+
   loadProperties(): void {
     const userId = this.authService.getUser()?.userId?.trim() ?? '';
     if (!userId) {
@@ -309,10 +342,6 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
       next: () => {
         this.propertyListSubscription = this.propertyService.getAllPropertySelectionList(userId).pipe(takeUntil(this.destroy$)).subscribe(properties => {
           this.rows = this.mappingService.mapPropertyListRows(properties || []).filter(property => property.isActive !== false && this.mappingService.matchesMobileOfficeScope(property.officeId, this.selectedOfficeId)).map(property => this.mappingService.mapMobilePropertyListRowDisplay(property));
-          this.columns = this.getColumns();
-          if (!this.rows.some(row => row['externalRefNo'])) {
-            delete this.columns['externalRefNo'];
-          }
           this.markViewForCheck();
         });
       },

@@ -1,4 +1,4 @@
-import { ComponentRef, Injectable, inject } from '@angular/core';
+import { ComponentRef, Injectable, Injector, inject } from '@angular/core';
 import { ActivatedRouteSnapshot, BaseRouteReuseStrategy, DetachedRouteHandle } from '@angular/router';
 import { RouterToken } from '../app.routes.tokens';
 import { AuthService } from './auth.service';
@@ -6,18 +6,11 @@ import { AuthService } from './auth.service';
 /** Keeps the reservation board alive when leaving it, so leaving and returning skip its teardown and rebuild. All other routes behave as default. */
 @Injectable()
 export class BoardRouteReuseStrategy extends BaseRouteReuseStrategy {
-  private authService = inject(AuthService);
+  // AuthService is looked up lazily: it depends on Router, which depends on this strategy, so injecting it here is circular.
+  private injector = inject(Injector);
 
   storedBoardHandle: DetachedRouteHandle | null = null;
-
-  constructor() {
-    super();
-    this.authService.getIsLoggedIn$().subscribe(isLoggedIn => {
-      if (!isLoggedIn) {
-        this.destroyStoredBoard();
-      }
-    });
-  }
+  isWatchingLogout = false;
 
   override shouldDetach(route: ActivatedRouteSnapshot): boolean {
     return this.isBoardRoute(route);
@@ -31,6 +24,19 @@ export class BoardRouteReuseStrategy extends BaseRouteReuseStrategy {
       this.destroyStoredBoard();
     }
     this.storedBoardHandle = handle;
+    this.watchLogout();
+  }
+
+  watchLogout(): void {
+    if (this.isWatchingLogout) {
+      return;
+    }
+    this.isWatchingLogout = true;
+    this.injector.get(AuthService).getIsLoggedIn$().subscribe(isLoggedIn => {
+      if (!isLoggedIn) {
+        this.destroyStoredBoard();
+      }
+    });
   }
 
   override shouldAttach(route: ActivatedRouteSnapshot): boolean {
