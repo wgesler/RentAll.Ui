@@ -1107,9 +1107,15 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       phoneControl?.setValidators([Validators.required, Validators.pattern(/^(\([0-9]{3}\) [0-9]{3}-[0-9]{4}|\+[0-9\s]+|^$)$/)]);
       emailControl?.setValidators([Validators.required, Validators.email]);
       address1Control?.setValidators([Validators.required]);
-      cityControl?.setValidators([Validators.required]);
-      stateControl?.setValidators([Validators.required]);
-      zipControl?.setValidators([Validators.required]);
+      if (this.form.get('isInternational')?.value) {
+        cityControl?.clearValidators();
+        stateControl?.clearValidators();
+        zipControl?.clearValidators();
+      } else {
+        cityControl?.setValidators([Validators.required]);
+        stateControl?.setValidators([Validators.required]);
+        zipControl?.setValidators([Validators.required]);
+      }
     } else if (entityTypeId === EntityType.Vendor) {
       companyEmailControl?.setValidators([Validators.email]);
       displayNameControl?.clearValidators();
@@ -1477,20 +1483,14 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       const zipControl = this.form.get('zip');
       const isCompany = this.form.get('entityTypeId')?.value === EntityType.Company;
 
-      if (isInternational && !isCompany) {
+      if (isCompany && !isInternational) {
+        cityControl?.setValidators([Validators.required]);
+        stateControl?.setValidators([Validators.required]);
+        zipControl?.setValidators([Validators.required]);
+      } else {
         cityControl?.clearValidators();
         stateControl?.clearValidators();
         zipControl?.clearValidators();
-      } else {
-        if (isCompany) {
-          cityControl?.setValidators([Validators.required]);
-          stateControl?.setValidators([Validators.required]);
-          zipControl?.setValidators([Validators.required]);
-        } else {
-          cityControl?.clearValidators();
-          stateControl?.clearValidators();
-          zipControl?.clearValidators();
-        }
       }
 
       cityControl?.updateValueAndValidity({ emitEvent: false });
