@@ -9,12 +9,6 @@
   color: var(--color-text-secondary);
 }
 
-.pricing-heading {
-  margin: 1rem 0 0.75rem;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
 .pricing-error {
   margin: 0 0 0.5rem;
   color: var(--color-danger);
@@ -23,8 +17,9 @@
 .pricing-summary {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.75rem;
-  margin: 1rem 0 0.25rem;
+  margin: 1rem 0 0;
 }
 
 .pricing-summary > div {
@@ -32,42 +27,41 @@
   flex-direction: column;
   min-width: 10rem;
   padding: 0.5rem 0.875rem;
-  border: 1px solid var(--color-surface-strong);
+  border: 1px solid var(--mat-sys-outline-variant, var(--color-surface-strong));
   border-radius: 8px;
 }
 
 .pricing-summary-label {
   color: var(--color-text-muted);
-  font-size: 0.8125rem;
-}
-
-.pricing-summary-value {
-  font-size: 1.25rem;
-  font-weight: 600;
 }
 
 .pricing-table-wrap {
   overflow-x: auto;
-  border: 1px solid var(--color-surface-strong);
+  border: 1px solid var(--mat-sys-outline-variant, var(--color-surface-strong));
   border-radius: 8px;
 }
 
 .pricing-table {
+  --pricing-table-border: var(--mat-sys-outline-variant, var(--color-surface-strong));
+  --pricing-table-header-bg: var(--mat-sys-surface-container-low, var(--color-surface-muted));
   width: 100%;
   border-collapse: collapse;
   white-space: nowrap;
+  /* Same text as the invoice line tables. */
+  font-size: 14px;
+  line-height: 1.25;
 }
 
 .pricing-table th,
 .pricing-table td {
   padding: 0.4rem 0.875rem;
   text-align: right;
-  border-bottom: 1px solid var(--color-surface-strong);
+  border-bottom: 1px solid var(--pricing-table-border);
 }
 
 .pricing-table thead th {
-  font-weight: 600;
-  background: var(--color-surface-strong);
+  font-weight: 500;
+  background: var(--pricing-table-header-bg);
 }
 
 .pricing-table .pricing-label {
@@ -79,7 +73,7 @@
 }
 
 .pricing-table thead .pricing-label {
-  background: var(--color-surface-strong);
+  background: var(--pricing-table-header-bg);
 }
 
 .pricing-table .pricing-total-col {
@@ -87,7 +81,7 @@
 }
 
 .pricing-subtotal td {
-  border-top: 2px solid var(--color-surface-strong);
+  border-top: 2px solid var(--pricing-table-border);
   font-weight: 600;
 }
 

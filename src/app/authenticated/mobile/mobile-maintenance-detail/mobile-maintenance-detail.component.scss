@@ -1,3 +1,4 @@
+@use 'sass:meta';
 :host {
   display: block;
   max-width: 100%;
@@ -71,7 +72,7 @@
   resize: vertical;
 }
 
-@import './mobile-maintenance-line-cards.scss';
+@include meta.load-css('./mobile-maintenance-line-cards.scss');
 
 .mobile-maintenance-accordion {
   padding: 0 1rem;

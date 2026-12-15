@@ -5,6 +5,7 @@ import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
 import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
+import { TitleBarSelectComponent } from '../../shared/titlebar-select/titlebar-select.component';
 import { FormatterService } from '../../../services/formatter-service';
 import { UtilityService } from '../../../services/utility.service';
 import { PricingFeatureResponse, PricingGrandTotal, PricingOrganizationResponse, PricingOrganizationTotal, PricingRequest, PricingResponse } from '../models/pricing.model';
@@ -17,7 +18,7 @@ const COUNT_PATTERN = /^\s*[0-9]+\s*$/;
 @Component({
   standalone: true,
   selector: 'app-pricing',
-  imports: [CommonModule, MaterialModule, ReactiveFormsModule],
+  imports: [CommonModule, MaterialModule, ReactiveFormsModule, TitleBarSelectComponent],
   templateUrl: './pricing.component.html',
   styleUrl: './pricing.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -32,6 +33,8 @@ export class PricingComponent implements OnInit, OnDestroy {
 
   features: PricingFeatureResponse[] = [];
   organizations: PricingOrganizationResponse[] = [];
+  organizationTitleBarOptions: { value: string; label: string; code?: string }[] = [];
+  selectedOrganizationId: string | null = null;
   totals: PricingOrganizationTotal[] = [];
   grandTotal: PricingGrandTotal | null = null;
   loadFailed = false;
@@ -67,6 +70,12 @@ export class PricingComponent implements OnInit, OnDestroy {
 
   markViewForCheck(): void {
     this.cdr.markForCheck();
+  }
+
+  /** Like Billing: pick one organization to see only its subscription; none shows every organization. */
+  onOrganizationDropdownChange(value: string | number | null): void {
+    this.selectedOrganizationId = value == null || value === '' ? null : String(value);
+    this.recalculate();
   }
 
   savePricing(): void {
@@ -121,6 +130,10 @@ export class PricingComponent implements OnInit, OnDestroy {
   applyResponse(response: PricingResponse): void {
     this.features = [...(response?.features || [])].sort((left, right) => left.featureTypeId - right.featureTypeId);
     this.organizations = response?.organizations || [];
+    this.organizationTitleBarOptions = this.organizations.map(organization => ({ value: organization.organizationId, label: organization.name || '', code: organization.organizationCode || '' }));
+    if (this.selectedOrganizationId && !this.organizations.some(organization => organization.organizationId === this.selectedOrganizationId)) {
+      this.selectedOrganizationId = null;
+    }
     const featureArray = this.fb.array(this.features.map(feature => this.fb.group({
       featureTypeId: [feature.featureTypeId],
       monthlyPrice: [this.parsePrice(feature.monthlyPrice).toFixed(2), [Validators.required, Validators.pattern(PRICE_PATTERN)]]
@@ -149,10 +162,19 @@ export class PricingComponent implements OnInit, OnDestroy {
   }
   //#endregion
 
+  //#region Get Methods
+  /** Table feature rows: every feature for all organizations; only the features it has for one organization. */
+  get visibleFeatures(): PricingFeatureResponse[] {
+    const selected = this.selectedOrganizationId ? this.totals[0] : null;
+    return selected ? this.features.filter(feature => selected.featureAmounts[feature.featureTypeId] != null) : this.features;
+  }
+  //#endregion
+
   //#region Utility Methods
   recalculate(): void {
     const rates = this.getRates();
-    this.totals = this.organizations.map(organization => this.pricingService.calculateOrganization(rates, organization));
+    const organizations = this.selectedOrganizationId ? this.organizations.filter(organization => organization.organizationId === this.selectedOrganizationId) : this.organizations;
+    this.totals = organizations.map(organization => this.pricingService.calculateOrganization(rates, organization));
     this.grandTotal = this.pricingService.calculateGrandTotal(rates, this.totals);
     this.markViewForCheck();
   }

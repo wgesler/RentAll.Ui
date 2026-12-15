@@ -1,10 +1,11 @@
+@use 'sass:meta';
 .mobile-email-page {
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
-@import '../mobile-sub-titlebar.scss';
+@include meta.load-css('../mobile-sub-titlebar.scss');
 
 .mobile-email-card {
   margin: 0.75rem 1rem 1rem;
@@ -28,7 +29,7 @@
   }
 }
 
-@import '../../email/email-create/email-create.component.scss';
+@include meta.load-css('../../email/email-create/email-create.component.scss');
 
 .email-container {
   padding: 0.75rem 1rem 1rem;

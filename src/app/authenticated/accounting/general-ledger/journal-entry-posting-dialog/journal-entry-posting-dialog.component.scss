@@ -1,4 +1,4 @@
-@import '../../bank/reconcile/begin-reconciliation-dialog.component.scss';
+@use '../../bank/reconcile/begin-reconciliation-dialog.component.scss';
 
 .begin-reconciliation-dialog-wrap {
   min-width: min(100%, 72rem);

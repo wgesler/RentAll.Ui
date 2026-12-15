@@ -1,3 +1,4 @@
+@use 'sass:meta';
 :host {
   display: block;
   max-width: 100%;
@@ -193,7 +194,7 @@
   background: transparent;
 }
 
-@import '../mobile-maintenance-detail/mobile-maintenance-line-cards.scss';
+@include meta.load-css('../mobile-maintenance-detail/mobile-maintenance-line-cards.scss');
 
 :host ::ng-deep .mobile-property-accordion app-mobile-property-agreement {
   display: block;
