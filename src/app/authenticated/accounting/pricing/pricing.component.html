@@ -1,0 +1,153 @@
+<div class="flex content-card-wrap justify-center items-start">
+  <section class="content-card">
+    <div class="flex justify-between items-center gap-3 rounded-t-lg bg-slate-300 py-0 pl-8 pr-4 property-titlebar dbg-band-actions">
+      <div class="flex items-center flex-wrap py-4">
+        <span class="flex flex-shrink-0 items-center gap-2">
+          <mat-icon class="flex-shrink-0">sell</mat-icon>
+          <span class="flex-shrink-0 text-xl font-medium">Pricing</span>
+        </span>
+      </div>
+      <button mat-raised-button color="primary" type="button" class="text-nowrap flex-shrink-0" (click)="savePricing()" [disabled]="!isPageReady || loadFailed || isSubmitting || form.invalid || form.pristine">
+        <mat-icon>save</mat-icon>
+        Save
+      </button>
+    </div>
+
+    <mat-card>
+      <div class="dbg-band-main pricing-body">
+        @if (!isPageReady) {
+          <div class="pricing-status">
+            <mat-spinner [diameter]="40"></mat-spinner>
+          </div>
+        } @else if (loadFailed) {
+          <p class="pricing-status">Unable to load pricing.</p>
+        } @else {
+          <form [formGroup]="form" class="form-hide-error-text">
+            <h3 class="pricing-heading">Feature Prices (monthly)</h3>
+            <div class="grid grid-cols-5 form-standard-grid" formArrayName="features">
+              @for (feature of features; track feature.featureTypeId; let i = $index) {
+                <mat-form-field appearance="outline" [formGroupName]="i">
+                  <mat-label>{{ feature.featureTypeDescription }}</mat-label>
+                  <span matTextPrefix>$&nbsp;</span>
+                  <input matInput type="text" formControlName="monthlyPrice" inputmode="decimal" autocomplete="off" (blur)="formatPriceControl('monthlyPrice', i)">
+                </mat-form-field>
+              }
+            </div>
+
+            <h3 class="pricing-heading">Properties and Offices</h3>
+            <div class="grid grid-cols-4 form-standard-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Included Properties</mat-label>
+                <input matInput type="text" formControlName="includedProperties" inputmode="numeric" autocomplete="off">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Each Additional Property</mat-label>
+                <span matTextPrefix>$&nbsp;</span>
+                <input matInput type="text" formControlName="propertyPrice" inputmode="decimal" autocomplete="off" (blur)="formatPriceControl('propertyPrice')">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Included Offices</mat-label>
+                <input matInput type="text" formControlName="includedOffices" inputmode="numeric" autocomplete="off">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Each Additional Office</mat-label>
+                <span matTextPrefix>$&nbsp;</span>
+                <input matInput type="text" formControlName="officePrice" inputmode="decimal" autocomplete="off" (blur)="formatPriceControl('officePrice')">
+              </mat-form-field>
+            </div>
+            @if (form.invalid) {
+              <p class="pricing-error">Prices need numbers with up to 2 decimals; included counts need whole numbers.</p>
+            }
+          </form>
+
+          @if (grandTotal) {
+            <div class="pricing-summary">
+              <div><span class="pricing-summary-label">Organizations</span><span class="pricing-summary-value">{{ totals.length }}</span></div>
+              <div><span class="pricing-summary-label">Monthly revenue</span><span class="pricing-summary-value">{{ formatAmount(grandTotal.monthly) }}</span></div>
+              <div><span class="pricing-summary-label">Annual revenue</span><span class="pricing-summary-value">{{ formatAmount(grandTotal.annual) }}</span></div>
+            </div>
+          }
+
+          <h3 class="pricing-heading">Organizations</h3>
+          @if (totals.length === 0) {
+            <p class="pricing-status">No active organizations.</p>
+          } @else {
+            <div class="pricing-table-wrap">
+              <table class="pricing-table">
+                <thead>
+                  <tr>
+                    <th class="pricing-label">Feature</th>
+                    @for (total of totals; track total.organizationId) {
+                      <th [title]="total.organizationCode">{{ total.name }}</th>
+                    }
+                    <th class="pricing-total-col">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (feature of features; track feature.featureTypeId) {
+                    <tr>
+                      <td class="pricing-label">{{ feature.featureTypeDescription }}</td>
+                      @for (total of totals; track total.organizationId) {
+                        <td>{{ formatAmount(total.featureAmounts[feature.featureTypeId]) }}</td>
+                      }
+                      <td class="pricing-total-col">{{ formatAmount(grandTotal?.featureAmounts?.[feature.featureTypeId]) }}</td>
+                    </tr>
+                  }
+                  <tr class="pricing-subtotal">
+                    <td class="pricing-label">Feature subtotal</td>
+                    @for (total of totals; track total.organizationId) {
+                      <td>{{ formatAmount(total.featureSubtotal) }}</td>
+                    }
+                    <td class="pricing-total-col">{{ formatAmount(grandTotal?.featureSubtotal) }}</td>
+                  </tr>
+                  <tr>
+                    <td class="pricing-label">Active properties</td>
+                    @for (total of totals; track total.organizationId) {
+                      <td>{{ total.activeProperties }}</td>
+                    }
+                    <td class="pricing-total-col">{{ grandTotal?.activeProperties }}</td>
+                  </tr>
+                  <tr>
+                    <td class="pricing-label">Property fees</td>
+                    @for (total of totals; track total.organizationId) {
+                      <td>{{ formatAmount(total.propertyFees) }}</td>
+                    }
+                    <td class="pricing-total-col">{{ formatAmount(grandTotal?.propertyFees) }}</td>
+                  </tr>
+                  <tr>
+                    <td class="pricing-label">Active offices</td>
+                    @for (total of totals; track total.organizationId) {
+                      <td>{{ total.activeOffices }}</td>
+                    }
+                    <td class="pricing-total-col">{{ grandTotal?.activeOffices }}</td>
+                  </tr>
+                  <tr>
+                    <td class="pricing-label">Office fees</td>
+                    @for (total of totals; track total.organizationId) {
+                      <td>{{ formatAmount(total.officeFees) }}</td>
+                    }
+                    <td class="pricing-total-col">{{ formatAmount(grandTotal?.officeFees) }}</td>
+                  </tr>
+                  <tr class="pricing-strong">
+                    <td class="pricing-label">Monthly subscription</td>
+                    @for (total of totals; track total.organizationId) {
+                      <td>{{ formatAmount(total.monthly) }}</td>
+                    }
+                    <td class="pricing-total-col">{{ formatAmount(grandTotal?.monthly) }}</td>
+                  </tr>
+                  <tr class="pricing-strong">
+                    <td class="pricing-label">Annual subscription</td>
+                    @for (total of totals; track total.organizationId) {
+                      <td>{{ formatAmount(total.annual) }}</td>
+                    }
+                    <td class="pricing-total-col">{{ formatAmount(grandTotal?.annual) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      </div>
+    </mat-card>
+  </section>
+</div>

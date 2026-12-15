@@ -1,0 +1,100 @@
+.pricing-body {
+  padding: 0.5rem 1rem 1.5rem;
+}
+
+.pricing-status {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem;
+  color: var(--color-text-secondary);
+}
+
+.pricing-heading {
+  margin: 1rem 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.pricing-error {
+  margin: 0 0 0.5rem;
+  color: var(--color-danger);
+}
+
+.pricing-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0 0.25rem;
+}
+
+.pricing-summary > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 10rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--color-surface-strong);
+  border-radius: 8px;
+}
+
+.pricing-summary-label {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.pricing-summary-value {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.pricing-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-surface-strong);
+  border-radius: 8px;
+}
+
+.pricing-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.pricing-table th,
+.pricing-table td {
+  padding: 0.4rem 0.875rem;
+  text-align: right;
+  border-bottom: 1px solid var(--color-surface-strong);
+}
+
+.pricing-table thead th {
+  font-weight: 600;
+  background: var(--color-surface-strong);
+}
+
+.pricing-table .pricing-label {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: left;
+  background: var(--color-surface, #fff);
+}
+
+.pricing-table thead .pricing-label {
+  background: var(--color-surface-strong);
+}
+
+.pricing-table .pricing-total-col {
+  font-weight: 600;
+}
+
+.pricing-subtotal td {
+  border-top: 2px solid var(--color-surface-strong);
+  font-weight: 600;
+}
+
+.pricing-strong td {
+  font-weight: 600;
+}
+
+.pricing-table tbody tr:last-child td {
+  border-bottom: none;
+}

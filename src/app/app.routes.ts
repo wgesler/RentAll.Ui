@@ -35,6 +35,7 @@ export const authRoutes: Routes = [
   { path: RouterToken.Accounting, loadComponent: () => import('./authenticated/accounting/accounting-shell/accounting-shell.component').then(m => m.AccountingShellComponent), canActivate: [authRouteGuard] },
   { path: RouterToken.BillingList, loadComponent: () => import('./authenticated/accounting/billing-shell/billing-shell.component').then(m => m.BillingShellComponent), canActivate: [authRouteGuard] },
   { path: RouterToken.Billing, loadComponent: () => import('./authenticated/accounting/invoices/billing/billing.component').then(m => m.BillingComponent), canActivate: [authRouteGuard] },
+  { path: RouterToken.Pricing, loadComponent: () => import('./authenticated/accounting/pricing/pricing.component').then(m => m.PricingComponent), canActivate: [authRouteGuard] },
   { path: RouterToken.BillingCreate, loadComponent: () => import('./authenticated/accounting/invoices/billing-create/billing-create.component').then(m => m.BillingCreateComponent), canActivate: [authRouteGuard] },
   { path: RouterToken.InvoiceCreate, loadComponent: () => import('./authenticated/accounting/invoices/invoice-create/invoice-create.component').then(m => m.InvoiceCreateComponent), canActivate: [authRouteGuard] },
   { path: RouterToken.CostCodesList, loadComponent: () => import('./authenticated/accounting/setup/cost-codes-list/cost-codes-list.component').then(m => m.CostCodesListComponent), canActivate: [authRouteGuard] },

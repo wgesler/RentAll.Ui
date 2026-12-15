@@ -161,6 +161,7 @@ export const COMPANY_USERS_NAV_ITEMS: NavItemDefinition[] = [
 export const SUPER_USER_NAV_ITEMS: NavItemDefinition[] = [
   { icon: 'corporate_fare', displayName: 'Organizations', url: RouterToken.OrganizationList, ...superAdminOnly },
   { icon: 'receipt_long', displayName: 'Billing', url: RouterToken.BillingList, ...superAdminOnly },
+  { icon: 'sell', displayName: 'Pricing', url: RouterToken.Pricing, ...superAdminOnly },
   { icon: 'hub', displayName: 'Leads', url: RouterToken.Leads, ...leadsAdminAndAgent },
   { icon: 'person', displayName: 'Owners', url: RouterToken.OwnerShell, ...openToAll },
   { icon: 'contacts', displayName: 'Contacts', url: RouterToken.Contacts, ...openToAll },
@@ -287,6 +288,7 @@ const routeRulesBySegment: Record<string, AccessRule> = {
   [RouterToken.OwnerShell]: openToAll,
   [RouterToken.BillingList]: superAdminOnly,
   [RouterToken.BillingCreate]: superAdminOnly,
+  [RouterToken.Pricing]: superAdminOnly,
   [RouterToken.InvoiceCreate]: accountingNavAccess,
   [RouterToken.CostCodesList]: accountingNavAccess,
 
