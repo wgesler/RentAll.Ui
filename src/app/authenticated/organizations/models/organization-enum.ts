@@ -350,3 +350,46 @@ export function getTrackerContextTypes(): { value: number; label: string }[] {
   ];
 }
 //#endregion
+
+//#region FeatureTypeDescription
+/** What each feature gives an organization, as shown on the public New Client Form. */
+export function getFeatureTypeDescription(featureTypeId: number): string {
+  const descriptionMap: { [key: number]: string } = {
+    [FeatureType.MainProgram]: 'Properties, reservations, boards, contacts, documents and email. Included with every subscription.',
+    [FeatureType.Accounting]: 'Invoicing, payments, deposits, escrow, bank reconciliation, financial reports and a full general ledger.',
+    [FeatureType.Management]: 'Inspections, maintenance, housekeeping, work orders, inventory and trackers for the properties you manage.',
+    [FeatureType.Leasing]: 'Reservation lease information, lease agreements and lease documents.',
+    [FeatureType.Owners]: 'Owner relationships, management agreements, owner statements and state forms.',
+    [FeatureType.Leads]: 'Rental, owner and partner leads, from first inquiry to booking.',
+    [FeatureType.Ticketing]: 'Tickets for tenant requests and staff work, with assignments and alerts.',
+    [FeatureType.PartnerIntegration]: 'Share properties with partner organizations.',
+    [FeatureType.PaymentIntegration]: 'Take tenant card and ACH payments through your payment provider.',
+    [FeatureType.DocuSign]: 'Send leases and agreements for electronic signature.',
+    [FeatureType.QuickBooks]: 'Export invoices to QuickBooks.'
+  };
+
+  return descriptionMap[featureTypeId] || '';
+}
+//#endregion
+
+//#region ClientRequestStatus
+export enum ClientRequestStatus {
+  New = 0,
+  Converted = 1,
+  Declined = 2
+}
+
+export function getClientRequestStatus(clientRequestStatusId: number | undefined | null): string {
+  if (clientRequestStatusId === undefined || clientRequestStatusId === null) {
+    return '';
+  }
+
+  const statusMap: { [key: number]: string } = {
+    [ClientRequestStatus.New]: 'New',
+    [ClientRequestStatus.Converted]: 'Converted',
+    [ClientRequestStatus.Declined]: 'Declined'
+  };
+
+  return statusMap[clientRequestStatusId] || '';
+}
+//#endregion

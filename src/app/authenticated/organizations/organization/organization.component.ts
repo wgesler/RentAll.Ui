@@ -16,9 +16,11 @@ import { UtilityService, ImageOptimizationFailedError } from '../../../services/
 import { FileDetails } from '../../../shared/models/fileDetails';
 import { fileValidator } from '../../../validators/file-validator';
 import { UserGroups } from '../../users/models/user-enums';
-import { OrganizationType, getFeatureTypes, getOrganizationTypes } from '../models/organization-enum';
+import { ClientRequestStatus, OrganizationType, getFeatureTypes, getOrganizationTypes } from '../models/organization-enum';
 import { FeatureResponse, FeatureToggleCell } from '../models/organization-feature.model';
 import { OrganizationRequest, OrganizationResponse } from '../models/organization.model';
+import { ClientRequestResponse } from '../models/client-request.model';
+import { ClientRequestService } from '../services/client-request.service';
 import { OrganizationFeatureService } from '../services/organization-feature.service';
 import { OrganizationService } from '../services/organization.service';
 
@@ -44,6 +46,7 @@ export class OrganizationComponent implements OnInit, OnDestroy {
   private utilityService = inject(UtilityService);
   private authService = inject(AuthService);
   private organizationFeatureService = inject(OrganizationFeatureService);
+  private clientRequestService = inject(ClientRequestService);
 
   organizationId: string;
   organization: OrganizationResponse;
@@ -63,6 +66,7 @@ export class OrganizationComponent implements OnInit, OnDestroy {
   organizationFeaturesSubscribed = false;
   organizationFeaturesLoadItemCleared = false;
   states: string[] = [];
+  clientRequestId: string | null = null;
 
   isServiceError: boolean = false;
   isPageReady = false;
@@ -85,6 +89,10 @@ export class OrganizationComponent implements OnInit, OnDestroy {
     if (this.isAddMode) {
       this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'organization');
       this.buildForm();
+      this.clientRequestId = this.route.snapshot.queryParamMap.get('clientRequestId');
+      if (this.clientRequestId) {
+        this.loadClientRequest();
+      }
       this.scheduleFocusFirstField();
     } else {
       this.buildForm();
@@ -183,9 +191,13 @@ export class OrganizationComponent implements OnInit, OnDestroy {
       : this.organizationService.updateOrganization(organizationRequest);
 
     save$.pipe(take(1),finalize(() => this.isSubmitting = false)).subscribe({
-      next: () => {
+      next: (savedOrganization: OrganizationResponse) => {
         const message = this.isAddMode ? 'Organization created successfully' : 'Organization updated successfully';
         this.toastr.success(message, CommonMessage.Success, { timeOut: CommonTimeouts.Success });
+        if (this.isAddMode && this.clientRequestId && savedOrganization?.organizationId) {
+          this.markClientRequestConverted(savedOrganization.organizationId);
+          return;
+        }
         this.router.navigateByUrl(RouterUrl.OrganizationList);
       },
       error: (err: HttpErrorResponse) => {
@@ -404,6 +416,59 @@ export class OrganizationComponent implements OnInit, OnDestroy {
         event.source.checked = previousHasAccess;
         console.error('Organization Component - Error creating feature:', err);
         this.toastr.error('Unable to enable feature access', CommonMessage.Error, { timeOut: CommonTimeouts.Error });
+      }
+    });
+  }
+  //#endregion
+
+  //#region Client Request Methods
+  /** Convert from Client Requests: the new Organization starts with the request's details and logo. */
+  loadClientRequest(): void {
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'clientRequest');
+    this.clientRequestService.getClientRequestById(this.clientRequestId).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'clientRequest'); })).subscribe({
+      next: (clientRequest: ClientRequestResponse) => this.populateFormFromClientRequest(clientRequest),
+      error: () => {
+        this.clientRequestId = null;
+      }
+    });
+  }
+
+  populateFormFromClientRequest(clientRequest: ClientRequestResponse): void {
+    this.form.patchValue({
+      organizationTypeId: clientRequest.organizationTypeId || OrganizationType.PropertyManagement,
+      name: clientRequest.name,
+      displayName: clientRequest.displayName || '',
+      address1: clientRequest.address1,
+      address2: clientRequest.address2 || '',
+      suite: clientRequest.suite || '',
+      city: clientRequest.city || '',
+      state: clientRequest.state || '',
+      zip: clientRequest.zip || '',
+      phone: this.formatterService.phoneNumber(clientRequest.phone),
+      fax: this.formatterService.phoneNumber(clientRequest.fax) || '',
+      contactName: clientRequest.contactName || '',
+      contactEmail: clientRequest.contactEmail || '',
+      website: clientRequest.website || '',
+      isInternational: clientRequest.isInternational || false
+    });
+
+    if (clientRequest.logo?.file) {
+      const contentType = clientRequest.logo.contentType || 'image/png';
+      this.fileDetails = { ...clientRequest.logo, dataUrl: clientRequest.logo.dataUrl || `data:${contentType};base64,${clientRequest.logo.file}` };
+      this.fileName = clientRequest.logo.fileName;
+      this.hasNewFileUpload = true;
+      this.logoPath = null;
+    }
+    this.markViewForCheck();
+  }
+
+  /** After the Organization is created, the request is marked Converted with the new Organization. */
+  markClientRequestConverted(organizationId: string): void {
+    this.clientRequestService.updateClientRequestStatus(this.clientRequestId, { clientRequestStatusId: ClientRequestStatus.Converted, organizationId }).pipe(take(1)).subscribe({
+      next: () => this.router.navigateByUrl(RouterUrl.OrganizationList),
+      error: () => {
+        this.toastr.error('The organization was created, but the client request could not be marked Converted.', CommonMessage.Error);
+        this.router.navigateByUrl(RouterUrl.OrganizationList);
       }
     });
   }

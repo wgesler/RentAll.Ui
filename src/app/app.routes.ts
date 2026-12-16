@@ -51,6 +51,8 @@ export const authRoutes: Routes = [
   { path: RouterToken.User, loadComponent: () => import('./authenticated/users/user/user.component').then(m => m.UserComponent), canActivate: [authRouteGuard] },
   { path: RouterToken.OrganizationList, loadComponent: () => import('./authenticated/organizations/organization-list/organization-list.component').then(m => m.OrganizationListComponent), canActivate: [authRouteGuard] },
   { path: RouterToken.Organization, loadComponent: () => import('./authenticated/organizations/organization/organization.component').then(m => m.OrganizationComponent), canActivate: [authRouteGuard] },
+  { path: RouterToken.ClientRequestList, loadComponent: () => import('./authenticated/organizations/client-request-list/client-request-list.component').then(m => m.ClientRequestListComponent), canActivate: [authRouteGuard] },
+  { path: RouterToken.ClientRequest, loadComponent: () => import('./authenticated/organizations/client-request/client-request.component').then(m => m.ClientRequestComponent), canActivate: [authRouteGuard] },
   { path: RouterToken.OrganizationConfiguration, loadComponent: () => import('./authenticated/organizations/configuration/configuration.component').then(m => m.ConfigurationComponent), canActivate: [authRouteGuard] },
   { path: RouterToken.AreaList, loadComponent: () => import('./authenticated/organizations/area-list/area-list.component').then(m => m.AreaListComponent), canActivate: [authRouteGuard] },
   { path: RouterToken.Area, loadComponent: () => import('./authenticated/organizations/area/area.component').then(m => m.AreaComponent), canActivate: [authRouteGuard] },
@@ -110,6 +112,7 @@ export const routes: Routes = [
   { path: 'forgot-password', loadComponent: () => import('./public/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent) },
   { path: 'reset-password', loadComponent: () => import('./public/reset-password/reset-password.component').then(m => m.ResetPasswordComponent) },
   { path: 'contact', loadComponent: () => import('./public/contact-us/contact-us.component').then(m => m.ContactUsComponent) },
+  { path: 'new-client', loadComponent: () => import('./public/new-client/new-client.component').then(m => m.NewClientComponent) },
   { path: 'listing/:token', loadComponent: () => import('./public/property-listing-public/property-listing-public.component').then(m => m.PropertyListingPublicComponent) },
   // Public payment pages: the payment email links to pay-request; Number returns to pay-response.
   { path: 'payments/pay-request', loadComponent: () => import('./payments/pay-request/pay-request.component').then(m => m.PayRequestComponent) },

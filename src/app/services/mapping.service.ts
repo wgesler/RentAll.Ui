@@ -44,7 +44,9 @@ import { AreaListDisplay, AreaResponse } from '../authenticated/organizations/mo
 import { BuildingListDisplay, BuildingResponse } from '../authenticated/organizations/models/building.model';
 import { ColorListDisplay, ColorResponse } from '../authenticated/organizations/models/color.model';
 import { OfficeListDisplay, OfficeResponse } from '../authenticated/organizations/models/office.model';
-import { getFeatureType, getFeatureTypeRank, getOrganizationType, getTrackerContextCode, getTrackerContextType } from '../authenticated/organizations/models/organization-enum';
+import { FEATURE_TYPE_ORDER, FeatureType, getClientRequestStatus, getFeatureType, getFeatureTypeDescription, getFeatureTypeRank, getOrganizationType, getTrackerContextCode, getTrackerContextType } from '../authenticated/organizations/models/organization-enum';
+import { ClientRequestListDisplay, ClientRequestResponse } from '../authenticated/organizations/models/client-request.model';
+import { NewClientFeatureOption } from '../public/models/client-request.model';
 import { OrganizationListDisplay, OrganizationResponse } from '../authenticated/organizations/models/organization.model';
 import { BankCardResponse } from '../authenticated/organizations/models/bank.model';
 import { RegionListDisplay, RegionResponse } from '../authenticated/organizations/models/region.model';
@@ -229,6 +231,38 @@ export class MappingService {
         value: office.officeId,
         name: office.name
       }));
+  }
+
+  /** The New Client Form's feature rows, in Pricing order; the Main Program is always included. */
+  mapNewClientFeatureOptions(): NewClientFeatureOption[] {
+    return FEATURE_TYPE_ORDER.map(featureTypeId => ({
+      featureTypeId,
+      label: getFeatureType(featureTypeId),
+      description: getFeatureTypeDescription(featureTypeId),
+      isIncluded: featureTypeId === FeatureType.MainProgram
+    }));
+  }
+
+  mapClientRequests(clientRequests: ClientRequestResponse[]): ClientRequestListDisplay[] {
+    return clientRequests.map<ClientRequestListDisplay>(clientRequest => ({
+      clientRequestId: clientRequest.clientRequestId,
+      createdOn: this.formatter.formatDateString(clientRequest.createdOn),
+      status: getClientRequestStatus(clientRequest.clientRequestStatusId),
+      name: clientRequest.name,
+      organizationType: getOrganizationType(clientRequest.organizationTypeId),
+      contactName: clientRequest.contactName,
+      contactEmail: clientRequest.contactEmail,
+      phone: this.formatter.phoneNumber(clientRequest.phone),
+      propertyCount: clientRequest.propertyCount,
+      officeCount: clientRequest.officeCount,
+      features: this.mapClientRequestFeatureLabels(clientRequest.featureTypeIds).join(', ')
+    }));
+  }
+
+  mapClientRequestFeatureLabels(featureTypeIds: number[]): string[] {
+    return [...(featureTypeIds || [])]
+      .sort((left, right) => getFeatureTypeRank(left) - getFeatureTypeRank(right))
+      .map(featureTypeId => getFeatureType(featureTypeId));
   }
 
   mapOrganizations(organizations: OrganizationResponse[]): OrganizationListDisplay[] {

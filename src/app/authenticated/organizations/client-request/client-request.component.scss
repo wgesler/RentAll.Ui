@@ -1,0 +1,31 @@
+.client-request-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 2rem;
+    padding: 1rem;
+}
+
+.client-request-item {
+    line-height: 1.5;
+}
+
+.client-request-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+}
+
+.client-request-logo {
+    max-width: 240px;
+    max-height: 120px;
+    object-fit: contain;
+}
+
+@media (max-width: 760px) {
+    .client-request-grid {
+        grid-template-columns: 1fr;
+    }
+}

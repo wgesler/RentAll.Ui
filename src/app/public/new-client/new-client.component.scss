@@ -1,0 +1,141 @@
+.public-page {
+    min-height: var(--app-vh);
+    background: var(--color-surface-muted);
+}
+
+.new-client-page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 3rem;
+    box-sizing: border-box;
+
+    h1 {
+        margin: 0 0 0.4rem;
+        font-size: 2rem;
+        color: var(--brand-primary-color);
+    }
+}
+
+.new-client-lead {
+    margin: 0 0 1.75rem;
+    font-size: 1.05rem;
+    color: var(--color-text-secondary);
+}
+
+.new-client-card {
+    padding: 1.5rem;
+    border-radius: 12px;
+
+    h2 {
+        margin: 1.25rem 0 0.75rem;
+        font-size: 1.15rem;
+    }
+
+    h2:first-child {
+        margin-top: 0;
+    }
+}
+
+.new-client-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+
+    mat-form-field {
+        width: 100%;
+    }
+}
+
+.new-client-international {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.new-client-features {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+.new-client-feature {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+
+    & + & {
+        border-top: 1px solid var(--color-border);
+    }
+}
+
+.new-client-feature-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.new-client-feature-name {
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.new-client-feature-description {
+    font-size: 0.9rem;
+    color: var(--color-text-secondary);
+}
+
+.new-client-logo {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.new-client-logo-preview {
+    max-width: 200px;
+    max-height: 100px;
+    object-fit: contain;
+}
+
+.new-client-logo-name {
+    font-weight: 600;
+}
+
+.new-client-honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.new-client-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+}
+
+.new-client-sent {
+    text-align: center;
+    padding: 1.5rem 0.5rem;
+
+    p {
+        color: var(--color-text-secondary);
+        margin-bottom: 1.25rem;
+    }
+}
+
+.new-client-sent-icon {
+    color: var(--color-success);
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+}
+
+@media (max-width: 760px) {
+    .new-client-grid {
+        grid-template-columns: 1fr;
+    }
+}

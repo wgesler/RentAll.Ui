@@ -1,0 +1,77 @@
+@if (!isPageReady) {
+  <div class="loading-container">
+    <mat-spinner [diameter]="40"></mat-spinner>
+    <p>Loading client request...</p>
+  </div>
+} @else if (!isServiceError && clientRequest) {
+  <div class="flex content-card-wrap justify-center" fxLayout="row wrap">
+    <section class="content-card">
+      <div class="flex justify-between items-center gap-3">
+        <span class="flex flex-column items-center gap-2">
+          <mat-icon class="flex-shrink-0">person_add</mat-icon>
+          <span class="flex-shrink-0 text-lg font-medium">Client Request: {{ clientRequest.name }}</span>
+        </span>
+        <div class="flex gap-2">
+          <button mat-raised-button type="button" color="accent" (click)="back()" class="scale-90 text-nowrap flex-shrink-0">
+            <mat-icon>arrow_back</mat-icon>
+            Back
+          </button>
+          @if (isNew) {
+            <button mat-raised-button type="button" color="accent" (click)="declineClientRequest()" class="scale-90 text-nowrap flex-shrink-0" [disabled]="isSubmitting">
+              <mat-icon>block</mat-icon>
+              Decline
+            </button>
+            <button mat-raised-button type="button" color="primary" (click)="convertClientRequest()" class="scale-90 text-nowrap flex-shrink-0" [disabled]="isSubmitting">
+              <mat-icon>corporate_fare</mat-icon>
+              Convert
+            </button>
+          } @else if (!isConverted) {
+            <button mat-raised-button type="button" color="primary" (click)="reopenClientRequest()" class="scale-90 text-nowrap flex-shrink-0" [disabled]="isSubmitting">
+              <mat-icon>undo</mat-icon>
+              Reopen
+            </button>
+          }
+        </div>
+      </div>
+
+      <mat-card>
+        <div class="client-request-grid">
+          <div class="client-request-item"><span class="client-request-label">Status</span>{{ statusLabel }}</div>
+          <div class="client-request-item"><span class="client-request-label">Received</span>{{ createdOnLabel }}</div>
+          <div class="client-request-item"><span class="client-request-label">Organization</span>{{ clientRequest.name }}</div>
+          <div class="client-request-item"><span class="client-request-label">Display Name</span>{{ clientRequest.displayName || '—' }}</div>
+          <div class="client-request-item"><span class="client-request-label">Type</span>{{ organizationTypeLabel }}</div>
+          <div class="client-request-item"><span class="client-request-label">Website</span>{{ clientRequest.website || '—' }}</div>
+          <div class="client-request-item"><span class="client-request-label">Contact</span>{{ clientRequest.contactName }}</div>
+          <div class="client-request-item"><span class="client-request-label">Email</span><a [href]="'mailto:' + clientRequest.contactEmail">{{ clientRequest.contactEmail }}</a></div>
+          <div class="client-request-item"><span class="client-request-label">Phone</span>{{ phoneLabel }}</div>
+          <div class="client-request-item"><span class="client-request-label">Fax</span>{{ faxLabel || '—' }}</div>
+          <div class="client-request-item">
+            <span class="client-request-label">Address{{ clientRequest.isInternational ? ' (International)' : '' }}</span>
+            @for (line of addressLines; track $index) {
+              <div>{{ line }}</div>
+            }
+          </div>
+          <div class="client-request-item"><span class="client-request-label">Properties / Offices</span>{{ clientRequest.propertyCount }} / {{ clientRequest.officeCount }}</div>
+          <div class="client-request-item">
+            <span class="client-request-label">Features</span>
+            @if (featureLabels.length === 0) {
+              <div>Main Program only</div>
+            }
+            @for (label of featureLabels; track label) {
+              <div>{{ label }}</div>
+            }
+          </div>
+          <div class="client-request-item">
+            <span class="client-request-label">Logo</span>
+            @if (logoUrl) {
+              <img class="client-request-logo" [src]="logoUrl" alt="Logo" />
+            } @else {
+              <div>None</div>
+            }
+          </div>
+        </div>
+      </mat-card>
+    </section>
+  </div>
+}

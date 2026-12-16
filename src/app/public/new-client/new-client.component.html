@@ -1,0 +1,174 @@
+<div class="public-page">
+  <app-public-header></app-public-header>
+
+  <section class="new-client-page">
+    <h1>New Client</h1>
+    <p class="new-client-lead">Tell us about your organization and the features you're interested in. We'll review it and get back to you.</p>
+
+    <mat-card class="new-client-card">
+      @if (isSent) {
+        <div class="new-client-sent">
+          <mat-icon class="new-client-sent-icon">check_circle</mat-icon>
+          <h2>Thank you</h2>
+          <p>Your information has been sent. We will get back to you soon.</p>
+          <button mat-raised-button color="primary" type="button" (click)="sendAnother()"><mat-icon>edit</mat-icon>Send Another</button>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+          <h2>Organization</h2>
+          <div class="new-client-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Organization Name</mat-label>
+              <input matInput formControlName="name" maxlength="250" autocomplete="organization" />
+              @if (form.get('name')?.hasError('required') && form.get('name')?.touched) {
+                <mat-error>Organization name is required</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Display Name</mat-label>
+              <input matInput formControlName="displayName" maxlength="25" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Organization Type</mat-label>
+              <mat-select formControlName="organizationTypeId">
+                @for (type of organizationTypes; track type.value) {
+                  <mat-option [value]="type.value">{{ type.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Website</mat-label>
+              <input matInput formControlName="website" maxlength="250" autocomplete="url" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Phone</mat-label>
+              <input matInput formControlName="phone" maxlength="25" autocomplete="tel" />
+              @if (form.get('phone')?.hasError('required') && form.get('phone')?.touched) {
+                <mat-error>Phone is required</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Fax</mat-label>
+              <input matInput formControlName="fax" maxlength="25" />
+            </mat-form-field>
+          </div>
+
+          <h2>Contact</h2>
+          <div class="new-client-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Contact Name</mat-label>
+              <input matInput formControlName="contactName" maxlength="250" autocomplete="name" />
+              @if (form.get('contactName')?.hasError('required') && form.get('contactName')?.touched) {
+                <mat-error>Contact name is required</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Contact Email</mat-label>
+              <input matInput formControlName="contactEmail" type="email" maxlength="250" autocomplete="email" />
+              @if (form.get('contactEmail')?.hasError('required') && form.get('contactEmail')?.touched) {
+                <mat-error>Contact email is required</mat-error>
+              }
+              @if (form.get('contactEmail')?.hasError('pattern') && form.get('contactEmail')?.touched) {
+                <mat-error>Enter a valid email</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <h2>Address</h2>
+          <mat-checkbox formControlName="isInternational" color="primary" class="new-client-international">Is International</mat-checkbox>
+          <div class="new-client-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Address 1</mat-label>
+              <input matInput formControlName="address1" maxlength="100" autocomplete="address-line1" />
+              @if (form.get('address1')?.hasError('required') && form.get('address1')?.touched) {
+                <mat-error>Address 1 is required</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Address 2</mat-label>
+              <input matInput formControlName="address2" maxlength="100" autocomplete="address-line2" />
+            </mat-form-field>
+            @if (!form.get('isInternational')?.value) {
+              <mat-form-field appearance="outline">
+                <mat-label>Suite</mat-label>
+                <input matInput formControlName="suite" maxlength="10" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>City</mat-label>
+                <input matInput formControlName="city" maxlength="100" autocomplete="address-level2" />
+                @if (form.get('city')?.hasError('required') && form.get('city')?.touched) {
+                  <mat-error>City is required</mat-error>
+                }
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>State</mat-label>
+                <input matInput formControlName="state" maxlength="20" autocomplete="address-level1" />
+                @if (form.get('state')?.hasError('required') && form.get('state')?.touched) {
+                  <mat-error>State is required</mat-error>
+                }
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Zip</mat-label>
+                <input matInput formControlName="zip" maxlength="10" autocomplete="postal-code" />
+                @if (form.get('zip')?.hasError('required') && form.get('zip')?.touched) {
+                  <mat-error>Zip is required</mat-error>
+                }
+              </mat-form-field>
+            }
+          </div>
+
+          <h2>Size</h2>
+          <div class="new-client-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Number of Properties</mat-label>
+              <input matInput formControlName="propertyCount" inputmode="numeric" />
+              @if (form.get('propertyCount')?.hasError('required') && form.get('propertyCount')?.touched) {
+                <mat-error>Number of properties is required</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Number of Offices</mat-label>
+              <input matInput formControlName="officeCount" inputmode="numeric" />
+              @if (form.get('officeCount')?.hasError('required') && form.get('officeCount')?.touched) {
+                <mat-error>Number of offices is required</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <h2>Features</h2>
+          <div class="new-client-features">
+            @for (option of featureOptions; track option.featureTypeId) {
+              <div class="new-client-feature">
+                <div class="new-client-feature-text">
+                  <span class="new-client-feature-name">{{ option.label }}</span>
+                  <span class="new-client-feature-description">{{ option.description }}</span>
+                </div>
+                <mat-checkbox color="primary" [checked]="isFeatureSelected(option)" [disabled]="option.isIncluded" (change)="toggleFeature(option.featureTypeId, $event.checked)" [attr.aria-label]="option.label"></mat-checkbox>
+              </div>
+            }
+          </div>
+
+          <h2>Logo</h2>
+          <div class="new-client-logo">
+            @if (logo) {
+              <img class="new-client-logo-preview" [src]="logo.dataUrl" alt="Logo" />
+              <span class="new-client-logo-name">{{ logo.fileName }}</span>
+              <button mat-raised-button color="accent" type="button" (click)="removeLogo()"><mat-icon>delete</mat-icon>Remove</button>
+            }
+            <button mat-raised-button color="primary" type="button" [disabled]="isUploadingLogo" (click)="logoInput.click()"><mat-icon>upload</mat-icon>{{ logo ? 'Replace Logo' : 'Upload Logo' }}</button>
+            <input #logoInput type="file" accept="image/*" hidden (change)="uploadLogo($event)" />
+          </div>
+
+          <div class="new-client-honeypot" aria-hidden="true">
+            <label for="newClientHomePage">Home Page</label>
+            <input id="newClientHomePage" type="text" formControlName="homePage" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="new-client-actions">
+            <button mat-raised-button color="primary" type="submit" [disabled]="isSubmitting || isUploadingLogo"><mat-icon>send</mat-icon>Send</button>
+          </div>
+        </form>
+      }
+    </mat-card>
+  </section>
+</div>

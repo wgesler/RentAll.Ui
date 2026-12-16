@@ -1,0 +1,36 @@
+@if (!isPageReady) {
+  <div class="loading-container">
+    <mat-spinner [diameter]="40"></mat-spinner>
+    <p>Loading client requests...</p>
+  </div>
+} @else {
+  <div class="flex content-card-wrap justify-center" fxLayout="row wrap">
+    <section class="content-card">
+      <div class="flex justify-between items-center gap-3">
+        <div class="flex items-center flex-wrap py-4">
+          <span class="flex flex-column items-center gap-3 flex-shrink-0">
+            <mat-icon class="flex-shrink-0">person_add</mat-icon>
+            <span class="flex-shrink-0 text-xl font-medium">Client Requests</span>
+          </span>
+        </div>
+      </div>
+      <mat-card>
+        <div class="mat">
+          <div class="tableDiv">
+            <app-data-table
+              [data]="clientRequestsDisplay"
+              [columns]="clientRequestsDisplayedColumns"
+              [hasColumnIndex]="false"
+              [hasFilter]="true"
+              [hasToggleTop]="true"
+              [hasActionsRowClick]="true"
+              [itemsPerPage]="10"
+              buttonToggleTextTop="Closed"
+              (topToggleButtonEvent)="toggleClosed()"
+              (rowClickEvent)="goToClientRequest($event)"/>
+          </div>
+        </div>
+      </mat-card>
+    </section>
+  </div>
+}

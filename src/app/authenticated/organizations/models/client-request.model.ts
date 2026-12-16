@@ -1,0 +1,48 @@
+import { FileDetails } from '../../../shared/models/fileDetails';
+
+export interface ClientRequestResponse {
+  clientRequestId: string;
+  clientRequestStatusId: number;
+  name: string;
+  displayName?: string;
+  organizationTypeId: number;
+  address1: string;
+  address2?: string;
+  suite?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+  isInternational: boolean;
+  phone: string;
+  fax?: string;
+  contactName: string;
+  contactEmail: string;
+  website?: string;
+  propertyCount: number;
+  officeCount: number;
+  organizationId?: string | null;
+  featureTypeIds: number[];
+  hasLogo: boolean;
+  logo?: FileDetails | null;
+  createdOn: string;
+  modifiedOn: string;
+}
+
+export interface ClientRequestStatusUpdateRequest {
+  clientRequestStatusId: number;
+  organizationId?: string | null;
+}
+
+export interface ClientRequestListDisplay {
+  clientRequestId: string;
+  createdOn: string;
+  status: string;
+  name: string;
+  organizationType: string;
+  contactName: string;
+  contactEmail: string;
+  phone: string;
+  propertyCount: number;
+  officeCount: number;
+  features: string;
+}
