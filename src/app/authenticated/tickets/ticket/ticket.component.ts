@@ -23,7 +23,7 @@ import { PropertyListResponse, PropertyResponse } from '../../properties/models/
 import { PropertyService } from '../../properties/services/property.service';
 import { ReservationResponse } from '../../reservations/models/reservation-model';
 import { ReservationService } from '../../reservations/services/reservation.service';
-import { hasCompanyRole, isDefaultOrgAdminEmail } from '../../shared/access/role-access';
+import { canBeAssignedTicket } from '../../shared/access/role-access';
 import { ReceiptService } from '../../maintenance/services/receipt.service';
 import { UserResponse } from '../../users/models/user.model';
 import { UserService } from '../../users/services/user.service';
@@ -998,17 +998,18 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     this.syncReservationAgentFromSelectedReservation();
   }
 
-  /** The default admin login is offered only on RentAll tickets; an organization ticket already assigned to it keeps it. */
+  /** Offers only the users this kind of ticket can go to, plus the person it is already assigned to, so saving doesn't unassign it. */
   refreshAssigneeOptions(keepAssigneeIfValid: boolean = false): void {
     const officeId = this.selectedPropertyOfficeId ?? this.selectedOfficeIdFromShell;
     const ticketAssigneeId = this.normalizeId(this.ticket?.assigneeId ?? null);
     const scopedOfficeId = officeId === 0 ? null : officeId;
     this.assigneeOptions = (this.users || [])
       .filter(user => {
-        if (!user.isActive || !hasCompanyRole(user.userGroups)) {
+        if (!user.isActive) {
           return false;
         }
-        if (isDefaultOrgAdminEmail(user.email) && !this.isForRentAllMode && (this.ticket?.isForRentAll || user.userId !== ticketAssigneeId)) {
+        const isSavedAssignee = user.userId === ticketAssigneeId && !!this.ticket?.isForRentAll === this.isForRentAllMode;
+        if (!isSavedAssignee && !canBeAssignedTicket(user, this.isForRentAllMode)) {
           return false;
         }
         if (scopedOfficeId == null) {

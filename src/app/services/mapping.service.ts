@@ -68,7 +68,7 @@ import { LeadRentalListDisplay, LeadRentalRequest, LeadRentalResponse } from '..
 import { formatLeadStateLabel } from '../authenticated/leads/models/lead-enums';
 import { getTicketStateType, getTicketStateTypes } from '../authenticated/tickets/models/ticket-enum';
 import { TicketListDisplay, TicketNoteRequest, TicketRequest, TicketResponse, TicketStateDropdownCell } from '../authenticated/tickets/models/ticket-models';
-import { hasCompanyRole, isDefaultOrgAdminEmail } from '../authenticated/shared/access/role-access';
+import { canBeAssignedTicket } from '../authenticated/shared/access/role-access';
 import { MobileListField, MobileListFieldOption, MobileListRow, MobileTicketNoteDisplay } from '../authenticated/mobile/mobile-list-table/mobile-list.model';
 import { ReservationHistoryRateRow } from '../authenticated/reservations/models/reservation-history-rate-row.model';
 import { MaintenanceListDisplay, PropertyMaintenance } from '../authenticated/shared/models/mixed-models';
@@ -1622,14 +1622,14 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
     };
   }
 
-  /** Mobile RentAll tickets have no assignee, so the default admin login is left out unless the ticket already has it. */
+  /** Mobile RentAll tickets have no assignee, so Super Admins and the default admin login are left out unless the ticket already has one. */
   mapMobileTicketAssigneeOptions(users: { userId?: string | null; firstName?: string | null; lastName?: string | null; email?: string | null; isActive?: boolean; userGroups?: string[]; officeAccess?: number[] }[], officeId: number | null, currentAssigneeId: string | null = null): MobileListFieldOption[] {
     const scopedOfficeId = officeId && officeId > 0 ? officeId : null;
     const options = (users || []).filter(user => {
-      if (!user.isActive || !hasCompanyRole(user.userGroups || [])) {
+      if (!user.isActive) {
         return false;
       }
-      if (isDefaultOrgAdminEmail(user.email) && user.userId !== currentAssigneeId) {
+      if (!canBeAssignedTicket(user, false) && user.userId !== currentAssigneeId) {
         return false;
       }
       if (scopedOfficeId == null) {

@@ -17,7 +17,7 @@ import { TerminologyService } from '../../organizations/services/terminology.ser
 import { ReservationService } from '../../reservations/services/reservation.service';
 import { UserResponse } from '../../users/models/user.model';
 import { UserService } from '../../users/services/user.service';
-import { hasCompanyRole, isDefaultOrgAdminEmail } from '../../shared/access/role-access';
+import { canBeAssignedTicket, hasCompanyRole } from '../../shared/access/role-access';
 import { DataTableComponent } from '../../shared/data-table/data-table.component';
 import { DataTableFilterActionsDirective } from '../../shared/data-table/data-table-filter-actions.directive';
 import { ColumnSet } from '../../shared/data-table/models/column-data';
@@ -332,7 +332,7 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     const selectedAssigneeLabel = this.getAssigneeLabel(event);
-    const nextAssigneeId = this.getAssigneeIdByLabel(selectedAssigneeLabel, event.officeId ?? null);
+    const nextAssigneeId = this.getAssigneeIdByLabel(selectedAssigneeLabel, event.officeId ?? null, !!event.isForRentAll);
     const previousAssigneeId = this.utilityService.normalizeIdOrNull(event.assigneeId ?? null);
     if (nextAssigneeId === previousAssigneeId) {
       return;
@@ -440,9 +440,8 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
       this.applyTicketIsForRentAllValue(event.ticketId, nextValue);
     }
 
-    // An organization's own ticket can't stay assigned to the default admin login.
-    const isDefaultOrgAdminAssigned = (this.users || []).some(user => user.userId === sourceTicket.assigneeId && isDefaultOrgAdminEmail(user.email));
-    const unassign = changedCheckboxColumn === 'isForRentAll' && !nextValue && isDefaultOrgAdminAssigned;
+    // The assignee may not be someone the other kind of ticket can go to.
+    const unassign = changedCheckboxColumn === 'isForRentAll' && (this.users || []).some(user => user.userId === sourceTicket.assigneeId && !canBeAssignedTicket(user, nextValue));
     const unassignedStateTypeId = sourceTicket.ticketStateTypeId === TicketStateType.closed ? TicketStateType.closed : TicketStateType.caseCreated;
     const updates = changedCheckboxColumn === 'isActive'
       ? { isActive: nextValue }
@@ -769,15 +768,15 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
     this.ticketsDisplay = this.ticketsDisplay.map(ticket => this.withAssigneeDropdownCell(ticket));
   }
 
-  /** The default admin login can be assigned RentAll tickets only. */
-  getAssigneeCandidatesForOffice(officeId: number | null, includeDefaultOrgAdmin: boolean = true): { userId: string; displayName: string }[] {
+  /** The users a ticket can go to; without isForRentAll, anyone who may already be assigned (to look up a name). */
+  getAssigneeCandidatesForOffice(officeId: number | null, isForRentAll: boolean | null = null): { userId: string; displayName: string }[] {
     const scopedOfficeId = officeId === 0 ? null : officeId;
     return (this.users || [])
       .filter(user => {
-        if (!user.isActive || !hasCompanyRole(user.userGroups)) {
-          return false;
-        }
-        if (!includeDefaultOrgAdmin && isDefaultOrgAdminEmail(user.email)) {
+        const isCandidate = isForRentAll === null
+          ? hasCompanyRole(user.userGroups) || canBeAssignedTicket(user, true) || canBeAssignedTicket(user, false)
+          : canBeAssignedTicket(user, isForRentAll);
+        if (!user.isActive || !isCandidate) {
           return false;
         }
         if (scopedOfficeId == null) {
@@ -793,12 +792,13 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
       .sort((a, b) => a.displayName.localeCompare(b.displayName, undefined, { sensitivity: 'base' }));
   }
 
-  getAssigneeIdByLabel(label: string, officeId: number | null): string | null {
+  getAssigneeIdByLabel(label: string, officeId: number | null, isForRentAll: boolean): string | null {
     const normalizedLabel = String(label || '').trim();
     if (!normalizedLabel || normalizedLabel === 'Unassigned') {
       return null;
     }
-    return this.getAssigneeCandidatesForOffice(officeId).find(option => option.displayName === normalizedLabel)?.userId ?? null;
+    const candidates = [...this.getAssigneeCandidatesForOffice(officeId, isForRentAll), ...this.getAssigneeCandidatesForOffice(officeId)];
+    return candidates.find(option => option.displayName === normalizedLabel)?.userId ?? null;
   }
 
   sortTickets(tickets: TicketListDisplay[]): TicketListDisplay[] {

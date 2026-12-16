@@ -118,6 +118,7 @@
               <ng-container *ngTemplateOutlet="ticketEditor"></ng-container>
             }
           </mat-tab>
+          @if (!ownTicketsOnly) {
           <mat-tab label="Others">
             @if (!showTicketForm) {
               <app-ticket-list
@@ -135,6 +136,7 @@
               <ng-container *ngTemplateOutlet="ticketEditor"></ng-container>
             }
           </mat-tab>
+          }
           <mat-tab label="Closed">
             @if (!showTicketForm) {
               <app-ticket-list

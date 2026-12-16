@@ -195,7 +195,7 @@ export class MobileSidebarComponent implements OnInit, OnDestroy {
 
   getMenuTabs(): MobileNavTab[] {
     if (this.menuNavItem?.path === 'tickets') {
-      return getMobileTicketTabs(this.authService.canViewRentAllTickets(), this.authService.hasTicketingAccess());
+      return getMobileTicketTabs(this.authService.canViewRentAllTickets(), this.authService.hasTicketingAccess(), this.authService.seesOnlyOwnTickets());
     }
     if (this.menuNavItem?.path === 'leads') {
       return getMobileLeadsTabs(this.isOwnerAdmin);

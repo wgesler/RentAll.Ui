@@ -105,6 +105,7 @@ export class TicketShellComponent implements OnInit, OnDestroy, CanComponentDeac
   showTicketForm = false;
   isAdmin = false;
   showStandardTicketTabs = true;
+  ownTicketsOnly = false;
   selectedTabIndex = 0;
   lastListTabIndex = 0;
   currentTicketId: string | number | null = null;
@@ -145,6 +146,7 @@ export class TicketShellComponent implements OnInit, OnDestroy, CanComponentDeac
   //#region Ticket-Shell
   ngOnInit(): void {
     this.isAdmin = this.authService.canViewRentAllTickets();
+    this.ownTicketsOnly = this.authService.seesOnlyOwnTickets();
     this.showStandardTicketTabs = this.authService.hasTicketingAccess();
     this.organizationFeatureService.getAllFeatures().pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.showStandardTicketTabs = this.authService.hasTicketingAccess();
@@ -270,7 +272,7 @@ export class TicketShellComponent implements OnInit, OnDestroy, CanComponentDeac
   }
 
   getClosedTabIndex(): number {
-    return 2;
+    return this.ownTicketsOnly ? 1 : 2;
   }
 
   getRentAllTabIndex(): number {
@@ -310,6 +312,9 @@ export class TicketShellComponent implements OnInit, OnDestroy, CanComponentDeac
   getListTabCount(): number {
     if (!this.showStandardTicketTabs) {
       return this.isAdmin ? 3 : 0;
+    }
+    if (this.ownTicketsOnly) {
+      return 2;
     }
     return this.isAdmin ? 6 : 3;
   }

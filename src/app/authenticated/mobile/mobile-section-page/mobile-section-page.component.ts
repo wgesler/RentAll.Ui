@@ -293,8 +293,9 @@ export class MobileSectionPageComponent implements OnInit, OnDestroy {
     this.invoiceId = this.section?.path === 'reservations' && parts.tabPath === 'invoices' ? parts.childId : '';
     const hasTicketingAccess = this.authService.hasTicketingAccess();
     const canViewRentAllTickets = this.authService.canViewRentAllTickets();
-    const ticketTabs = getMobileTicketTabs(canViewRentAllTickets, hasTicketingAccess);
-    if (this.section?.path === 'tickets' && parts.tabPath && !getMobileTicketTab(parts.tabPath, canViewRentAllTickets, hasTicketingAccess)) {
+    const ownTicketsOnly = this.authService.seesOnlyOwnTickets();
+    const ticketTabs = getMobileTicketTabs(canViewRentAllTickets, hasTicketingAccess, ownTicketsOnly);
+    if (this.section?.path === 'tickets' && parts.tabPath && !getMobileTicketTab(parts.tabPath, canViewRentAllTickets, hasTicketingAccess, ownTicketsOnly)) {
       void this.router.navigate(['/mobile', 'tickets', ticketTabs[0]?.path || 'my-tickets']);
       return;
     }
@@ -310,7 +311,7 @@ export class MobileSectionPageComponent implements OnInit, OnDestroy {
     this.tab = this.section?.path === 'properties' && this.detailId
       ? (MOBILE_PROPERTY_DETAIL_TABS.find(tab => tab.path === parts.tabPath) ?? MOBILE_PROPERTY_DETAIL_TABS[0])
       : this.section?.path === 'tickets'
-        ? getMobileTicketTab(parts.tabPath, canViewRentAllTickets, hasTicketingAccess)
+        ? getMobileTicketTab(parts.tabPath, canViewRentAllTickets, hasTicketingAccess, ownTicketsOnly)
         : (this.section ? getMobileTab(this.section, parts.tabPath) : null);
     this.contactDirty = false;
     this.reservationDirty = false;

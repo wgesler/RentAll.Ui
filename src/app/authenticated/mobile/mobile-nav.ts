@@ -71,15 +71,18 @@ export function getMobileLeadsQueryTab(tabPath: string | null | undefined): stri
 
 export type MobileTicketFilterMode = 'assignedToMe' | 'allOthers' | 'closed' | 'rentAll' | 'review' | 'complete';
 
-export function getMobileTicketTabs(isAdmin: boolean, hasTicketingAccess = true): MobileNavTab[] {
+export function getMobileTicketTabs(isAdmin: boolean, hasTicketingAccess = true, ownTicketsOnly = false): MobileNavTab[] {
+  if (ownTicketsOnly) {
+    return MOBILE_TICKET_BASE_TABS.filter(tab => tab.path !== 'others');
+  }
   if (isAdmin && !hasTicketingAccess) {
     return MOBILE_TICKET_ADMIN_TABS;
   }
   return isAdmin ? [...MOBILE_TICKET_BASE_TABS, ...MOBILE_TICKET_ADMIN_TABS] : MOBILE_TICKET_BASE_TABS;
 }
 
-export function getMobileTicketTab(tabPath: string | null | undefined, isAdmin: boolean, hasTicketingAccess = true): MobileNavTab | null {
-  const tabs = getMobileTicketTabs(isAdmin, hasTicketingAccess);
+export function getMobileTicketTab(tabPath: string | null | undefined, isAdmin: boolean, hasTicketingAccess = true, ownTicketsOnly = false): MobileNavTab | null {
+  const tabs = getMobileTicketTabs(isAdmin, hasTicketingAccess, ownTicketsOnly);
   if (!tabPath) {
     return tabs[0] ?? null;
   }

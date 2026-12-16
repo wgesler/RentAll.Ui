@@ -28,6 +28,12 @@ const COMPANY_ROLES: UserGroups[] = [
   UserGroups.PartnerAdmin,
   UserGroups.RentRollAdmin
 ];
+
+/** Staff who work at the properties. */
+const FIELD_STAFF_ROLES: UserGroups[] = [UserGroups.Facilities, UserGroups.Housekeeping, UserGroups.Inspector];
+
+/** An organization's own tickets can go to its company roles and its field staff. */
+const ORGANIZATION_TICKET_ROLES: UserGroups[] = [...COMPANY_ROLES.filter(role => role !== UserGroups.SuperAdmin), ...FIELD_STAFF_ROLES];
 //#endregion
 
 
@@ -126,6 +132,7 @@ const RECEIPT_SEGMENT = RouterToken.MaintenanceReceipt.split('/')[0];
 const INSPECTOR_ALLOWED_SEGMENTS = new Set<string>([
   RouterToken.DashboardStaff,
   RouterToken.MaintenanceList,
+  RouterToken.TicketList,
   WORK_ORDER_SEGMENT,
   RouterToken.WorkOrderCreate,
   RECEIPT_SEGMENT
@@ -336,6 +343,21 @@ export function isOrgAdmin(userGroups: UserGroupInput): boolean {
 /** The organization's default admin login (admin@domain), created with the organization. */
 export function isDefaultOrgAdminEmail(email: string | null | undefined): boolean {
   return String(email || '').trim().toLowerCase().startsWith('admin@');
+}
+
+/** RentAll tickets go to Admins and the organization's default admin login; an organization's own tickets go to its company roles and field staff, never to Super Admins or that login. */
+export function canBeAssignedTicket(user: { email?: string | null; userGroups?: Array<string | number> | null }, isForRentAll: boolean): boolean {
+  const groups = getUserGroupNumbers(user.userGroups ?? undefined);
+  if (isForRentAll) {
+    return isDefaultOrgAdminEmail(user.email) || groups.includes(UserGroups.Admin);
+  }
+  return !isDefaultOrgAdminEmail(user.email) && ORGANIZATION_TICKET_ROLES.some(role => groups.includes(role));
+}
+
+/** Field staff with no office role see only their own tickets. The API applies the same rule (TicketAccess). */
+export function seesOnlyOwnTickets(userGroups: UserGroupInput): boolean {
+  const groups = getUserGroupNumbers(userGroups);
+  return FIELD_STAFF_ROLES.some(role => groups.includes(role)) && !groups.includes(UserGroups.ITAdmin) && !hasCompanyRole(userGroups);
 }
 
 export function hasOrgAdminAccess(userGroups: UserGroupInput): boolean {
@@ -604,6 +626,10 @@ export function getVisibleNavItems(userGroups: UserGroupInput): NavItemDefinitio
   }
   if (isServiceProvider(userGroups)) {
     let items = SERVICE_PROVIDERS_NAV_ITEMS.filter(item => hasAccessByRule(userGroups, item));
+    const ticketItem = COMPANY_USERS_NAV_ITEMS.find(item => item.url === RouterToken.TicketList);
+    if (ticketItem && seesOnlyOwnTickets(userGroups)) {
+      items = [...items, ticketItem];
+    }
     if (isInspectorOnlyUser(userGroups)) {
       const maintenanceItem = COMPANY_USERS_NAV_ITEMS.find(item => item.url === RouterToken.MaintenanceList);
       if (maintenanceItem) {
