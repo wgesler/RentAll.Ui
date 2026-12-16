@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
 import { ClientRequestResponse, ClientRequestStatusUpdateRequest } from '../models/client-request.model';
 
-/** Super Admin review of New Client Form requests. */
+/** Super Admin review of Get Started form requests. */
 @Injectable({
   providedIn: 'root'
 })

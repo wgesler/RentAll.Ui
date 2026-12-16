@@ -42,9 +42,10 @@
           <div class="client-request-item"><span class="client-request-label">Display Name</span>{{ clientRequest.displayName || '—' }}</div>
           <div class="client-request-item"><span class="client-request-label">Type</span>{{ organizationTypeLabel }}</div>
           <div class="client-request-item"><span class="client-request-label">Website</span>{{ clientRequest.website || '—' }}</div>
-          <div class="client-request-item"><span class="client-request-label">Contact</span>{{ clientRequest.contactName }}</div>
+          <div class="client-request-item"><span class="client-request-label">Contact</span>{{ clientRequest.contactFirstName }} {{ clientRequest.contactLastName }}</div>
           <div class="client-request-item"><span class="client-request-label">Email</span><a [href]="'mailto:' + clientRequest.contactEmail">{{ clientRequest.contactEmail }}</a></div>
-          <div class="client-request-item"><span class="client-request-label">Phone</span>{{ phoneLabel }}</div>
+          <div class="client-request-item"><span class="client-request-label">Contact Phone</span>{{ contactPhoneLabel || '—' }}</div>
+          <div class="client-request-item"><span class="client-request-label">Organization Phone</span>{{ phoneLabel }}</div>
           <div class="client-request-item"><span class="client-request-label">Fax</span>{{ faxLabel || '—' }}</div>
           <div class="client-request-item">
             <span class="client-request-label">Address{{ clientRequest.isInternational ? ' (International)' : '' }}</span>

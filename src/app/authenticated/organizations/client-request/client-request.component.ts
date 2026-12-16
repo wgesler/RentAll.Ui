@@ -13,7 +13,7 @@ import { ClientRequestResponse } from '../models/client-request.model';
 import { ClientRequestStatus, getClientRequestStatus, getOrganizationType } from '../models/organization-enum';
 import { ClientRequestService } from '../services/client-request.service';
 
-/** Super Admin: one New Client Form request. Convert opens a new Organization filled in from it; Decline closes it. */
+/** Super Admin: one Get Started form request. Convert opens a new Organization filled in from it; Decline closes it. */
 @Component({
   standalone: true,
   selector: 'app-client-request',
@@ -138,6 +138,10 @@ export class ClientRequestComponent implements OnInit, OnDestroy {
 
   get phoneLabel(): string {
     return this.formatterService.phoneNumber(this.clientRequest?.phone);
+  }
+
+  get contactPhoneLabel(): string {
+    return this.formatterService.phoneNumber(this.clientRequest?.contactPhone);
   }
 
   get faxLabel(): string {

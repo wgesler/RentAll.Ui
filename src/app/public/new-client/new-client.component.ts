@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { Subject, finalize, take, takeUntil } from 'rxjs';
-import { OrganizationType, getOrganizationTypes } from '../../authenticated/organizations/models/organization-enum';
 import { MaterialModule } from '../../material.module';
 import { emailRegex } from '../../regex/email-regex';
 import { MappingService } from '../../services/mapping.service';
@@ -14,7 +13,7 @@ import { NewClientService } from '../services/new-client.service';
 
 const COUNT_PATTERN = /^\s*[0-9]+\s*$/;
 
-/** The public New Client Form: a prospective client's organization details, logo, features and size, saved for Super Admin review. */
+/** The public Get Started form: a prospective client's organization details, logo, features and size, saved for Super Admin review. */
 @Component({
   standalone: true,
   selector: 'app-new-client',
@@ -31,7 +30,6 @@ export class NewClientComponent implements OnInit, OnDestroy {
   private utilityService = inject(UtilityService);
   private newClientService = inject(NewClientService);
 
-  organizationTypes = getOrganizationTypes().filter(type => type.value !== OrganizationType.Unknown);
   featureOptions: NewClientFeatureOption[] = [];
   selectedFeatureTypeIds = new Set<number>();
   logo: FileDetails | null = null;
@@ -61,7 +59,7 @@ export class NewClientComponent implements OnInit, OnDestroy {
         this.resetForm();
       },
       error: (err) => {
-        this.toastr.error(err?.error?.message || (typeof err?.error === 'string' ? err.error : '') || 'Your form could not be sent. Please call or email us instead.', 'New Client');
+        this.toastr.error(err?.error?.message || (typeof err?.error === 'string' ? err.error : '') || 'Your form could not be sent. Please call or email us instead.', 'Get Started');
       }
     });
   }
@@ -88,9 +86,10 @@ export class NewClientComponent implements OnInit, OnDestroy {
     return this.fb.group({
       name: ['', [Validators.required, Validators.maxLength(250)]],
       displayName: ['', [Validators.maxLength(25)]],
-      organizationTypeId: [OrganizationType.PropertyManagement, [Validators.required]],
-      contactName: ['', [Validators.required, Validators.maxLength(250)]],
+      contactFirstName: ['', [Validators.required, Validators.maxLength(100)]],
+      contactLastName: ['', [Validators.required, Validators.maxLength(100)]],
       contactEmail: ['', [Validators.required, Validators.pattern(emailRegex), Validators.maxLength(250)]],
+      contactPhone: ['', [Validators.maxLength(25)]],
       phone: ['', [Validators.required, Validators.maxLength(25)]],
       fax: ['', [Validators.maxLength(25)]],
       website: ['', [Validators.maxLength(250)]],
@@ -119,7 +118,7 @@ export class NewClientComponent implements OnInit, OnDestroy {
   }
 
   resetForm(): void {
-    this.form.reset({ organizationTypeId: OrganizationType.PropertyManagement, isInternational: false, propertyCount: '0', officeCount: '1', homePage: '' });
+    this.form.reset({ isInternational: false, propertyCount: '0', officeCount: '1', homePage: '' });
     this.applyAddressValidators();
     this.selectedFeatureTypeIds.clear();
     this.logo = null;
@@ -131,7 +130,6 @@ export class NewClientComponent implements OnInit, OnDestroy {
     return {
       name: (value.name || '').trim(),
       displayName: (value.displayName || '').trim() || undefined,
-      organizationTypeId: Number(value.organizationTypeId),
       address1: (value.address1 || '').trim(),
       address2: (value.address2 || '').trim() || undefined,
       suite: isInternational ? undefined : (value.suite || '').trim() || undefined,
@@ -141,8 +139,10 @@ export class NewClientComponent implements OnInit, OnDestroy {
       isInternational,
       phone: (value.phone || '').trim(),
       fax: (value.fax || '').trim() || undefined,
-      contactName: (value.contactName || '').trim(),
+      contactFirstName: (value.contactFirstName || '').trim(),
+      contactLastName: (value.contactLastName || '').trim(),
       contactEmail: (value.contactEmail || '').trim(),
+      contactPhone: (value.contactPhone || '').trim() || undefined,
       website: (value.website || '').trim() || undefined,
       propertyCount: Number(String(value.propertyCount).trim()) || 0,
       officeCount: Number(String(value.officeCount).trim()) || 1,
@@ -167,7 +167,7 @@ export class NewClientComponent implements OnInit, OnDestroy {
       this.logo = payload.fileDetails;
     } catch (error) {
       if (error instanceof ImageOptimizationFailedError) {
-        this.toastr.error(this.utilityService.getImageCompressionFailureMessage(file.name), 'New Client');
+        this.toastr.error(this.utilityService.getImageCompressionFailureMessage(file.name), 'Get Started');
       }
     } finally {
       this.isUploadingLogo = false;

@@ -1,10 +1,9 @@
 import { FileDetails } from '../../shared/models/fileDetails';
 
-/** The public New Client Form. homePage is a hidden field people never see; bots that fill it in are ignored. */
+/** The public Get Started form. homePage is a hidden field people never see; bots that fill it in are ignored. */
 export interface ClientRequestCreateRequest {
   name: string;
   displayName?: string;
-  organizationTypeId: number;
   address1: string;
   address2?: string;
   suite?: string;
@@ -14,8 +13,10 @@ export interface ClientRequestCreateRequest {
   isInternational: boolean;
   phone: string;
   fax?: string;
-  contactName: string;
+  contactFirstName: string;
+  contactLastName: string;
   contactEmail: string;
+  contactPhone?: string;
   website?: string;
   propertyCount: number;
   officeCount: number;

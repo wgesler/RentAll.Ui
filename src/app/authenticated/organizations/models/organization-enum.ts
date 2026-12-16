@@ -352,7 +352,7 @@ export function getTrackerContextTypes(): { value: number; label: string }[] {
 //#endregion
 
 //#region FeatureTypeDescription
-/** What each feature gives an organization, as shown on the public New Client Form. */
+/** What each feature gives an organization, as shown on the public Get Started form. */
 export function getFeatureTypeDescription(featureTypeId: number): string {
   const descriptionMap: { [key: number]: string } = {
     [FeatureType.MainProgram]: 'Properties, reservations, boards, contacts, documents and email. Included with every subscription.',

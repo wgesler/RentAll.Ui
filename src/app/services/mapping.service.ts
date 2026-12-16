@@ -233,7 +233,7 @@ export class MappingService {
       }));
   }
 
-  /** The New Client Form's feature rows, in Pricing order; the Main Program is always included. */
+  /** The Get Started form's feature rows, in Pricing order; the Main Program is always included. */
   mapNewClientFeatureOptions(): NewClientFeatureOption[] {
     return FEATURE_TYPE_ORDER.map(featureTypeId => ({
       featureTypeId,
@@ -250,7 +250,7 @@ export class MappingService {
       status: getClientRequestStatus(clientRequest.clientRequestStatusId),
       name: clientRequest.name,
       organizationType: getOrganizationType(clientRequest.organizationTypeId),
-      contactName: clientRequest.contactName,
+      contactName: `${clientRequest.contactFirstName || ''} ${clientRequest.contactLastName || ''}`.trim(),
       contactEmail: clientRequest.contactEmail,
       phone: this.formatter.phoneNumber(clientRequest.phone),
       propertyCount: clientRequest.propertyCount,

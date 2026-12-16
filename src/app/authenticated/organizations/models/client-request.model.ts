@@ -15,8 +15,10 @@ export interface ClientRequestResponse {
   isInternational: boolean;
   phone: string;
   fax?: string;
-  contactName: string;
+  contactFirstName: string;
+  contactLastName: string;
   contactEmail: string;
+  contactPhone?: string;
   website?: string;
   propertyCount: number;
   officeCount: number;

@@ -46,6 +46,18 @@
     }
 }
 
+.new-client-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.new-client-grid-address {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.new-client-grid-city {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
 .new-client-international {
     display: block;
     margin-bottom: 0.5rem;
@@ -135,7 +147,10 @@
 }
 
 @media (max-width: 760px) {
-    .new-client-grid {
+    .new-client-grid,
+    .new-client-grid-3,
+    .new-client-grid-address,
+    .new-client-grid-city {
         grid-template-columns: 1fr;
     }
 }

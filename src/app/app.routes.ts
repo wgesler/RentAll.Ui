@@ -112,7 +112,7 @@ export const routes: Routes = [
   { path: 'forgot-password', loadComponent: () => import('./public/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent) },
   { path: 'reset-password', loadComponent: () => import('./public/reset-password/reset-password.component').then(m => m.ResetPasswordComponent) },
   { path: 'contact', loadComponent: () => import('./public/contact-us/contact-us.component').then(m => m.ContactUsComponent) },
-  { path: 'new-client', loadComponent: () => import('./public/new-client/new-client.component').then(m => m.NewClientComponent) },
+  { path: 'get-started', loadComponent: () => import('./public/new-client/new-client.component').then(m => m.NewClientComponent) },
   { path: 'listing/:token', loadComponent: () => import('./public/property-listing-public/property-listing-public.component').then(m => m.PropertyListingPublicComponent) },
   // Public payment pages: the payment email links to pay-request; Number returns to pay-response.
   { path: 'payments/pay-request', loadComponent: () => import('./payments/pay-request/pay-request.component').then(m => m.PayRequestComponent) },

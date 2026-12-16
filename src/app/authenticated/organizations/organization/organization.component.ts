@@ -446,7 +446,7 @@ export class OrganizationComponent implements OnInit, OnDestroy {
       zip: clientRequest.zip || '',
       phone: this.formatterService.phoneNumber(clientRequest.phone),
       fax: this.formatterService.phoneNumber(clientRequest.fax) || '',
-      contactName: clientRequest.contactName || '',
+      contactName: `${clientRequest.contactFirstName || ''} ${clientRequest.contactLastName || ''}`.trim(),
       contactEmail: clientRequest.contactEmail || '',
       website: clientRequest.website || '',
       isInternational: clientRequest.isInternational || false

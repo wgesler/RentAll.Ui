@@ -12,7 +12,7 @@ import { ClientRequestListDisplay } from '../models/client-request.model';
 import { getClientRequestStatus, ClientRequestStatus } from '../models/organization-enum';
 import { ClientRequestService } from '../services/client-request.service';
 
-/** Super Admin: New Client Form requests. New requests by default; the toggle shows converted and declined ones. */
+/** Super Admin: Get Started form requests. New requests by default; the toggle shows converted and declined ones. */
 @Component({
   standalone: true,
   selector: 'app-client-request-list',

@@ -2,7 +2,7 @@
   <app-public-header></app-public-header>
 
   <section class="new-client-page">
-    <h1>New Client</h1>
+    <h1>Get Started with The RentAll Exchange</h1>
     <p class="new-client-lead">Tell us about your organization and the features you're interested in. We'll review it and get back to you.</p>
 
     <mat-card class="new-client-card">
@@ -15,6 +15,38 @@
         </div>
       } @else {
         <form [formGroup]="form" (ngSubmit)="onSubmit()">
+          <h2>Contact</h2>
+          <div class="new-client-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>First Name</mat-label>
+              <input matInput formControlName="contactFirstName" maxlength="100" autocomplete="given-name" />
+              @if (form.get('contactFirstName')?.hasError('required') && form.get('contactFirstName')?.touched) {
+                <mat-error>First name is required</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Last Name</mat-label>
+              <input matInput formControlName="contactLastName" maxlength="100" autocomplete="family-name" />
+              @if (form.get('contactLastName')?.hasError('required') && form.get('contactLastName')?.touched) {
+                <mat-error>Last name is required</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Email</mat-label>
+              <input matInput formControlName="contactEmail" type="email" maxlength="250" autocomplete="email" />
+              @if (form.get('contactEmail')?.hasError('required') && form.get('contactEmail')?.touched) {
+                <mat-error>Email is required</mat-error>
+              }
+              @if (form.get('contactEmail')?.hasError('pattern') && form.get('contactEmail')?.touched) {
+                <mat-error>Enter a valid email</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Phone</mat-label>
+              <input matInput formControlName="contactPhone" maxlength="25" autocomplete="tel" />
+            </mat-form-field>
+          </div>
+
           <h2>Organization</h2>
           <div class="new-client-grid">
             <mat-form-field appearance="outline">
@@ -25,24 +57,18 @@
               }
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>Display Name</mat-label>
+              <mat-label>Nickname</mat-label>
               <input matInput formControlName="displayName" maxlength="25" />
             </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Organization Type</mat-label>
-              <mat-select formControlName="organizationTypeId">
-                @for (type of organizationTypes; track type.value) {
-                  <mat-option [value]="type.value">{{ type.label }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
+          </div>
+          <div class="new-client-grid new-client-grid-3">
             <mat-form-field appearance="outline">
               <mat-label>Website</mat-label>
               <input matInput formControlName="website" maxlength="250" autocomplete="url" />
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>Phone</mat-label>
-              <input matInput formControlName="phone" maxlength="25" autocomplete="tel" />
+              <mat-label>Organization Phone</mat-label>
+              <input matInput formControlName="phone" maxlength="25" />
               @if (form.get('phone')?.hasError('required') && form.get('phone')?.touched) {
                 <mat-error>Phone is required</mat-error>
               }
@@ -53,30 +79,9 @@
             </mat-form-field>
           </div>
 
-          <h2>Contact</h2>
-          <div class="new-client-grid">
-            <mat-form-field appearance="outline">
-              <mat-label>Contact Name</mat-label>
-              <input matInput formControlName="contactName" maxlength="250" autocomplete="name" />
-              @if (form.get('contactName')?.hasError('required') && form.get('contactName')?.touched) {
-                <mat-error>Contact name is required</mat-error>
-              }
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Contact Email</mat-label>
-              <input matInput formControlName="contactEmail" type="email" maxlength="250" autocomplete="email" />
-              @if (form.get('contactEmail')?.hasError('required') && form.get('contactEmail')?.touched) {
-                <mat-error>Contact email is required</mat-error>
-              }
-              @if (form.get('contactEmail')?.hasError('pattern') && form.get('contactEmail')?.touched) {
-                <mat-error>Enter a valid email</mat-error>
-              }
-            </mat-form-field>
-          </div>
-
           <h2>Address</h2>
           <mat-checkbox formControlName="isInternational" color="primary" class="new-client-international">Is International</mat-checkbox>
-          <div class="new-client-grid">
+          <div class="new-client-grid" [class.new-client-grid-address]="!form.get('isInternational')?.value">
             <mat-form-field appearance="outline">
               <mat-label>Address 1</mat-label>
               <input matInput formControlName="address1" maxlength="100" autocomplete="address-line1" />
@@ -93,6 +98,10 @@
                 <mat-label>Suite</mat-label>
                 <input matInput formControlName="suite" maxlength="10" />
               </mat-form-field>
+            }
+          </div>
+          @if (!form.get('isInternational')?.value) {
+            <div class="new-client-grid new-client-grid-city">
               <mat-form-field appearance="outline">
                 <mat-label>City</mat-label>
                 <input matInput formControlName="city" maxlength="100" autocomplete="address-level2" />
@@ -114,8 +123,8 @@
                   <mat-error>Zip is required</mat-error>
                 }
               </mat-form-field>
-            }
-          </div>
+            </div>
+          }
 
           <h2>Size</h2>
           <div class="new-client-grid">
