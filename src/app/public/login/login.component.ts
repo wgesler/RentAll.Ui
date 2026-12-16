@@ -75,6 +75,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
 
   //#region Login
   onSubmit() {
+    this.syncCredentialsFromPage();
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.toastr.error('Enter a valid email and password', 'Login Failed...');
@@ -157,7 +158,8 @@ export class LoginComponent implements OnInit, AfterViewInit {
     }
 
     if (this.isPhone()) {
-      if (Date.now() - this.lastUserPointerAt > 700) {
+      // Keeps the keyboard closed while the page opens. After the first tap, the phone's password fill and Next key may move the focus.
+      if (this.lastUserPointerAt === 0) {
         setTimeout(() => input.blur(), 0);
       }
       return;
@@ -167,7 +169,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
   }
 
   blurAutofillFocus(): void {
-    if (!this.isPhone() || Date.now() - this.lastUserPointerAt < 700) {
+    if (!this.isPhone() || this.lastUserPointerAt !== 0) {
       return;
     }
 
@@ -179,6 +181,13 @@ export class LoginComponent implements OnInit, AfterViewInit {
 
   isPhone(): boolean {
     return window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(max-width: 959px)').matches;
+  }
+
+  /** Takes what the boxes show, because a phone's password fill can skip the form, and drops the space phone keyboards add after an email. */
+  syncCredentialsFromPage(): void {
+    const username = (document.getElementById('username') as HTMLInputElement | null)?.value ?? this.form.value.username;
+    const password = (document.getElementById('password') as HTMLInputElement | null)?.value ?? this.form.value.password;
+    this.form.patchValue({ username: (username || '').trim(), password });
   }
 
   getLoginRequest(): LoginRequest {
