@@ -2225,7 +2225,8 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       defaultPageSize: 10,
       defaultOfficeId: officeId,
       contactId: savedContact.contactId,
-      isActive: typeof savedContact.isActive === 'number' ? savedContact.isActive === 1 : !!savedContact.isActive
+      isActive: typeof savedContact.isActive === 'number' ? savedContact.isActive === 1 : !!savedContact.isActive,
+      ableToChangeRoles: false
     };
   }
 
@@ -2256,7 +2257,8 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       defaultPageSize: 10,
       defaultOfficeId: officeId,
       contactId: savedContact.contactId,
-      isActive: !!savedContact?.isActive
+      isActive: !!savedContact?.isActive,
+      ableToChangeRoles: false
     };
   }
 
