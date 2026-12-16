@@ -1,6 +1,7 @@
 import { HttpBackend, HttpClient } from '@angular/common/http';
 import { Injectable, NgZone, inject } from '@angular/core';
 import { NavigationError, Router } from '@angular/router';
+import { SwUpdate } from '@angular/service-worker';
 import { Subscription, filter, firstValueFrom, fromEvent, interval } from 'rxjs';
 import { environment } from '../../environments/environment';
 
@@ -16,6 +17,7 @@ export class AppDeployVersionService {
   private readonly http = new HttpClient(inject(HttpBackend));
   private readonly router = inject(Router);
   private readonly ngZone = inject(NgZone);
+  private readonly swUpdate = inject(SwUpdate);
 
   private readonly versionUrl = 'assets/build-version.json';
   private readonly pollIntervalMs = 5 * 60 * 1000;
@@ -28,6 +30,12 @@ export class AppDeployVersionService {
     }
     this.started = true;
     sessionStorage.removeItem(RELOAD_ONCE_KEY);
+
+    this.subscriptions.add(
+      this.swUpdate.versionUpdates.pipe(filter(event => event.type === 'VERSION_READY')).subscribe(() => {
+        this.reloadForDeploy();
+      })
+    );
 
     void this.checkForNewDeploy();
 
@@ -82,8 +90,14 @@ export class AppDeployVersionService {
     });
   };
 
+  /** The service worker knows which version this tab runs, so it finds and downloads a newer one (VERSION_READY then reloads). Tabs it does not control compare build-version.json. */
   private async checkForNewDeploy(): Promise<void> {
     try {
+      if (this.swUpdate.isEnabled && navigator.serviceWorker.controller) {
+        await this.swUpdate.checkForUpdate();
+        return;
+      }
+
       const remote = await this.fetchBuildVersion();
       const remoteBuild = String(remote?.build || '').trim();
       if (!remoteBuild) {
