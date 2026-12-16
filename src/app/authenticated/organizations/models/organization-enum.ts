@@ -43,7 +43,8 @@ export enum FeatureType {
   Owners = 6,
   Management = 7,
   PartnerIntegration = 8,
-  Leasing = 9
+  Leasing = 9,
+  PaymentIntegration = 10
 }
 
 export function getFeatureType(featureTypeId: number | undefined | null): string {
@@ -61,7 +62,8 @@ export function getFeatureType(featureTypeId: number | undefined | null): string
     [FeatureType.Owners]: 'Owners',
     [FeatureType.Management]: 'Management',
     [FeatureType.PartnerIntegration]: 'Partner Integration',
-    [FeatureType.Leasing]: 'Leasing'
+    [FeatureType.Leasing]: 'Leasing',
+    [FeatureType.PaymentIntegration]: 'Payment Integration'
   };
 
   return typeMap[featureTypeId] || '';
@@ -82,7 +84,8 @@ export function getFeatureTypeCode(featureTypeId: number | undefined | null): st
     [FeatureType.Owners]: 'OWN',
     [FeatureType.Management]: 'PM',
     [FeatureType.PartnerIntegration]: 'PART',
-    [FeatureType.Leasing]: 'LEASE'
+    [FeatureType.Leasing]: 'LEASE',
+    [FeatureType.PaymentIntegration]: 'PAY'
   };
 
   return codeMap[featureTypeId] || '';

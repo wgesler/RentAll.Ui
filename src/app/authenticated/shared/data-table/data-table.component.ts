@@ -1270,6 +1270,14 @@ updatePageSizeState(): void {
     return String(option ?? '');
   }
 
+  getLockedDropdownLabel(rowItem: PurposefulAny, column: ColumnData): string {
+    const columnName = column?.name || '';
+    const value = String(rowItem?.[columnName]?.value ?? '');
+    const options = rowItem?.[columnName]?.options ?? column.options ?? [];
+    const selectedOption = Array.isArray(options) ? options.find(option => this.dropdownOptionValue(option) === value) : undefined;
+    return selectedOption === undefined ? value : this.dropdownOptionLabel(selectedOption);
+  }
+
   getFilteredDropdownOptions(rowItem: PurposefulAny, column: ColumnData): unknown[] {
     const columnName = column?.name || '';
     const options = rowItem?.[columnName]?.options ?? column.options ?? [];

@@ -7,6 +7,7 @@ import { ChartOfAccountListDisplay, ChartOfAccountRequest, ChartOfAccountRespons
 import { CostCodesListDisplay, CostCodesRequest, CostCodesResponse } from '../authenticated/accounting/models/cost-codes.model';
 import { InvoiceRequest, InvoiceResponse, LedgerLineListDisplay, LedgerLineResponse } from '../authenticated/accounting/models/invoice.model';
 import { JournalEntryLineDetailDisplay, JournalEntryLineListDisplay, JournalEntryLineResponse, JournalEntryLineSearchResponse, JournalEntryRecapRowDisplay, JournalEntryResponse, RecapReportResponse, TransferReportResponse, TransferReportRowDisplay } from '../authenticated/accounting/models/journal-entry.model';
+import { PRICING_FEATURE_ORDER, PricingFeatureResponse } from '../authenticated/accounting/models/pricing.model';
 import { PrintableReportDocument, PrintableReportRow, PrintableReportRowKind } from '../authenticated/accounting/models/printable-report.model';
 import { ReconcileAccountReportBuildRequest, ReconcileAccountReportResult, ReconcileAccountReportRow, ReconcileAccountReportView } from '../authenticated/accounting/models/reconcile-account-report.model';
 import { ReconcileLineDisplay } from '../authenticated/accounting/models/reconcile.model';
@@ -43,7 +44,7 @@ import { AreaListDisplay, AreaResponse } from '../authenticated/organizations/mo
 import { BuildingListDisplay, BuildingResponse } from '../authenticated/organizations/models/building.model';
 import { ColorListDisplay, ColorResponse } from '../authenticated/organizations/models/color.model';
 import { OfficeListDisplay, OfficeResponse } from '../authenticated/organizations/models/office.model';
-import { getOrganizationType, getTrackerContextCode, getTrackerContextType } from '../authenticated/organizations/models/organization-enum';
+import { FeatureType, getOrganizationType, getTrackerContextCode, getTrackerContextType } from '../authenticated/organizations/models/organization-enum';
 import { OrganizationListDisplay, OrganizationResponse } from '../authenticated/organizations/models/organization.model';
 import { BankCardResponse } from '../authenticated/organizations/models/bank.model';
 import { RegionListDisplay, RegionResponse } from '../authenticated/organizations/models/region.model';
@@ -212,6 +213,17 @@ export class MappingService {
         quoteDisclaimer: o.quoteDisclaimer ?? null
       };
     });
+  }
+
+  /** The features in Pricing page order. Management reads "Inspections/Maintenance" on that page only. */
+  mapPricingFeatures(features: PricingFeatureResponse[]): PricingFeatureResponse[] {
+    const getRank = (feature: PricingFeatureResponse) => {
+      const rank = PRICING_FEATURE_ORDER.indexOf(feature.featureTypeId);
+      return rank === -1 ? PRICING_FEATURE_ORDER.length : rank;
+    };
+    return features
+      .map(feature => feature.featureTypeId === FeatureType.Management ? { ...feature, featureTypeDescription: 'Inspections/Maintenance' } : feature)
+      .sort((left, right) => getRank(left) - getRank(right) || left.featureTypeId - right.featureTypeId);
   }
 
   mapOfficesToDropdown(offices: OfficeResponse[]): { value: number, name: string }[] {

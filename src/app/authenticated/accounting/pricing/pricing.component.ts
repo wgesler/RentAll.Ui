@@ -1,20 +1,22 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
 import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { TitleBarSelectComponent } from '../../shared/titlebar-select/titlebar-select.component';
 import { FormatterService } from '../../../services/formatter-service';
+import { MappingService } from '../../../services/mapping.service';
 import { UtilityService } from '../../../services/utility.service';
-import { PricingFeatureResponse, PricingGrandTotal, PricingOrganizationResponse, PricingOrganizationTotal, PricingRequest, PricingResponse } from '../models/pricing.model';
+import { FeatureType } from '../../organizations/models/organization-enum';
+import { PricingFeatureResponse, PricingGrandTotal, PricingOrganizationResponse, PricingOrganizationTotal, PricingOverviewResponse, PricingRequest, PricingResponse } from '../models/pricing.model';
 import { PricingService } from '../services/pricing.service';
 
 const PRICE_PATTERN = /^\s*\$?\s*[0-9,]*\.?[0-9]{0,2}\s*$/;
 const COUNT_PATTERN = /^\s*[0-9]+\s*$/;
 
-/** SuperAdmin Pricing: the monthly rates, and every organization's subscription worked out from its features, active properties and active offices. */
+/** SuperAdmin Pricing: the default pricing or the selected organization's, and every organization's subscription worked out from its features, properties and active offices. */
 @Component({
   standalone: true,
   selector: 'app-pricing',
@@ -27,11 +29,14 @@ export class PricingComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private pricingService = inject(PricingService);
   private formatter = inject(FormatterService);
+  private mappingService = inject(MappingService);
   private utilityService = inject(UtilityService);
   private toastr = inject(ToastrService);
   private cdr = inject(ChangeDetectorRef);
 
   features: PricingFeatureResponse[] = [];
+  pricedFeatures: PricingFeatureResponse[] = [];
+  defaultPricing: PricingResponse | null = null;
   organizations: PricingOrganizationResponse[] = [];
   organizationTitleBarOptions: { value: string; label: string; code?: string }[] = [];
   selectedOrganizationId: string | null = null;
@@ -41,11 +46,12 @@ export class PricingComponent implements OnInit, OnDestroy {
   isSubmitting = false;
 
   form: FormGroup = this.fb.group({
-    includedProperties: ['0', [Validators.required, Validators.pattern(COUNT_PATTERN)]],
-    propertyPrice: ['0.00', [Validators.required, Validators.pattern(PRICE_PATTERN)]],
     includedOffices: ['0', [Validators.required, Validators.pattern(COUNT_PATTERN)]],
     officePrice: ['0.00', [Validators.required, Validators.pattern(PRICE_PATTERN)]],
-    features: this.fb.array([])
+    negotiatedDiscount: ['0.00', [Validators.required, Validators.pattern(PRICE_PATTERN)]],
+    features: this.fb.array([]),
+    maintenanceTiers: this.fb.array([]),
+    propertyTiers: this.fb.array([])
   });
 
   isPageReady = false;
@@ -72,10 +78,10 @@ export class PricingComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  /** Like Billing: pick one organization to see only its subscription; none shows every organization. */
+  /** Pick one organization to see and save its pricing; none shows the default pricing and every organization. */
   onOrganizationDropdownChange(value: string | number | null): void {
     this.selectedOrganizationId = value == null || value === '' ? null : String(value);
-    this.recalculate();
+    this.populateForm();
   }
 
   savePricing(): void {
@@ -101,12 +107,26 @@ export class PricingComponent implements OnInit, OnDestroy {
   }
 
   /** Shows a price with two decimals (250 -> 250.00) when its field loses focus. */
-  formatPriceControl(control: string, index: number | null = null): void {
-    const field = index === null ? this.form.get(control) : this.featureArray.at(index)?.get(control);
+  formatPriceControl(control: string, group: AbstractControl = this.form): void {
+    const field = group.get(control);
     if (!field || field.invalid || String(field.value ?? '').trim() === '') {
       return;
     }
     field.setValue(this.parsePrice(field.value).toFixed(2));
+  }
+
+  /** Adds a tier 50 properties after the last one, at the same prices. */
+  addTier(tiers: FormArray, priceControls: string[]): void {
+    const last = tiers.at(tiers.length - 1);
+    const prices: Record<string, number> = {};
+    priceControls.forEach(control => prices[control] = this.parsePrice(last?.get(control)?.value));
+    tiers.push(this.buildTier(this.parseCount(last?.get('fromProperties')?.value) + (last ? 50 : 1), prices));
+    this.form.markAsDirty();
+  }
+
+  removeTier(tiers: FormArray, index: number): void {
+    tiers.removeAt(index);
+    this.form.markAsDirty();
   }
   //#endregion
 
@@ -127,23 +147,51 @@ export class PricingComponent implements OnInit, OnDestroy {
     return this.form.get('features') as FormArray;
   }
 
-  applyResponse(response: PricingResponse): void {
-    this.features = [...(response?.features || [])].sort((left, right) => left.featureTypeId - right.featureTypeId);
+  get maintenanceTierArray(): FormArray {
+    return this.form.get('maintenanceTiers') as FormArray;
+  }
+
+  get propertyTierArray(): FormArray {
+    return this.form.get('propertyTiers') as FormArray;
+  }
+
+  buildTier(fromProperties: number, prices: Record<string, number>): FormGroup {
+    const group = this.fb.group({ fromProperties: [String(fromProperties), [Validators.required, Validators.pattern(COUNT_PATTERN)]] }) as FormGroup;
+    Object.entries(prices).forEach(([control, price]) => group.addControl(control, this.fb.control(this.parsePrice(price).toFixed(2), [Validators.required, Validators.pattern(PRICE_PATTERN)])));
+    return group;
+  }
+
+  /** The first tier starts at 1 and every other tier starts after the one before it. */
+  validateTierStarts(control: AbstractControl): ValidationErrors | null {
+    const starts = ((control as FormArray).getRawValue() as { fromProperties: string }[]).map(tier => Number(tier.fromProperties));
+    return starts.length > 0 && starts[0] === 1 && starts.every((start, index) => index === 0 || start > starts[index - 1]) ? null : { tierStarts: true };
+  }
+
+  applyResponse(response: PricingOverviewResponse): void {
+    this.defaultPricing = response?.defaultPricing ?? null;
     this.organizations = response?.organizations || [];
     this.organizationTitleBarOptions = this.organizations.map(organization => ({ value: organization.organizationId, label: organization.name || '', code: organization.organizationCode || '' }));
     if (this.selectedOrganizationId && !this.organizations.some(organization => organization.organizationId === this.selectedOrganizationId)) {
       this.selectedOrganizationId = null;
     }
-    const featureArray = this.fb.array(this.features.map(feature => this.fb.group({
+    this.populateForm();
+  }
+
+  populateForm(): void {
+    const pricing = this.selectedPricing;
+    this.features = this.mappingService.mapPricingFeatures(pricing?.features || []);
+    this.pricedFeatures = this.features.filter(feature => feature.featureTypeId !== FeatureType.Management);
+    const featureArray = this.fb.array(this.pricedFeatures.map(feature => this.fb.group({
       featureTypeId: [feature.featureTypeId],
       monthlyPrice: [this.parsePrice(feature.monthlyPrice).toFixed(2), [Validators.required, Validators.pattern(PRICE_PATTERN)]]
     })));
     this.form.setControl('features', featureArray, { emitEvent: false });
+    this.form.setControl('maintenanceTiers', this.fb.array((pricing?.maintenanceTiers || []).map(tier => this.buildTier(tier.fromProperties, { monthlyPrice: tier.monthlyPrice })), this.validateTierStarts), { emitEvent: false });
+    this.form.setControl('propertyTiers', this.fb.array((pricing?.propertyTiers || []).map(tier => this.buildTier(tier.fromProperties, { propertyPrice: tier.propertyPrice, inactivePropertyPrice: tier.inactivePropertyPrice })), this.validateTierStarts), { emitEvent: false });
     this.form.patchValue({
-      includedProperties: String(Number(response?.includedProperties) || 0),
-      propertyPrice: this.parsePrice(response?.propertyPrice).toFixed(2),
-      includedOffices: String(Number(response?.includedOffices) || 0),
-      officePrice: this.parsePrice(response?.officePrice).toFixed(2)
+      includedOffices: String(Number(pricing?.includedOffices) || 0),
+      officePrice: this.parsePrice(pricing?.officePrice).toFixed(2),
+      negotiatedDiscount: this.parsePrice(pricing?.negotiatedDiscount).toFixed(2)
     }, { emitEvent: false });
     this.form.markAsPristine();
     this.recalculate();
@@ -153,28 +201,49 @@ export class PricingComponent implements OnInit, OnDestroy {
   getRates(): PricingRequest {
     const value = this.form.getRawValue();
     return {
-      includedProperties: this.parseCount(value.includedProperties),
-      propertyPrice: this.parsePrice(value.propertyPrice),
+      organizationId: this.selectedOrganizationId ?? this.defaultPricing?.organizationId ?? '',
       includedOffices: this.parseCount(value.includedOffices),
       officePrice: this.parsePrice(value.officePrice),
-      features: (value.features || []).map((feature: { featureTypeId: number; monthlyPrice: string }) => ({ featureTypeId: Number(feature.featureTypeId), monthlyPrice: this.parsePrice(feature.monthlyPrice) }))
+      negotiatedDiscount: this.parsePrice(value.negotiatedDiscount),
+      features: (value.features || []).map((feature: { featureTypeId: number; monthlyPrice: string }) => ({ featureTypeId: Number(feature.featureTypeId), monthlyPrice: this.parsePrice(feature.monthlyPrice) })),
+      maintenanceTiers: (value.maintenanceTiers || []).map((tier: { fromProperties: string; monthlyPrice: string }) => ({ fromProperties: this.parseCount(tier.fromProperties), monthlyPrice: this.parsePrice(tier.monthlyPrice) })),
+      propertyTiers: (value.propertyTiers || []).map((tier: { fromProperties: string; propertyPrice: string; inactivePropertyPrice: string }) => ({ fromProperties: this.parseCount(tier.fromProperties), propertyPrice: this.parsePrice(tier.propertyPrice), inactivePropertyPrice: this.parsePrice(tier.inactivePropertyPrice) }))
     };
   }
   //#endregion
 
   //#region Get Methods
+  /** The selected organization's pricing (its own, or the default when it has none); the default when none is selected. */
+  get selectedPricing(): PricingResponse | null {
+    return this.organizations.find(organization => organization.organizationId === this.selectedOrganizationId)?.pricing ?? this.defaultPricing;
+  }
+
   /** Table feature rows: every feature for all organizations; only the features it has for one organization. */
   get visibleFeatures(): PricingFeatureResponse[] {
     const selected = this.selectedOrganizationId ? this.totals[0] : null;
     return selected ? this.features.filter(feature => selected.featureAmounts[feature.featureTypeId] != null) : this.features;
   }
+
+  /** Where a tier ends: one before the next tier's start, or "and up" for the last one. */
+  getTierEnd(tiers: FormArray, index: number): string {
+    if (index === tiers.length - 1) {
+      return 'and up';
+    }
+    const nextStart = this.parseCount(tiers.at(index + 1).get('fromProperties')?.value);
+    return nextStart > 1 ? String(nextStart - 1) : '';
+  }
   //#endregion
 
   //#region Utility Methods
+  /** The rates as typed, except that the list of every organization uses an organization's own pricing when it has one. */
+  getOrganizationRates(organization: PricingOrganizationResponse, rates: PricingRequest): PricingRequest {
+    return !this.selectedOrganizationId && organization.pricing.organizationId === organization.organizationId ? organization.pricing : rates;
+  }
+
   recalculate(): void {
     const rates = this.getRates();
     const organizations = this.selectedOrganizationId ? this.organizations.filter(organization => organization.organizationId === this.selectedOrganizationId) : this.organizations;
-    this.totals = organizations.map(organization => this.pricingService.calculateOrganization(rates, organization));
+    this.totals = organizations.map(organization => this.pricingService.calculateOrganization(this.getOrganizationRates(organization, rates), organization));
     this.grandTotal = this.pricingService.calculateGrandTotal(rates, this.totals);
     this.markViewForCheck();
   }

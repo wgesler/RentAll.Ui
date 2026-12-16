@@ -609,7 +609,7 @@
                       </div>
                     } @else {
                       <span matTooltip="Locked">
-                        @if (item[column.name]?.value !== 'NONE') { {{item[column.name]?.value}} }
+                        @if (item[column.name]?.value !== 'NONE') { {{getLockedDropdownLabel(item, column)}} }
                         </span>
                       }
                     } @else {

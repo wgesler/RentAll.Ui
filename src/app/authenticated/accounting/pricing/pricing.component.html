@@ -36,26 +36,85 @@
           <form [formGroup]="form" class="form-hide-error-text">
             <h3 class="mb-2 pt-3 text-xl font-semibold">Feature Prices (monthly)</h3>
             <div class="grid grid-cols-5 form-standard-grid" formArrayName="features">
-              @for (feature of features; track feature.featureTypeId; let i = $index) {
+              @for (feature of pricedFeatures; track feature.featureTypeId; let i = $index) {
                 <mat-form-field appearance="outline" [formGroupName]="i">
                   <mat-label>{{ feature.featureTypeDescription }}</mat-label>
                   <span matTextPrefix>$&nbsp;</span>
-                  <input matInput type="text" formControlName="monthlyPrice" inputmode="decimal" autocomplete="off" (blur)="formatPriceControl('monthlyPrice', i)">
+                  <input matInput type="text" formControlName="monthlyPrice" inputmode="decimal" autocomplete="off" (blur)="formatPriceControl('monthlyPrice', featureArray.at(i))">
                 </mat-form-field>
               }
             </div>
 
-            <h3 class="mb-2 pt-3 text-xl font-semibold">Properties and Offices</h3>
+            <div class="grid grid-cols-2 gap-8 items-start">
+              <div>
+                <h3 class="mb-2 pt-3 text-xl font-semibold">Inspections/Maintenance (monthly)</h3>
+                <p class="pricing-summary-label mb-2 text-sm">One flat price, by active properties.</p>
+                <div formArrayName="maintenanceTiers">
+                  @for (tier of maintenanceTierArray.controls; track tier; let i = $index) {
+                    <div class="grid grid-cols-4 form-standard-grid" [formGroupName]="i">
+                      <mat-form-field appearance="outline">
+                        <mat-label>From</mat-label>
+                        <input matInput type="text" formControlName="fromProperties" inputmode="numeric" autocomplete="off" [readonly]="i === 0">
+                      </mat-form-field>
+                      <mat-form-field appearance="outline">
+                        <mat-label>To</mat-label>
+                        <input matInput type="text" [value]="getTierEnd(maintenanceTierArray, i)" readonly tabindex="-1">
+                      </mat-form-field>
+                      <mat-form-field appearance="outline">
+                        <mat-label>Monthly Price</mat-label>
+                        <span matTextPrefix>$&nbsp;</span>
+                        <input matInput type="text" formControlName="monthlyPrice" inputmode="decimal" autocomplete="off" (blur)="formatPriceControl('monthlyPrice', tier)">
+                      </mat-form-field>
+                      <button mat-icon-button type="button" color="accent" matTooltip="Remove tier" aria-label="Remove tier" [disabled]="i === 0" (click)="removeTier(maintenanceTierArray, i)">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </div>
+                  }
+                </div>
+                <button mat-raised-button color="accent" type="button" (click)="addTier(maintenanceTierArray, ['monthlyPrice'])">
+                  <mat-icon>add</mat-icon>
+                  Add Tier
+                </button>
+              </div>
+              <div>
+                <h3 class="mb-2 pt-3 text-xl font-semibold">Properties (monthly)</h3>
+                <p class="pricing-summary-label mb-2 text-sm">Each property is charged at the price of the tier it falls in. Active and inactive properties are counted separately.</p>
+                <div formArrayName="propertyTiers">
+                  @for (tier of propertyTierArray.controls; track tier; let i = $index) {
+                    <div class="grid grid-cols-5 form-standard-grid" [formGroupName]="i">
+                      <mat-form-field appearance="outline">
+                        <mat-label>From</mat-label>
+                        <input matInput type="text" formControlName="fromProperties" inputmode="numeric" autocomplete="off" [readonly]="i === 0">
+                      </mat-form-field>
+                      <mat-form-field appearance="outline">
+                        <mat-label>To</mat-label>
+                        <input matInput type="text" [value]="getTierEnd(propertyTierArray, i)" readonly tabindex="-1">
+                      </mat-form-field>
+                      <mat-form-field appearance="outline">
+                        <mat-label>Each Active</mat-label>
+                        <span matTextPrefix>$&nbsp;</span>
+                        <input matInput type="text" formControlName="propertyPrice" inputmode="decimal" autocomplete="off" (blur)="formatPriceControl('propertyPrice', tier)">
+                      </mat-form-field>
+                      <mat-form-field appearance="outline">
+                        <mat-label>Each Inactive</mat-label>
+                        <span matTextPrefix>$&nbsp;</span>
+                        <input matInput type="text" formControlName="inactivePropertyPrice" inputmode="decimal" autocomplete="off" (blur)="formatPriceControl('inactivePropertyPrice', tier)">
+                      </mat-form-field>
+                      <button mat-icon-button type="button" color="accent" matTooltip="Remove tier" aria-label="Remove tier" [disabled]="i === 0" (click)="removeTier(propertyTierArray, i)">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </div>
+                  }
+                </div>
+                <button mat-raised-button color="accent" type="button" (click)="addTier(propertyTierArray, ['propertyPrice', 'inactivePropertyPrice'])">
+                  <mat-icon>add</mat-icon>
+                  Add Tier
+                </button>
+              </div>
+            </div>
+
+            <h3 class="mb-2 pt-3 text-xl font-semibold">Offices</h3>
             <div class="grid grid-cols-4 form-standard-grid">
-              <mat-form-field appearance="outline">
-                <mat-label>Included Properties</mat-label>
-                <input matInput type="text" formControlName="includedProperties" inputmode="numeric" autocomplete="off">
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Each Additional Property</mat-label>
-                <span matTextPrefix>$&nbsp;</span>
-                <input matInput type="text" formControlName="propertyPrice" inputmode="decimal" autocomplete="off" (blur)="formatPriceControl('propertyPrice')">
-              </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Included Offices</mat-label>
                 <input matInput type="text" formControlName="includedOffices" inputmode="numeric" autocomplete="off">
@@ -66,8 +125,19 @@
                 <input matInput type="text" formControlName="officePrice" inputmode="decimal" autocomplete="off" (blur)="formatPriceControl('officePrice')">
               </mat-form-field>
             </div>
+
+            @if (selectedOrganizationId) {
+              <h3 class="mb-2 pt-3 text-xl font-semibold">Negotiated Discount (monthly)</h3>
+              <div class="grid grid-cols-4 form-standard-grid">
+                <mat-form-field appearance="outline">
+                  <mat-label>Negotiated Discount</mat-label>
+                  <span matTextPrefix>$&nbsp;</span>
+                  <input matInput type="text" formControlName="negotiatedDiscount" inputmode="decimal" autocomplete="off" (blur)="formatPriceControl('negotiatedDiscount')">
+                </mat-form-field>
+              </div>
+            }
             @if (form.invalid) {
-              <p class="pricing-error">Prices need numbers with up to 2 decimals; included counts need whole numbers.</p>
+              <p class="pricing-error">Prices need numbers with up to 2 decimals; counts need whole numbers. The first tier starts at 1, and each tier starts after the one before it.</p>
             }
           </form>
 
@@ -129,6 +199,24 @@
                     }
                   </tr>
                   <tr>
+                    <td class="pricing-label">Inactive properties</td>
+                    @for (total of totals; track total.organizationId) {
+                      <td>{{ total.inactiveProperties }}</td>
+                    }
+                    @if (!selectedOrganizationId) {
+                      <td class="pricing-total-col">{{ grandTotal?.inactiveProperties }}</td>
+                    }
+                  </tr>
+                  <tr>
+                    <td class="pricing-label">Inactive property fees</td>
+                    @for (total of totals; track total.organizationId) {
+                      <td>{{ formatAmount(total.inactivePropertyFees) }}</td>
+                    }
+                    @if (!selectedOrganizationId) {
+                      <td class="pricing-total-col">{{ formatAmount(grandTotal?.inactivePropertyFees) }}</td>
+                    }
+                  </tr>
+                  <tr>
                     <td class="pricing-label">Active offices</td>
                     @for (total of totals; track total.organizationId) {
                       <td>{{ total.activeOffices }}</td>
@@ -155,6 +243,24 @@
                       <td class="pricing-total-col">{{ formatAmount(grandTotal?.monthly) }}</td>
                     }
                   </tr>
+                  <tr>
+                    <td class="pricing-label">Negotiated discount</td>
+                    @for (total of totals; track total.organizationId) {
+                      <td>{{ formatAmount(total.negotiatedDiscount) }}</td>
+                    }
+                    @if (!selectedOrganizationId) {
+                      <td class="pricing-total-col">{{ formatAmount(grandTotal?.negotiatedDiscount) }}</td>
+                    }
+                  </tr>
+                  <tr class="pricing-strong">
+                    <td class="pricing-label">Final monthly pricing</td>
+                    @for (total of totals; track total.organizationId) {
+                      <td>{{ formatAmount(total.finalMonthly) }}</td>
+                    }
+                    @if (!selectedOrganizationId) {
+                      <td class="pricing-total-col">{{ formatAmount(grandTotal?.finalMonthly) }}</td>
+                    }
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -165,7 +271,7 @@
               @if (!selectedOrganizationId) {
                 <div><span class="pricing-summary-label text-sm">Organizations</span><span class="text-xl font-semibold">{{ totals.length }}</span></div>
               }
-              <div><span class="pricing-summary-label text-sm">Monthly revenue</span><span class="text-xl font-semibold">{{ formatAmount(grandTotal.monthly) }}</span></div>
+              <div><span class="pricing-summary-label text-sm">Monthly revenue</span><span class="text-xl font-semibold">{{ formatAmount(grandTotal.finalMonthly) }}</span></div>
               <div><span class="pricing-summary-label text-sm">Annual revenue</span><span class="text-xl font-semibold">{{ formatAmount(grandTotal.annual) }}</span></div>
             </div>
           }
