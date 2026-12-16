@@ -24,6 +24,7 @@ export interface PricingResponse {
   includedOffices: number;
   officePrice: number;
   negotiatedDiscount: number;
+  fixedMonthlyFee: number;
   features: PricingFeatureResponse[];
   maintenanceTiers: PricingMaintenanceTier[];
   propertyTiers: PricingPropertyTier[];
@@ -58,6 +59,7 @@ export interface PricingRequest {
   includedOffices: number;
   officePrice: number;
   negotiatedDiscount: number;
+  fixedMonthlyFee: number;
   features: PricingFeatureRequest[];
   maintenanceTiers: PricingMaintenanceTier[];
   propertyTiers: PricingPropertyTier[];
@@ -77,6 +79,7 @@ export interface PricingOrganizationTotal {
   activeOffices: number;
   officeFees: number;
   monthly: number;
+  fixedMonthlyFee: number | null;
   negotiatedDiscount: number;
   finalMonthly: number;
   annual: number;
@@ -93,6 +96,7 @@ export interface PricingGrandTotal {
   activeOffices: number;
   officeFees: number;
   monthly: number;
+  fixedMonthlyFee: number;
   negotiatedDiscount: number;
   finalMonthly: number;
   annual: number;

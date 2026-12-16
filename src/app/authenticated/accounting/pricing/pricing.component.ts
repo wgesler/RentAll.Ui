@@ -50,6 +50,7 @@ export class PricingComponent implements OnInit, OnDestroy {
     includedOffices: ['0', [Validators.required, Validators.pattern(COUNT_PATTERN)]],
     officePrice: ['0.00', [Validators.required, Validators.pattern(PRICE_PATTERN)]],
     negotiatedDiscount: ['0.00', [Validators.required, Validators.pattern(DISCOUNT_PATTERN)]],
+    fixedMonthlyFee: ['0.00', [Validators.required, Validators.pattern(PRICE_PATTERN)]],
     features: this.fb.array([]),
     maintenanceTiers: this.fb.array([]),
     propertyTiers: this.fb.array([])
@@ -200,7 +201,8 @@ export class PricingComponent implements OnInit, OnDestroy {
     this.form.patchValue({
       includedOffices: String(Number(pricing?.includedOffices) || 0),
       officePrice: this.parsePrice(pricing?.officePrice).toFixed(2),
-      negotiatedDiscount: this.parseDiscount(pricing?.negotiatedDiscount).toFixed(2)
+      negotiatedDiscount: this.parseDiscount(pricing?.negotiatedDiscount).toFixed(2),
+      fixedMonthlyFee: this.parsePrice(pricing?.fixedMonthlyFee).toFixed(2)
     }, { emitEvent: false });
     this.form.markAsPristine();
     this.recalculate();
@@ -214,6 +216,7 @@ export class PricingComponent implements OnInit, OnDestroy {
       includedOffices: this.parseCount(value.includedOffices),
       officePrice: this.parsePrice(value.officePrice),
       negotiatedDiscount: this.parseDiscount(value.negotiatedDiscount),
+      fixedMonthlyFee: this.selectedOrganizationId ? this.parsePrice(value.fixedMonthlyFee) : 0,
       features: (value.features || []).map((feature: { featureTypeId: number; monthlyPrice: string }) => ({ featureTypeId: Number(feature.featureTypeId), monthlyPrice: this.parsePrice(feature.monthlyPrice) })),
       maintenanceTiers: (value.maintenanceTiers || []).map((tier: { fromProperties: string; monthlyPrice: string }) => ({ fromProperties: this.parseCount(tier.fromProperties), monthlyPrice: this.parsePrice(tier.monthlyPrice) })),
       propertyTiers: (value.propertyTiers || []).map((tier: { fromProperties: string; propertyPrice: string; inactivePropertyPrice: string }) => ({ fromProperties: this.parseCount(tier.fromProperties), propertyPrice: this.parsePrice(tier.propertyPrice), inactivePropertyPrice: this.parsePrice(tier.inactivePropertyPrice) }))
@@ -231,6 +234,11 @@ export class PricingComponent implements OnInit, OnDestroy {
   get visibleFeatures(): PricingFeatureResponse[] {
     const selected = this.selectedOrganizationId ? this.totals[0] : null;
     return selected ? this.features.filter(feature => selected.featureAmounts[feature.featureTypeId] != null) : this.features;
+  }
+
+  /** With a fixed monthly fee (more than 0) the discount is worked out from it, so the discount can't be typed. */
+  get hasFixedMonthlyFee(): boolean {
+    return !!this.selectedOrganizationId && this.parsePrice(this.form.get('fixedMonthlyFee')?.value) > 0;
   }
 
   /** Where a tier ends: one before the next tier's start, or "and up" for the last one. */
@@ -254,6 +262,9 @@ export class PricingComponent implements OnInit, OnDestroy {
     const organizations = this.selectedOrganizationId ? this.organizations.filter(organization => organization.organizationId === this.selectedOrganizationId) : this.organizations.filter(organization => !organization.isDemo);
     this.totals = organizations.map(organization => this.pricingService.calculateOrganization(this.getOrganizationRates(organization, rates), organization));
     this.grandTotal = this.pricingService.calculateGrandTotal(rates, this.totals);
+    if (this.hasFixedMonthlyFee && this.totals[0]) {
+      this.form.get('negotiatedDiscount')?.setValue(this.totals[0].negotiatedDiscount.toFixed(2), { emitEvent: false });
+    }
     this.markViewForCheck();
   }
 

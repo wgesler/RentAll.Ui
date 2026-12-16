@@ -9,6 +9,7 @@ import { PricingGrandTotal, PricingMaintenanceTier, PricingOrganizationResponse,
  * SuperAdmin Pricing: loads and saves the rates, and works out each organization's subscription.
  * Monthly = the prices of its features (Main Program always; Inspections/Maintenance by its tier) + its active and its inactive properties, each by tier + each active office over the included ones.
  * Final monthly = monthly + the organization's negotiated discount (a negative amount lowers it), never below zero.
+ * With a fixed monthly fee (more than 0), final monthly is the fee and the discount is worked out as fee - monthly, so only the discount moves as properties, offices or features change.
  */
 @Injectable({
   providedIn: 'root'
@@ -46,7 +47,8 @@ export class PricingService {
     const inactivePropertyFees = this.getPropertyFees(inactiveProperties, rates.propertyTiers, 'inactivePropertyPrice');
     const officeFees = this.getOverageFee(activeOffices, rates.includedOffices, rates.officePrice);
     const monthly = this.roundCurrency(featureSubtotal + propertyFees + inactivePropertyFees + officeFees);
-    const negotiatedDiscount = Math.max(-monthly, this.roundCurrency(rates.negotiatedDiscount));
+    const fixedMonthlyFee = rates.fixedMonthlyFee > 0 ? this.roundCurrency(rates.fixedMonthlyFee) : null;
+    const negotiatedDiscount = fixedMonthlyFee == null ? Math.max(-monthly, this.roundCurrency(rates.negotiatedDiscount)) : this.roundCurrency(fixedMonthlyFee - monthly);
     const finalMonthly = this.roundCurrency(monthly + negotiatedDiscount);
     return {
       organizationId: organization.organizationId,
@@ -61,6 +63,7 @@ export class PricingService {
       activeOffices,
       officeFees,
       monthly,
+      fixedMonthlyFee,
       negotiatedDiscount,
       finalMonthly,
       annual: this.roundCurrency(finalMonthly * 12)
@@ -84,6 +87,7 @@ export class PricingService {
       activeOffices: totals.reduce((total, row) => total + row.activeOffices, 0),
       officeFees: sum(total => total.officeFees),
       monthly: sum(total => total.monthly),
+      fixedMonthlyFee: sum(total => total.fixedMonthlyFee ?? 0),
       negotiatedDiscount: sum(total => total.negotiatedDiscount),
       finalMonthly: sum(total => total.finalMonthly),
       annual: sum(total => total.annual)
