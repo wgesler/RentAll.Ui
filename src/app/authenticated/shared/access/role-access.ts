@@ -74,7 +74,7 @@ const accountingNavAccess: AccessRule = {
   excludedRoles: []
 };
 
-/** Owners, GL, reports, and journal sync/clear: org admins only. */
+/** General Ledger: org admins only. Owners and Reports are open to everyone with accountingNavAccess. */
 const accountingFullAccess: AccessRule = {
   requiredRoles: [UserGroups.Admin],
   excludedRoles: []

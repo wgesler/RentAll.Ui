@@ -58,6 +58,7 @@
       <app-general-ledger
         [journalEntryId]="activeJournalEntryId"
         [selectedJournalEntryLineId]="selectedJournalEntryLineId"
+        [readOnly]="!canEditJournalEntries"
         (backEvent)="closeJournalEntryDetail()"
         (savedEvent)="onJournalEntrySaved()">
       </app-general-ledger>

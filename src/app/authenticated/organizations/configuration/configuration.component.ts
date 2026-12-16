@@ -335,6 +335,11 @@ refreshSettingsOfficeScopedLists(): void {
     return this.selectedOrganizationId || this.currentUserOrganizationId;
   }
 
+  /** Partner sharing applies to the whole organization, so Office Admins can see it but not change it. */
+  get canEditPartners(): boolean {
+    return this.isOrgAdminLikeSettingsUser || this.isPartnerAdmin;
+  }
+
   get isPartnerLimitedSettings(): boolean {
     return this.isPartnerAdmin || this.isPartnerOrganization;
   }

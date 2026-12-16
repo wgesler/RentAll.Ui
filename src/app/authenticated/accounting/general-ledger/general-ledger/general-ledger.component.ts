@@ -48,6 +48,8 @@ export class GeneralLedgerComponent implements OnInit, OnDestroy, OnChanges {
   @Input() propertyId: string | null = null;
   @Input() reservationId: string | null = null;
   @Input() reservationContactId: string | null = null;
+  /** View-only: an existing entry can be looked at but not changed. */
+  @Input() readOnly = false;
   @Output() backEvent = new EventEmitter<void>();
   @Output() savedEvent = new EventEmitter<JournalEntryResponse | undefined>();
   @Output() officeValidationRequired = new EventEmitter<void>();
@@ -150,7 +152,7 @@ export class GeneralLedgerComponent implements OnInit, OnDestroy, OnChanges {
       return true;
     }
 
-    if (!this.journalEntry) {
+    if (this.readOnly || !this.journalEntry) {
       return false;
     }
 

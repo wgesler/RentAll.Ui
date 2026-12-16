@@ -11,6 +11,7 @@ import { MappingService } from '../../../services/mapping.service';
 import { DataTableComponent } from '../../shared/data-table/data-table.component';
 import { DataTableFilterActionsDirective } from '../../shared/data-table/data-table-filter-actions.directive';
 import { ColumnSet } from '../../shared/data-table/models/column-data';
+import { UserGroups } from '../../users/models/user-enums';
 import { OfficeCopyPayload, OfficeListDisplay, OfficeResponse } from '../models/office.model';
 import { OfficeService } from '../services/office.service';
 
@@ -49,6 +50,9 @@ export class OfficeListComponent implements OnInit, OnChanges, OnDestroy {
     'isActive': { displayAs: 'IsActive', isCheckbox: true, wrap: false, alignment: 'center', maxWidth: '15ch' }
   };
 
+  /** Office Admins work with their own offices only, so they can't add one. */
+  canAddOffice = false;
+
   isServiceError: boolean = false;
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set());
@@ -61,6 +65,7 @@ export class OfficeListComponent implements OnInit, OnChanges, OnDestroy {
       this.markViewForCheck();
     });
 
+    this.canAddOffice = this.authService.isOrgAdmin() || this.authService.hasRole(UserGroups.SuperAdmin) || this.authService.hasRole(UserGroups.PartnerAdmin);
     this.getOffices();
   }
 

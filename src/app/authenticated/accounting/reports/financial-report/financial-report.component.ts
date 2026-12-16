@@ -527,6 +527,11 @@ export class FinancialReportComponent extends BaseDocumentComponent implements O
   //#endregion
 
   //#region Drill-Down
+  /** Only users with General Ledger access can change a journal entry opened from a report. */
+  get canEditJournalEntries(): boolean {
+    return this.authService.hasAccountingFullAccess();
+  }
+
   get supportsInlineSupportingLineExpansion(): boolean {
     return false;
   }

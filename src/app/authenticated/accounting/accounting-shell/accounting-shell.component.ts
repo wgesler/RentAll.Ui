@@ -212,7 +212,7 @@ export class AccountingShellComponent implements OnInit, OnDestroy {
   tabBillsReceipts = 1;
   tabBankActivities = 2;
   tabOwners = 3;
-  tabMaxIndexLimited = 2;
+  tabMaxIndexLimited = 4;
   tabReports = 4;
   tabGeneralLedger = 5;
   tabMaxIndex = 5;
@@ -4634,6 +4634,12 @@ persistPinnedTopBarIfActive(): void {
     return (reservations || []).map(reservation => ({ value: reservation.value.reservationId, label: reservation.label }));
   }
 
+  /** Owners and Reports: everyone who can open Accounting. */
+  get hasOwnersAndReportsAccess(): boolean {
+    return this.authService.hasAccountingNavAccess();
+  }
+
+  /** General Ledger: Admins only. */
   get hasAccountingFullAccess(): boolean {
     return this.authService.hasAccountingFullAccess();
   }

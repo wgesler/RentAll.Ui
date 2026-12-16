@@ -732,6 +732,11 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
   //#endregion
 
   //#region Drill-Down
+  /** Only users with General Ledger access can change a journal entry opened from a report. */
+  get canEditJournalEntries(): boolean {
+    return this.authService.hasAccountingFullAccess();
+  }
+
   openDrillDown(
     vendorKey: string | null,
     bucketId: ApAgingBucketId | null,

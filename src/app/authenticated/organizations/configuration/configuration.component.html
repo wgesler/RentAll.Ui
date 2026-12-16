@@ -92,7 +92,7 @@
                 <div class="info-form grid grid-cols-2 gap-4">
                   <mat-form-field appearance="outline">
                     <mat-label>Share My Properties With</mat-label>
-                    <mat-select [ngModel]="partnersOut" (ngModelChange)="onPartnersOutChange($event)" multiple [disabled]="isSavingPartnerShare">
+                    <mat-select [ngModel]="partnersOut" (ngModelChange)="onPartnersOutChange($event)" multiple [disabled]="isSavingPartnerShare || !canEditPartners">
                       @for (organization of partnerOrganizations; track organization.organizationId) {
                         <mat-option [value]="organization.organizationId">{{ organization.name }}</mat-option>
                       }
@@ -100,7 +100,7 @@
                   </mat-form-field>
                   <mat-form-field appearance="outline">
                     <mat-label>Share Properties From</mat-label>
-                    <mat-select [ngModel]="partnersIn" (ngModelChange)="onPartnersInChange($event)" multiple [disabled]="isSavingPartnerShare">
+                    <mat-select [ngModel]="partnersIn" (ngModelChange)="onPartnersInChange($event)" multiple [disabled]="isSavingPartnerShare || !canEditPartners">
                       @for (organization of partnerOrganizations; track organization.organizationId) {
                         <mat-option [value]="organization.organizationId">{{ organization.name }}</mat-option>
                       }

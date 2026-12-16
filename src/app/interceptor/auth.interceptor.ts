@@ -164,6 +164,12 @@ function handle401Error(req: HttpRequest<PurposefulAny>, err: HttpErrorResponse,
     tokenSubject$.next(null);
     
     return authService.refresh().pipe(
+      // Only a failed refresh ends the session. A refused action after a good refresh must never reach this.
+      catchError(error => {
+        // Release waiting requests when refresh fails.
+        tokenSubject$.next(refreshFailedToken);
+        return suppressOrLogout(req, authService, error) as Observable<never>;
+      }),
       switchMap((authResponse: AuthResponse) => {
         if (authResponse && authResponse.accessToken) {
           tokenSubject$.next(authResponse.accessToken);
@@ -185,11 +191,6 @@ function handle401Error(req: HttpRequest<PurposefulAny>, err: HttpErrorResponse,
           return throwError(() => err);
         }
         return logoutUser(authService);
-      }),
-      catchError(error => {
-        // Release waiting requests when refresh fails.
-        tokenSubject$.next(refreshFailedToken);
-        return suppressOrLogout(req, authService, error);
       }),
       finalize(() => {
         isRefreshingToken = false;

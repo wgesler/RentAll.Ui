@@ -286,7 +286,7 @@ export class AuthService {
         return hasAccountingNavAccess(this.getUser()?.userGroups as Array<string | number> | undefined);
     }
 
-    /** Deposits, GL, reports, and journal sync/clear within Accounting. */
+    /** General Ledger within Accounting (Admins only). Owners and Reports need only hasAccountingNavAccess. */
     hasAccountingFullAccess(): boolean {
         return hasAccountingFullAccess(this.getUser()?.userGroups as Array<string | number> | undefined);
     }
