@@ -29,7 +29,7 @@ import { OrganizationService } from '../../organizations/services/organization.s
 import { OrganizationFeatureService } from '../../organizations/services/organization-feature.service';
 import { PropertyListResponse } from '../../properties/models/property.model';
 import { PropertyService } from '../../properties/services/property.service';
-import { getAllowedStartupPages, getSidebarFilterOptionsForUser, resolveStartupPageId } from '../../shared/access/role-access';
+import { getAllowedStartupPages, getSidebarFilterOptionsForUser, isDefaultOrgAdminEmail, resolveStartupPageId } from '../../shared/access/role-access';
 import { UserGroups, getUserGroupOptions } from '../models/user-enums';
 import { UserDialogData, UserRequest, UserResponse } from '../models/user.model';
 import { UserService } from '../services/user.service';
@@ -136,7 +136,7 @@ export class UserComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
-    this.isPrivilegedOfficeEditor = this.authService.isAdmin();
+    this.isPrivilegedOfficeEditor = this.authService.isAdmin() || this.isDefaultOrgAdminEditingSelf;
     this.isCurrentUserSuperAdmin = this.hasRole(UserGroups.SuperAdmin);
     this.initializeUserGroups();
     this.loadOrganizations();
@@ -470,10 +470,18 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
       defaultOfficeId
     });
 
+    // The default admin login can switch its own roles: reload so every menu and screen follows the new ones.
+    const rolesChanged = JSON.stringify(userRequest.userGroups || []) !== JSON.stringify(this.user?.userGroups || []);
+    const reloadForRoles = () => {
+      if (rolesChanged && isDefaultOrgAdminEmail(currentUser.email)) {
+        window.location.assign(`/${this.authService.getStartupPageUrl(this.commonService.getOrganizationTypeId()).replace(/^\/+/, '')}`);
+      }
+    };
+
     // Force-refresh auth payload so updated user preferences apply immediately across all views.
     this.authService.refresh().pipe(take(1)).subscribe({
-      next: () => {},
-      error: () => {}
+      next: () => reloadForRoles(),
+      error: () => reloadForRoles()
     });
   }
   //#endregion
@@ -733,6 +741,12 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
       this.form.get('defaultOffice')?.disable({ emitEvent: false });
       this.form.get('agentId')?.disable({ emitEvent: false });
       this.form.get('commissionRate')?.disable({ emitEvent: false });
+      this.form.get('isActive')?.disable({ emitEvent: false });
+    }
+
+    // Its own email and active state are what let the default admin login back in to change its roles.
+    if (this.isDefaultOrgAdminEditingSelf) {
+      this.form.get('email')?.disable({ emitEvent: false });
       this.form.get('isActive')?.disable({ emitEvent: false });
     }
 
@@ -1028,6 +1042,13 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
 
   isDefaultOrgAdminUser(user?: UserResponse): boolean {
     return !!user?.email && user.email.trim().toLowerCase().startsWith('admin@');
+  }
+
+  /** The default admin login may always change its own roles, so switching to another role never locks it out. */
+  get isDefaultOrgAdminEditingSelf(): boolean {
+    const currentUser = this.authService.getUser();
+    const currentUserId = (currentUser?.userId || '').trim().toLowerCase();
+    return !!currentUserId && currentUserId === String(this.userId || '').trim().toLowerCase() && isDefaultOrgAdminEmail(currentUser.email);
   }
 
   hasRole(role: UserGroups): boolean {
