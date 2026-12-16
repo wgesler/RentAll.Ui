@@ -5,7 +5,9 @@
     <h1>Get Started with The RentAll Exchange</h1>
     <p class="new-client-lead">Tell us about your organization and the features you're interested in. We'll review it and get back to you.</p>
 
-    <mat-card class="new-client-card">
+    <div class="content-card-wrap new-client-card-wrap">
+      <section class="content-card new-client-card">
+    <mat-card>
       @if (isSent) {
         <div class="new-client-sent">
           <mat-icon class="new-client-sent-icon">check_circle</mat-icon>
@@ -14,137 +16,101 @@
           <button mat-raised-button color="primary" type="button" (click)="sendAnother()"><mat-icon>edit</mat-icon>Send Another</button>
         </div>
       } @else {
-        <form [formGroup]="form" (ngSubmit)="onSubmit()">
-          <h2>Contact</h2>
-          <div class="new-client-grid">
-            <mat-form-field appearance="outline">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="info-form pt-5 form-hide-error-text">
+          <h2 class="form-standard-section-heading-gap">Contact</h2>
+          <div class="grid grid-cols-1 md:grid-cols-12 form-standard-grid">
+            <mat-form-field appearance="outline" class="md:col-span-6">
               <mat-label>First Name</mat-label>
               <input matInput formControlName="contactFirstName" maxlength="100" autocomplete="given-name" />
-              @if (form.get('contactFirstName')?.hasError('required') && form.get('contactFirstName')?.touched) {
-                <mat-error>First name is required</mat-error>
-              }
             </mat-form-field>
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" class="md:col-span-6">
               <mat-label>Last Name</mat-label>
               <input matInput formControlName="contactLastName" maxlength="100" autocomplete="family-name" />
-              @if (form.get('contactLastName')?.hasError('required') && form.get('contactLastName')?.touched) {
-                <mat-error>Last name is required</mat-error>
-              }
             </mat-form-field>
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" class="md:col-span-8">
               <mat-label>Email</mat-label>
               <input matInput formControlName="contactEmail" type="email" maxlength="250" autocomplete="email" />
-              @if (form.get('contactEmail')?.hasError('required') && form.get('contactEmail')?.touched) {
-                <mat-error>Email is required</mat-error>
-              }
-              @if (form.get('contactEmail')?.hasError('pattern') && form.get('contactEmail')?.touched) {
-                <mat-error>Enter a valid email</mat-error>
-              }
             </mat-form-field>
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" class="md:col-span-4">
               <mat-label>Phone</mat-label>
-              <input matInput formControlName="contactPhone" maxlength="25" autocomplete="tel" />
+              <input matInput formControlName="contactPhone" maxlength="20" autocomplete="tel" (blur)="formatPhone('contactPhone')" (input)="onPhoneInput($event, 'contactPhone')" placeholder="(555) 555-5555 or +1 234 567 8900" />
             </mat-form-field>
           </div>
 
-          <h2>Organization</h2>
-          <div class="new-client-grid">
-            <mat-form-field appearance="outline">
+          <h2 class="form-standard-section-gap">Organization</h2>
+          <div class="grid grid-cols-1 md:grid-cols-12 form-standard-grid">
+            <mat-form-field appearance="outline" class="md:col-span-8">
               <mat-label>Organization Name</mat-label>
               <input matInput formControlName="name" maxlength="250" autocomplete="organization" />
-              @if (form.get('name')?.hasError('required') && form.get('name')?.touched) {
-                <mat-error>Organization name is required</mat-error>
-              }
             </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Nickname</mat-label>
+            <mat-form-field appearance="outline" class="md:col-span-4">
+              <mat-label>Organization Nickname</mat-label>
               <input matInput formControlName="displayName" maxlength="25" />
             </mat-form-field>
-          </div>
-          <div class="new-client-grid new-client-grid-3">
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" class="md:col-span-6">
               <mat-label>Website</mat-label>
               <input matInput formControlName="website" maxlength="250" autocomplete="url" />
             </mat-form-field>
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" class="md:col-span-3">
               <mat-label>Organization Phone</mat-label>
-              <input matInput formControlName="phone" maxlength="25" />
-              @if (form.get('phone')?.hasError('required') && form.get('phone')?.touched) {
-                <mat-error>Phone is required</mat-error>
-              }
+              <input matInput formControlName="phone" maxlength="20" (blur)="formatPhone('phone')" (input)="onPhoneInput($event, 'phone')" placeholder="(555) 555-5555 or +1 234 567 8900" />
             </mat-form-field>
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" class="md:col-span-3">
               <mat-label>Fax</mat-label>
-              <input matInput formControlName="fax" maxlength="25" />
+              <input matInput formControlName="fax" maxlength="20" (blur)="formatPhone('fax')" (input)="onPhoneInput($event, 'fax')" placeholder="(555) 555-5555 or +1 234 567 8900" />
             </mat-form-field>
           </div>
 
-          <h2>Address</h2>
+          <h2 class="form-standard-section-gap">Address</h2>
           <mat-checkbox formControlName="isInternational" color="primary" class="new-client-international">Is International</mat-checkbox>
-          <div class="new-client-grid" [class.new-client-grid-address]="!form.get('isInternational')?.value">
-            <mat-form-field appearance="outline">
+          <div class="grid grid-cols-1 md:grid-cols-12 form-standard-grid">
+            <mat-form-field appearance="outline" class="md:col-span-6">
               <mat-label>Address 1</mat-label>
               <input matInput formControlName="address1" maxlength="100" autocomplete="address-line1" />
-              @if (form.get('address1')?.hasError('required') && form.get('address1')?.touched) {
-                <mat-error>Address 1 is required</mat-error>
-              }
             </mat-form-field>
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" [class]="form.get('isInternational')?.value ? 'md:col-span-6' : 'md:col-span-4'">
               <mat-label>Address 2</mat-label>
               <input matInput formControlName="address2" maxlength="100" autocomplete="address-line2" />
             </mat-form-field>
             @if (!form.get('isInternational')?.value) {
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="md:col-span-2">
                 <mat-label>Suite</mat-label>
                 <input matInput formControlName="suite" maxlength="10" />
               </mat-form-field>
             }
-          </div>
-          @if (!form.get('isInternational')?.value) {
-            <div class="new-client-grid new-client-grid-city">
-              <mat-form-field appearance="outline">
+            @if (!form.get('isInternational')?.value) {
+              <mat-form-field appearance="outline" class="md:col-span-8">
                 <mat-label>City</mat-label>
                 <input matInput formControlName="city" maxlength="100" autocomplete="address-level2" />
-                @if (form.get('city')?.hasError('required') && form.get('city')?.touched) {
-                  <mat-error>City is required</mat-error>
-                }
               </mat-form-field>
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="md:col-span-2">
                 <mat-label>State</mat-label>
-                <input matInput formControlName="state" maxlength="20" autocomplete="address-level1" />
-                @if (form.get('state')?.hasError('required') && form.get('state')?.touched) {
-                  <mat-error>State is required</mat-error>
-                }
+                <mat-select formControlName="state">
+                  @for (state of states; track state) {
+                    <mat-option [value]="state">{{ state }}</mat-option>
+                  }
+                </mat-select>
               </mat-form-field>
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="md:col-span-2">
                 <mat-label>Zip</mat-label>
                 <input matInput formControlName="zip" maxlength="10" autocomplete="postal-code" />
-                @if (form.get('zip')?.hasError('required') && form.get('zip')?.touched) {
-                  <mat-error>Zip is required</mat-error>
-                }
               </mat-form-field>
-            </div>
-          }
+            }
+          </div>
 
-          <h2>Size</h2>
-          <div class="new-client-grid">
-            <mat-form-field appearance="outline">
+          <h2 class="form-standard-section-gap">Size</h2>
+          <div class="grid grid-cols-1 md:grid-cols-12 form-standard-grid">
+            <mat-form-field appearance="outline" class="md:col-span-2">
               <mat-label>Number of Properties</mat-label>
               <input matInput formControlName="propertyCount" inputmode="numeric" />
-              @if (form.get('propertyCount')?.hasError('required') && form.get('propertyCount')?.touched) {
-                <mat-error>Number of properties is required</mat-error>
-              }
             </mat-form-field>
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" class="md:col-span-2">
               <mat-label>Number of Offices</mat-label>
               <input matInput formControlName="officeCount" inputmode="numeric" />
-              @if (form.get('officeCount')?.hasError('required') && form.get('officeCount')?.touched) {
-                <mat-error>Number of offices is required</mat-error>
-              }
             </mat-form-field>
           </div>
 
-          <h2>Features</h2>
+          <h2 class="form-standard-section-gap">Features</h2>
           <div class="new-client-features">
             @for (option of featureOptions; track option.featureTypeId) {
               <div class="new-client-feature">
@@ -157,7 +123,7 @@
             }
           </div>
 
-          <h2>Logo</h2>
+          <h2 class="form-standard-section-gap">Logo</h2>
           <div class="new-client-logo">
             @if (logo) {
               <img class="new-client-logo-preview" [src]="logo.dataUrl" alt="Logo" />
@@ -179,5 +145,7 @@
         </form>
       }
     </mat-card>
+      </section>
+    </div>
   </section>
 </div>

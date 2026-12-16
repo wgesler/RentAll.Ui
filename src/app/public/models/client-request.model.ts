@@ -16,8 +16,8 @@ export interface ClientRequestCreateRequest {
   contactFirstName: string;
   contactLastName: string;
   contactEmail: string;
-  contactPhone?: string;
-  website?: string;
+  contactPhone: string;
+  website: string;
   propertyCount: number;
   officeCount: number;
   featureTypeIds: number[];

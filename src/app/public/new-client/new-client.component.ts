@@ -2,8 +2,10 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { Subject, finalize, take, takeUntil } from 'rxjs';
+import { FeatureType } from '../../authenticated/organizations/models/organization-enum';
 import { MaterialModule } from '../../material.module';
 import { emailRegex } from '../../regex/email-regex';
+import { FormatterService } from '../../services/formatter-service';
 import { MappingService } from '../../services/mapping.service';
 import { ImageOptimizationFailedError, UtilityService } from '../../services/utility.service';
 import { FileDetails } from '../../shared/models/fileDetails';
@@ -27,11 +29,13 @@ export class NewClientComponent implements OnInit, OnDestroy {
   private toastr = inject(ToastrService);
   private cdr = inject(ChangeDetectorRef);
   private mappingService = inject(MappingService);
+  private formatterService = inject(FormatterService);
   private utilityService = inject(UtilityService);
   private newClientService = inject(NewClientService);
 
   featureOptions: NewClientFeatureOption[] = [];
-  selectedFeatureTypeIds = new Set<number>();
+  states: string[] = [];
+  selectedFeatureTypeIds = new Set<number>([FeatureType.Accounting]);
   logo: FileDetails | null = null;
   isUploadingLogo = false;
   isSubmitting = false;
@@ -44,6 +48,17 @@ export class NewClientComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.featureOptions = this.mappingService.mapNewClientFeatureOptions();
     this.form.get('isInternational')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.applyAddressValidators());
+    this.loadStates();
+  }
+
+  loadStates(): void {
+    this.newClientService.getStates().pipe(take(1)).subscribe({
+      next: (states) => {
+        this.states = (states || []).map(state => state.code).filter(code => !!code);
+        this.markViewForCheck();
+      },
+      error: () => {}
+    });
   }
 
   onSubmit(): void {
@@ -53,12 +68,15 @@ export class NewClientComponent implements OnInit, OnDestroy {
     }
 
     this.isSubmitting = true;
-    this.newClientService.submitClientRequest(this.getClientRequest()).pipe(take(1), finalize(() => { this.isSubmitting = false; this.markViewForCheck(); })).subscribe({
+    this.markViewForCheck();
+    this.newClientService.submitClientRequest(this.getClientRequest()).pipe(take(1), finalize(() => { this.isSubmitting = false; this.cdr.detectChanges(); })).subscribe({
       next: () => {
         this.isSent = true;
         this.resetForm();
       },
       error: (err) => {
+        this.isSubmitting = false;
+        this.cdr.detectChanges();
         this.toastr.error(err?.error?.message || (typeof err?.error === 'string' ? err.error : '') || 'Your form could not be sent. Please call or email us instead.', 'Get Started');
       }
     });
@@ -89,10 +107,10 @@ export class NewClientComponent implements OnInit, OnDestroy {
       contactFirstName: ['', [Validators.required, Validators.maxLength(100)]],
       contactLastName: ['', [Validators.required, Validators.maxLength(100)]],
       contactEmail: ['', [Validators.required, Validators.pattern(emailRegex), Validators.maxLength(250)]],
-      contactPhone: ['', [Validators.maxLength(25)]],
+      contactPhone: ['', [Validators.required, Validators.maxLength(25)]],
       phone: ['', [Validators.required, Validators.maxLength(25)]],
       fax: ['', [Validators.maxLength(25)]],
-      website: ['', [Validators.maxLength(250)]],
+      website: ['', [Validators.required, Validators.maxLength(250)]],
       isInternational: [false],
       address1: ['', [Validators.required, Validators.maxLength(100)]],
       address2: ['', [Validators.maxLength(100)]],
@@ -120,7 +138,7 @@ export class NewClientComponent implements OnInit, OnDestroy {
   resetForm(): void {
     this.form.reset({ isInternational: false, propertyCount: '0', officeCount: '1', homePage: '' });
     this.applyAddressValidators();
-    this.selectedFeatureTypeIds.clear();
+    this.selectedFeatureTypeIds = new Set<number>([FeatureType.Accounting]);
     this.logo = null;
   }
 
@@ -137,19 +155,29 @@ export class NewClientComponent implements OnInit, OnDestroy {
       state: isInternational ? undefined : (value.state || '').trim() || undefined,
       zip: isInternational ? undefined : (value.zip || '').trim() || undefined,
       isInternational,
-      phone: (value.phone || '').trim(),
-      fax: (value.fax || '').trim() || undefined,
+      phone: this.formatterService.stripPhoneFormatting(value.phone),
+      fax: this.formatterService.stripPhoneFormatting(value.fax) || undefined,
       contactFirstName: (value.contactFirstName || '').trim(),
       contactLastName: (value.contactLastName || '').trim(),
       contactEmail: (value.contactEmail || '').trim(),
-      contactPhone: (value.contactPhone || '').trim() || undefined,
-      website: (value.website || '').trim() || undefined,
+      contactPhone: this.formatterService.stripPhoneFormatting(value.contactPhone),
+      website: (value.website || '').trim(),
       propertyCount: Number(String(value.propertyCount).trim()) || 0,
       officeCount: Number(String(value.officeCount).trim()) || 1,
       featureTypeIds: [...this.selectedFeatureTypeIds],
       logo: this.logo,
       homePage: value.homePage || ''
     };
+  }
+  //#endregion
+
+  //#region Phone Methods
+  formatPhone(controlName: string): void {
+    this.formatterService.formatPhoneControl(this.form.get(controlName));
+  }
+
+  onPhoneInput(event: Event, controlName: string): void {
+    this.formatterService.formatPhoneInput(event, this.form.get(controlName));
   }
   //#endregion
 

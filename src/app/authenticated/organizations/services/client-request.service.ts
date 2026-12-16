@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
-import { ClientRequestResponse, ClientRequestStatusUpdateRequest } from '../models/client-request.model';
+import { ClientRequestResponse, ClientRequestStatusUpdateRequest, ClientRequestUpdateRequest } from '../models/client-request.model';
 
 /** Super Admin review of Get Started form requests. */
 @Injectable({
@@ -20,6 +20,10 @@ export class ClientRequestService {
 
   getClientRequestById(clientRequestId: string): Observable<ClientRequestResponse> {
     return this.http.get<ClientRequestResponse>(`${this.controller}/${clientRequestId}`);
+  }
+
+  updateClientRequest(clientRequestId: string, request: ClientRequestUpdateRequest): Observable<ClientRequestResponse> {
+    return this.http.put<ClientRequestResponse>(`${this.controller}/${clientRequestId}`, request);
   }
 
   updateClientRequestStatus(clientRequestId: string, request: ClientRequestStatusUpdateRequest): Observable<ClientRequestResponse> {

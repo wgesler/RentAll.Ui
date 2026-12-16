@@ -11,67 +11,166 @@
           <mat-icon class="flex-shrink-0">person_add</mat-icon>
           <span class="flex-shrink-0 text-lg font-medium">Client Request: {{ clientRequest.name }}</span>
         </span>
-        <div class="flex gap-2">
-          <button mat-raised-button type="button" color="accent" (click)="back()" class="scale-90 text-nowrap flex-shrink-0">
+        <div class="form-titlebar-actions-wrap uniform-gap">
+          <button mat-raised-button type="button" color="accent" (click)="back()" class="text-nowrap flex-shrink-0">
             <mat-icon>arrow_back</mat-icon>
             Back
           </button>
-          @if (isNew) {
-            <button mat-raised-button type="button" color="accent" (click)="declineClientRequest()" class="scale-90 text-nowrap flex-shrink-0" [disabled]="isSubmitting">
-              <mat-icon>block</mat-icon>
-              Decline
-            </button>
-            <button mat-raised-button type="button" color="primary" (click)="convertClientRequest()" class="scale-90 text-nowrap flex-shrink-0" [disabled]="isSubmitting">
-              <mat-icon>corporate_fare</mat-icon>
-              Convert
-            </button>
-          } @else if (!isConverted) {
-            <button mat-raised-button type="button" color="primary" (click)="reopenClientRequest()" class="scale-90 text-nowrap flex-shrink-0" [disabled]="isSubmitting">
-              <mat-icon>undo</mat-icon>
-              Reopen
-            </button>
-          }
         </div>
       </div>
 
       <mat-card>
-        <div class="client-request-grid">
-          <div class="client-request-item"><span class="client-request-label">Status</span>{{ statusLabel }}</div>
-          <div class="client-request-item"><span class="client-request-label">Received</span>{{ createdOnLabel }}</div>
-          <div class="client-request-item"><span class="client-request-label">Organization</span>{{ clientRequest.name }}</div>
-          <div class="client-request-item"><span class="client-request-label">Display Name</span>{{ clientRequest.displayName || '—' }}</div>
-          <div class="client-request-item"><span class="client-request-label">Type</span>{{ organizationTypeLabel }}</div>
-          <div class="client-request-item"><span class="client-request-label">Website</span>{{ clientRequest.website || '—' }}</div>
-          <div class="client-request-item"><span class="client-request-label">Contact</span>{{ clientRequest.contactFirstName }} {{ clientRequest.contactLastName }}</div>
-          <div class="client-request-item"><span class="client-request-label">Email</span><a [href]="'mailto:' + clientRequest.contactEmail">{{ clientRequest.contactEmail }}</a></div>
-          <div class="client-request-item"><span class="client-request-label">Contact Phone</span>{{ contactPhoneLabel || '—' }}</div>
-          <div class="client-request-item"><span class="client-request-label">Organization Phone</span>{{ phoneLabel }}</div>
-          <div class="client-request-item"><span class="client-request-label">Fax</span>{{ faxLabel || '—' }}</div>
-          <div class="client-request-item">
-            <span class="client-request-label">Address{{ clientRequest.isInternational ? ' (International)' : '' }}</span>
-            @for (line of addressLines; track $index) {
-              <div>{{ line }}</div>
+        <form [formGroup]="form" (ngSubmit)="saveClientRequest()" class="info-form pt-5 form-hide-error-text">
+          <div class="form-titlebar-actions-wrap uniform-gap justify-end client-request-actions">
+              @if (!isConverted) {
+                <button mat-raised-button type="button" color="primary" (click)="saveClientRequest()" class="text-nowrap flex-shrink-0" [disabled]="isSubmitting || isUploadingLogo">
+                  <mat-icon>save</mat-icon>
+                  Save
+                </button>
+              }
+              @if (isNew) {
+                <button mat-raised-button type="button" color="accent" (click)="declineClientRequest()" class="text-nowrap flex-shrink-0" [disabled]="isSubmitting">
+                  <mat-icon>block</mat-icon>
+                  Decline
+                </button>
+                <button mat-raised-button type="button" color="primary" (click)="convertClientRequest()" class="text-nowrap flex-shrink-0" [disabled]="isSubmitting || isUploadingLogo">
+                  <mat-icon>corporate_fare</mat-icon>
+                  Convert
+                </button>
+              } @else if (!isConverted) {
+                <button mat-raised-button type="button" color="primary" (click)="reopenClientRequest()" class="text-nowrap flex-shrink-0" [disabled]="isSubmitting">
+                  <mat-icon>undo</mat-icon>
+                  Reopen
+                </button>
+              }
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-12 form-standard-grid">
+            <mat-form-field appearance="outline" class="md:col-span-3">
+              <mat-label>Status</mat-label>
+              <input matInput [value]="statusLabel" readonly />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="md:col-span-3">
+              <mat-label>Received</mat-label>
+              <input matInput [value]="createdOnLabel" readonly />
+            </mat-form-field>
+          </div>
+
+          <h2 class="form-standard-section-gap">Contact</h2>
+          <div class="grid grid-cols-1 md:grid-cols-12 form-standard-grid">
+            <mat-form-field appearance="outline" class="md:col-span-6">
+              <mat-label>First Name</mat-label>
+              <input matInput formControlName="contactFirstName" maxlength="100" autocomplete="given-name" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="md:col-span-6">
+              <mat-label>Last Name</mat-label>
+              <input matInput formControlName="contactLastName" maxlength="100" autocomplete="family-name" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="md:col-span-8">
+              <mat-label>Email</mat-label>
+              <input matInput formControlName="contactEmail" type="email" maxlength="250" autocomplete="email" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="md:col-span-4">
+              <mat-label>Phone</mat-label>
+              <input matInput formControlName="contactPhone" maxlength="20" autocomplete="tel" (blur)="formatPhone('contactPhone')" (input)="onPhoneInput($event, 'contactPhone')" placeholder="(555) 555-5555 or +1 234 567 8900" />
+            </mat-form-field>
+          </div>
+
+          <h2 class="form-standard-section-gap">Organization</h2>
+          <div class="grid grid-cols-1 md:grid-cols-12 form-standard-grid">
+            <mat-form-field appearance="outline" class="md:col-span-8">
+              <mat-label>Organization Name</mat-label>
+              <input matInput formControlName="name" maxlength="250" autocomplete="organization" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="md:col-span-4">
+              <mat-label>Organization Nickname</mat-label>
+              <input matInput formControlName="displayName" maxlength="25" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="md:col-span-6">
+              <mat-label>Website</mat-label>
+              <input matInput formControlName="website" maxlength="250" autocomplete="url" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="md:col-span-3">
+              <mat-label>Organization Phone</mat-label>
+              <input matInput formControlName="phone" maxlength="20" (blur)="formatPhone('phone')" (input)="onPhoneInput($event, 'phone')" placeholder="(555) 555-5555 or +1 234 567 8900" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="md:col-span-3">
+              <mat-label>Fax</mat-label>
+              <input matInput formControlName="fax" maxlength="20" (blur)="formatPhone('fax')" (input)="onPhoneInput($event, 'fax')" placeholder="(555) 555-5555 or +1 234 567 8900" />
+            </mat-form-field>
+          </div>
+
+          <h2 class="form-standard-section-gap">Address</h2>
+          <mat-checkbox formControlName="isInternational" color="primary" class="new-client-international">Is International</mat-checkbox>
+          <div class="grid grid-cols-1 md:grid-cols-12 form-standard-grid">
+            <mat-form-field appearance="outline" class="md:col-span-6">
+              <mat-label>Address 1</mat-label>
+              <input matInput formControlName="address1" maxlength="100" autocomplete="address-line1" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" [class]="form.get('isInternational')?.value ? 'md:col-span-6' : 'md:col-span-4'">
+              <mat-label>Address 2</mat-label>
+              <input matInput formControlName="address2" maxlength="100" autocomplete="address-line2" />
+            </mat-form-field>
+            @if (!form.get('isInternational')?.value) {
+              <mat-form-field appearance="outline" class="md:col-span-2">
+                <mat-label>Suite</mat-label>
+                <input matInput formControlName="suite" maxlength="10" />
+              </mat-form-field>
+            }
+            @if (!form.get('isInternational')?.value) {
+              <mat-form-field appearance="outline" class="md:col-span-8">
+                <mat-label>City</mat-label>
+                <input matInput formControlName="city" maxlength="100" autocomplete="address-level2" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="md:col-span-2">
+                <mat-label>State</mat-label>
+                <mat-select formControlName="state">
+                  @for (state of states; track state) {
+                    <mat-option [value]="state">{{ state }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="md:col-span-2">
+                <mat-label>Zip</mat-label>
+                <input matInput formControlName="zip" maxlength="10" autocomplete="postal-code" />
+              </mat-form-field>
             }
           </div>
-          <div class="client-request-item"><span class="client-request-label">Properties / Offices</span>{{ clientRequest.propertyCount }} / {{ clientRequest.officeCount }}</div>
-          <div class="client-request-item">
-            <span class="client-request-label">Features</span>
-            @if (featureLabels.length === 0) {
-              <div>Main Program only</div>
-            }
-            @for (label of featureLabels; track label) {
-              <div>{{ label }}</div>
+
+          <h2 class="form-standard-section-gap">Size</h2>
+          <div class="grid grid-cols-1 md:grid-cols-12 form-standard-grid">
+            <mat-form-field appearance="outline" class="md:col-span-2">
+              <mat-label>Number of Properties</mat-label>
+              <input matInput formControlName="propertyCount" inputmode="numeric" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="md:col-span-2">
+              <mat-label>Number of Offices</mat-label>
+              <input matInput formControlName="officeCount" inputmode="numeric" />
+            </mat-form-field>
+          </div>
+
+          <h2 class="form-standard-section-gap">Features</h2>
+          <div class="new-client-features">
+            @for (option of featureOptions; track option.featureTypeId) {
+              <div class="new-client-feature">
+                <div class="new-client-feature-text">
+                  <span class="new-client-feature-name">{{ option.label }}</span>
+                  <span class="new-client-feature-description">{{ option.description }}</span>
+                </div>
+                <mat-checkbox color="primary" [checked]="isFeatureSelected(option)" [disabled]="option.isIncluded" (change)="toggleFeature(option.featureTypeId, $event.checked)" [attr.aria-label]="option.label"></mat-checkbox>
+              </div>
             }
           </div>
-          <div class="client-request-item">
-            <span class="client-request-label">Logo</span>
-            @if (logoUrl) {
-              <img class="client-request-logo" [src]="logoUrl" alt="Logo" />
-            } @else {
-              <div>None</div>
+
+          <h2 class="form-standard-section-gap">Logo</h2>
+          <div class="new-client-logo">
+            @if (logo) {
+              <img class="new-client-logo-preview" [src]="logo.dataUrl" alt="Logo" />
+              <span class="new-client-logo-name">{{ logo.fileName }}</span>
             }
+            <button mat-raised-button color="primary" type="button" [disabled]="isUploadingLogo" (click)="logoInput.click()"><mat-icon>upload</mat-icon>{{ logo ? 'Replace Logo' : 'Upload Logo' }}</button>
+            <input #logoInput type="file" accept="image/*" hidden (change)="uploadLogo($event)" />
           </div>
-        </div>
+        </form>
       </mat-card>
     </section>
   </div>

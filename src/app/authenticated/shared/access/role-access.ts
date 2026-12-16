@@ -167,14 +167,12 @@ export const COMPANY_USERS_NAV_ITEMS: NavItemDefinition[] = [
 
 export const SUPER_USER_NAV_ITEMS: NavItemDefinition[] = [
   { icon: 'corporate_fare', displayName: 'Organizations', url: RouterToken.OrganizationList, ...superAdminOnly },
-  { icon: 'person_add', displayName: 'Client Requests', url: RouterToken.ClientRequestList, ...superAdminOnly },
   { icon: 'receipt_long', displayName: 'Billing', url: RouterToken.BillingList, ...superAdminOnly },
   { icon: 'sell', displayName: 'Pricing', url: RouterToken.Pricing, ...superAdminOnly },
-  { icon: 'hub', displayName: 'Leads', url: RouterToken.Leads, ...leadsAdminAndAgent },
-  { icon: 'person', displayName: 'Owners', url: RouterToken.OwnerShell, ...openToAll },
-  { icon: 'contacts', displayName: 'Contacts', url: RouterToken.Contacts, ...openToAll },
   { icon: 'confirmation_number', displayName: 'Tickets', url: RouterToken.TicketList, ...ticketAccess },
+  { icon: 'contacts', displayName: 'Contacts', url: RouterToken.Contacts, ...openToAll },
   { icon: 'people', displayName: 'Users', url: RouterToken.UserList, ...usersAccess },
+  { icon: 'person_add', displayName: 'Client Requests', url: RouterToken.ClientRequestList, ...superAdminOnly },
   { icon: 'settings', displayName: 'Settings', url: RouterToken.OrganizationConfiguration, ...settingsAccess },
   { icon: 'admin_panel_settings', displayName: 'Admin', url: RouterToken.Admin, ...superAdminOnly },
   { icon: 'article', displayName: 'Logs', url: RouterToken.Logs, ...logsAccess }
