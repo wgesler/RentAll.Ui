@@ -736,8 +736,9 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
 
   mapAssigneeDropdownCell(value: string, officeId: number | null, isForRentAll: boolean): TicketAssigneeDropdownCell {
     const normalizedValue = String(value || '').trim() || 'Unassigned';
-    const optionsForOffice = ['Unassigned', ...this.getAssigneeCandidatesForOffice(officeId, isForRentAll).map(option => option.displayName)];
-    const options = optionsForOffice.includes(normalizedValue)
+    const candidates = this.getAssigneeCandidatesForOffice(officeId, isForRentAll);
+    const optionsForOffice = ['Unassigned', ...candidates.map(option => option.startsStaff ? { value: option.displayName, label: option.displayName, startsGroup: true } : option.displayName)];
+    const options = normalizedValue === 'Unassigned' || candidates.some(option => option.displayName === normalizedValue)
       ? optionsForOffice
       : [normalizedValue, ...optionsForOffice];
     return {
@@ -768,8 +769,8 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
     this.ticketsDisplay = this.ticketsDisplay.map(ticket => this.withAssigneeDropdownCell(ticket));
   }
 
-  /** The users a ticket can go to; without isForRentAll, anyone who may already be assigned (to look up a name). */
-  getAssigneeCandidatesForOffice(officeId: number | null, isForRentAll: boolean | null = null): { userId: string; displayName: string }[] {
+  /** The users a ticket can go to; without isForRentAll, anyone who may already be assigned (to look up a name). Employees first, then staff. */
+  getAssigneeCandidatesForOffice(officeId: number | null, isForRentAll: boolean | null = null): { userId: string; displayName: string; startsStaff?: boolean }[] {
     const scopedOfficeId = officeId === 0 ? null : officeId;
     return (this.users || [])
       .filter(user => {
@@ -787,9 +788,11 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
       })
       .map(user => ({
         userId: user.userId,
-        displayName: `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email
+        displayName: `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email,
+        isStaff: !hasCompanyRole(user.userGroups)
       }))
-      .sort((a, b) => a.displayName.localeCompare(b.displayName, undefined, { sensitivity: 'base' }));
+      .sort((a, b) => Number(a.isStaff) - Number(b.isStaff) || a.displayName.localeCompare(b.displayName, undefined, { sensitivity: 'base' }))
+      .map((option, index, options) => ({ ...option, startsStaff: option.isStaff && index > 0 && !options[index - 1].isStaff }));
   }
 
   getAssigneeIdByLabel(label: string, officeId: number | null, isForRentAll: boolean): string | null {

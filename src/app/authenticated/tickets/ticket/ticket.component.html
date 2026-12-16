@@ -73,7 +73,7 @@
                 <mat-select formControlName="assigneeId" [canSelectNullableOptions]="true" (selectionChange)="onAssigneeChanged()">
                   <mat-option [value]="null">Unassigned</mat-option>
                   @for (assignee of assigneeOptions; track assignee.userId) {
-                    <mat-option [value]="assignee.userId">{{ assignee.displayName }}</mat-option>
+                    <mat-option [value]="assignee.userId" [class.option-starts-group]="assignee.startsStaff">{{ assignee.displayName }}</mat-option>
                   }
                 </mat-select>
               </mat-form-field>

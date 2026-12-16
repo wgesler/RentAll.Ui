@@ -2243,6 +2243,11 @@ mat-form-field input,
 }
 
 /* Global dropdown panel density: tighter option rows and reduced spacing. */
+/* A dark line above the first option of a second group, such as staff after employees. */
+.mat-mdc-option.option-starts-group {
+  border-top: 2px solid var(--color-heading);
+}
+
 .mat-mdc-select-panel .mat-mdc-option {
   min-height: var(--global-dropdown-option-min-height) !important;
   padding-top: 2px !important;

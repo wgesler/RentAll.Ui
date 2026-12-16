@@ -6,6 +6,7 @@ export type MobileListRow = {
 export type MobileListFieldOption = {
   value: string;
   label: string;
+  startsGroup?: boolean;
 };
 
 export type MobileListField = {

@@ -38,7 +38,7 @@
                   [disabled]="!!field.readonly"
                   [canSelectNullableOptions]="field.key === 'reservationId'">
                   @for (option of field.options; track option.value) {
-                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                    <mat-option [value]="option.value" [class.option-starts-group]="option.startsGroup">{{ option.label }}</mat-option>
                   }
                 </mat-select>
               </mat-form-field>

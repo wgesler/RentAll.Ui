@@ -1270,6 +1270,11 @@ updatePageSizeState(): void {
     return String(option ?? '');
   }
 
+  /** An option marked startsGroup gets a dark line above it. */
+  dropdownOptionStartsGroup(option: unknown): boolean {
+    return !!option && typeof option === 'object' && (option as { startsGroup?: unknown }).startsGroup === true;
+  }
+
   getLockedDropdownLabel(rowItem: PurposefulAny, column: ColumnData): string {
     const columnName = column?.name || '';
     const value = String(rowItem?.[columnName]?.value ?? '');

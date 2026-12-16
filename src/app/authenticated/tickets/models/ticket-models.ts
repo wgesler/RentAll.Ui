@@ -89,7 +89,7 @@ export type TicketStateDropdownCell = {
 export type TicketAssigneeDropdownCell = {
   value: string;
   isOverridable: boolean;
-  options: string[];
+  options: Array<string | { value: string; label: string; startsGroup: boolean }>;
   panelClass: string[];
   toString: () => string;
 };

@@ -601,7 +601,7 @@
                           }
 
                           @for (option of getFilteredDropdownOptions(item, column); track dropdownOptionValue(option)) {
-                            <mat-option [value]="dropdownOptionValue(option)" id="option-{{column}}-{{$index}}">
+                            <mat-option [value]="dropdownOptionValue(option)" [class.option-starts-group]="dropdownOptionStartsGroup(option)" id="option-{{column}}-{{$index}}">
                               {{dropdownOptionLabel(option)}}
                             </mat-option>
                           }

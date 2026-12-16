@@ -68,7 +68,7 @@ import { LeadRentalListDisplay, LeadRentalRequest, LeadRentalResponse } from '..
 import { formatLeadStateLabel } from '../authenticated/leads/models/lead-enums';
 import { getTicketStateType, getTicketStateTypes } from '../authenticated/tickets/models/ticket-enum';
 import { TicketListDisplay, TicketNoteRequest, TicketRequest, TicketResponse, TicketStateDropdownCell } from '../authenticated/tickets/models/ticket-models';
-import { canBeAssignedTicket } from '../authenticated/shared/access/role-access';
+import { canBeAssignedTicket, hasCompanyRole } from '../authenticated/shared/access/role-access';
 import { MobileListField, MobileListFieldOption, MobileListRow, MobileTicketNoteDisplay } from '../authenticated/mobile/mobile-list-table/mobile-list.model';
 import { ReservationHistoryRateRow } from '../authenticated/reservations/models/reservation-history-rate-row.model';
 import { MaintenanceListDisplay, PropertyMaintenance } from '../authenticated/shared/models/mixed-models';
@@ -1638,8 +1638,10 @@ mapOptionalPostingStatusId(raw: Record<string, unknown>, base?: number | null): 
       return (user.officeAccess || []).map(accessId => Number(accessId)).filter(accessId => !isNaN(accessId)).includes(scopedOfficeId);
     }).map(user => ({
       value: String(user.userId || '').trim(),
-      label: `${user.firstName || ''} ${user.lastName || ''}`.trim() || String(user.email || '').trim()
-    })).filter(option => !!option.value && !!option.label).sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }));
+      label: `${user.firstName || ''} ${user.lastName || ''}`.trim() || String(user.email || '').trim(),
+      isStaff: !hasCompanyRole(user.userGroups)
+    })).filter(option => !!option.value && !!option.label).sort((a, b) => Number(a.isStaff) - Number(b.isStaff) || a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }))
+      .map((option, index, sorted) => ({ value: option.value, label: option.label, startsGroup: option.isStaff && index > 0 && !sorted[index - 1].isStaff }));
     return [{ value: '', label: 'Unassigned' }, ...options];
   }
 

@@ -23,7 +23,7 @@ import { PropertyListResponse, PropertyResponse } from '../../properties/models/
 import { PropertyService } from '../../properties/services/property.service';
 import { ReservationResponse } from '../../reservations/models/reservation-model';
 import { ReservationService } from '../../reservations/services/reservation.service';
-import { canBeAssignedTicket } from '../../shared/access/role-access';
+import { canBeAssignedTicket, hasCompanyRole } from '../../shared/access/role-access';
 import { ReceiptService } from '../../maintenance/services/receipt.service';
 import { UserResponse } from '../../users/models/user.model';
 import { UserService } from '../../users/services/user.service';
@@ -114,7 +114,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   offices: OfficeResponse[] = [];
   users: UserResponse[] = [];
   agents: AgentResponse[] = [];
-  assigneeOptions: { userId: string; displayName: string }[] = [];
+  assigneeOptions: { userId: string; displayName: string; startsStaff?: boolean }[] = [];
   reservationAgentOptions: { agentId: string; displayName: string }[] = [];
   agentFieldLabel = 'Agent';
   selectAgentLabel = 'Select Agent';
@@ -998,7 +998,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     this.syncReservationAgentFromSelectedReservation();
   }
 
-  /** Offers only the users this kind of ticket can go to, plus the person it is already assigned to, so saving doesn't unassign it. */
+  /** Offers only the users this kind of ticket can go to, plus the person it is already assigned to, so saving doesn't unassign it. Employees first, then staff. */
   refreshAssigneeOptions(keepAssigneeIfValid: boolean = false): void {
     const officeId = this.selectedPropertyOfficeId ?? this.selectedOfficeIdFromShell;
     const ticketAssigneeId = this.normalizeId(this.ticket?.assigneeId ?? null);
@@ -1020,9 +1020,11 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       })
       .map(user => ({
         userId: user.userId,
-        displayName: `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email
+        displayName: `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email,
+        isStaff: !hasCompanyRole(user.userGroups)
       }))
-      .sort((a, b) => a.displayName.localeCompare(b.displayName, undefined, { sensitivity: 'base' }));
+      .sort((a, b) => Number(a.isStaff) - Number(b.isStaff) || a.displayName.localeCompare(b.displayName, undefined, { sensitivity: 'base' }))
+      .map((option, index, options) => ({ ...option, startsStaff: option.isStaff && index > 0 && !options[index - 1].isStaff }));
 
     const currentAssigneeId = this.form.get('assigneeId')?.value == null ? null : String(this.form.get('assigneeId')?.value);
     const preferredAssigneeId = currentAssigneeId || ticketAssigneeId;
