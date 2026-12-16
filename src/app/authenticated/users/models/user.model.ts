@@ -25,6 +25,7 @@ export interface UserRequest {
   lastLogoutOn?: string | null;
   isLoggedIn?: boolean;
   isActive: boolean;
+  ableToChangeRoles: boolean;
 }
 
 export interface UserResponse {
@@ -53,6 +54,7 @@ export interface UserResponse {
   lastLogoutOn?: string | null;
   isLoggedIn?: boolean;
   isActive: boolean;
+  ableToChangeRoles: boolean;
 }
 
 export interface UserListDisplay {

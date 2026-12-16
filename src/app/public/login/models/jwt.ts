@@ -87,7 +87,8 @@ export class JwtContainer {
             agentId,
             properties,
             enabledFeatureTypeIds,
-            docuSignUserId
+            docuSignUserId,
+            user.ableToChangeRoles === true
         );
     }
 }
@@ -110,6 +111,7 @@ export class JwtUser {
     properties: string[];
     enabledFeatureTypeIds?: number[];
     docuSignUserId?: string | null;
+    ableToChangeRoles: boolean;
   
 
 
@@ -128,7 +130,8 @@ export class JwtUser {
         agentId: string | null = null,
         properties: string[] = [],
         enabledFeatureTypeIds?: number[],
-        docuSignUserId: string | null = null
+        docuSignUserId: string | null = null,
+        ableToChangeRoles: boolean = false
     ) {
         this.userGuid = userGuid;
         // Keep userId for backward compatibility in existing UI code paths.
@@ -149,5 +152,6 @@ export class JwtUser {
         this.properties = properties;
         this.enabledFeatureTypeIds = enabledFeatureTypeIds;
         this.docuSignUserId = docuSignUserId;
+        this.ableToChangeRoles = ableToChangeRoles;
     }
 }

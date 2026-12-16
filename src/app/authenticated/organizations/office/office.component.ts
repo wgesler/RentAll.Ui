@@ -1348,6 +1348,7 @@ quotePastePlainToHtml(plain: string): string {
           agentId: userResponse.agentId ?? null,
           commissionRate: userResponse.commissionRate ?? null,
           isActive: userResponse.isActive,
+          ableToChangeRoles: userResponse.ableToChangeRoles,
           fileDetails: hasProfileFile ? userResponse.fileDetails : undefined,
           profilePath: userResponse.profilePath ?? undefined
         };

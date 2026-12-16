@@ -44,6 +44,11 @@
         <form [formGroup]="form" (ngSubmit)="saveUser()" class="info-form mb-8 pt-5">
             @if (isPrivilegedOfficeEditor || isAddMode) {
               <div class="mb-4 flex justify-end items-center gap-3 active-checkbox-row">
+                @if (showAbleToChangeRoles) {
+                  <mat-checkbox formControlName="ableToChangeRoles" color="primary">
+                    AbleToChangeRoles
+                  </mat-checkbox>
+                }
                 <mat-checkbox formControlName="isActive" color="primary">
                   IsActive
                 </mat-checkbox>

@@ -136,7 +136,7 @@ export class UserComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
-    this.isPrivilegedOfficeEditor = this.authService.isAdmin() || this.isDefaultOrgAdminEditingSelf;
+    this.isPrivilegedOfficeEditor = this.authService.isAdmin() || this.isChangingOwnAccess;
     this.isCurrentUserSuperAdmin = this.hasRole(UserGroups.SuperAdmin);
     this.initializeUserGroups();
     this.loadOrganizations();
@@ -188,6 +188,8 @@ export class UserComponent implements OnInit, OnChanges, OnDestroy {
     this.userService.getUserByGuid(this.userId).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'user'); })).subscribe({
       next: (response: UserResponse) => {
         this.user = response;
+        this.isPrivilegedOfficeEditor = this.authService.isAdmin() || this.isChangingOwnAccess;
+        this.initializeUserGroups();
         if (this.isPrivilegedOfficeEditor && response.organizationId) {
           this.loadOfficesForUserOrganization(response.organizationId, response.officeAccess || []);
         }
@@ -329,7 +331,8 @@ export class UserComponent implements OnInit, OnChanges, OnDestroy {
       docuSignUserId: this.showDocuSignUserIdField
         ? this.parseOptionalGuid(formValue.docuSignUserId)
         : (this.user?.docuSignUserId ?? null),
-      isActive: formValue.isActive
+      isActive: formValue.isActive,
+      ableToChangeRoles: this.showAbleToChangeRoles && formValue.ableToChangeRoles === true
     };
 
     if (!this.isCurrentUserSuperAdmin && this.isSuperAdminAssignmentAttempt(userRequest.userGroups)) {
@@ -397,6 +400,7 @@ export class UserComponent implements OnInit, OnChanges, OnDestroy {
         userRequest.defaultPageSize !== (this.user.defaultPageSize ?? 10) ||
         userRequest.defaultOfficeId !== (this.user.defaultOfficeId ?? null) ||
         userRequest.isActive !== this.user.isActive ||
+        userRequest.ableToChangeRoles !== this.user.ableToChangeRoles ||
         userRequest.organizationId !== this.user.organizationId ||
         userRequest.commissionRate !== (this.user.commissionRate ?? null) ||
         userRequest.docuSignUserId !== (this.user.docuSignUserId ?? null) ||
@@ -470,12 +474,12 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
       defaultOfficeId
     });
 
-    // The default admin login can switch its own roles and offices: reload so every menu and screen follows the new ones.
+    // Users who can switch their own roles and offices: reload so every menu and screen follows the new ones.
     const rolesChanged = JSON.stringify(userRequest.userGroups || []) !== JSON.stringify(this.user?.userGroups || []);
     const sortedOfficeIds = (officeIds: Array<number | string> | null | undefined) => (officeIds || []).map(Number).sort((a, b) => a - b).join(',');
     const officesChanged = sortedOfficeIds(userRequest.officeAccess) !== sortedOfficeIds(this.user?.officeAccess);
     const reloadForAccess = () => {
-      if ((rolesChanged || officesChanged) && isDefaultOrgAdminEmail(currentUser.email)) {
+      if ((rolesChanged || officesChanged) && this.isChangingOwnAccess) {
         window.location.assign(`/${this.authService.getStartupPageUrl(this.commonService.getOrganizationTypeId()).replace(/^\/+/, '')}`);
       }
     };
@@ -604,6 +608,9 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
   loadOffices(): void {
     this.officeService.ensureOfficesLoaded(this.organizationId).pipe(take(1)).subscribe(() => {
       this.officeService.getAllOffices().pipe(takeUntil(this.destroy$)).subscribe(offices => {
+        if (this.isPrivilegedOfficeEditor) {
+          return;
+        }
         this.offices = offices || [];
         this.availableOffices = this.mappingService.mapOfficesToDropdown(this.offices);
         this.filterOfficesByOrganization();
@@ -623,7 +630,7 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
         .filter(id => !isNaN(id))
     );
 
-    const offices$ = this.isDefaultOrgAdminEditingSelf ? this.officeService.getOfficesForOwnAccess(organizationId) : this.officeService.getOfficesByOrganization(organizationId);
+    const offices$ = this.isChangingOwnAccess ? this.officeService.getOfficesForOwnAccess(organizationId) : this.officeService.getOfficesByOrganization(organizationId);
     offices$.pipe(take(1)).subscribe({
       next: (offices: OfficeResponse[]) => {
         const scopedOffices = (offices || []).filter(office =>
@@ -715,7 +722,7 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
       password: new FormControl('', [this.passwordStrengthValidator]),
       confirmPassword: new FormControl('', [this.passwordStrengthValidator, this.passwordMatchValidator.bind(this)]),
       userGroups: new FormControl([], [Validators.required, this.userGroupsRequiredValidator]),
-      officeAccess: new FormControl({ value: defaultOfficeAccess, disabled: this.selfEdit && !this.isDefaultOrgAdminEditingSelf }, [Validators.required]),
+      officeAccess: new FormControl({ value: defaultOfficeAccess, disabled: this.selfEdit && !this.isChangingOwnAccess }, [Validators.required]),
       properties: new FormControl([]),
       defaultOffice: new FormControl(initialDefaultOffice),
       changePassword: new FormControl(this.isAddMode ? true : false), // Toggle to enable/require password fields - default to true in add mode
@@ -725,6 +732,7 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
       agentId: new FormControl(null),
       commissionRate: new FormControl('0.00'),
       docuSignUserId: new FormControl<string>('', [Validators.pattern(/^$|^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/)]),
+      ableToChangeRoles: new FormControl({ value: false, disabled: !this.isCurrentUserSuperAdmin }),
       isActive: new FormControl(true)
     };
 
@@ -747,10 +755,12 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
       this.form.get('isActive')?.disable({ emitEvent: false });
     }
 
-    // Its own email and active state are what let the default admin login back in to change its roles.
-    if (this.isDefaultOrgAdminEditingSelf) {
-      this.form.get('email')?.disable({ emitEvent: false });
+    // Staying active, and for the default admin login keeping its email, is what lets these users back in to change their roles.
+    if (this.isChangingOwnAccess) {
       this.form.get('isActive')?.disable({ emitEvent: false });
+      if (isDefaultOrgAdminEmail(this.authService.getUser()?.email)) {
+        this.form.get('email')?.disable({ emitEvent: false });
+      }
     }
 
     this.applyCommissionRateState();
@@ -979,7 +989,8 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
           ? Number(this.user.commissionRate).toFixed(2)
           : '0.00',
         docuSignUserId: this.user.docuSignUserId || '',
-        isActive: this.user.isActive
+        isActive: this.user.isActive,
+        ableToChangeRoles: this.user.ableToChangeRoles
       }, { emitEvent: false });
       
       // Set userGroups separately to ensure the array is properly set
@@ -1047,11 +1058,17 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
     return !!user?.email && user.email.trim().toLowerCase().startsWith('admin@');
   }
 
-  /** The default admin login may always change its own roles and offices, so switching to another role never locks it out. */
-  get isDefaultOrgAdminEditingSelf(): boolean {
+  /** AbleToChangeRoles is offered for Admins, and stays visible while it is on because its user may have switched to another role. The default admin login always has it. */
+  get showAbleToChangeRoles(): boolean {
+    const userGroups = (this.form?.get('userGroups')?.value as string[] | undefined) || [];
+    return !this.isDefaultOrgAdminUser(this.user) && (userGroups.includes(UserGroups[UserGroups.Admin]) || this.user?.ableToChangeRoles === true);
+  }
+
+  /** The default admin login and users marked AbleToChangeRoles may always change their own roles and offices, so switching to another role never locks them out. */
+  get isChangingOwnAccess(): boolean {
     const currentUser = this.authService.getUser();
     const currentUserId = (currentUser?.userId || '').trim().toLowerCase();
-    return !!currentUserId && currentUserId === String(this.userId || '').trim().toLowerCase() && isDefaultOrgAdminEmail(currentUser.email);
+    return !!currentUserId && currentUserId === String(this.userId || '').trim().toLowerCase() && (isDefaultOrgAdminEmail(currentUser.email) || (this.user?.ableToChangeRoles ?? currentUser.ableToChangeRoles));
   }
 
   hasRole(role: UserGroups): boolean {
@@ -1070,6 +1087,14 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
 
   initializeUserGroups(): void {
     const options = getUserGroupOptions();
+    // Users who can change their own access see every role in their own record; Super Admin stays with RentAll.
+    if (this.isChangingOwnAccess) {
+      this.availableUserGroups = options.filter(group => this.isCurrentUserSuperAdmin || group.value !== UserGroups[UserGroups.SuperAdmin]);
+      this.retainAllowedUserGroups();
+      this.applyAgentGroupLabel();
+      return;
+    }
+
     if (this.usesPartnerUserGroups()) {
       const partnerRoles = new Set<string>([UserGroups[UserGroups.Admin], UserGroups[UserGroups.PartnerAdmin]]);
       this.availableUserGroups = options.filter(group => partnerRoles.has(group.value));
