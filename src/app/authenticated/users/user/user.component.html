@@ -7,7 +7,7 @@
   <div class="flex content-card-wrap justify-center" [class.dialog-mode]="isDialog" fxLayout="row wrap">
     <section class="content-card">
       @if (!isEmbedded || isDialog) {
-        <div class="flex justify-between items-center gap-3 bg-slate-200 rounded-t-lg py-0 pl-8 pr-4">
+        <div class="flex justify-between items-center gap-3 bg-slate-200 rounded-t-lg py-0 pl-8 pr-4 user-title-bar">
         <span class="flex flex-column items-center gap-3 py-4">
           <mat-icon class="flex-shrink-0">people</mat-icon>
           <span class="flex-shrink-0 text-xl font-medium">
@@ -52,18 +52,27 @@
                 <mat-checkbox formControlName="isActive" color="primary">
                   IsActive
                 </mat-checkbox>
-                @if (isEmbedded && !isDialog && !isDefaultOrgAdminReadOnly) {
-                  <button
-                    mat-raised-button
-                    type="button"
-                    color="primary"
-                    id="embedded-save-button"
-                    class="text-nowrap flex-shrink-0"
-                    (click)="saveUser()"
-                  [disabled]="isSubmitting">
-                    <mat-icon>save</mat-icon>
-                    Save
-                  </button>
+                @if (isEmbedded && !isDialog) {
+                  <div class="user-embedded-actions">
+                    <!-- Phone only: on a desktop, Back is in the Users title bar. -->
+                    <button mat-raised-button type="button" color="accent" class="user-phone-back text-nowrap flex-shrink-0" (click)="back()">
+                      <mat-icon>arrow_back</mat-icon>
+                      Back
+                    </button>
+                    @if (!isDefaultOrgAdminReadOnly) {
+                      <button
+                        mat-raised-button
+                        type="button"
+                        color="primary"
+                        id="embedded-save-button"
+                        class="text-nowrap flex-shrink-0"
+                        (click)="saveUser()"
+                      [disabled]="isSubmitting">
+                        <mat-icon>save</mat-icon>
+                        Save
+                      </button>
+                    }
+                  </div>
                 }
               </div>
             }
@@ -92,7 +101,7 @@
                   </mat-select>
                 </mat-form-field>
 
-                <mat-form-field appearance="outline" class="col-span-1">
+                <mat-form-field appearance="outline" class="col-span-1 user-field-full">
                   <mat-label>Default Office</mat-label>
                   <mat-select formControlName="defaultOffice">
                     <mat-option [value]="null">None</mat-option>
@@ -197,7 +206,7 @@
               <div class="col-span-4">
                 <mat-divider class="my-5"/>
                 <h3 class="pt-3">Profile Picture</h3>
-                <div class="flex justify-start image-input items-center mb-4">
+                <div class="flex justify-start image-input items-center mb-4 user-picture-row">
                   @if (fileDetails && fileDetails.file) {
                     <img class="object-contain max-w-xs max-h-44" id="profile-image" alt="Profile Picture" title="Profile Picture" [src]="'data:' + fileDetails.contentType + ';base64,' + fileDetails.file" />
                     <div class="flex flex-col gap-2 ml-4">

@@ -38,3 +38,140 @@
   column-gap: var(--global-form-field-gap-x) !important;
   row-gap: calc(var(--global-form-row-gap) * 2) !important;
 }
+
+/* Desktop: Save sits directly in the checkbox row. */
+.user-embedded-actions {
+  display: contents;
+}
+
+.user-phone-back {
+  display: none;
+}
+
+/* Phone: one field per line (short ones share a line), and the title and buttons stay in view at the top. */
+@media screen and (max-width: 767px) {
+  .content-card-wrap .content-card mat-card {
+    padding: 8px 4px;
+  }
+
+  .content-card-wrap .content-card .info-form {
+    margin-bottom: 0;
+    padding: 12px;
+  }
+
+  .content-card-wrap.dialog-mode .content-card {
+    margin-bottom: 0;
+
+    mat-card {
+      box-shadow: none;
+    }
+  }
+
+  /* Same as the other phone screens: the title bar, then the buttons on their own row just below it, lined up with the right edge of the fields. */
+  .content-card > div.user-title-bar.flex.justify-between.items-center.gap-3 {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    flex-wrap: wrap;
+    gap: 0 !important;
+    min-height: 0;
+    padding: env(safe-area-inset-top, 0px) 0 0 !important;
+
+    > span.flex.flex-column.items-center {
+      width: 100%;
+      height: 52px;
+      padding: 0 1rem !important;
+    }
+
+    > div.flex.gap-2 {
+      justify-content: flex-end;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.5rem 1rem !important;
+      box-sizing: border-box;
+      background: var(--color-surface);
+
+      button {
+        scale: none;
+        transform: none;
+      }
+    }
+  }
+
+  .active-checkbox-row {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 8px;
+    margin-bottom: 14px;
+    padding-right: 0;
+
+  }
+
+  .user-embedded-actions {
+    display: flex;
+    order: -1;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+
+  .user-phone-back {
+    display: inline-flex;
+  }
+
+  .content-card-wrap:not(.dialog-mode) .content-card {
+    margin-top: 0;
+  }
+
+  .info-form mat-slide-toggle {
+    margin-top: 12px;
+  }
+
+  .info-form .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .col-span-2,
+    .col-span-3,
+    .col-span-4,
+    .user-field-full {
+      grid-column: 1 / -1;
+    }
+
+    /* Below 16px an iPhone zooms the page in when a field is tapped. */
+    input.mat-mdc-input-element {
+      font-size: 16px !important;
+    }
+  }
+
+  .user-picture-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+
+    img {
+      align-self: center;
+      max-width: 100%;
+    }
+
+    > div {
+      margin-left: 0;
+
+      > span {
+        overflow-wrap: anywhere;
+      }
+    }
+
+    > div:not(:has(> div)),
+    > div > div {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    button {
+      flex: 1 1 150px;
+      width: auto;
+      margin: 0;
+    }
+  }
+}

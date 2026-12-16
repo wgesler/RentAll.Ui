@@ -3,3 +3,10 @@ mat-card {
   max-width: 100%;
   box-sizing: border-box;
 }
+
+/* Phone: Back is beside Save, just below the title bar (see user.component). */
+@media screen and (max-width: 767px) {
+  .users-shell-actions {
+    display: none;
+  }
+}

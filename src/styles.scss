@@ -201,6 +201,26 @@ html:not(.rentall-mobile-layout) .cdk-global-overlay-wrapper > .cdk-overlay-pane
   zoom: var(--app-zoom);
 }
 
+/* Phone: the user's own profile fills the screen. */
+@media screen and (max-width: 767px) {
+  .cdk-overlay-pane.user-dialog {
+    width: calc(100vw / var(--app-zoom, 1)) !important;
+    max-width: none !important;
+    height: calc(var(--app-dvh) / var(--app-zoom, 1)) !important;
+    max-height: none !important;
+
+    .mat-mdc-dialog-container,
+    .mat-mdc-dialog-surface {
+      max-height: none !important;
+      border-radius: 0 !important;
+    }
+
+    .content-card > div.flex.justify-between.items-center.gap-3 {
+      border-radius: 0 !important;
+    }
+  }
+}
+
 /* Prevent horizontal layout shift when page scrollbar appears/disappears. */
 html {
   overflow-y: auto;

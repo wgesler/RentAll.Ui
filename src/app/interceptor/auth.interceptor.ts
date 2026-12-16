@@ -124,11 +124,20 @@ function logoutUser(authService: AuthService): Observable<PurposefulAny> {
   return authService.logout();
 }
 
-function shouldForceLogoutForTransportError(error: HttpErrorResponse): boolean {
+function isConnectionError(error: HttpErrorResponse): boolean {
   const payload = error?.error as PurposefulAny;
   return error.status === 0
     || payload instanceof ProgressEvent
     || (typeof payload === 'object' && payload !== null && payload.isTrusted === true);
+}
+
+// No answer from the server (weak signal, blocked or dropped request). The session is still good, so the user stays signed in.
+function rejectConnectionError(req: HttpRequest<PurposefulAny>, error: HttpErrorResponse, toastrService: ToastrService): Observable<HttpEvent<PurposefulAny>> {
+  if (!shouldSuppressGlobalErrorToast(req) && !shouldSuppressAuthLogoutOnError(req)) {
+    toastrService.error("Can't reach RentAll. Check your connection and try again.", CommonMessage.Error);
+  }
+
+  return throwError(() => error);
 }
 
 function logoutAndSuppress(authService: AuthService): Observable<HttpEvent<PurposefulAny>> {
@@ -168,6 +177,9 @@ function handle401Error(req: HttpRequest<PurposefulAny>, err: HttpErrorResponse,
       catchError(error => {
         // Release waiting requests when refresh fails.
         tokenSubject$.next(refreshFailedToken);
+        if (error instanceof HttpErrorResponse && isConnectionError(error)) {
+          return rejectConnectionError(req, error, toastrService) as Observable<never>;
+        }
         return suppressOrLogout(req, authService, error) as Observable<never>;
       }),
       switchMap((authResponse: AuthResponse) => {
@@ -245,7 +257,7 @@ function handleDefaultError(req: HttpRequest<PurposefulAny>, error: HttpErrorRes
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   // Skip interceptor for anonymous endpoints
-  if (req.url.endsWith('/refresh-token') || 
+  if (req.url.endsWith('/auth/refresh') ||
       req.url.endsWith('/login') ||
       req.url.endsWith('/logout') ||
       req.url.startsWith('assets/') ||
@@ -279,11 +291,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError(error => {
       if (error instanceof HttpErrorResponse) {
-        if (shouldForceLogoutForTransportError(error)) {
-          if (shouldSuppressAuthLogoutOnError(req)) {
-            return throwError(() => error);
-          }
-          return logoutAndSuppress(authService);
+        if (isConnectionError(error)) {
+          return rejectConnectionError(req, error, toastrService);
         }
         if (req.url.includes('/organization/branding')) {
           return throwError(() => error);

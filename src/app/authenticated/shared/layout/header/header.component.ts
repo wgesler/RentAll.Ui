@@ -121,6 +121,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
       width: '90%',
       maxWidth: '800px',
       maxHeight: '90vh',
+      panelClass: 'user-dialog',
       data: {
         userId: this.user.userId,
         isDialog: true,

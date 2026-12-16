@@ -104,7 +104,13 @@ export class LoginComponent implements OnInit, AfterViewInit {
         }
         return this.organizationFeatureService.refreshFeatures(organizationId).pipe(
           take(1),
-          map(features => this.globalSelectionService.verifyMainProgramAccess(features || []))
+          map(features => {
+            if (!features?.length) {
+              // The features didn't load, so use the ones that came with the sign-in.
+              this.authService.seedOrganizationFeaturesFromJwt(this.authService.getUser());
+            }
+            return this.globalSelectionService.verifyMainProgramAccess(features || []);
+          })
         );
       }),
       finalize(() => this.isSubmitting = false)
@@ -122,7 +128,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
               : this.authService.getStartupPageUrl(this.commonService.getOrganizationTypeId())
           );
         } else {
-           this.toastr.error('User is not logged in', 'Redirect Failed...');
+           this.toastr.error("Your email and password are correct, but this device didn't keep the sign-in. Check that cookies aren't blocked.", 'Login Failed...');
         }
       },
       error: (err: HttpErrorResponse) => {
@@ -139,9 +145,12 @@ export class LoginComponent implements OnInit, AfterViewInit {
             const errorMessage = err.error?.message || 'Invalid email or password';
             this.toastr.error(errorMessage, loginFailed);
           }
+        } else if (err.status === 0) {
+          this.toastr.error("Can't reach RentAll. Check your connection and try again.", loginFailed);
+        } else if (err.status) {
+          this.toastr.error(`RentAll had a problem (error ${err.status}). Please try again.`, loginFailed);
         } else {
-          // For all other errors (network, server errors, etc.), show login failed message
-          this.toastr.error('Please try again', loginFailed);
+          this.toastr.error(`Your email and password are correct, but RentAll couldn't open: ${err.message || err}`, loginFailed);
         }
       }
     });
