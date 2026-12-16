@@ -333,6 +333,11 @@ export function isOrgAdmin(userGroups: UserGroupInput): boolean {
   return getUserGroupNumbers(userGroups).includes(UserGroups.Admin);
 }
 
+/** The organization's default admin login (admin@domain), created with the organization. */
+export function isDefaultOrgAdminEmail(email: string | null | undefined): boolean {
+  return String(email || '').trim().toLowerCase().startsWith('admin@');
+}
+
 export function hasOrgAdminAccess(userGroups: UserGroupInput): boolean {
   return getUserGroupNumbers(userGroups).includes(UserGroups.Admin);
 }

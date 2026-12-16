@@ -23,7 +23,7 @@ import { PropertyListResponse, PropertyResponse } from '../../properties/models/
 import { PropertyService } from '../../properties/services/property.service';
 import { ReservationResponse } from '../../reservations/models/reservation-model';
 import { ReservationService } from '../../reservations/services/reservation.service';
-import { hasCompanyRole } from '../../shared/access/role-access';
+import { hasCompanyRole, isDefaultOrgAdminEmail } from '../../shared/access/role-access';
 import { ReceiptService } from '../../maintenance/services/receipt.service';
 import { UserResponse } from '../../users/models/user.model';
 import { UserService } from '../../users/services/user.service';
@@ -950,6 +950,12 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       } else {
         this.form.get('stepsToReproduce')?.setValue(null, { emitEvent: false });
       }
+      const assigneeBefore = this.form.get('assigneeId')?.value ?? null;
+      this.refreshAssigneeOptions(true);
+      const isClosed = Number(this.form.get('ticketStateTypeId')?.value) === TicketStateType.closed;
+      if (!isClosed && (this.form.get('assigneeId')?.value ?? null) !== assigneeBefore) {
+        this.onAssigneeChanged();
+      }
       this.syncStepsToReproduceRequired();
       this.cdr.markForCheck();
       setTimeout(() => this.syncStepsToReproduceEditorFromForm());
@@ -987,11 +993,22 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     const property = this.properties.find(item => item.propertyId === normalizedPropertyId) || null;
     this.selectedPropertyOfficeId = property?.officeId ?? null;
     this.applyAgentFieldLabel();
+    this.refreshAssigneeOptions(keepAssigneeIfValid);
+    this.refreshReservationAgentOptions();
+    this.syncReservationAgentFromSelectedReservation();
+  }
+
+  /** The default admin login is offered only on RentAll tickets; an organization ticket already assigned to it keeps it. */
+  refreshAssigneeOptions(keepAssigneeIfValid: boolean = false): void {
     const officeId = this.selectedPropertyOfficeId ?? this.selectedOfficeIdFromShell;
+    const ticketAssigneeId = this.normalizeId(this.ticket?.assigneeId ?? null);
     const scopedOfficeId = officeId === 0 ? null : officeId;
     this.assigneeOptions = (this.users || [])
       .filter(user => {
         if (!user.isActive || !hasCompanyRole(user.userGroups)) {
+          return false;
+        }
+        if (isDefaultOrgAdminEmail(user.email) && !this.isForRentAllMode && (this.ticket?.isForRentAll || user.userId !== ticketAssigneeId)) {
           return false;
         }
         if (scopedOfficeId == null) {
@@ -1007,15 +1024,11 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       .sort((a, b) => a.displayName.localeCompare(b.displayName, undefined, { sensitivity: 'base' }));
 
     const currentAssigneeId = this.form.get('assigneeId')?.value == null ? null : String(this.form.get('assigneeId')?.value);
-    const ticketAssigneeId = this.normalizeId(this.ticket?.assigneeId ?? null);
     const preferredAssigneeId = currentAssigneeId || ticketAssigneeId;
     const isPreferredAssigneeValid = !!preferredAssigneeId && this.assigneeOptions.some(option => option.userId === preferredAssigneeId);
     if (!keepAssigneeIfValid || !isPreferredAssigneeValid || currentAssigneeId !== preferredAssigneeId) {
       this.form.get('assigneeId')?.setValue(isPreferredAssigneeValid ? preferredAssigneeId : null, { emitEvent: false });
     }
-
-    this.refreshReservationAgentOptions();
-    this.syncReservationAgentFromSelectedReservation();
   }
 
   normalizeId(value: string | null | undefined): string | null {

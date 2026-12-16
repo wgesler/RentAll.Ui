@@ -26,6 +26,7 @@ export interface OrganizationRequest {
   suffixKeyName?: string;
   isActive: boolean;
   isDemo: boolean;
+  adminPassword?: string; // New organizations only: the password of its admin@ login
 }
 
 export interface OrganizationResponse {

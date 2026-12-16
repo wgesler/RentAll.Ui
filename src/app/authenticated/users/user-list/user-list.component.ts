@@ -16,7 +16,7 @@ import { OrganizationService } from '../../organizations/services/organization.s
 import { DataTableComponent } from '../../shared/data-table/data-table.component';
 import { DataTableFilterActionsDirective } from '../../shared/data-table/data-table-filter-actions.directive';
 import { ColumnSet } from '../../shared/data-table/models/column-data';
-import { belongsOnOtherUsersTab, hasCompanyRole, hasHousekeepingRole, hasInspectorRole, hasOwnerRole, hasVendorRole, isOrgAdmin } from '../../shared/access/role-access';
+import { belongsOnOtherUsersTab, hasCompanyRole, hasHousekeepingRole, hasInspectorRole, hasOwnerRole, hasVendorRole, isDefaultOrgAdminEmail, isOrgAdmin } from '../../shared/access/role-access';
 import { getStartupPage, UserGroups } from '../models/user-enums';
 import { UserListDisplay, UserRequest, UserResponse } from '../models/user.model';
 import { UserService } from '../services/user.service';
@@ -138,7 +138,7 @@ export class UserListComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   deleteUser(user: UserListDisplay): void {
-    if (!this.isSuperAdminUser && (user.email || '').trim().toLowerCase().startsWith('admin@')) {
+    if (!this.isSuperAdminUser && isDefaultOrgAdminEmail(user.email)) {
       this.toastr.error('Only SuperAdmin can delete the default organization admin.', CommonMessage.Error);
       return;
     }
@@ -217,6 +217,10 @@ export class UserListComponent implements OnInit, OnDestroy, OnChanges {
     let filtered = this.showInactive
       ? this.allUsers.filter(user => user.isActive === false)
       : this.allUsers.filter(user => user.isActive === true);
+
+    if (!this.isSuperAdminUser) {
+      filtered = filtered.filter(user => !isDefaultOrgAdminEmail(user.email) || user.userId === this.user?.userId);
+    }
 
     if (this.selectedOffice && !this.isSuperAdminUser) {
       filtered = filtered.filter(user => (user.officeAccess || []).includes(this.selectedOffice!.officeId));

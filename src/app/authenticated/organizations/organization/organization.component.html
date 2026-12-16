@@ -151,6 +151,16 @@
                 <mat-label>Suffix Key Name</mat-label>
                 <input matInput formControlName="suffixKeyName">
               </mat-form-field>
+
+              @if (isAddMode) {
+                <mat-form-field appearance="outline" class="col-span-2">
+                  <mat-label>Admin Password</mat-label>
+                  <input matInput [type]="hideAdminPassword ? 'password' : 'text'" formControlName="adminPassword" autocomplete="new-password" placeholder="8+ characters, with a number and a symbol" required>
+                  <button mat-icon-button matSuffix type="button" tabindex="-1" (click)="hideAdminPassword = !hideAdminPassword" [attr.aria-label]="'Hide admin password'" [attr.aria-pressed]="hideAdminPassword">
+                    <mat-icon>{{hideAdminPassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+                  </button>
+                </mat-form-field>
+              }
             </div>
 
             <div class="grid grid-cols-6 form-standard-grid form-standard-section-gap form-standard-section-pair-gap">

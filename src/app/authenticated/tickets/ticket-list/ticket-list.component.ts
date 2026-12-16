@@ -17,7 +17,7 @@ import { TerminologyService } from '../../organizations/services/terminology.ser
 import { ReservationService } from '../../reservations/services/reservation.service';
 import { UserResponse } from '../../users/models/user.model';
 import { UserService } from '../../users/services/user.service';
-import { hasCompanyRole } from '../../shared/access/role-access';
+import { hasCompanyRole, isDefaultOrgAdminEmail } from '../../shared/access/role-access';
 import { DataTableComponent } from '../../shared/data-table/data-table.component';
 import { DataTableFilterActionsDirective } from '../../shared/data-table/data-table-filter-actions.directive';
 import { ColumnSet } from '../../shared/data-table/models/column-data';
@@ -440,9 +440,13 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
       this.applyTicketIsForRentAllValue(event.ticketId, nextValue);
     }
 
+    // An organization's own ticket can't stay assigned to the default admin login.
+    const isDefaultOrgAdminAssigned = (this.users || []).some(user => user.userId === sourceTicket.assigneeId && isDefaultOrgAdminEmail(user.email));
+    const unassign = changedCheckboxColumn === 'isForRentAll' && !nextValue && isDefaultOrgAdminAssigned;
+    const unassignedStateTypeId = sourceTicket.ticketStateTypeId === TicketStateType.closed ? TicketStateType.closed : TicketStateType.caseCreated;
     const updates = changedCheckboxColumn === 'isActive'
       ? { isActive: nextValue }
-      : { isForRentAll: nextValue };
+      : { isForRentAll: nextValue, ...(unassign ? { assigneeId: null, ticketStateTypeId: unassignedStateTypeId } : {}) };
 
     this.ticketService.updateTicket(this.mappingService.mapTicketUpdateRequest(sourceTicket, updates)).pipe(take(1)).subscribe({
       next: () => {
@@ -467,12 +471,12 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
     const nextValue = !!isForRentAll;
     this.allTickets = this.allTickets.map(ticket =>
       ticket.ticketId === ticketId
-        ? { ...ticket, isForRentAll: nextValue }
+        ? this.withAssigneeDropdownCell({ ...ticket, isForRentAll: nextValue })
         : ticket
     );
     this.ticketsDisplay = this.ticketsDisplay.map(ticket =>
       ticket.ticketId === ticketId
-        ? { ...ticket, isForRentAll: nextValue }
+        ? this.withAssigneeDropdownCell({ ...ticket, isForRentAll: nextValue })
         : ticket
     );
   }
@@ -514,7 +518,7 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
         ...ticket,
         assigneeId,
         assigneeName: assigneeLabel,
-        assigneeDropdown: this.mapAssigneeDropdownCell(assigneeLabel, ticket.officeId ?? null)
+        assigneeDropdown: this.mapAssigneeDropdownCell(assigneeLabel, ticket.officeId ?? null, !!ticket.isForRentAll)
       };
     });
     this.ticketsDisplay = this.ticketsDisplay.map(ticket => {
@@ -525,7 +529,7 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
         ...ticket,
         assigneeId,
         assigneeName: assigneeLabel,
-        assigneeDropdown: this.mapAssigneeDropdownCell(assigneeLabel, ticket.officeId ?? null)
+        assigneeDropdown: this.mapAssigneeDropdownCell(assigneeLabel, ticket.officeId ?? null, !!ticket.isForRentAll)
       };
     });
   }
@@ -731,9 +735,9 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  mapAssigneeDropdownCell(value: string, officeId: number | null): TicketAssigneeDropdownCell {
+  mapAssigneeDropdownCell(value: string, officeId: number | null, isForRentAll: boolean): TicketAssigneeDropdownCell {
     const normalizedValue = String(value || '').trim() || 'Unassigned';
-    const optionsForOffice = ['Unassigned', ...this.getAssigneeCandidatesForOffice(officeId).map(option => option.displayName)];
+    const optionsForOffice = ['Unassigned', ...this.getAssigneeCandidatesForOffice(officeId, isForRentAll).map(option => option.displayName)];
     const options = optionsForOffice.includes(normalizedValue)
       ? optionsForOffice
       : [normalizedValue, ...optionsForOffice];
@@ -756,7 +760,7 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
     return {
       ...ticket,
       assigneeName: assigneeLabel,
-      assigneeDropdown: this.mapAssigneeDropdownCell(assigneeLabel, officeId)
+      assigneeDropdown: this.mapAssigneeDropdownCell(assigneeLabel, officeId, !!ticket.isForRentAll)
     };
   }
 
@@ -765,11 +769,15 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
     this.ticketsDisplay = this.ticketsDisplay.map(ticket => this.withAssigneeDropdownCell(ticket));
   }
 
-  getAssigneeCandidatesForOffice(officeId: number | null): { userId: string; displayName: string }[] {
+  /** The default admin login can be assigned RentAll tickets only. */
+  getAssigneeCandidatesForOffice(officeId: number | null, includeDefaultOrgAdmin: boolean = true): { userId: string; displayName: string }[] {
     const scopedOfficeId = officeId === 0 ? null : officeId;
     return (this.users || [])
       .filter(user => {
         if (!user.isActive || !hasCompanyRole(user.userGroups)) {
+          return false;
+        }
+        if (!includeDefaultOrgAdmin && isDefaultOrgAdminEmail(user.email)) {
           return false;
         }
         if (scopedOfficeId == null) {

@@ -56,6 +56,7 @@ export class OrganizationComponent implements OnInit, OnDestroy {
   isUploadingLogo: boolean = false;
   isAddMode: boolean = false;
   isSuperAdmin: boolean = false;
+  hideAdminPassword: boolean = true;
   featureTypes = getFeatureTypes();
   organizationTypes = getOrganizationTypes();
   featureToggles: FeatureToggleCell[] = [];
@@ -152,6 +153,7 @@ export class OrganizationComponent implements OnInit, OnDestroy {
       displayName: (formValue.displayName || '').trim() || undefined,
       suffixKeyName: (formValue.suffixKeyName || '').trim() || undefined,
       domain: (formValue.domain || '').trim(),
+      adminPassword: this.isAddMode ? (formValue.adminPassword || '').trim() : undefined,
       phone: phoneDigits,
       fax: faxDigits || undefined,
       currentInvoiceNo: this.isAddMode ? 0 : (this.organization?.currentInvoiceNo ?? 0),
@@ -214,6 +216,7 @@ export class OrganizationComponent implements OnInit, OnDestroy {
       suffixKeyName: new FormControl(''),
       website: new FormControl(''),
       domain: new FormControl('', [Validators.required]),
+      adminPassword: new FormControl('', this.isAddMode ? [Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])\S{8,}$/)] : []),
       fileUpload: new FormControl('', { validators: [], asyncValidators: [fileValidator(['png', 'jpg', 'jpeg', 'jfif', 'gif', 'svg', 'heic', 'heif', 'pdf'], ['image/png', 'image/jpeg', 'image/gif', 'image/svg+xml', 'image/heic', 'image/heif', 'application/pdf'], 2000000, true)] }),
       isInternational: new FormControl(false),
       isActive: new FormControl(true),

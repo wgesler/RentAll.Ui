@@ -762,7 +762,7 @@ export class MobileTicketDetailComponent implements OnInit, OnChanges, OnDestroy
 
   refreshAssigneeAgentOptions(): void {
     const officeId = this.getResolvedOfficeId();
-    this.assigneeOptions = this.mappingService.mapMobileTicketAssigneeOptions(this.users, officeId);
+    this.assigneeOptions = this.mappingService.mapMobileTicketAssigneeOptions(this.users, officeId, this.ticket?.assigneeId ?? null);
     this.agentOptions = this.mappingService.mapMobileTicketAgentOptions(this.agents, officeId);
   }
 
