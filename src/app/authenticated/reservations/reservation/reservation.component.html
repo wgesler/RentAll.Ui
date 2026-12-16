@@ -468,9 +468,11 @@
 
               <mat-form-field appearance="outline" [ngClass]="showPoNumberField ? 'col-span-2' : 'col-span-3'">
                 <mat-label>Tenant Name(s)</mat-label>
-                <input matInput formControlName="tenantName" required>
+                <input matInput formControlName="tenantName" maxlength="200" required>
                 @if (form.get('tenantName')?.hasError('required') && form.get('tenantName')?.touched) {
                   <mat-error>Tenant Name(s) is required</mat-error>
+                } @else if (form.get('tenantName')?.hasError('maxlength')) {
+                  <mat-error>Tenant Name(s) must be 200 characters or fewer</mat-error>
                 }
               </mat-form-field>
 
