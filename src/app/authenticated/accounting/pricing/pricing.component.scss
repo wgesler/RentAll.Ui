@@ -64,7 +64,15 @@
   background: var(--pricing-table-header-bg);
 }
 
+.pricing-table thead th:not(.pricing-label) {
+  width: 10rem;
+  min-width: 10rem;
+  white-space: normal;
+}
+
 .pricing-table .pricing-label {
+  /* Takes the spare width so the amount columns sit together on the right. */
+  width: 100%;
   position: sticky;
   left: 0;
   z-index: 1;

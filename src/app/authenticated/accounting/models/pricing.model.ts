@@ -33,6 +33,7 @@ export interface PricingOrganizationResponse {
   organizationId: string;
   organizationCode: string;
   name: string;
+  displayName?: string;
   isDemo: boolean;
   activeProperties: number;
   inactiveProperties: number;

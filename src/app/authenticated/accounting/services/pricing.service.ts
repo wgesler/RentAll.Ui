@@ -51,7 +51,7 @@ export class PricingService {
     return {
       organizationId: organization.organizationId,
       organizationCode: organization.organizationCode,
-      name: organization.name,
+      name: organization.displayName || organization.name,
       featureAmounts,
       featureSubtotal,
       activeProperties,
