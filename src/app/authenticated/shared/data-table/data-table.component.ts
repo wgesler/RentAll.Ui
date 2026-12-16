@@ -254,6 +254,7 @@ export class DataTableComponent implements OnChanges, OnInit, AfterViewInit, OnD
   private formatter = inject(FormatterService);
   private dialog = inject(MatDialog);
   private cdr = inject(ChangeDetectorRef);
+  private hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
   private authService = inject(AuthService);
 
   clearPinsEventName = 'rentall-clear-pins';
@@ -2047,6 +2048,33 @@ normalizeFilterValue(value: unknown): string {
       return;
     }
     dropdown?.open();
+  }
+
+  /** Changing the page size keeps the page where it was (the closing page-size list would otherwise scroll down to the paginator). */
+  onPaginatorPage(event: { pageSize: number; previousPageSize?: number }): void {
+    if (this.hasButtonSelectAll) {
+      this.onPageChange();
+    }
+    if (event.previousPageSize === undefined || event.pageSize === event.previousPageSize) {
+      return;
+    }
+    const scrollParent = this.getScrollParent();
+    const scrollTop = scrollParent.scrollTop;
+    const restore = () => { scrollParent.scrollTop = scrollTop; };
+    setTimeout(restore, 0);
+    setTimeout(restore, 250);
+  }
+
+  getScrollParent(): HTMLElement {
+    let element = this.hostElement.nativeElement.parentElement;
+    while (element) {
+      const overflowY = getComputedStyle(element).overflowY;
+      if ((overflowY === 'auto' || overflowY === 'scroll') && element.scrollHeight > element.clientHeight) {
+        return element;
+      }
+      element = element.parentElement;
+    }
+    return (document.scrollingElement as HTMLElement) || document.documentElement;
   }
 
   onPageChange(): void {

@@ -4,6 +4,10 @@
 
 .user-audit-titlebar {
   margin-bottom: 12px;
+  /* Stays at the top of the dialog when more rows per page make it scroll. */
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
 
 .loading-container,

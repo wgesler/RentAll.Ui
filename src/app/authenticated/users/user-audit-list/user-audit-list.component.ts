@@ -63,7 +63,7 @@ export class UserAuditListComponent implements OnInit, OnDestroy {
         this.isServiceError = false;
         this.userActivity = (rows || []).filter(row =>
           row.isLoggedIn === true || !!String(row.lastLoginOn || '').trim()
-        );
+        ).sort((a, b) => Number(b.isLoggedIn === true) - Number(a.isLoggedIn === true) || this.getLoginTime(b.lastLoginOn) - this.getLoginTime(a.lastLoginOn));
         this.userActivityDisplay = this.mapUserAuditRows(this.userActivity);
         this.markViewForCheck();
       },
@@ -90,6 +90,12 @@ export class UserAuditListComponent implements OnInit, OnDestroy {
       lastSeenOnDisplay: this.formatAuditDate(row.lastSeenOn),
       lastLogoutOnDisplay: this.formatAuditDate(row.lastLogoutOn)
     }));
+  }
+
+  /** Logged in (Yes) first, then No; each by most recent login. No login date goes last. */
+  getLoginTime(value: string | null | undefined): number {
+    const time = value ? new Date(value).getTime() : NaN;
+    return isNaN(time) ? 0 : time;
   }
 
   formatAuditDate(value: string | null | undefined): string {

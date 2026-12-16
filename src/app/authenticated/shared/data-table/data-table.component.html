@@ -717,7 +717,7 @@
             [pageSize]="effectiveItemsPerPage"
             showFirstLastButtons
             aria-label="Select page"
-            (page)="hasButtonSelectAll ? onPageChange() : null">
+            (page)="onPaginatorPage($event)">
           </mat-paginator>
         </div>
   }
