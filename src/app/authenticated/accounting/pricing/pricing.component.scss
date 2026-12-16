@@ -43,7 +43,7 @@
 
 .pricing-table {
   --pricing-table-border: var(--mat-sys-outline-variant, var(--color-surface-strong));
-  --pricing-table-header-bg: var(--mat-sys-surface-container-low, var(--color-surface-muted));
+  --pricing-table-header-bg: var(--color-surface-strong);
   width: 100%;
   border-collapse: collapse;
   white-space: nowrap;
@@ -80,13 +80,16 @@
   font-weight: 600;
 }
 
-.pricing-subtotal td {
-  border-top: 2px solid var(--pricing-table-border);
+.pricing-table .pricing-subtotal td,
+.pricing-table .pricing-strong td {
+  border-top: 2px solid var(--color-heading);
   font-weight: 600;
+  background: var(--color-info-surface);
 }
 
-.pricing-strong td {
-  font-weight: 600;
+.pricing-subtotal + tr td,
+.pricing-strong + tr td {
+  padding-top: 1.5rem;
 }
 
 .pricing-table tbody tr:last-child td {

@@ -14,6 +14,7 @@ import { PricingFeatureResponse, PricingGrandTotal, PricingOrganizationResponse,
 import { PricingService } from '../services/pricing.service';
 
 const PRICE_PATTERN = /^\s*\$?\s*[0-9,]*\.?[0-9]{0,2}\s*$/;
+const DISCOUNT_PATTERN = /^\s*-?\s*\$?\s*[0-9,]*\.?[0-9]{0,2}\s*$/;
 const COUNT_PATTERN = /^\s*[0-9]+\s*$/;
 
 /** SuperAdmin Pricing: the default pricing or the selected organization's, and every organization's subscription worked out from its features, properties and active offices. */
@@ -48,7 +49,7 @@ export class PricingComponent implements OnInit, OnDestroy {
   form: FormGroup = this.fb.group({
     includedOffices: ['0', [Validators.required, Validators.pattern(COUNT_PATTERN)]],
     officePrice: ['0.00', [Validators.required, Validators.pattern(PRICE_PATTERN)]],
-    negotiatedDiscount: ['0.00', [Validators.required, Validators.pattern(PRICE_PATTERN)]],
+    negotiatedDiscount: ['0.00', [Validators.required, Validators.pattern(DISCOUNT_PATTERN)]],
     features: this.fb.array([]),
     maintenanceTiers: this.fb.array([]),
     propertyTiers: this.fb.array([])
@@ -78,7 +79,7 @@ export class PricingComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  /** Pick one organization to see and save its pricing; none shows the default pricing and every organization. */
+  /** Pick one organization to see and save its pricing; none shows the default pricing and every organization except demos, which bring in no income. */
   onOrganizationDropdownChange(value: string | number | null): void {
     this.selectedOrganizationId = value == null || value === '' ? null : String(value);
     this.populateForm();
@@ -113,6 +114,14 @@ export class PricingComponent implements OnInit, OnDestroy {
       return;
     }
     field.setValue(this.parsePrice(field.value).toFixed(2));
+  }
+
+  formatDiscountControl(): void {
+    const field = this.form.get('negotiatedDiscount');
+    if (!field || field.invalid) {
+      return;
+    }
+    field.setValue(this.parseDiscount(field.value).toFixed(2));
   }
 
   /** Adds a tier 50 properties after the last one, at the same prices. */
@@ -191,7 +200,7 @@ export class PricingComponent implements OnInit, OnDestroy {
     this.form.patchValue({
       includedOffices: String(Number(pricing?.includedOffices) || 0),
       officePrice: this.parsePrice(pricing?.officePrice).toFixed(2),
-      negotiatedDiscount: this.parsePrice(pricing?.negotiatedDiscount).toFixed(2)
+      negotiatedDiscount: this.parseDiscount(pricing?.negotiatedDiscount).toFixed(2)
     }, { emitEvent: false });
     this.form.markAsPristine();
     this.recalculate();
@@ -204,7 +213,7 @@ export class PricingComponent implements OnInit, OnDestroy {
       organizationId: this.selectedOrganizationId ?? this.defaultPricing?.organizationId ?? '',
       includedOffices: this.parseCount(value.includedOffices),
       officePrice: this.parsePrice(value.officePrice),
-      negotiatedDiscount: this.parsePrice(value.negotiatedDiscount),
+      negotiatedDiscount: this.parseDiscount(value.negotiatedDiscount),
       features: (value.features || []).map((feature: { featureTypeId: number; monthlyPrice: string }) => ({ featureTypeId: Number(feature.featureTypeId), monthlyPrice: this.parsePrice(feature.monthlyPrice) })),
       maintenanceTiers: (value.maintenanceTiers || []).map((tier: { fromProperties: string; monthlyPrice: string }) => ({ fromProperties: this.parseCount(tier.fromProperties), monthlyPrice: this.parsePrice(tier.monthlyPrice) })),
       propertyTiers: (value.propertyTiers || []).map((tier: { fromProperties: string; propertyPrice: string; inactivePropertyPrice: string }) => ({ fromProperties: this.parseCount(tier.fromProperties), propertyPrice: this.parsePrice(tier.propertyPrice), inactivePropertyPrice: this.parsePrice(tier.inactivePropertyPrice) }))
@@ -242,7 +251,7 @@ export class PricingComponent implements OnInit, OnDestroy {
 
   recalculate(): void {
     const rates = this.getRates();
-    const organizations = this.selectedOrganizationId ? this.organizations.filter(organization => organization.organizationId === this.selectedOrganizationId) : this.organizations;
+    const organizations = this.selectedOrganizationId ? this.organizations.filter(organization => organization.organizationId === this.selectedOrganizationId) : this.organizations.filter(organization => !organization.isDemo);
     this.totals = organizations.map(organization => this.pricingService.calculateOrganization(this.getOrganizationRates(organization, rates), organization));
     this.grandTotal = this.pricingService.calculateGrandTotal(rates, this.totals);
     this.markViewForCheck();
@@ -255,6 +264,12 @@ export class PricingComponent implements OnInit, OnDestroy {
   parsePrice(value: unknown): number {
     const amount = Number(String(value ?? '').replace(/[$,\s]/g, ''));
     return Number.isFinite(amount) && amount > 0 ? Math.round(amount * 100) / 100 : 0;
+  }
+
+  /** Like parsePrice, but keeps a minus sign. */
+  parseDiscount(value: unknown): number {
+    const price = this.parsePrice(String(value ?? '').replace('-', ''));
+    return price > 0 && String(value ?? '').includes('-') ? -price : price;
   }
 
   parseCount(value: unknown): number {

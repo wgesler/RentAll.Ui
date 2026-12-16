@@ -47,6 +47,14 @@ export enum FeatureType {
   PaymentIntegration = 10
 }
 
+/** The order features are listed on the Pricing page and the Organization feature toggles; any feature not listed here comes last. */
+export const FEATURE_TYPE_ORDER: FeatureType[] = [FeatureType.MainProgram, FeatureType.Accounting, FeatureType.Management, FeatureType.Leasing, FeatureType.Owners, FeatureType.Leads, FeatureType.Ticketing, FeatureType.PartnerIntegration, FeatureType.PaymentIntegration, FeatureType.DocuSign, FeatureType.QuickBooks];
+
+export function getFeatureTypeRank(featureTypeId: number): number {
+  const rank = FEATURE_TYPE_ORDER.indexOf(featureTypeId);
+  return rank === -1 ? FEATURE_TYPE_ORDER.length : rank;
+}
+
 export function getFeatureType(featureTypeId: number | undefined | null): string {
   if (featureTypeId === undefined || featureTypeId === null) {
     return '';
@@ -60,7 +68,7 @@ export function getFeatureType(featureTypeId: number | undefined | null): string
     [FeatureType.Accounting]: 'Accounting',
     [FeatureType.Leads]: 'Leads',
     [FeatureType.Owners]: 'Owners',
-    [FeatureType.Management]: 'Management',
+    [FeatureType.Management]: 'Inspections/Maintenance',
     [FeatureType.PartnerIntegration]: 'Partner Integration',
     [FeatureType.Leasing]: 'Leasing',
     [FeatureType.PaymentIntegration]: 'Payment Integration'
@@ -97,7 +105,8 @@ export function getFeatureTypes(): { value: number; label: string }[] {
     .map(key => ({
       value: FeatureType[key as keyof typeof FeatureType],
       label: getFeatureType(FeatureType[key as keyof typeof FeatureType])
-    }));
+    }))
+    .sort((left, right) => getFeatureTypeRank(left.value) - getFeatureTypeRank(right.value) || left.value - right.value);
 }
 
 export function getFeatureTypeLabel(featureTypeId: number, featureTypes?: { value: number; label: string }[]): string {

@@ -8,7 +8,7 @@ import { PricingGrandTotal, PricingMaintenanceTier, PricingOrganizationResponse,
 /**
  * SuperAdmin Pricing: loads and saves the rates, and works out each organization's subscription.
  * Monthly = the prices of its features (Main Program always; Inspections/Maintenance by its tier) + its active and its inactive properties, each by tier + each active office over the included ones.
- * Final monthly = monthly - the organization's negotiated discount, never below zero.
+ * Final monthly = monthly + the organization's negotiated discount (a negative amount lowers it), never below zero.
  */
 @Injectable({
   providedIn: 'root'
@@ -46,8 +46,8 @@ export class PricingService {
     const inactivePropertyFees = this.getPropertyFees(inactiveProperties, rates.propertyTiers, 'inactivePropertyPrice');
     const officeFees = this.getOverageFee(activeOffices, rates.includedOffices, rates.officePrice);
     const monthly = this.roundCurrency(featureSubtotal + propertyFees + inactivePropertyFees + officeFees);
-    const negotiatedDiscount = Math.min(monthly, this.roundCurrency(rates.negotiatedDiscount));
-    const finalMonthly = this.roundCurrency(monthly - negotiatedDiscount);
+    const negotiatedDiscount = Math.max(-monthly, this.roundCurrency(rates.negotiatedDiscount));
+    const finalMonthly = this.roundCurrency(monthly + negotiatedDiscount);
     return {
       organizationId: organization.organizationId,
       organizationCode: organization.organizationCode,

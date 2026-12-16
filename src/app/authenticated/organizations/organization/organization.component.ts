@@ -216,7 +216,8 @@ export class OrganizationComponent implements OnInit, OnDestroy {
       domain: new FormControl('', [Validators.required]),
       fileUpload: new FormControl('', { validators: [], asyncValidators: [fileValidator(['png', 'jpg', 'jpeg', 'jfif', 'gif', 'svg', 'heic', 'heif', 'pdf'], ['image/png', 'image/jpeg', 'image/gif', 'image/svg+xml', 'image/heic', 'image/heif', 'application/pdf'], 2000000, true)] }),
       isInternational: new FormControl(false),
-      isActive: new FormControl(true)
+      isActive: new FormControl(true),
+      isDemo: new FormControl(false)
     });
 
     // Setup conditional validation for international addresses
@@ -267,7 +268,8 @@ export class OrganizationComponent implements OnInit, OnDestroy {
         website: this.organization.website || '',
         domain: this.organization.domain || '',
         isInternational: this.organization.isInternational || false,
-        isActive: this.organization.isActive
+        isActive: this.organization.isActive,
+        isDemo: this.organization.isDemo
       });
     }
   }

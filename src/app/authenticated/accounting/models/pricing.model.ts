@@ -1,8 +1,3 @@
-import { FeatureType } from '../../organizations/models/organization-enum';
-
-/** The order features are listed on the Pricing page; any feature not listed here comes last. */
-export const PRICING_FEATURE_ORDER: FeatureType[] = [FeatureType.MainProgram, FeatureType.Accounting, FeatureType.Management, FeatureType.Leasing, FeatureType.Owners, FeatureType.Leads, FeatureType.Ticketing, FeatureType.PartnerIntegration, FeatureType.DocuSign, FeatureType.PaymentIntegration, FeatureType.QuickBooks];
-
 export interface PricingFeatureResponse {
   featureTypeId: number;
   featureCode: string;
@@ -38,6 +33,7 @@ export interface PricingOrganizationResponse {
   organizationId: string;
   organizationCode: string;
   name: string;
+  isDemo: boolean;
   activeProperties: number;
   inactiveProperties: number;
   activeOffices: number;

@@ -25,6 +25,7 @@ export interface OrganizationRequest {
   sendGridName?: string;
   suffixKeyName?: string;
   isActive: boolean;
+  isDemo: boolean;
 }
 
 export interface OrganizationResponse {
@@ -53,6 +54,7 @@ export interface OrganizationResponse {
   sendGridName?: string;
   suffixKeyName?: string;
   isActive: boolean;
+  isDemo: boolean;
   codeSequences?: OrganizationCodeSequence[];
 }
 
@@ -80,6 +82,7 @@ export interface OrganizationListDisplay {
   website?: string;
   isInternational: boolean;
   isActive: boolean;
+  isDemo: boolean;
 }
 
 export interface OrganizationPartnerOptionResponse {
