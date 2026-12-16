@@ -470,18 +470,20 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
       defaultOfficeId
     });
 
-    // The default admin login can switch its own roles: reload so every menu and screen follows the new ones.
+    // The default admin login can switch its own roles and offices: reload so every menu and screen follows the new ones.
     const rolesChanged = JSON.stringify(userRequest.userGroups || []) !== JSON.stringify(this.user?.userGroups || []);
-    const reloadForRoles = () => {
-      if (rolesChanged && isDefaultOrgAdminEmail(currentUser.email)) {
+    const sortedOfficeIds = (officeIds: Array<number | string> | null | undefined) => (officeIds || []).map(Number).sort((a, b) => a - b).join(',');
+    const officesChanged = sortedOfficeIds(userRequest.officeAccess) !== sortedOfficeIds(this.user?.officeAccess);
+    const reloadForAccess = () => {
+      if ((rolesChanged || officesChanged) && isDefaultOrgAdminEmail(currentUser.email)) {
         window.location.assign(`/${this.authService.getStartupPageUrl(this.commonService.getOrganizationTypeId()).replace(/^\/+/, '')}`);
       }
     };
 
     // Force-refresh auth payload so updated user preferences apply immediately across all views.
     this.authService.refresh().pipe(take(1)).subscribe({
-      next: () => reloadForRoles(),
-      error: () => reloadForRoles()
+      next: () => reloadForAccess(),
+      error: () => reloadForAccess()
     });
   }
   //#endregion
@@ -621,7 +623,8 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
         .filter(id => !isNaN(id))
     );
 
-    this.officeService.getOfficesByOrganization(organizationId).pipe(take(1)).subscribe({
+    const offices$ = this.isDefaultOrgAdminEditingSelf ? this.officeService.getOfficesForOwnAccess(organizationId) : this.officeService.getOfficesByOrganization(organizationId);
+    offices$.pipe(take(1)).subscribe({
       next: (offices: OfficeResponse[]) => {
         const scopedOffices = (offices || []).filter(office =>
           office.isActive || selectedOfficeIds.has(office.officeId)
@@ -712,7 +715,7 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
       password: new FormControl('', [this.passwordStrengthValidator]),
       confirmPassword: new FormControl('', [this.passwordStrengthValidator, this.passwordMatchValidator.bind(this)]),
       userGroups: new FormControl([], [Validators.required, this.userGroupsRequiredValidator]),
-      officeAccess: new FormControl({ value: defaultOfficeAccess, disabled: this.selfEdit }, [Validators.required]),
+      officeAccess: new FormControl({ value: defaultOfficeAccess, disabled: this.selfEdit && !this.isDefaultOrgAdminEditingSelf }, [Validators.required]),
       properties: new FormControl([]),
       defaultOffice: new FormControl(initialDefaultOffice),
       changePassword: new FormControl(this.isAddMode ? true : false), // Toggle to enable/require password fields - default to true in add mode
@@ -1044,7 +1047,7 @@ syncCurrentUserPagePreferences(response: UserResponse | null | undefined, userRe
     return !!user?.email && user.email.trim().toLowerCase().startsWith('admin@');
   }
 
-  /** The default admin login may always change its own roles, so switching to another role never locks it out. */
+  /** The default admin login may always change its own roles and offices, so switching to another role never locks it out. */
   get isDefaultOrgAdminEditingSelf(): boolean {
     const currentUser = this.authService.getUser();
     const currentUserId = (currentUser?.userId || '').trim().toLowerCase();

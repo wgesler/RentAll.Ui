@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable, catchError, finalize, of, shareReplay, switchMap, take, tap, throwError } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
@@ -114,6 +114,12 @@ export class OfficeService {
   /** GET offices by organization (alias for getOffices for clarity at call sites). */
   getOfficesByOrganization(organizationId: string): Observable<OfficeResponse[]> {
     return this.getOffices(organizationId);
+  }
+
+  /** GET every office the default admin login can give itself, whatever role it has switched to. */
+  getOfficesForOwnAccess(organizationId: string): Observable<OfficeResponse[]> {
+    const params = new HttpParams().set('forOwnAccess', true);
+    return this.http.get<OfficeResponse[]>(this.controller + organizationId, { params });
   }
 
   // GET: Get office by ID
