@@ -615,6 +615,7 @@
                 </div>
               </mat-expansion-panel>
 
+              @if (hasPaymentIntegrationAccess) {
               <mat-expansion-panel [expanded]="false" class="mb-4">
                 <mat-expansion-panel-header>
                   <mat-panel-title>Client Billing Methods</mat-panel-title>
@@ -687,6 +688,7 @@
                   </mat-form-field>
                 </div>
               </mat-expansion-panel>
+              }
 
               <!-- Default Chart of Accounts -->
               <mat-expansion-panel [expanded]="false" class="mb-4">

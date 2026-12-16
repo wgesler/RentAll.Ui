@@ -116,6 +116,7 @@ export class AccountingOfficeComponent implements OnInit, OnDestroy, OnChanges {
   isUploadingLogo: boolean = false;
   isAddMode: boolean = false;
   hasManagementAccess = false;
+  hasPaymentIntegrationAccess = false;
   states: string[] = [];
   accountingOffice: AccountingOfficeResponse;
   yearEndMonthOptions: { value: number; label: string }[] = Array.from({ length: 12 }, (_, index) => {
@@ -204,7 +205,7 @@ export class AccountingOfficeComponent implements OnInit, OnDestroy, OnChanges {
     this.loadStates();
     this.loadOffices();
     this.loadAccountingOfficeOrganizationType();
-    this.loadManagementFeatureAccess();
+    this.loadFeatureAccess();
     this.chartOfAccountsService.ensureChartOfAccountsLoaded().pipe(take(1)).subscribe(() => {
       this.chartOfAccountsService.getAllChartOfAccounts().pipe(takeUntil(this.destroy$)).subscribe(accounts => {
         this.allChartOfAccounts = accounts || [];
@@ -246,7 +247,7 @@ export class AccountingOfficeComponent implements OnInit, OnDestroy, OnChanges {
     if (changes['organizationId'] && !changes['organizationId'].firstChange) {
       this.loadOffices();
       this.loadAccountingOfficeOrganizationType();
-      this.loadManagementFeatureAccess();
+      this.loadFeatureAccess();
     }
     if (changes['id'] && !changes['id'].firstChange) {
       const newId = changes['id'].currentValue;
@@ -432,20 +433,23 @@ parseOfficeId(id: string | number | null): number | null {
     return (this.organizationId || this.accountingOffice?.organizationId || this.authService.getUser()?.organizationId || '').trim();
   }
 
-  loadManagementFeatureAccess(): void {
+  loadFeatureAccess(): void {
     const organizationId = this.resolveOrganizationId();
     if (!organizationId) {
       this.hasManagementAccess = false;
+      this.hasPaymentIntegrationAccess = false;
       this.markViewForCheck();
       return;
     }
     this.organizationFeatureService.getFeaturesByOrganization(organizationId).pipe(take(1), takeUntil(this.destroy$)).subscribe({
       next: (features) => {
         this.hasManagementAccess = this.organizationFeatureService.hasFeatureAccess(organizationId, FeatureType.Management, features);
+        this.hasPaymentIntegrationAccess = this.organizationFeatureService.hasFeatureAccess(organizationId, FeatureType.PaymentIntegration, features);
         this.markViewForCheck();
       },
       error: () => {
         this.hasManagementAccess = false;
+        this.hasPaymentIntegrationAccess = false;
         this.markViewForCheck();
       }
     });
