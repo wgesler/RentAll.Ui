@@ -758,7 +758,7 @@ export class OwnerReportComponent implements OnInit, OnChanges, OnDestroy {
 
   get headerEntityLine(): string {
     const officeLabel = this.getHeaderOfficeLabel();
-    return [this.companyName, officeLabel].filter(label => !!label).join(' ');
+    return this.mappingService.buildReportEntityLine(this.companyName, officeLabel);
   }
 
   get reportTitle(): string {

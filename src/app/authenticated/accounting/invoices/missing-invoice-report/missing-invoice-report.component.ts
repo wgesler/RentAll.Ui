@@ -38,6 +38,8 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
   @Input() officeIds: number[] = [];
   @Input() companyName: string | null = null;
   @Input() officeName: string | null = null;
+  @Input() startDate: string | null = null;
+  @Input() endDate: string | null = null;
   @Input() refreshTrigger = 0;
 
   @Output() invoicesCreated = new EventEmitter<void>();
@@ -104,6 +106,14 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['companyName'] && !changes['companyName'].firstChange) {
+      this.markViewForCheck();
+    }
+
+    const startDateChange = changes['startDate'];
+    const endDateChange = changes['endDate'];
+    if ((startDateChange && !startDateChange.firstChange) || (endDateChange && !endDateChange.firstChange)) {
+      this.selectedRowKeys.clear();
+      this.buildInvoicesDisplay();
       this.markViewForCheck();
     }
 
@@ -217,7 +227,11 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
   }
 
   buildInvoicesDisplay(): void {
-    this.invoicesDisplay = this.invoices.map(invoice => {
+    if (this.invoices.length > 0) {
+      this.noDataMessage = 'No missing invoices in the selected dates.';
+    }
+
+    this.invoicesDisplay = this.invoices.filter(invoice => this.isInvoiceInDateRange(invoice)).map(invoice => {
       const rowKey = this.getRowKey(invoice);
       const {
         organizationId: _organizationId,
@@ -276,6 +290,18 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
       const rowKey = this.getRowKey(row);
       return !!rowKey && this.expandedRowKeys.has(rowKey);
     });
+  }
+  //#endregion
+
+  //#region Filter Methods
+  isInvoiceInDateRange(invoice: InvoiceResponse): boolean {
+    const periodStart = this.utilityService.coerceCalendarDateStringFromApi(invoice.billedPeriodStart || invoice.startDate || invoice.accountingPeriod);
+    const periodEnd = this.utilityService.coerceCalendarDateStringFromApi(invoice.billedPeriodEnd || invoice.endDate) || periodStart;
+    if (!periodStart || !periodEnd) {
+      return true;
+    }
+
+    return (!this.startDate || periodEnd >= this.startDate) && (!this.endDate || periodStart <= this.endDate);
   }
   //#endregion
 
@@ -437,7 +463,7 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
   }
 
   get entityLineLabel(): string {
-    return [this.resolvedCompanyName, this.displayOfficeName].filter(label => !!label).join(' ');
+    return this.mappingService.buildReportEntityLine(this.resolvedCompanyName, this.displayOfficeName);
   }
 
   get resolvedCompanyName(): string {
@@ -466,6 +492,16 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
   }
 
   formatBillingPeriodLine(): string {
+    if (this.startDate && this.endDate) {
+      return `${this.formatter.formatDateString(this.startDate)} - ${this.formatter.formatDateString(this.endDate)}`;
+    }
+    if (this.startDate) {
+      return `From ${this.formatter.formatDateString(this.startDate)}`;
+    }
+    if (this.endDate) {
+      return `Through ${this.formatter.formatDateString(this.endDate)}`;
+    }
+
     const today = new Date();
     const currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
     const monthLabel = currentMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });

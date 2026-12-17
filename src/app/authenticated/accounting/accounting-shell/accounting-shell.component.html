@@ -253,6 +253,31 @@
                 [noResultsText]="'No months available'"
                 (valueChange)="onPreBillingMonthChange($event)">
               </app-title-bar-select>
+            } @else if (selectedInvoiceKind === 'missingInvoiceReport') {
+              <div class="accounting-shell-titlebar-dates">
+                <mat-form-field appearance="outline" class="titlebar-field-office">
+                  <mat-label>Start Date</mat-label>
+                  <input
+                    matInput
+                    [matDatepicker]="missingInvoiceStartPicker"
+                    [(ngModel)]="missingInvoiceStartDate"
+                    [ngModelOptions]="{ standalone: true }"
+                    (dateChange)="onMissingInvoiceDateChange('start')" />
+                  <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="missingInvoiceStartPicker"></mat-datepicker-toggle>
+                  <mat-datepicker #missingInvoiceStartPicker></mat-datepicker>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="titlebar-field-office">
+                  <mat-label>End Date</mat-label>
+                  <input
+                    matInput
+                    [matDatepicker]="missingInvoiceEndPicker"
+                    [(ngModel)]="missingInvoiceEndDate"
+                    [ngModelOptions]="{ standalone: true }"
+                    (dateChange)="onMissingInvoiceDateChange('end')" />
+                  <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="missingInvoiceEndPicker"></mat-datepicker-toggle>
+                  <mat-datepicker #missingInvoiceEndPicker></mat-datepicker>
+                </mat-form-field>
+              </div>
             } @else if (showShellDateRange) {
               <div class="accounting-shell-titlebar-dates">
                 <ng-container [ngTemplateOutlet]="accountingShellDateFields" />
@@ -996,6 +1021,8 @@
                   [officeIds]="missingInvoiceOfficeIds"
                   [companyName]="selectedOrganizationName"
                   [officeName]="missingInvoiceOfficeDisplayName"
+                  [startDate]="missingInvoiceStartDateApi"
+                  [endDate]="missingInvoiceEndDateApi"
                   [refreshTrigger]="missingInvoiceRefreshTrigger"
                   (invoicesCreated)="onMissingInvoicesCreated()"
                   (editInvoice)="onMissingInvoiceEditInvoice($event)">

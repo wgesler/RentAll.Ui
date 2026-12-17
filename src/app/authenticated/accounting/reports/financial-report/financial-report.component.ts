@@ -1121,7 +1121,7 @@ refreshDrillDownView(): void {
   }
 
   get entityLineLabel(): string {
-    return [this.companyName, this.displayOfficeName].filter(label => !!label).join(' ');
+    return this.mappingService.buildReportEntityLine(this.companyName, this.displayOfficeName);
   }
 
   get shellReportTitle(): string {

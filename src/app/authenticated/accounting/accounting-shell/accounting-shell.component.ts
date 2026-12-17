@@ -306,6 +306,8 @@ export class AccountingShellComponent implements OnInit, OnDestroy {
   preBillingInvoiceDraft: InvoiceResponse | null = null;
   preBillingInvoiceEditorInstance = 0;
   missingInvoiceOfficeIds: number[] = [];
+  missingInvoiceStartDate: Date | null = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  missingInvoiceEndDate: Date | null = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0);
   missingInvoiceRefreshTrigger = 0;
   showMissingInvoiceEditor = false;
   missingInvoiceDraft: InvoiceResponse | null = null;
@@ -4713,6 +4715,14 @@ persistPinnedTopBarIfActive(): void {
     return 'All Offices';
   }
 
+  get missingInvoiceStartDateApi(): string | null {
+    return this.utilityService.formatDateOnlyForApi(this.missingInvoiceStartDate);
+  }
+
+  get missingInvoiceEndDateApi(): string | null {
+    return this.utilityService.formatDateOnlyForApi(this.missingInvoiceEndDate);
+  }
+
   syncMissingInvoiceOfficeIds(): void {
     this.missingInvoiceOfficeIds = this.selectedOfficeId != null && this.selectedOfficeId > 0
       ? [this.selectedOfficeId]
@@ -4757,6 +4767,20 @@ persistPinnedTopBarIfActive(): void {
     this.preBillingMonth = billingMonth;
     this.preBillingRefreshTrigger++;
     this.persistPinnedTopBarIfActive();
+  }
+
+  onMissingInvoiceDateChange(changedField: 'start' | 'end'): void {
+    const startDate = this.missingInvoiceStartDate;
+    const endDate = this.missingInvoiceEndDate;
+    if (!startDate || !endDate || startDate.getTime() <= endDate.getTime()) {
+      return;
+    }
+
+    if (changedField === 'start') {
+      this.missingInvoiceEndDate = this.utilityService.endDateOneMonthAfterStart(startDate, endDate);
+    } else {
+      this.missingInvoiceStartDate = null;
+    }
   }
 
   get billsReceiptsTabLabel(): string {

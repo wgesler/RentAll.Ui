@@ -325,7 +325,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
     const organizationName = (this.companyName || '').trim();
     const officeName = (office?.name || this.bills[0]?.officeName || '').trim();
     const name = organizationName && officeName && organizationName.toLowerCase() !== officeName.toLowerCase()
-      ? `${organizationName} ${officeName}`
+      ? (this.mapping.isSingleOfficeOrganization(organizationName) ? organizationName : `${organizationName} ${officeName}`)
       : (officeName || organizationName);
     return `
       <div class="letterhead">

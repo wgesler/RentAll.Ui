@@ -55,6 +55,7 @@ import { StateFormListDisplay, StateFormResponse } from '../authenticated/organi
 import { TrackerConfigurationDefinitionResponse, TrackerDefinitionListDisplay, TrackerDefinitionResponse } from '../authenticated/organizations/models/tracker.model';
 import { ManagementFeeType, PropertyLeaseType, PropertyType, TrashDays, effectiveBedTypeIdForPropertySlot, getBedSizeType, getBedSizeTypes, getCheckInTimes, getCheckOutTimes, getPropertyLeaseType, getPropertyLeaseTypes, getPropertyStatus, getPropertyStatusLetter, getPropertyStatuses, getPropertyStyles, getPropertyType, getPropertyTypes, getTrashPickupDay } from '../authenticated/properties/models/property-enums';
 import { PropertyAgreementLineResponse } from '../authenticated/properties/models/property-agreement.model';
+import { OrganizationListService } from '../authenticated/organizations/services/organization-list.service';
 import { PropertySortService } from '../authenticated/properties/services/property-sort.service';
 import { PropertyBedDropdownCell, PropertyListDisplay, PropertyListResponse, PropertyRequest, PropertyResponse } from '../authenticated/properties/models/property.model';
 import { BoardProperty, CalendarDay, PropertyHoverFieldGroups } from '../authenticated/reservations/models/reservation-board-model';
@@ -90,6 +91,7 @@ export class MappingService {
   private utility = inject(UtilityService);
   private workOrderAmountService = inject(WorkOrderAmountService);
   private propertySortService = inject(PropertySortService);
+  private organizationListService = inject(OrganizationListService);
 
   
   //#region Organization Mapping
@@ -9433,11 +9435,10 @@ buildEscrowLastRecapAmountsByProperty(
       0
     );
 
-    const entityParts = [request.companyName?.trim(), request.officeName?.trim()].filter(part => !!part);
     return {
       reportTitle: 'A/R Aging Summary',
       periodLabel: `As of ${this.buildArAgingAsOfLabel(asOfDate)}`,
-      entityLineLabel: entityParts.length > 0 ? entityParts.join(' ') : null,
+      entityLineLabel: this.buildReportEntityLine(request.companyName, request.officeName) || null,
       bucketColumns: bucketDefinitions.map(bucket => ({ id: bucket.id, label: bucket.label })),
       customerRows,
       totals,
@@ -10132,11 +10133,10 @@ buildEscrowLastRecapAmountsByProperty(
       rows.push(...transactionRows);
     }
 
-    const entityParts = [request.companyName?.trim(), request.officeName?.trim()].filter(part => !!part);
     return {
       reportTitle: 'AR Aging Detail',
       periodLabel: `As of ${this.buildArAgingAsOfLabel(request.asOfDate)}`,
-      entityLineLabel: entityParts.length > 0 ? entityParts.join(' ') : null,
+      entityLineLabel: this.buildReportEntityLine(request.companyName, request.officeName) || null,
       scopeLabel: request.scopeLabel,
       rows,
       reportTotal
@@ -10219,11 +10219,10 @@ buildEscrowLastRecapAmountsByProperty(
       0
     );
 
-    const entityParts = [request.companyName?.trim(), request.officeName?.trim()].filter(part => !!part);
     return {
       reportTitle: (request.reportTitle || '').trim() || 'Owner A/P Aging Summary',
       periodLabel: `As of ${this.buildArAgingAsOfLabel(asOfDate)}`,
-      entityLineLabel: entityParts.length > 0 ? entityParts.join(' ') : null,
+      entityLineLabel: this.buildReportEntityLine(request.companyName, request.officeName) || null,
       layoutMode: 'propertyOwner',
       bucketColumns: bucketDefinitions.map(bucket => ({ id: bucket.id, label: bucket.label })),
       officeRows,
@@ -10726,11 +10725,10 @@ buildEscrowLastRecapAmountsByProperty(
       rows.push(...transactionRows);
     }
 
-    const entityParts = [request.companyName?.trim(), request.officeName?.trim()].filter(part => !!part);
     return {
       reportTitle: 'Owner AP Aging Detail',
       periodLabel: `As of ${this.buildArAgingAsOfLabel(request.asOfDate)}`,
-      entityLineLabel: entityParts.length > 0 ? entityParts.join(' ') : null,
+      entityLineLabel: this.buildReportEntityLine(request.companyName, request.officeName) || null,
       scopeLabel: request.scopeLabel,
       rows,
       reportTotal
@@ -10780,11 +10778,10 @@ buildEscrowLastRecapAmountsByProperty(
       0
     );
 
-    const entityParts = [request.companyName?.trim(), request.officeName?.trim()].filter(part => !!part);
     return {
       reportTitle: (request.reportTitle || '').trim() || 'A/P Aging Summary',
       periodLabel: `As of ${this.buildArAgingAsOfLabel(asOfDate)}`,
-      entityLineLabel: entityParts.length > 0 ? entityParts.join(' ') : null,
+      entityLineLabel: this.buildReportEntityLine(request.companyName, request.officeName) || null,
       bucketColumns: bucketDefinitions.map(bucket => ({ id: bucket.id, label: bucket.label })),
       vendorRows,
       totals,
@@ -11431,6 +11428,24 @@ getApAgingBillPaidAmountForDetail(receipt: ReceiptResponse, asOfDate: string): n
   }
   //#endregion
 
+  //#region Report-Entity-Line
+  /** Report header line: organization then office. An organization marked Single Office shows the organization alone. */
+  buildReportEntityLine(companyName: string | null | undefined, officeName: string | null | undefined): string {
+    const company = (companyName || '').trim();
+    const office = (officeName || '').trim();
+    if (company && this.isSingleOfficeOrganization(company)) {
+      return company;
+    }
+
+    return [company, office].filter(label => !!label).join(' ');
+  }
+
+  /** True when the organization with this name is marked Single Office. */
+  isSingleOfficeOrganization(companyName: string): boolean {
+    return this.organizationListService.getOrganizationsValue().some(organization => organization.singleOffice && (organization.name || '').trim() === companyName);
+  }
+  //#endregion
+
   //#region Reconcile-Account-Report
   buildReconcileAccountReport(request: ReconcileAccountReportBuildRequest): ReconcileAccountReportResult {
     const statementDate = String(request.statementDate || '').trim();
@@ -11438,7 +11453,7 @@ getApAgingBillPaidAmountForDetail(receipt: ReceiptResponse, asOfDate: string): n
     const accountName = String(request.account?.name || '').trim();
     const accountLabel = accountNo && accountName ? `${accountNo} · ${accountName}` : accountNo || accountName;
     const periodEndingLabel = statementDate ? this.formatter.formatDateString(statementDate) : '';
-    const entityLine = [request.companyName?.trim(), request.officeName?.trim()].filter(Boolean).join(' ');
+    const entityLine = this.buildReportEntityLine(request.companyName, request.officeName);
     const periodLine = periodEndingLabel
       ? `${accountLabel}, Period Ending ${periodEndingLabel}`
       : accountLabel;

@@ -26,6 +26,7 @@ export interface OrganizationRequest {
   suffixKeyName?: string;
   isActive: boolean;
   isDemo: boolean;
+  singleOffice: boolean;
   adminPassword?: string; // New organizations only: the password of its admin@ login
 }
 
@@ -56,6 +57,7 @@ export interface OrganizationResponse {
   suffixKeyName?: string;
   isActive: boolean;
   isDemo: boolean;
+  singleOffice: boolean;
   codeSequences?: OrganizationCodeSequence[];
 }
 

@@ -417,7 +417,7 @@ export class PreBillingReportComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   get entityLineLabel(): string {
-    return [this.resolvedCompanyName, this.displayOfficeName].filter(label => !!label).join(' ');
+    return this.mappingService.buildReportEntityLine(this.resolvedCompanyName, this.displayOfficeName);
   }
 
   get resolvedCompanyName(): string {

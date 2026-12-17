@@ -18,6 +18,13 @@ export class OrganizationListService {
   }
 
   /**
+   * Get the current organizations list synchronously
+   */
+  getOrganizationsValue(): OrganizationResponse[] {
+    return this.organizations$.value;
+  }
+
+  /**
    * Set the organizations list
    */
   setOrganizations(organizations: OrganizationResponse[]): void {
