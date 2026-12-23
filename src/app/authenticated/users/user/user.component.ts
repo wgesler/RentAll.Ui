@@ -4,7 +4,7 @@ import { AbstractControl, FormBuilder, FormControl, FormGroup, FormsModule, Reac
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { BehaviorSubject, Observable, Subject, finalize, forkJoin, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, concat, finalize, take, takeUntil, toArray } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
 import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
@@ -412,13 +412,13 @@ export class UserComponent implements OnInit, OnChanges, OnDestroy {
         const requests: Observable<any>[] = [];
         const shouldForceUserUpdate = this.isDialog;
         
-        // Only add password change request if toggle is enabled and request was created
-        if (changePassword === true && passwordChangeRequest) {
-          requests.push(passwordChangeRequest);
-        }
-        
         if (hasUserUpdates || shouldForceUserUpdate) {
           requests.push(this.userService.updateUser(userRequest));
+        }
+
+        // Password last: the user update saves the password it read, so running both at once could put the old password back.
+        if (changePassword === true && passwordChangeRequest) {
+          requests.push(passwordChangeRequest);
         }
 
         if (requests.length === 0) {
@@ -427,8 +427,8 @@ export class UserComponent implements OnInit, OnChanges, OnDestroy {
           return;
         }
 
-        // Execute all requests
-        forkJoin(requests).pipe(take(1),finalize(() => this.isSubmitting = false)).subscribe({
+        // One after the other, in order (user update, then password).
+        concat(...requests).pipe(toArray(), take(1), finalize(() => this.isSubmitting = false)).subscribe({
           next: () => {
             this.syncCurrentUserPagePreferences(undefined, userRequest);
             const messages = [];
