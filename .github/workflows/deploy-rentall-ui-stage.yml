@@ -26,6 +26,8 @@ jobs:
         run: npm ci
 
       - name: Build Angular app
+        env:
+          DEPLOY_ENVIRONMENT: Stage
         run: npm run build -- --configuration stage
 
       - name: Deploy stage UI

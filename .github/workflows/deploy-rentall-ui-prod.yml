@@ -1,4 +1,4 @@
-﻿name: Deploy RentAll UI - Production
+name: Deploy RentAll UI - Production
 
 on:
   workflow_dispatch:
@@ -24,6 +24,8 @@ jobs:
         run: npm ci
 
       - name: Build Angular app
+        env:
+          DEPLOY_ENVIRONMENT: Production
         run: npm run build
 
       - name: Deploy production UI
