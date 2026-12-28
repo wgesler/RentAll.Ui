@@ -5,6 +5,7 @@ export const environment = {
 	local: true,
 	title: 'RentAll - Local',
 	apiUrl: 'https://localhost:7154/api/',
+	userGuideSiteUrl: 'https://api.rentallexchange.com/docs/guide/',
 	/** Leave empty for normal quotes. Set full listing URL only for PDF/href isolation tests; never in prod. */
 	propertyListingHrefDiagnostic: '',
 	/** Local/dev: true logs listing URLs to console after links resolve (compare with PDF href). */

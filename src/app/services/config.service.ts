@@ -30,6 +30,7 @@ export class ConfigService {
         local: false,
         title: 'RentAll - Dev',
         apiUrl: 'https://localhost:7154/api/',
+        userGuideSiteUrl: 'https://api.rentallexchange.com/docs/guide/',
       } as Environment;
 	}
 
