@@ -7,6 +7,7 @@ const outPath = path.join(assetsDir, 'build-version.json');
 fs.mkdirSync(assetsDir, { recursive: true });
 
 const payload = {
+  version: process.env.RENTALL_VERSION || 'local',
   build: new Date().toISOString(),
   commit: process.env.GITHUB_SHA || 'local',
   shortCommit: process.env.GITHUB_SHA?.slice(0, 8) || 'local',
