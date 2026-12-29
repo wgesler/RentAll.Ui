@@ -21,8 +21,7 @@
         margin: 0;
         padding: 0;
         -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;Edward Jones Client Survey: Get Rewarded for Your Time
-        Edward Jones Client Survey<research@survey.cmbclient.net>
+        print-color-adjust: exact;
         color-adjust: exact;
       }
 
@@ -60,17 +59,20 @@
       border: 1px solid #ddd !important;
       padding: 3px !important;
       background-color: #fff !important;
+      margin-bottom: 0 !important;
     }
 
     .header-row {
       display: table;
       width: 100%;
-      margin-bottom: 20px;
+      margin-bottom: 0;
+      padding: 4px 8px;
+      box-sizing: border-box;
     }
 
     .logo-container {
       display: table-cell;
-      vertical-align: top;
+      vertical-align: middle;
       width: 100%;
       text-align: left;
     }
@@ -131,6 +133,21 @@
     
     table#container tbody tr:first-child td .border {
       height: 100%;
+      box-sizing: border-box;
+      margin-top: 0;
+    }
+
+    /* The first-row boxes fill their cell, so their top margin is cell padding instead: the gap below them then equals the gaps between the other sections. */
+    table#container tbody tr:first-child td {
+      padding: 15px 5px 5px 5px !important;
+    }
+
+    .page.tenant-compact #container tbody tr:first-child td {
+      padding: 10px 5px 4px 5px !important;
+    }
+
+    .page.tenant-extra-compact #container tbody tr:first-child td {
+      padding: 7px 5px 3px 5px !important;
     }
 
     .borderless {
@@ -282,7 +299,7 @@
     }
 
     .page.tenant-compact #container tbody tr:nth-child(2) td {
-      padding: 8px 5px 4px 5px !important;
+      padding: 4px 5px !important;
     }
 
     .page.tenant-compact #container tbody tr:nth-child(3) td,
@@ -329,7 +346,7 @@
     }
 
     .page.tenant-extra-compact #container tbody tr:nth-child(2) td {
-      padding: 6px 5px 3px 5px !important;
+      padding: 3px 5px !important;
     }
 
     .page.tenant-extra-compact #container tbody tr:nth-child(3) td,
@@ -396,12 +413,19 @@
     .accounting-office-container table {
       border-collapse: separate;
       border-spacing: 0;
+      margin-bottom: 0;
     }
 
     .accounting-office-logo-cell {
       width: 150px;
-      padding-right: 10px;
+      padding: 0 10px 0 0;
       vertical-align: middle;
+    }
+
+    .accounting-office-logo-wrap {
+      display: inline-block;
+      line-height: 0;
+      padding: 4px 8px;
     }
 
     .accounting-office-info-cell {
@@ -417,13 +441,6 @@
 
     .accounting-office-container p {
       margin: 2px 0;
-      font-size: 9pt;
-      text-align: left;
-    }
-
-    /* Variant spacing for header office address block only. */
-    .accounting-office-container-tight p {
-      margin: 0;
       font-size: 9pt;
       line-height: 1.2;
       text-align: left;
@@ -443,7 +460,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 20px;
+      margin-top: 36px;
       margin-bottom: 10px;
       padding: 0 6px;
       font-size: 12pt;
@@ -455,7 +472,7 @@
       width: 100% !important;
       font-size: 8pt;
       color: #999;
-      padding: 10px 5px 10px 5px !important;
+      padding: 0 5px 10px 5px !important;
     }
 
     #footer td {
@@ -483,11 +500,13 @@
   <!-- Header Row: Accounting Office Information and Invoice Information -->
   <div class="header-row">
     <div class="logo-container">
-      <div class="accounting-office-container accounting-office-container-tight">
+      <div class="accounting-office-container">
         <table>
           <tr>
             <td class="accounting-office-logo-cell">
-              <img src="{{officeLogoBase64}}" alt="Accounting Office Logo">
+              <div class="accounting-office-logo-wrap">
+                <img src="{{officeLogoBase64}}" alt="Accounting Office Logo">
+              </div>
             </td>
             <td class="accounting-office-info-cell">
               <p><strong>{{companyName}} {{accountingOfficeName}}</strong></p>
@@ -514,7 +533,7 @@
         <td width="50%" style="vertical-align: top; padding: 5px; width: 50% !important;">
           <div class="border">
             <p>
-              {{responsiblePartiesBlock}}<br>
+              {{responsiblePartiesBlock}}
             </p>
           </div>
         </td>
@@ -529,7 +548,7 @@
       </tr>
 
       <tr valign="top">
-        <td colspan="2" style="padding: 15px 5px 5px 5px;">
+        <td colspan="2" style="padding: 5px;">
           <div class="border">
             <h3>Title</h3>
             <p>{{workOrderTitle}}</p>
@@ -558,7 +577,7 @@
           <div class="border">
             <h3 style="text-align: left; padding-left: 15px;">Payment Information</h3>
             <p style="padding-left: 15px;">Please remit payments to:</p>
-            <p style="padding-left: 15px;"><strong>{{companyName}} {{accountingOfficeName}}<br>{{accountingOfficeAddress}}<br>{{accountingOfficeCityStateZip}}</strong></p>
+            <p style="padding-left: 15px;"><strong>{{companyName}} {{accountingOfficeName}} {{accountingOfficeAddressSingleLine}}</strong></p>
 
             <table width="100%" cellspacing="0" cellpadding="0">
               <tr valign="top">

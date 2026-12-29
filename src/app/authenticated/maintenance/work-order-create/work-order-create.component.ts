@@ -558,10 +558,8 @@ initializeWorkOrderPreview(): void {
 
     const total = this.workOrder.workOrderItems?.reduce((sum, item) => sum + (Number(item.itemAmount) || 0), 0) ?? 0;
     const workOrderDateDisplay = this.formatter.formatDateString(this.workOrder.workOrderDate) || '';
-    const workOrderItemCount = this.workOrder.workOrderItems?.length ?? 0;
     const isTenantWorkOrder = this.workOrder.workOrderTypeId === WorkOrderType.Tenant;
-    const tenantSpacingClass = isTenantWorkOrder ? 'tenant-compact' : '';
-    const accountingOfficeRemitTo = this.getAccountingOfficeRemitToLine(isTenantWorkOrder && workOrderItemCount >= 6);
+    const tenantSpacingClass = isTenantWorkOrder ? this.getTenantSpacingClass(this.getPrintedChargeLineCount()) : '';
     const chargeSections = this.generateWorkOrderChargeSections();
     const organizationLogoDataUrl = this.getOrganizationLogoDataUrl();
     const preferredLogoDataUrl = this.accountingOfficeLogo || organizationLogoDataUrl;
@@ -589,7 +587,6 @@ initializeWorkOrderPreview(): void {
     result = result.replace(/\{\{workOrderItemRows\}\}/g, chargeSections);
     result = result.replace(/\{\{totalDue\}\}/g, this.formatter.currencyUsd(total));
     result = result.replace(/\{\{tenantSpacingClass\}\}/g, tenantSpacingClass);
-    result = result.replace(/\{\{accountingOfficeRemitTo\}\}/g, accountingOfficeRemitTo);
 
     // Owner work orders should not show the Company Name row.
     if (this.workOrder.workOrderTypeId === WorkOrderType.Owner) {
@@ -616,6 +613,7 @@ initializeWorkOrderPreview(): void {
     result = result.replace(/\{\{companyName\}\}/g, this.organization?.name || '');
     result = result.replace(/\{\{accountingOfficeName\}\}/g, this.selectedAccountingOffice?.name || '');
     result = result.replace(/\{\{accountingOfficeAddress\}\}/g, this.getAccountingOfficeAddress() || '');
+    result = result.replace(/\{\{accountingOfficeAddressSingleLine\}\}/g, this.getAccountingOfficeAddressSingleLine());
     result = result.replace(/\{\{accountingOfficeCityStateZip\}\}/g, `${this.selectedAccountingOffice?.city || ''}, ${this.selectedAccountingOffice?.state || ''} ${this.selectedAccountingOffice?.zip || ''}`.trim());
     result = result.replace(/\{\{accountingOfficeEmail\}\}/g, this.selectedAccountingOffice?.email || '');
     result = result.replace(/\{\{accountingOfficePhone\}\}/g, this.formatter.phoneNumber(this.selectedAccountingOffice?.phone) || '');
@@ -663,7 +661,7 @@ initializeWorkOrderPreview(): void {
       const laborHours = this.parseLaborHours(item.laborHours);
       const laborCost = Number(item.laborCost) || 0;
 
-      if (item.receiptId != null || Math.abs(receiptAmountValue) > 0.000001) {
+      if (this.isReceiptChargeLine(item)) {
         receiptRows.push(`              <tr class="ledger-line-row">
                 <td>${itemDescription}</td>
                 <td class="text-center"></td>
@@ -672,7 +670,7 @@ initializeWorkOrderPreview(): void {
               </tr>`);
       }
 
-      if (laborHours > 0) {
+      if (this.isLaborChargeLine(item)) {
         const laborTotal = laborHours * laborCost;
         laborRows.push(`              <tr class="ledger-line-row">
                 <td>${itemDescription}</td>
@@ -908,21 +906,23 @@ initializeWorkOrderPreview(): void {
     return `${text.slice(0, 117)}...`;
   }
 
-  getAccountingOfficeRemitToLine(extraCompactTenantLayout: boolean): string {
-    const officeName = (this.selectedAccountingOffice?.name || '').trim();
-    const officeAddress = (this.selectedAccountingOffice?.address1 || '').trim();
-    const officeCityStateZip = `${this.selectedAccountingOffice?.city || ''}, ${this.selectedAccountingOffice?.state || ''} ${this.selectedAccountingOffice?.zip || ''}`.trim();
-    if (extraCompactTenantLayout) {
-      const fullAddressLine = [officeAddress, officeCityStateZip]
-        .filter(part => part.length > 0)
-        .join(', ');
-      return [officeName, fullAddressLine]
-        .filter(part => part.length > 0)
-        .join('<br>');
-    }
-    return [officeName, officeAddress, officeCityStateZip]
-      .filter(part => part.length > 0)
-      .join('<br>');
+  // Tenant work orders print Payment Information and must fit on one page (receipts follow on their own pages):
+  // always compact, and extra compact from 6 printed lines (compact fits about 7, extra compact about 10).
+  getTenantSpacingClass(printedLineCount: number): string {
+    return printedLineCount >= 6 ? 'tenant-compact tenant-extra-compact' : 'tenant-compact';
+  }
+
+  // Every receipt line and labor line printed in the charges section (one item can print both).
+  getPrintedChargeLineCount(): number {
+    return (this.workOrder?.workOrderItems ?? []).reduce((count, item) => count + (this.isReceiptChargeLine(item) ? 1 : 0) + (this.isLaborChargeLine(item) ? 1 : 0), 0);
+  }
+
+  isReceiptChargeLine(item: WorkOrderItemResponse): boolean {
+    return item.receiptId != null || Math.abs(this.getReceiptAmountForWorkOrderItem(item)) > 0.000001;
+  }
+
+  isLaborChargeLine(item: WorkOrderItemResponse): boolean {
+    return this.parseLaborHours(item.laborHours) > 0;
   }
 
   getReceiptImageSrc(receipt: ReceiptResponse): string {
@@ -1149,6 +1149,15 @@ initializeWorkOrderPreview(): void {
   getAccountingOfficeAddress(): string {
     if (!this.selectedAccountingOffice) return '';
     return `${this.selectedAccountingOffice.address1 || ''} ${this.selectedAccountingOffice.suite || ''}`.trim(); 
+  }
+
+  // Payment Information remit-to address on one line, as on invoices: "street, City, ST zip".
+  getAccountingOfficeAddressSingleLine(): string {
+    const city = (this.selectedAccountingOffice?.city || '').trim();
+    const state = (this.selectedAccountingOffice?.state || '').trim();
+    const zip = (this.selectedAccountingOffice?.zip || '').trim();
+    const cityStateZip = city && state ? `${city}, ${state}${zip ? ` ${zip}` : ''}` : [city, state, zip].filter(part => part.length > 0).join(' ');
+    return [this.getAccountingOfficeAddress(), cityStateZip].filter(part => part.length > 0).join(', ');
   }
 
   //#endregion
