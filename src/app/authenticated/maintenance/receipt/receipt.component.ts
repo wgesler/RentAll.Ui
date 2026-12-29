@@ -40,6 +40,7 @@ import { ReceiptReadingOverlayComponent } from '../../shared/receipt-reading-ove
 import { isWordDocumentFile, ReceiptWordFileDialogComponent } from './receipt-word-file-dialog.component';
 import { Currency, getCurrencies, getCurrency, getCurrencySymbol } from '../../accounting/models/accounting-enum';
 import { CurrencyDisplayService } from '../../accounting/services/currency-display.service';
+import { PartialResultToast } from '../../../services/single-error-toastr.service';
 
 @Component({
   standalone: true,
@@ -3768,7 +3769,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
         this.toastr.success('Receipt details were filled from the uploaded document.', CommonMessage.Success);
       }
     } catch {
-      this.toastr.warning('Receipt uploaded, but automatic reading is unavailable. Enter details manually.');
+      this.toastr.warning('Receipt uploaded, but automatic reading is unavailable. Enter details manually.', undefined, PartialResultToast);
     } finally {
       this.isExtractingReceipt = false;
       this.cdr.detectChanges();

@@ -42,6 +42,7 @@ import { TransferDepositAllocationItemRequest, TransferDepositAllocationResponse
 import { TransferService } from '../../services/transfer.service';
 import { GeneralLedgerService } from '../../services/general-ledger.service';
 import { JournalEntryPostingDialogComponent } from '../journal-entry-posting-dialog/journal-entry-posting-dialog.component';
+import { PartialResultToast } from '../../../../services/single-error-toastr.service';
 
 @Component({
   selector: 'app-general-ledger-list',
@@ -634,7 +635,7 @@ export class GeneralLedgerListComponent implements OnInit, OnDestroy, OnChanges 
       }
 
       if (failedCount > 0) {
-        this.toastr.error(this.buildPostingFailureMessage(result.action, failedCount), CommonMessage.Error);
+        this.toastr.error(this.buildPostingFailureMessage(result.action, failedCount), CommonMessage.Error, PartialResultToast);
       }
 
       if (successCount > 0 || failedCount > 0) {
@@ -2392,7 +2393,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
       error: (error: HttpErrorResponse | Error) => {
         if (createdCount > 0) {
           this.loadJournalEntryLines();
-          this.toastr.warning(`${createdCount} transfer${createdCount === 1 ? '' : 's'} created before the next one failed.`);
+          this.toastr.warning(`${createdCount} transfer${createdCount === 1 ? '' : 's'} created before the next one failed.`, undefined, PartialResultToast);
         }
         const closedPeriodMessage = this.utilityService.getAccountingPeriodClosedErrorMessage(error);
         if (closedPeriodMessage) {

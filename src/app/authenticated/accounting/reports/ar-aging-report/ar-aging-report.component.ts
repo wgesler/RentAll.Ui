@@ -947,7 +947,7 @@ export class ArAgingReportComponent extends BaseDocumentComponent implements OnI
       fileName: this.buildReportFileName(),
       documentType: DocumentType.ArAging,
       noPreviewMessage: 'No AR aging report is available to download.',
-      noSelectionMessage: 'Organization or office is not available.'
+      noSelectionMessage: 'The organization or office is not available. Please select an office.'
     };
     await super.onDownload(downloadConfig);
   }
@@ -973,7 +973,7 @@ export class ArAgingReportComponent extends BaseDocumentComponent implements OnI
     try {
       const config = this.getDocumentConfig();
       if (!config.organizationId || !config.selectedOfficeId) {
-        this.toastr.warning('Organization or office is not available.', 'Missing Data');
+        this.toastr.warning('The organization or office is not available. Please select an office.', 'Missing Data');
         return;
       }
 

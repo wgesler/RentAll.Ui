@@ -461,28 +461,28 @@ export class MobileDashboardComponent extends PropertyMaintenanceBase implements
 
   emailSchedule(): void {
     if (this.scheduleDisplayRows.length === 0) {
-      this.toastr.warning('No schedule rows to email.', CommonMessage.Error);
+      this.toastr.warning('There is no schedule to email.', CommonMessage.Error);
       return;
     }
 
     const providerId = this.assigneeUserIdForScope
       ?? this.utilityService.normalizeId(this.selectedServiceProviderId);
     if (!providerId) {
-      this.toastr.warning('Select a service provider before emailing the schedule.', CommonMessage.Error);
+      this.toastr.warning('Please select a service provider before emailing the schedule.', CommonMessage.Error);
       return;
     }
 
     const scheduleSubject = (this.emailHtml?.scheduleSubject || '').trim();
     const scheduleBody = (this.emailHtml?.schedules || '').trim();
     if (!scheduleSubject || !scheduleBody) {
-      this.toastr.warning('Schedule email template is not available.', CommonMessage.Error);
+      this.toastr.warning('The schedule email template is not available. Please contact your administrator.', CommonMessage.Error);
       return;
     }
 
     const organizationId = (this.authService.getUser()?.organizationId || '').trim();
     const selectedOfficeId = this.resolveScheduleExportOfficeId();
     if (!organizationId || selectedOfficeId == null) {
-      this.toastr.warning('Organization or office is not available.', CommonMessage.Error);
+      this.toastr.warning('The organization or office is not available. Please select an office.', CommonMessage.Error);
       return;
     }
 
@@ -511,7 +511,7 @@ export class MobileDashboardComponent extends PropertyMaintenanceBase implements
     ).subscribe({
       next: recipient => {
         if (!recipient.email) {
-          this.toastr.warning('Service provider user email is not available.', CommonMessage.Error);
+          this.toastr.warning("The service provider's email is missing. Please add it and try again.", CommonMessage.Error);
           return;
         }
 
@@ -540,7 +540,7 @@ export class MobileDashboardComponent extends PropertyMaintenanceBase implements
             contentType: 'application/pdf',
             file: ''
           },
-          errorMessage: 'Error sending schedule email. Please try again.'
+          errorMessage: 'The schedule email could not be sent. Please try again later, or contact your administrator.'
         };
         const documentConfig: DocumentConfig = {
           previewIframeHtml: previewHtml,
@@ -560,7 +560,7 @@ export class MobileDashboardComponent extends PropertyMaintenanceBase implements
         void this.router.navigateByUrl(RouterUrl.MobileEmailCreate);
       },
       error: () => {
-        this.toastr.error('Unable to load service provider user.', CommonMessage.Error);
+        this.toastr.error('The service provider could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }

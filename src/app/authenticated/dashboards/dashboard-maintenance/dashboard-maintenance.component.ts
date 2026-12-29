@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
 import { UtilityService } from '../../../services/utility.service';
@@ -192,7 +193,7 @@ export class DashboardMaintenanceComponent implements OnInit, OnDestroy {
           return;
         }
         row.months = String(source.monthsBetweenService ?? '');
-        this.toastr.error('Maintenance item could not be saved.');
+        this.toastr.error('The maintenance item could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

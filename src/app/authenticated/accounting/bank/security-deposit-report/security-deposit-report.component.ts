@@ -563,7 +563,7 @@ export class SecurityDepositReportComponent extends BaseDocumentComponent implem
       fileName: this.buildReportFileName('pdf'),
       documentType: DocumentType.SecurityDepositReport,
       noPreviewMessage: 'Security deposit report is not ready to download.',
-      noSelectionMessage: 'Organization or office is not available.'
+      noSelectionMessage: 'The organization or office is not available. Please select an office.'
     };
 
     await super.onDownload(downloadConfig);

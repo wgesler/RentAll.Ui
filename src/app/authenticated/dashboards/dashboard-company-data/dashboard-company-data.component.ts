@@ -752,7 +752,7 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
     }).catch(() => {
       this.applyReservationTurnoverCheckboxValue(reservationId, column, previousValue);
       this.publishReservationTrackerSlice();
-      this.toastr.error('Unable to update tracker.', CommonMessage.Error);
+      this.toastr.error('The tracker could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
     });
   }
 
@@ -777,7 +777,7 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
     }).catch(() => {
       this.applyReservationTrackerValues();
       this.publishReservationTrackerSlice();
-      this.toastr.error('Unable to update tracker.', CommonMessage.Error);
+      this.toastr.error('The tracker could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
     });
   }
 
@@ -808,7 +808,7 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
       } catch {
         this.applyReservationTrackerValues();
         this.publishReservationTrackerSlice();
-        this.toastr.error('Unable to update all tracker checks.', CommonMessage.Error);
+        this.toastr.error('Some tracker items could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     })();
   }
@@ -840,7 +840,7 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
       } catch {
         this.applyReservationTrackerValues();
         this.publishReservationTrackerSlice();
-        this.toastr.error('Unable to clear tracking.', CommonMessage.Error);
+        this.toastr.error('The tracking could not be cleared. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     })();
   }
@@ -1735,7 +1735,7 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
       this.publishMaintenanceSliceFromEvent(event);
       this.toastr.success('Provider assignments updated.', CommonMessage.Success);
     };
-    const onSaveErr = (error?: unknown) => {
+    const onSaveErr = () => {
       this.applyProviderValuesToEvent(
         event,
         event.cleanerUserId ?? null,
@@ -1746,8 +1746,7 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
         event.inspectingDate ?? ''
       );
       this.publishMaintenanceSliceFromEvent(event);
-      const detail = this.utilityService.extractApiErrorMessage(error);
-      this.toastr.error(detail ? `Unable to update provider assignments. ${detail}` : 'Unable to update provider assignments.', CommonMessage.Error);
+      this.toastr.error('The provider assignments could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
     };
 
     if (target === ServiceType.Online || target === ServiceType.Offline) {
@@ -1771,13 +1770,13 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
       void this.propertyService.updateModifiedProperty(event.propertyId, patch).then(() => {
         this.applyPropertyProviderOverridesToCachedLists(event.propertyId, patch);
         onSaveOk();
-      }).catch(error => onSaveErr(error));
+      }).catch(() => onSaveErr());
       return;
     }
 
     const reservationId = (event.reservationId || '').trim();
     if (!reservationId) {
-      this.toastr.error('Reservation not found for provider update.', CommonMessage.Error);
+      this.toastr.error('The reservation could not be found. Please refresh the page and try again.', CommonMessage.Error);
       return;
     }
 
@@ -1802,7 +1801,7 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
       void this.reservationService.updateModifiedReservation(reservationId, patch).then(updatedReservation => {
         this.upsertReservationInCachedLists(updatedReservation);
         onSaveOk();
-      }).catch(error => onSaveErr(error));
+      }).catch(() => onSaveErr());
       return;
     }
 
@@ -1810,11 +1809,10 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
       void this.reservationService.updateModifiedReservation(reservationId, { maidUserId: cleanerUserId }).then(updatedReservation => {
         this.upsertReservationInCachedLists(updatedReservation);
         onSaveOk();
-      }).catch(error => onSaveErr(error));
+      }).catch(() => onSaveErr());
       return;
     }
 
-    this.toastr.error('Unable to determine where provider changes should be saved.', CommonMessage.Error);
     onSaveErr();
   }
 
@@ -1841,9 +1839,8 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
       this.publishMaintenanceSliceFromEvent(event);
       this.toastr.success('Provider date updated.', CommonMessage.Success);
     };
-    const onSaveErr = (error?: unknown) => {
-      const detail = this.utilityService.extractApiErrorMessage(error);
-      this.toastr.error(detail ? `Unable to update provider date. ${detail}` : 'Unable to update provider date.', CommonMessage.Error);
+    const onSaveErr = () => {
+      this.toastr.error('The provider date could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
       this.publishMaintenanceSliceFromEvent(event);
     };
 
@@ -1862,13 +1859,13 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
       void this.propertyService.updateModifiedProperty(event.propertyId, patch).then(() => {
         this.applyPropertyProviderOverridesToCachedLists(event.propertyId, patch);
         onSaveOk();
-      }).catch(error => onSaveErr(error));
+      }).catch(() => onSaveErr());
       return;
     }
 
     const reservationId = (event.reservationId || '').trim();
     if (!reservationId) {
-      this.toastr.error('Reservation not found for provider date update.', CommonMessage.Error);
+      this.toastr.error('The reservation could not be found. Please refresh the page and try again.', CommonMessage.Error);
       return;
     }
 
@@ -1887,23 +1884,23 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
       void this.reservationService.updateModifiedReservation(reservationId, patch).then(updatedReservation => {
         this.upsertReservationInCachedLists(updatedReservation);
         onSaveOk();
-      }).catch(error => onSaveErr(error));
+      }).catch(() => onSaveErr());
       return;
     }
 
     if (target === ServiceType.MaidService) {
       if (columnName !== 'cleaningDate') {
-        this.toastr.error('Only cleaning date applies to maid service.', CommonMessage.Error);
+        this.toastr.error('Only the cleaning date applies to maid service.', CommonMessage.Error);
         return;
       }
       void this.reservationService.updateModifiedReservation(reservationId, { maidStartDate: nextCleaningDate }).then(updatedReservation => {
         this.upsertReservationInCachedLists(updatedReservation);
         onSaveOk();
-      }).catch(error => onSaveErr(error));
+      }).catch(() => onSaveErr());
       return;
     }
 
-    this.toastr.error('Unable to determine where provider date should be saved.', CommonMessage.Error);
+    this.toastr.error('The provider date could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
   }
 
   applyProviderValuesToEvent(
@@ -2497,7 +2494,7 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
     }).catch(() => {
       this.applyPropertyTurnoverCheckboxValue(propertyId, column, previousValue);
       this.publishPropertyTrackerSlice();
-      this.toastr.error('Unable to update tracker.', CommonMessage.Error);
+      this.toastr.error('The tracker could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
     });
   }
 
@@ -2522,7 +2519,7 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
     }).catch(() => {
       this.applyPropertyTrackerValues();
       this.publishPropertyTrackerSlice();
-      this.toastr.error('Unable to update tracker.', CommonMessage.Error);
+      this.toastr.error('The tracker could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
     });
   }
 
@@ -2550,7 +2547,7 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
       } catch {
         this.applyPropertyTrackerValues();
         this.publishPropertyTrackerSlice();
-        this.toastr.error('Unable to update all tracker checks.', CommonMessage.Error);
+        this.toastr.error('Some tracker items could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     })();
   }
@@ -2579,7 +2576,7 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
       } catch {
         this.applyPropertyTrackerValues();
         this.publishPropertyTrackerSlice();
-        this.toastr.error('Unable to clear tracking.', CommonMessage.Error);
+        this.toastr.error('The tracking could not be cleared. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     })();
   }

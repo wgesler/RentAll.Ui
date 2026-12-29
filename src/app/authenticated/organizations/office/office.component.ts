@@ -23,6 +23,7 @@ import { OrganizationFeatureService } from '../services/organization-feature.ser
 import { OrganizationService } from '../services/organization.service';
 import { OfficeService } from '../services/office.service';
 import { TerminologyService } from '../services/terminology.service';
+import { PartialResultToast } from '../../../services/single-error-toastr.service';
 
 @Component({
     standalone: true,
@@ -314,7 +315,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
             next: (isUpdated: boolean) => {
               this.toastr.success('Office created successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
               if (!isUpdated) {
-                this.toastr.warning('Office created, but failed to update your office access.', 'Partial Update');
+                this.toastr.warning('Office created, but failed to update your office access.', 'Partial Update', PartialResultToast);
               }
               if (orgId) this.officeService.notifyOfficesChanged(orgId);
               this.savedEvent.emit();
@@ -322,7 +323,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
             },
             error: () => {
               this.toastr.success('Office created successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
-              this.toastr.warning('Office created, but failed to update your office access.', 'Partial Update');
+              this.toastr.warning('Office created, but failed to update your office access.', 'Partial Update', PartialResultToast);
               if (orgId) this.officeService.notifyOfficesChanged(orgId);
               this.savedEvent.emit();
               this.backEvent.emit();
@@ -354,7 +355,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
               next: (allUpdated: boolean) => {
                 this.toastr.success('Office updated successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
                 if (!allUpdated) {
-                  this.toastr.warning('Office updated, but failed to update your office access.', 'Partial Update');
+                  this.toastr.warning('Office updated, but failed to update your office access.', 'Partial Update', PartialResultToast);
                 }
                 if (orgId) this.officeService.notifyOfficesChanged(orgId);
                 this.savedEvent.emit();
@@ -362,7 +363,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
               },
               error: () => {
                 this.toastr.success('Office updated successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
-                this.toastr.warning('Office updated, but failed to update your office access.', 'Partial Update');
+                this.toastr.warning('Office updated, but failed to update your office access.', 'Partial Update', PartialResultToast);
                 if (orgId) this.officeService.notifyOfficesChanged(orgId);
                 this.savedEvent.emit();
                 this.backEvent.emit();

@@ -1686,7 +1686,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
     if (!organizationId || selectedOfficeId == null) {
-      this.toastr.warning('Organization or office is not available.', CommonMessage.Error);
+      this.toastr.warning('The organization or office is not available. Please select an office.', CommonMessage.Error);
       return;
     }
 

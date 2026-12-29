@@ -23,6 +23,7 @@ import { ClientRequestResponse } from '../models/client-request.model';
 import { ClientRequestService } from '../services/client-request.service';
 import { OrganizationFeatureService } from '../services/organization-feature.service';
 import { OrganizationService } from '../services/organization.service';
+import { PartialResultToast } from '../../../services/single-error-toastr.service';
 
 @Component({
     standalone: true,
@@ -469,7 +470,7 @@ export class OrganizationComponent implements OnInit, OnDestroy {
     this.clientRequestService.updateClientRequestStatus(this.clientRequestId, { clientRequestStatusId: ClientRequestStatus.Converted, organizationId }).pipe(take(1)).subscribe({
       next: () => this.router.navigateByUrl(RouterUrl.OrganizationList),
       error: () => {
-        this.toastr.error('The organization was created, but the client request could not be marked Converted.', CommonMessage.Error);
+        this.toastr.error('The organization was created, but the client request could not be marked Converted.', CommonMessage.Error, PartialResultToast);
         this.router.navigateByUrl(RouterUrl.OrganizationList);
       }
     });

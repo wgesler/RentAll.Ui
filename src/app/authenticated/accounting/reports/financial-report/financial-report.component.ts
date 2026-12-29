@@ -1153,7 +1153,7 @@ refreshDrillDownView(): void {
       fileName: this.buildReportFileName(),
       documentType: this.resolveReportDocumentType(),
       noPreviewMessage: this.buildNoPreviewMessage(),
-      noSelectionMessage: 'Organization or office is not available.'
+      noSelectionMessage: 'The organization or office is not available. Please select an office.'
     };
     await super.onDownload(downloadConfig);
   }
@@ -1182,7 +1182,7 @@ refreshDrillDownView(): void {
     try {
       const config = this.getDocumentConfig();
       if (!config.organizationId || !config.selectedOfficeId) {
-        this.toastr.warning('Organization or office is not available.', 'Missing Data');
+        this.toastr.warning('The organization or office is not available. Please select an office.', 'Missing Data');
         return;
       }
 

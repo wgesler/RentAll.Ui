@@ -18,6 +18,7 @@ import { UserGroups } from '../../users/models/user-enums';
 import { MobileListField, MobileListFieldOption } from '../mobile-list-table/mobile-list.model';
 import { MobilePropertyAgreementComponent } from './mobile-property-agreement/mobile-property-agreement.component';
 import { MobilePropertyContactListComponent } from './mobile-property-contact-list/mobile-property-contact-list.component';
+import { PartialResultToast } from '../../../services/single-error-toastr.service';
 
 @Component({
   standalone: true,
@@ -245,7 +246,7 @@ export class MobilePropertyDetailComponent implements OnInit, OnChanges, OnDestr
         this.queueMultilineTextareaHeightSync();
         this.toastr.success('Property updated successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
         if (!ok) {
-          this.toastr.warning('Property saved, but agreement changes were not saved.', 'Agreement Not Saved', { timeOut: CommonTimeouts.Extended });
+          this.toastr.warning('Property saved, but agreement changes were not saved.', 'Agreement Not Saved', { ...PartialResultToast, timeOut: CommonTimeouts.Extended });
         }
         this.markViewForCheck();
       },

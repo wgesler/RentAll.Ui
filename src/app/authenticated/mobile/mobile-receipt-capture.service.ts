@@ -11,6 +11,7 @@ import { ReceiptService } from '../maintenance/services/receipt.service';
 import { GlobalSelectionService } from '../organizations/services/global-selection.service';
 import { isWordDocumentFile, ReceiptWordFileDialogComponent } from '../maintenance/receipt/receipt-word-file-dialog.component';
 import { MobileCaptureReceiptDraftService } from './mobile-capture-receipt-draft.service';
+import { PartialResultToast } from '../../services/single-error-toastr.service';
 
 @Injectable({
   providedIn: 'root'
@@ -82,7 +83,7 @@ export class MobileReceiptCaptureService {
           this.toastr.warning('Receipt read with items to review.');
         }
       } catch {
-        this.toastr.warning('Receipt captured, but automatic reading is unavailable. Enter details manually.');
+        this.toastr.warning('Receipt captured, but automatic reading is unavailable. Enter details manually.', undefined, PartialResultToast);
       }
 
       this.captureReceiptDraftService.setDraft({

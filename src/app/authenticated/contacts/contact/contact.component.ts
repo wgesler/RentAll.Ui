@@ -37,6 +37,7 @@ import { UserRequest, UserResponse } from '../../users/models/user.model';
 import { UserGroups } from '../../users/models/user-enums';
 import { LeadsService } from '../../leads/services/leads.service';
 import { PublicOwnerContactUpsertRequest } from '../../leads/models/owner-form-share.model';
+import { PartialResultToast } from '../../../services/single-error-toastr.service';
 
 @Component({
     standalone: true,
@@ -2701,7 +2702,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
         then?.();
       },
       error: () => {
-        this.toastr.error('Contact saved, but the card on file could not be created.', CommonMessage.Error);
+        this.toastr.error('Contact saved, but the card on file could not be created.', CommonMessage.Error, PartialResultToast);
         then?.();
       }
     });

@@ -55,6 +55,7 @@ import { OwnersService } from '../../owners/services/owners.service';
 import { UserGroups } from '../../users/models/user-enums';
 import { isOwnerAuthorizedAdmin, isOwnerUnauthorized } from '../../owners/models/owner-authorization.model';
 import { OwnerAuthorization } from '../../owners/models/owner-enums';
+import { PartialResultToast } from '../../../services/single-error-toastr.service';
 
 @Component({
     selector: 'app-property',
@@ -930,7 +931,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
         return void 0;
       }),
       catchError(() => {
-        this.toastr.error('Property created, but failed to copy Property Information.', CommonMessage.Error);
+        this.toastr.error('Property created, but failed to copy Property Information.', CommonMessage.Error, PartialResultToast);
         return of(void 0);
       })
     );
@@ -974,7 +975,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
             return void 0;
           }),
           catchError(() => {
-            this.toastr.error('Property created, but failed to link copied property contacts.', CommonMessage.Error);
+            this.toastr.error('Property created, but failed to link copied property contacts.', CommonMessage.Error, PartialResultToast);
             return of(void 0);
           })
         );

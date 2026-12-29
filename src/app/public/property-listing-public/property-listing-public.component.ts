@@ -41,7 +41,7 @@ export class PropertyListingPublicComponent implements OnInit, OnDestroy {
       if (!this.isPageReady) {
         this.property = null;
         this.photos = [];
-        this.errorMessage = 'Listing request timed out. Please try again.';
+        this.errorMessage = 'The listing took too long to load. Please try again.';
         this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'listing');
         this.markViewForCheck();
       }
@@ -76,7 +76,7 @@ export class PropertyListingPublicComponent implements OnInit, OnDestroy {
       error: () => {
         this.property = null;
         this.photos = [];
-        this.errorMessage = 'Listing not found, expired, or temporarily unavailable.';
+        this.errorMessage = 'This listing is not available, or the link has expired. Please ask for a new link.';
         this.markViewForCheck();
       }
     });

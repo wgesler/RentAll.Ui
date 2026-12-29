@@ -47,7 +47,7 @@ export class PayResponseComponent implements OnInit, OnDestroy {
 
     if (!token) {
       this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'payResponse');
-      this.errorMessage = 'This page was opened without a payment link code.';
+      this.errorMessage = 'This payment link is not complete. Please use the link from your email.';
       return;
     }
 
@@ -68,7 +68,7 @@ export class PayResponseComponent implements OnInit, OnDestroy {
         this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'payResponse');
         // The API answers with text (400) or an ErrorResponseDto { message } (500).
         const apiMessage = typeof err?.error === 'string' ? err.error : (err?.error as { message?: string } | null)?.message;
-        this.errorMessage = apiMessage?.trim() || 'Your details could not be confirmed. Please contact us.';
+        this.errorMessage = apiMessage?.trim() || 'Your card could not be confirmed. Please contact us.';
         this.notifyParent({ saved: false, consentId: Number(consentId) || 0, message: this.errorMessage });
         this.cdr.markForCheck();
       }

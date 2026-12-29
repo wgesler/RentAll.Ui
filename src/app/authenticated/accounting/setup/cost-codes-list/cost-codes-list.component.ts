@@ -27,6 +27,7 @@ import { CostCodesService } from '../../services/cost-codes.service';
 import { ChartOfAccountsService } from '../../services/chart-of-accounts.service';
 import { ChartOfAccountResponse } from '../../models/chart-of-accounts.model';
 import { CostCodeCopyOfficesDialogComponent } from './cost-code-copy-offices-dialog.component';
+import { PartialResultToast } from '../../../../services/single-error-toastr.service';
 
 @Component({
     standalone: true,
@@ -337,7 +338,7 @@ export class CostCodesListComponent implements OnInit, OnDestroy, OnChanges {
           this.toastr.success(`${successCount} cost code${successCount === 1 ? '' : 's'} copied successfully.`, CommonMessage.Success);
         }
         if (failCount > 0) {
-          this.toastr.error(`${failCount} cost code cop${failCount === 1 ? 'y' : 'ies'} failed.` + CommonMessage.TryAgain, CommonMessage.ServiceError);
+          this.toastr.error(`${failCount} cost code cop${failCount === 1 ? 'y' : 'ies'} failed.` + CommonMessage.TryAgain, CommonMessage.ServiceError, PartialResultToast);
         }
         this.costCodesService.refreshAllCostCodes();
         this.filterCostCodes();

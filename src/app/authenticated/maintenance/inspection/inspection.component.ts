@@ -37,6 +37,7 @@ import { DialogMissingCountComponent } from './dialog-missing-count.component';
 import { DialogChecklistIssuesComponent } from './dialog-checklist-issues.component';
 import { UserGroups } from '../../users/models/user-enums';
 import { UnsavedChangesDialogService } from '../../shared/modals/unsaved-changes/unsaved-changes-dialog.service';
+import { PartialResultToast } from '../../../services/single-error-toastr.service';
 
 @Component({
   standalone: true,
@@ -922,7 +923,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
     const propertyId = this.property?.propertyId;
     if (!officeId || !propertyId) {
       this.isServiceError = true;
-      this.toastr.error('Inspection was saved, but the draft file was not updated.', CommonMessage.Error);
+      this.toastr.error('Inspection was saved, but the draft file was not updated.', CommonMessage.Error, PartialResultToast);
       complete(false);
       return;
     }
@@ -947,7 +948,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
       },
       error: () => {
         this.isServiceError = true;
-        this.toastr.error('Inspection was saved, but the draft file was not updated.', CommonMessage.Error);
+        this.toastr.error('Inspection was saved, but the draft file was not updated.', CommonMessage.Error, PartialResultToast);
         complete(false);
       }
     });

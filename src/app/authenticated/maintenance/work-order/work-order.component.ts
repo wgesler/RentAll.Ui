@@ -35,6 +35,7 @@ import { WorkOrderAmountService } from '../services/work-order-amount.service';
 import { ReceiptService } from '../services/receipt.service';
 import { WorkOrderService } from '../services/work-order.service';
 import { JournalEntryService } from '../../accounting/services/journal-entry.service';
+import { PartialResultToast } from '../../../services/single-error-toastr.service';
 
 @Component({
   standalone: true,
@@ -2146,7 +2147,7 @@ syncShellLocationFromWorkOrder(workOrder: WorkOrderResponse): void {
         this.accountingOffice = { ...this.accountingOffice!, workOrderNo: updated.workOrderNo };
       },
       error: () => {
-        this.toastr.warning('Work order saved, but failed to update Accounting Office work order number.', 'Partial Update');
+        this.toastr.warning('Work order saved, but failed to update Accounting Office work order number.', 'Partial Update', PartialResultToast);
       }
     });
   }
@@ -2232,7 +2233,7 @@ syncShellLocationFromWorkOrder(workOrder: WorkOrderResponse): void {
         this.loadPropertyReceipts();
       },
       error: () => {
-        this.toastr.warning('Work order saved, but one or more receipts could not be synchronized.', 'Partial Update');
+        this.toastr.warning('Work order saved, but one or more receipts could not be synchronized.', 'Partial Update', PartialResultToast);
       }
     });
   }

@@ -11,7 +11,7 @@
     <div class="property-tab-main-area">
       <div class="tableDiv">
         @if (loadFailed) {
-          <p class="dashboard-tab-empty">Maintenance items could not be loaded.</p>
+          <p class="dashboard-tab-empty">Maintenance items could not be loaded. Please try again later, or contact your administrator.</p>
         } @else {
           <app-data-table
             [data]="rows"

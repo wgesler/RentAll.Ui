@@ -9,10 +9,11 @@ import { provideServiceWorker } from '@angular/service-worker';
 import { Idle } from '@ng-idle/core';
 import { Keepalive } from '@ng-idle/keepalive';
 import { provideEnvironmentNgxMask } from 'ngx-mask';
-import { provideToastr } from 'ngx-toastr';
+import { ToastrService, provideToastr } from 'ngx-toastr';
 import { routes } from './app.routes';
 import { authInterceptor } from './interceptor/auth.interceptor';
 import { BoardRouteReuseStrategy } from './services/board-route-reuse-strategy';
+import { SingleErrorToastrService } from './services/single-error-toastr.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -27,6 +28,7 @@ export const appConfig: ApplicationConfig = {
     provideToastr({
       preventDuplicates: true
     }),
+    { provide: ToastrService, useExisting: SingleErrorToastrService },
     DecimalPipe,
     DatePipe,
     Idle,

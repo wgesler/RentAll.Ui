@@ -93,7 +93,7 @@ export class EscrowReportComponent extends BaseDocumentComponent implements OnIn
     try {
       const config = this.getDocumentConfig();
       if (!config.organizationId || !config.selectedOfficeId) {
-        this.toastr.warning('Organization or office is not available.', 'Missing Data');
+        this.toastr.warning('The organization or office is not available. Please select an office.', 'Missing Data');
         return;
       }
 
@@ -218,7 +218,7 @@ export class EscrowReportComponent extends BaseDocumentComponent implements OnIn
       fileName: this.buildReportFileName(),
       documentType: DocumentType.Escrow,
       noPreviewMessage: 'No escrow report is available to download.',
-      noSelectionMessage: 'Organization or office is not available.'
+      noSelectionMessage: 'The organization or office is not available. Please select an office.'
     };
     await super.onDownload(downloadConfig);
   }

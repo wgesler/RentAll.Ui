@@ -31,6 +31,7 @@ import { PropertyListingShareService } from '../services/property-listing-share.
 import { QuoteComponent } from '../quote/quote.component';
 import { LeadsService } from '../../leads/services/leads.service';
 import { MappingService } from '../../../services/mapping.service';
+import { PartialResultToast } from '../../../services/single-error-toastr.service';
 
 @Component({
   standalone: true,
@@ -1020,7 +1021,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
       await firstValueFrom(this.leadsService.updateRentalLead(updateBody));
     } catch (error: unknown) {
       console.error('Quote attachment update failed for rental lead', { rentalId, documentPath: normalizedPath }, error);
-      this.toastr.warning('Quote document was saved but could not be attached to the lead.', 'Attachment warning');
+      this.toastr.warning('Quote document was saved but could not be attached to the lead.', 'Attachment warning', PartialResultToast);
     }
   }
 

@@ -1,11 +1,11 @@
 import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, EMPTY, Observable, catchError, filter, finalize, switchMap, take, throwError } from 'rxjs';
 import { CommonMessage } from '../enums/common-message-enum';
 import { AuthResponse } from '../public/login/models/auth-response';
 import { AuthService } from '../services/auth.service';
 import { LoadingBarService } from '../services/loading-bar.service';
+import { SingleErrorToastrService } from '../services/single-error-toastr.service';
 import { PurposefulAny } from '../shared/models/amorphous';
 import { ErrorResponseDto } from '../shared/models/error-response';
 import { SUPPRESS_AUTH_LOGOUT_ON_ERROR, SUPPRESS_GLOBAL_ERROR_TOAST } from './http-context';
@@ -71,7 +71,7 @@ function suppressOrLogout(req: HttpRequest<PurposefulAny>, authService: AuthServ
   return logoutAndSuppress(authService);
 }
 
-function rejectDeniedRequest(req: HttpRequest<PurposefulAny>, error: HttpErrorResponse, toastrService: ToastrService): Observable<HttpEvent<PurposefulAny>> {
+function rejectDeniedRequest(req: HttpRequest<PurposefulAny>, error: HttpErrorResponse, toastrService: SingleErrorToastrService): Observable<HttpEvent<PurposefulAny>> {
   if (!shouldSuppressGlobalErrorToast(req)) {
     showErrorToast(error, toastrService, CommonMessage.Error, false);
   }
@@ -79,21 +79,21 @@ function rejectDeniedRequest(req: HttpRequest<PurposefulAny>, error: HttpErrorRe
   return throwError(() => error);
 }
 
-function showErrorToast(error: HttpErrorResponse, toastrService: ToastrService, title: string = CommonMessage.Error, appendTryAgain: boolean = false): void {
+function showErrorToast(error: HttpErrorResponse, toastrService: SingleErrorToastrService, title: string = CommonMessage.Error, appendTryAgain: boolean = false): void {
   const apiMessage = extractApiErrorMessage(error);
   if (apiMessage && apiMessage !== CommonMessage.RequestFailed) {
     const message = appendTryAgain ? apiMessage + CommonMessage.TryAgain : apiMessage;
-    toastrService.error(message, title);
+    toastrService.showServerError(message, title);
     return;
   }
 
   if (!apiMessage && (error.status === 401 || error.status === 403)) {
-    toastrService.error(CommonMessage.NoAccess, CommonMessage.Error);
+    toastrService.showServerError(CommonMessage.NoAccess, CommonMessage.Error);
     return;
   }
 
   // The API sends RequestFailed for a database failure, whatever the status. Otherwise the server gave no reason. Never show status codes.
-  toastrService.error(CommonMessage.RequestFailed + CommonMessage.TryAgain, apiMessage ? CommonMessage.ServiceError : title);
+  toastrService.showServerError(CommonMessage.RequestFailed + CommonMessage.TryAgain, apiMessage ? CommonMessage.ServiceError : title);
 }
 
 function addToken(req: HttpRequest<PurposefulAny>, authService: AuthService): HttpRequest<PurposefulAny> {
@@ -114,9 +114,9 @@ function isConnectionError(error: HttpErrorResponse): boolean {
 }
 
 // No answer from the server (weak signal, blocked or dropped request). The session is still good, so the user stays signed in.
-function rejectConnectionError(req: HttpRequest<PurposefulAny>, error: HttpErrorResponse, toastrService: ToastrService): Observable<HttpEvent<PurposefulAny>> {
+function rejectConnectionError(req: HttpRequest<PurposefulAny>, error: HttpErrorResponse, toastrService: SingleErrorToastrService): Observable<HttpEvent<PurposefulAny>> {
   if (!shouldSuppressGlobalErrorToast(req) && !shouldSuppressAuthLogoutOnError(req)) {
-    toastrService.error('Unable to connect to RentAll. Please check your internet connection and try again.', CommonMessage.Error);
+    toastrService.showServerError('Unable to connect to RentAll. Please check your internet connection and try again.', CommonMessage.Error);
   }
 
   return throwError(() => error);
@@ -129,7 +129,7 @@ function logoutAndSuppress(authService: AuthService): Observable<HttpEvent<Purpo
 }
 
 // 400 BadRequest: show API message globally when available
-function handle400Error(req: HttpRequest<PurposefulAny>, error: HttpErrorResponse, toastrService: ToastrService): Observable<HttpEvent<PurposefulAny>> {
+function handle400Error(req: HttpRequest<PurposefulAny>, error: HttpErrorResponse, toastrService: SingleErrorToastrService): Observable<HttpEvent<PurposefulAny>> {
   if (!shouldSuppressGlobalErrorToast(req)) {
     showErrorToast(error, toastrService, CommonMessage.Error, false);
   }
@@ -137,7 +137,7 @@ function handle400Error(req: HttpRequest<PurposefulAny>, error: HttpErrorRespons
 }
 
 // 401 Unauthorized
-function handle401Error(req: HttpRequest<PurposefulAny>, err: HttpErrorResponse, next: HttpHandlerFn, loadingBarService: LoadingBarService, authService: AuthService, toastrService: ToastrService): Observable<HttpEvent<PurposefulAny>> {
+function handle401Error(req: HttpRequest<PurposefulAny>, err: HttpErrorResponse, next: HttpHandlerFn, loadingBarService: LoadingBarService, authService: AuthService, toastrService: SingleErrorToastrService): Observable<HttpEvent<PurposefulAny>> {
   // If user is logging out, do not attempt refresh/retry.
   if (authService.isLoggingOut()) {
     return EMPTY;
@@ -217,7 +217,7 @@ function isAccountingPeriodClosedConflict(error: HttpErrorResponse): boolean {
 }
 
 // 409 Conflict: show API message globally when available
-function handle409Error(req: HttpRequest<PurposefulAny>, error: HttpErrorResponse, toastrService: ToastrService): Observable<HttpEvent<PurposefulAny>> {
+function handle409Error(req: HttpRequest<PurposefulAny>, error: HttpErrorResponse, toastrService: SingleErrorToastrService): Observable<HttpEvent<PurposefulAny>> {
   if (!isAccountingPeriodClosedConflict(error) && !shouldSuppressGlobalErrorToast(req)) {
     showErrorToast(error, toastrService, CommonMessage.Error, false);
   }
@@ -230,7 +230,7 @@ function handle404Error(error: HttpErrorResponse): Observable<HttpEvent<Purposef
 }
 
 // 500+ and other errors: show API message globally when available
-function handleDefaultError(req: HttpRequest<PurposefulAny>, error: HttpErrorResponse, toastrService: ToastrService): Observable<HttpEvent<PurposefulAny>> {
+function handleDefaultError(req: HttpRequest<PurposefulAny>, error: HttpErrorResponse, toastrService: SingleErrorToastrService): Observable<HttpEvent<PurposefulAny>> {
   if (!shouldSuppressGlobalErrorToast(req)) {
     showErrorToast(error, toastrService, CommonMessage.ServiceError, true);
   }
@@ -254,7 +254,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   // Inject services at the top level (injection context)
   const loadingBarService = inject(LoadingBarService);
   const authService = inject(AuthService);
-  const toastrService = inject(ToastrService);
+  const toastrService = inject(SingleErrorToastrService);
 
   // During explicit logout, silently ignore protected API requests.
   if (authService.isLoggingOut()) {

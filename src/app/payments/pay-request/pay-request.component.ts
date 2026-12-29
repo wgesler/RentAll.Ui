@@ -72,30 +72,30 @@ export class PayRequestComponent implements OnInit, OnDestroy {
   get routingError(): string {
     const d = this.digits(this.ach.routingNumber);
     if (!d) {
-      return 'Enter the 9-digit routing number.';
+      return 'Please enter the 9-digit routing number.';
     }
-    return d.length !== 9 ? 'A routing number has 9 digits.' : this.routingValid ? '' : 'This routing number is not valid. Please check it.';
+    return d.length !== 9 ? 'Routing number must be 9 digits.' : this.routingValid ? '' : 'This routing number is not valid. Please check it.';
   }
 
   get accountError(): string {
     const raw = (this.ach.accountNumber || '').trim();
     const d = this.digits(raw);
     if (!d) {
-      return 'Enter the account number.';
+      return 'Please enter the account number.';
     }
-    return d.length !== raw.length || d.length < 4 || d.length > 17 ? 'An account number is 4 to 17 digits.' : '';
+    return d.length !== raw.length || d.length < 4 || d.length > 17 ? 'Account number must be 4 to 17 digits.' : '';
   }
 
   get confirmError(): string {
-    return this.digits(this.ach.confirmAccountNumber) !== this.digits(this.ach.accountNumber) ? 'The account numbers don\'t match.' : '';
+    return this.digits(this.ach.confirmAccountNumber) !== this.digits(this.ach.accountNumber) ? 'Account numbers do not match.' : '';
   }
 
   get nameError(): string {
-    return (this.ach.nameOnAccount || '').trim().length < 2 ? 'Enter the name on the account.' : '';
+    return (this.ach.nameOnAccount || '').trim().length < 2 ? 'Please enter the name on the account.' : '';
   }
 
   get bankNameError(): string {
-    return (this.ach.bankName || '').trim().length < 2 ? 'Enter the bank name.' : '';
+    return (this.ach.bankName || '').trim().length < 2 ? 'Please enter the bank name.' : '';
   }
 
   get achValid(): boolean {
@@ -144,7 +144,7 @@ export class PayRequestComponent implements OnInit, OnDestroy {
       },
       error: (err: HttpErrorResponse) => {
         this.isSavingAch = false;
-        this.achError = this.errorText(err, 'Your bank account could not be saved. Please try again.');
+        this.achError = this.errorText(err, 'Your bank account could not be saved. Please try again later, or contact us.');
         this.cdr.markForCheck();
       }
     });
@@ -160,7 +160,7 @@ export class PayRequestComponent implements OnInit, OnDestroy {
     this.token = (this.route.snapshot.queryParamMap.get('token') || '').trim();
     if (!this.token) {
       this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'payRequest');
-      this.errorMessage = 'This payment link is missing its code. Please use the link from your email.';
+      this.errorMessage = 'This payment link is not complete. Please use the link from your email.';
       return;
     }
 
@@ -175,7 +175,9 @@ export class PayRequestComponent implements OnInit, OnDestroy {
       },
       error: (err: HttpErrorResponse) => {
         this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'payRequest');
-        this.errorMessage = this.errorText(err, 'This payment request could not be loaded.');
+        // The API answers with text (expired link) or an ErrorResponseDto { message } (link not valid, server failure).
+        const apiMessage = typeof err?.error === 'string' ? err.error : (err?.error as { message?: string } | null)?.message;
+        this.errorMessage = apiMessage?.trim() || 'This payment request could not be loaded. Please try again later, or contact us.';
         this.cdr.markForCheck();
       }
     });
@@ -254,7 +256,7 @@ export class PayRequestComponent implements OnInit, OnDestroy {
       error: (err: HttpErrorResponse) => {
         this.payRequestService.clearCardForm(this.token);
         this.isLoadingCardForm = false;
-        this.cardFormError = this.errorText(err, 'The card form could not be loaded. Please try again.');
+        this.cardFormError = this.errorText(err, 'The card form could not be loaded. Please try again later, or contact us.');
         this.cdr.markForCheck();
       }
     });
