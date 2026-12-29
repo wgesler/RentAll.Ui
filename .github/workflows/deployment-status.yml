@@ -1,0 +1,178 @@
+name: Deployment Status
+
+run-name: ${{ inputs.report || 'Checking Stage and Production versions' }}
+
+on:
+  workflow_run:
+    workflows:
+      - Deploy RentAll UI - Stage
+      - Deploy RentAll UI - Production
+    types:
+      - completed
+
+  workflow_dispatch:
+    inputs:
+      report:
+        description: Leave blank to refresh deployment status
+        required: false
+        type: string
+      detail:
+        description: Leave blank
+        required: false
+        type: string
+
+permissions: {}
+
+jobs:
+  check:
+    if: ${{ !inputs.report }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+
+    concurrency:
+      group: rentall-status-check
+      cancel-in-progress: true
+
+    permissions:
+      actions: write
+      contents: read
+
+    steps:
+      - name: Compare live deployment versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ github.event.workflow_run.name }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RESULT: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import time
+          import urllib.request
+
+          env = os.environ
+          repo = env["GITHUB_REPOSITORY"]
+
+          def read(url, environment):
+              try:
+                  request = urllib.request.Request(
+                      url + "?t=" + str(time.time_ns()),
+                      headers={"Cache-Control": "no-cache"}
+                  )
+
+                  with urllib.request.urlopen(request, timeout=8) as response:
+                      data = json.load(response)
+
+                  version = data["version"]
+                  commit = data["commit"]
+
+                  if (
+                      data["environment"] == environment
+                      and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+                      and re.fullmatch(r"[0-9a-f]{40}", commit)
+                  ):
+                      return version, commit
+
+              except Exception as error:
+                  print(environment, type(error).__name__)
+
+              return "Unknown", None
+
+          def compare(prod, stage):
+              if not prod or not stage:
+                  return "Unverified"
+
+              if prod == stage:
+                  return "Current"
+
+              try:
+                  result = subprocess.check_output([
+                      "gh", "api",
+                      f"repos/{repo}/compare/{prod}...{stage}?per_page=1"
+                  ], timeout=30)
+
+                  info = json.loads(result)
+
+                  if info["status"] == "ahead":
+                      count = info["ahead_by"]
+                      suffix = "s" if count != 1 else ""
+                      return f"Production behind by {count} commit{suffix}"
+
+                  if info["status"] == "behind":
+                      return "Production ahead"
+
+                  if info["status"] == "diverged":
+                      return "Versions diverged"
+
+              except Exception as error:
+                  print("Comparison unavailable:", type(error).__name__)
+
+              return "Different commits"
+
+          deadline = time.monotonic() + 300
+
+          while True:
+              prodVersion, prodCommit = read("https://www.rentallexchange.com/assets/build-version.json", "Production")
+              stageVersion, stageCommit = read("https://stage.rentallexchange.com/assets/build-version.json", "Stage")
+
+              target = (
+                  stageCommit
+                  if env["TARGET"].endswith(" - Stage")
+                  else prodCommit
+              )
+
+              pending = (
+                  env["RESULT"] == "success"
+                  and target != env["SHA"]
+              )
+
+              if not pending or time.monotonic() >= deadline:
+                  break
+
+              print("Waiting for Azure deployment to become live...")
+              time.sleep(20)
+
+          status = compare(prodCommit, stageCommit)
+
+          if pending:
+              status = "New deployment unverified"
+          elif env["RESULT"] and env["RESULT"] != "success":
+              status = "Deployment " + env["RESULT"]
+
+          title = (
+              f"UI | Prod {prodVersion} | "
+              f"Stage {stageVersion} | {status}"
+          )
+
+          detail = (
+              f"Production: {prodVersion} ({prodCommit or 'Unknown'}) "
+              f"/ Stage: {stageVersion} ({stageCommit or 'Unknown'})"
+          )
+
+          print(title)
+          print(detail)
+
+          subprocess.run([
+              "gh", "workflow", "run",
+              "deployment-status.yml",
+              "--repo", repo,
+              "--ref", "main",
+              "-f", "report=" + title,
+              "-f", "detail=" + detail
+          ], check=True, timeout=30)
+          PY
+
+  display:
+    if: ${{ inputs.report != '' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Display deployment status
+        env:
+          TITLE: ${{ inputs.report }}
+          DETAIL: ${{ inputs.detail }}
+        run: |
+          printf '### %s\n\n%s\n' "$TITLE" "$DETAIL" >> "$GITHUB_STEP_SUMMARY"
