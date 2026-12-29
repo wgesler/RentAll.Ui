@@ -39,7 +39,7 @@ export class ForgotPasswordComponent {
         this.sentMessage = response?.message || 'If an account exists for that email, we\'ve sent a link to reset your password.';
       },
       error: (err) => {
-        this.toastr.error(err?.error?.message || 'The reset link could not be sent. Please try again.', 'Forgot Password');
+        this.toastr.error(err?.error?.message || 'The reset link could not be sent. Please try again later, or contact your administrator.', 'Forgot Password');
       }
     });
   }

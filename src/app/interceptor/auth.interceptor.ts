@@ -134,7 +134,7 @@ function isConnectionError(error: HttpErrorResponse): boolean {
 // No answer from the server (weak signal, blocked or dropped request). The session is still good, so the user stays signed in.
 function rejectConnectionError(req: HttpRequest<PurposefulAny>, error: HttpErrorResponse, toastrService: ToastrService): Observable<HttpEvent<PurposefulAny>> {
   if (!shouldSuppressGlobalErrorToast(req) && !shouldSuppressAuthLogoutOnError(req)) {
-    toastrService.error("Can't reach RentAll. Check your connection and try again.", CommonMessage.Error);
+    toastrService.error('Unable to connect to RentAll. Please check your internet connection and try again.', CommonMessage.Error);
   }
 
   return throwError(() => error);

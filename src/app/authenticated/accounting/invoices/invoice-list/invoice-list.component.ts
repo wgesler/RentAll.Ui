@@ -971,7 +971,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     };
 
     if (!row.chargeBadge) {
-      return of(toResult({ reservationCode, isAch, errorMessage: `${contactId ? 'The tenant' : 'This reservation'} isn't billed by credit card or ACH. Use Apply Payment.` }));
+      return of(toResult({ reservationCode, isAch, errorMessage: `${contactId ? 'The tenant' : 'This reservation'} is not billed by credit card or ACH. Use Apply Payment.` }));
     }
     const charge$: Observable<ChargeCardOnFileResponse> = isAch
       ? this.paymentGatewayService.chargeBankOnFile(reservationId, amount, contactId, invoiceIds)

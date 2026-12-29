@@ -13,10 +13,10 @@
             <input matInput type="email" name="username" formControlName="username" id="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" (focus)="onCredentialFieldFocus($event)">
             <mat-icon matPrefix class="login-prefix-icon">person_outline</mat-icon>
             @if (form.get('username')?.hasError('required') && form.get('username')?.touched) {
-              <mat-error>Email is required</mat-error>
+              <mat-error>Email is required.</mat-error>
             }
             @if (form.get('username')?.hasError('pattern') && form.get('username')?.touched && !form.get('username')?.hasError('required')) {
-              <mat-error>Enter a valid email</mat-error>
+              <mat-error>Please enter a valid email.</mat-error>
             }
           </mat-form-field>
 

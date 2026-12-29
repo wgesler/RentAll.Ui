@@ -2050,7 +2050,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.currencyDisplayService.getRateToUsd(currencyId).pipe(take(1), takeUntil(this.destroy$)).subscribe(rate => {
       if (rate == null) {
-        this.toastr.warning(`Today's ${this.currencyCodeFor(currencyId)} to USD rate couldn't be retrieved. Enter the bank's rate, or it will be looked up again on save.`, 'Exchange Rate');
+        this.toastr.warning(`Today's ${this.currencyCodeFor(currencyId)} to USD rate could not be retrieved. Enter the bank's rate, or it will be looked up again on save.`, 'Exchange Rate');
         return;
       }
       if (this.getFormCurrencyId() !== currencyId) {

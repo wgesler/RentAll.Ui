@@ -34,7 +34,7 @@ export class ResetPasswordComponent implements OnInit {
   ngOnInit(): void {
     this.token = (this.route.snapshot.queryParamMap.get('token') || '').trim();
     if (!this.token) {
-      this.errorMessage = 'This reset link is invalid or has expired. Request a new one.';
+      this.errorMessage = 'This reset link is invalid or has expired.';
     }
   }
 
@@ -52,7 +52,7 @@ export class ResetPasswordComponent implements OnInit {
         this.router.navigateByUrl('/login');
       },
       error: (err) => {
-        this.errorMessage = err?.error?.message || 'Your password could not be reset. Request a new link and try again.';
+        this.errorMessage = err?.error?.message || 'Your password could not be reset. Please try again later, or contact your administrator.';
       }
     });
   }

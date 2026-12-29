@@ -1,8 +1,8 @@
 export enum CommonMessage {
-	Error = 'Error...',
+	Error = 'Error',
 	Success = 'Success...',
-	ServiceError = 'Service Error...',
-	Unauthorized = 'Unauthorized...',
+	ServiceError = 'Service Error',
+	Unauthorized = 'Unauthorized',
 	TryAgain = ' Please try again later, or contact your administrator.',
 	Unexpected = 'An unexpected error has occurred.',
 	SessionTimeout = 'Your session has expired. Please log in again.',

@@ -78,7 +78,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
     this.syncCredentialsFromPage();
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.toastr.error('Enter a valid email and password', 'Login Failed...');
+      this.toastr.error('Please enter a valid email and password.', 'Login Failed');
       return;
     }
     
@@ -117,7 +117,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
     ).subscribe({
       next: (allowed) => {
         if (!allowed) {
-          this.toastr.error('Main Program access is not enabled for this organization', 'Login Failed...');
+          this.toastr.error('Main Program access is not enabled for this organization. Please contact your administrator.', 'Login Failed');
           this.authService.logout();
           return;
         }
@@ -128,29 +128,29 @@ export class LoginComponent implements OnInit, AfterViewInit {
               : this.authService.getStartupPageUrl(this.commonService.getOrganizationTypeId())
           );
         } else {
-           this.toastr.error("Your email and password are correct, but this device didn't keep the sign-in. Check that cookies aren't blocked.", 'Login Failed...');
+           this.toastr.error('Your email and password are correct, but this device did not save the sign-in. Please make sure cookies are not blocked.', 'Login Failed');
         }
       },
       error: (err: HttpErrorResponse) => {
-        const loginFailed = 'Login Failed...';
+        const loginFailed = 'Login Failed';
         if (err.status === 400 || err.status === 401) {
           if (err.error?.message?.includes('invalid_grant')) {
-            this.toastr.error('Invalid email or password', loginFailed);
+            this.toastr.error('Invalid email or password. Please try again.', loginFailed);
           }
           else if (err.error?.message?.includes('not verified')) {
             this.toastr.error('Please verify your email', loginFailed);
           } 
           else {
             // Show a user-friendly message, fallback to server message if available
-            const errorMessage = err.error?.message || 'Invalid email or password';
+            const errorMessage = err.error?.message || 'Invalid email or password. Please try again.';
             this.toastr.error(errorMessage, loginFailed);
           }
         } else if (err.status === 0) {
-          this.toastr.error("Can't reach RentAll. Check your connection and try again.", loginFailed);
+          this.toastr.error('Unable to connect to RentAll. Please check your internet connection and try again.', loginFailed);
         } else if (err.status) {
-          this.toastr.error(`RentAll had a problem (error ${err.status}). Please try again.`, loginFailed);
+          this.toastr.error('RentAll was unable to complete your login. Please try again later, or contact your administrator.', loginFailed);
         } else {
-          this.toastr.error(`Your email and password are correct, but RentAll couldn't open: ${err.message || err}`, loginFailed);
+          this.toastr.error('Your email and password are correct, but RentAll could not be opened. Please try again later, or contact your administrator.', loginFailed);
         }
       }
     });
