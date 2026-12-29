@@ -121,7 +121,7 @@ export abstract class BaseDocumentComponent {
     }
 
     if (!config.organizationId || !config.selectedOfficeId) {
-      this.toastr.warning('The organization or office is not available. Please select an office.', 'No Selection');
+      this.toastr.warning('Please select an office and try again.', 'No Selection');
       return;
     }
 
@@ -180,7 +180,7 @@ export abstract class BaseDocumentComponent {
     }
 
     if (!config.organizationId || !config.selectedOfficeId) {
-      this.toastr.warning('The organization or office is not available. Please select an office.', 'No Selection');
+      this.toastr.warning('Please select an office and try again.', 'No Selection');
       return;
     }
 
@@ -213,7 +213,7 @@ export abstract class BaseDocumentComponent {
 
     const returnUrl = this.buildDocuSignReturnUrl();
     if (!returnUrl) {
-      this.toastr.warning('Return URL is not available for DocuSign.', 'No Return URL');
+      this.toastr.warning('DocuSign could not be opened. Please refresh the page and try again.', 'DocuSign');
       return;
     }
 
@@ -338,7 +338,9 @@ handleDocuSignError(error: unknown, fallbackMsg: string): void {
       }
     }
 
-    this.toastr.error(errorMsg, 'Error');
+    // The server's text for a failed send is short; the fallback also says what to do next.
+    const isServerFailure = error instanceof HttpErrorResponse && error.status >= 500;
+    this.toastr.error(isServerFailure ? fallbackMsg : errorMsg, 'Error');
   }
 
 getDocuSignErrorMessage(error: unknown, fallbackMsg: string): string {

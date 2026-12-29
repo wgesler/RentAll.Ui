@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { SelectionModel } from '@angular/cdk/collections';
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, TemplateRef, ViewChild, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { RouterUrl } from '../../../../app.routes';
@@ -193,14 +192,11 @@ export class PreBillingReportComponent implements OnInit, OnChanges, OnDestroy {
         this.buildInvoicesDisplay();
         this.markViewForCheck();
       },
-      error: (error: HttpErrorResponse) => {
+      error: () => {
         this.invoices = [];
         this.invoicesDisplay = [];
         this.isServiceError = true;
-        const message = typeof error?.error === 'string'
-          ? error.error
-          : error.error?.title || error.error?.message || error.message || 'Unable to load pre-billing report.';
-        this.toastr.error(message, 'Pre-Billing');
+        this.toastr.error('The pre-billing report could not be loaded. Please try again later, or contact your administrator.', 'Pre-Billing');
         this.markViewForCheck();
       }
     });
@@ -314,7 +310,7 @@ export class PreBillingReportComponent implements OnInit, OnChanges, OnDestroy {
   onCreateSelectedInvoices(): void {
     const previews = this.getSelectedInvoicePreviews();
     if (previews.length === 0) {
-      this.toastr.warning('Please select an invoice to be created.', 'Pre-Billing');
+      this.toastr.warning('Please select an invoice to create.', 'Pre-Billing');
       return;
     }
 
@@ -332,7 +328,7 @@ export class PreBillingReportComponent implements OnInit, OnChanges, OnDestroy {
 
     const organizationId = (this.authService.getUser()?.organizationId ?? previews[0]?.organizationId ?? '').trim();
     if (!organizationId) {
-      this.toastr.error('Organization is required to create invoices.', CommonMessage.Error);
+      this.toastr.error('The invoices could not be created. Please log in again.', CommonMessage.Error);
       return;
     }
 

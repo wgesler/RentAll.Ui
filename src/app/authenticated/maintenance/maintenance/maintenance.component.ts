@@ -166,7 +166,7 @@ export class MaintenanceComponent implements OnInit, OnDestroy, OnChanges {
       },
       error: () => {
         this.isSaving = false;
-        this.toastr.error('Unable to save maintenance.', CommonMessage.Error);
+        this.toastr.error('The maintenance record could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
         onComplete?.(false);
       }
     });
@@ -343,7 +343,7 @@ export class MaintenanceComponent implements OnInit, OnDestroy, OnChanges {
         this.toastr.success('Appliances saved.', CommonMessage.Success);
       },
       error: () => {
-        this.toastr.error('Unable to save appliances.', CommonMessage.Error);
+        this.toastr.error('The appliances could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -361,7 +361,7 @@ export class MaintenanceComponent implements OnInit, OnDestroy, OnChanges {
         this.toastr.success('Appliance removed.', CommonMessage.Success);
       },
       error: () => {
-        this.toastr.error('Unable to remove appliance.', CommonMessage.Error);
+        this.toastr.error('The appliance could not be removed. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -394,7 +394,7 @@ export class MaintenanceComponent implements OnInit, OnDestroy, OnChanges {
         this.toastr.success('Utilities saved.', CommonMessage.Success);
       },
       error: () => {
-        this.toastr.error('Unable to save utilities.', CommonMessage.Error);
+        this.toastr.error('The utilities could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -412,7 +412,7 @@ export class MaintenanceComponent implements OnInit, OnDestroy, OnChanges {
         this.toastr.success('Utility removed.', CommonMessage.Success);
       },
       error: () => {
-        this.toastr.error('Unable to remove utility.', CommonMessage.Error);
+        this.toastr.error('The utility could not be removed. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -445,7 +445,7 @@ export class MaintenanceComponent implements OnInit, OnDestroy, OnChanges {
         this.toastr.success('Maintenance items saved.', CommonMessage.Success);
       },
       error: () => {
-        this.toastr.error('Unable to save maintenance items.', CommonMessage.Error);
+        this.toastr.error('The maintenance items could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -463,7 +463,7 @@ export class MaintenanceComponent implements OnInit, OnDestroy, OnChanges {
         this.toastr.success('Maintenance item removed.', CommonMessage.Success);
       },
       error: () => {
-        this.toastr.error('Unable to remove maintenance item.', CommonMessage.Error);
+        this.toastr.error('The maintenance item could not be removed. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }

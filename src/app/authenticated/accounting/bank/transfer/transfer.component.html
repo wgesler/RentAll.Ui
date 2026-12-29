@@ -77,7 +77,7 @@
                     (input)="onAmountInput($event)"
                     (keydown.enter)="onAmountKeydown($event)">
                   @if (shouldShowControlError(form.get('amount'))) {
-                    <mat-error>Amount must be greater than zero</mat-error>
+                    <mat-error>Amount must be greater than zero.</mat-error>
                   }
                 </mat-form-field>
                 <mat-form-field appearance="outline" class="transfer-overall-description-field">

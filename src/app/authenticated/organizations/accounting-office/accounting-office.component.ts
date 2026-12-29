@@ -343,13 +343,13 @@ parseOfficeId(id: string | number | null): number | null {
     
     // Validate required fields
     if (!organizationId) {
-      this.toastr.error('Organization ID is missing', CommonMessage.Error);
+      this.toastr.error('The accounting office could not be loaded. Please log in again.', CommonMessage.Error);
       return;
     }
     
     // Validate that officeId is provided for create mode
     if (this.isAddMode && !formValue.officeId) {
-      this.toastr.error('Please select an office', CommonMessage.Error);
+      this.toastr.error('Please select an office.', CommonMessage.Error);
       this.form.get('officeId')?.markAsTouched();
       return;
     }
@@ -365,7 +365,7 @@ parseOfficeId(id: string | number | null): number | null {
       const officeIdNum = formValue.officeId ? Number(formValue.officeId) : undefined;
 
       if (!officeIdNum || officeIdNum === 0) {
-        this.toastr.error('Please select a valid office', CommonMessage.Error);
+        this.toastr.error('Please select a valid office.', CommonMessage.Error);
         this.isSubmitting = false;
         return;
       }
@@ -374,7 +374,7 @@ parseOfficeId(id: string | number | null): number | null {
     } else {
       officeRequest = this.buildAccountingOfficeUpdateRequest();
       if (!officeRequest) {
-        this.toastr.error('Invalid office ID', CommonMessage.Error);
+        this.toastr.error('Please select a valid office.', CommonMessage.Error);
         this.isSubmitting = false;
         return;
       }
@@ -686,7 +686,7 @@ parseOfficeId(id: string | number | null): number | null {
         this.cdr.detectChanges();
       },
       error: () => {
-        this.toastr.error('Unable to load account number', CommonMessage.Error);
+        this.toastr.error('The account number could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -742,7 +742,7 @@ parseOfficeId(id: string | number | null): number | null {
         this.cdr.detectChanges();
       },
       error: () => {
-        this.toastr.error('Unable to load account number', CommonMessage.Error);
+        this.toastr.error('The account number could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -1120,7 +1120,7 @@ parseOfficeId(id: string | number | null): number | null {
   async uploadCheckStock(event: Event): Promise<void> {
     const officeId = this.parseOfficeId(this.isAddMode ? this.form?.get('officeId')?.value : this.id);
     if (officeId == null) {
-      this.toastr.warning('Save or select an office before uploading check stock.');
+      this.toastr.warning('Please save or select an office before uploading check stock.', 'Check Stock');
       return;
     }
 
@@ -1167,7 +1167,7 @@ parseOfficeId(id: string | number | null): number | null {
       if (error instanceof ImageOptimizationFailedError) {
         this.toastr.error(this.utilityService.getImageCompressionFailureMessage(file.name), CommonMessage.Error);
       } else {
-        this.toastr.error('Unable to prepare check stock.', CommonMessage.Error);
+        this.toastr.error('The check stock could not be uploaded. Please choose a different file.', CommonMessage.Error);
       }
     } finally {
       this.isUploadingCheckStock = false;
@@ -1260,7 +1260,7 @@ readSelectedFilePreviewDataUrl(file: File): Promise<string | null> {
     this.copyPrimaryBankFields(bank);
     const officeId = this.parseOfficeId(this.isAddMode ? this.form?.get('officeId')?.value : this.id);
     if (officeId == null) {
-      this.toastr.warning('Select an office before aligning check layout.');
+      this.toastr.warning('Please select an office before aligning the check layout.', 'Check Stock');
       return;
     }
 
@@ -1581,7 +1581,7 @@ clearCheckStockLocal(): void {
       if (error instanceof ImageOptimizationFailedError) {
         this.toastr.error(this.utilityService.getImageCompressionFailureMessage(file.name), CommonMessage.Error);
       } else {
-        this.toastr.error('Unable to prepare check stock.', CommonMessage.Error);
+        this.toastr.error('The check stock could not be uploaded. Please choose a different file.', CommonMessage.Error);
       }
     } finally {
       if (input) {
@@ -1622,7 +1622,7 @@ clearCheckStockLocal(): void {
   additionalAccountsAreValid(): boolean {
     const missingAccount = this.banks.some(bank => !this.clearAccountDigits(bank.accountNo) && !this.accountLastFour(bank.accountNoLastFour));
     if (missingAccount) {
-      this.toastr.error('Account number is required', CommonMessage.Error);
+      this.toastr.error('Account number is required.', CommonMessage.Error);
       return false;
     }
     return true;
@@ -1677,7 +1677,7 @@ clearCheckStockLocal(): void {
     }
     const officeId = bank.officeId || this.getBankCardOfficeId();
     if (!officeId) {
-      this.toastr.error('Office is required before deleting a bank account.', CommonMessage.Error);
+      this.toastr.error('Please select an office before deleting a bank account.', CommonMessage.Error);
       return;
     }
     this.bankService.deleteBank(officeId, bank.bankAccountId).pipe(take(1)).subscribe({
@@ -1690,7 +1690,7 @@ clearCheckStockLocal(): void {
         this.cdr.markForCheck();
       },
       error: () => {
-        this.toastr.error('Failed to delete bank account.', CommonMessage.Error);
+        this.toastr.error('The bank account could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -1776,13 +1776,13 @@ clearCheckStockLocal(): void {
 
   onAddCardClick(): void {
     if (this.isAddMode) {
-      this.toastr.warning('Save the accounting office before adding bank cards.', CommonMessage.Error);
+      this.toastr.warning('Please save the accounting office before adding bank cards.', CommonMessage.Error);
       return;
     }
 
     const officeId = this.getBankCardOfficeId();
     if (!officeId) {
-      this.toastr.error('Office is required before adding bank cards.', CommonMessage.Error);
+      this.toastr.error('Please select an office before adding bank cards.', CommonMessage.Error);
       return;
     }
 
@@ -1822,7 +1822,7 @@ clearCheckStockLocal(): void {
           this.cdr.markForCheck();
         },
         error: () => {
-          this.toastr.error('Failed to delete bank card.', CommonMessage.Error);
+          this.toastr.error('The bank card could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
         }
       });
       return;
@@ -1879,7 +1879,7 @@ clearCheckStockLocal(): void {
         this.cdr.markForCheck();
       },
       error: () => {
-        this.toastr.error('Failed to create bank card.', CommonMessage.Error);
+        this.toastr.error('The bank card could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -1935,7 +1935,7 @@ clearCheckStockLocal(): void {
 
   onBankCardUpdateFailed(index: number): void {
     this.bankCardNumberUpdatePendingIndexes.delete(index);
-    this.toastr.error('Failed to update bank card.', CommonMessage.Error);
+    this.toastr.error('The bank card could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
     this.cdr.markForCheck();
   }
 
@@ -1994,7 +1994,7 @@ clearCheckStockLocal(): void {
         this.focusBankCardPanInput(index, card.cardNumber);
       },
       error: () => {
-        this.toastr.error('Unable to load card number');
+        this.toastr.error('The card number could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.editingBankCardNumberIndexes.delete(index);
       }
     });
@@ -2346,13 +2346,13 @@ clearCheckStockLocal(): void {
 
   saveAccountingOfficeAfterClosedPeriodChange(): Observable<boolean> {
     if (!this.form?.valid) {
-      this.toastr.error('Unable to save accounting office until all required fields are valid.', CommonMessage.Error);
+      this.toastr.error('Please correct the highlighted fields before saving.', CommonMessage.Error);
       return of(false);
     }
 
     const officeId = this.resolveOfficeIdForResync();
     if (!officeId) {
-      this.toastr.error('Unable to save accounting office.', CommonMessage.Error);
+      this.toastr.error('The accounting office could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
       return of(false);
     }
 
@@ -2371,7 +2371,7 @@ clearCheckStockLocal(): void {
       tap(response => this.applySavedAccountingOfficeResponse(response)),
       map(() => true),
       catchError(() => {
-        this.toastr.error(`Unable to save accounting office. ${CommonMessage.TryAgain}`, CommonMessage.ServiceError);
+        this.toastr.error('The accounting office could not be saved.' + CommonMessage.TryAgain, CommonMessage.ServiceError);
         return of(false);
       })
     );
@@ -2395,7 +2395,7 @@ clearCheckStockLocal(): void {
     const officeId = this.resolveOfficeIdForResync();
     const request = this.buildResyncPostingStatusRequest();
     if (!officeId || !request) {
-      this.toastr.error('Unable to resync posting status for this office.', CommonMessage.Error);
+      this.toastr.error('The posting status could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
       return of(null);
     }
 
@@ -2407,7 +2407,7 @@ clearCheckStockLocal(): void {
         }
       }),
       catchError(() => {
-        this.toastr.error(`Unable to resync posting status. ${CommonMessage.TryAgain}`, CommonMessage.ServiceError);
+        this.toastr.error('The posting status could not be updated.' + CommonMessage.TryAgain, CommonMessage.ServiceError);
         return of(null);
       }),
       finalize(() => {
@@ -2419,14 +2419,14 @@ clearCheckStockLocal(): void {
 
   runReopenHardClosedPostingStatus(): Observable<{ successCount: number; failedCount: number; errors: string[] } | null> {
     if (!this.isSuperAdmin) {
-      this.toastr.error('Only SuperAdmin can reopen hard closed posting status.', CommonMessage.Error);
+      this.toastr.error('You are not authorized to reopen hard closed posting status. Please contact your administrator.', CommonMessage.Error);
       return of(null);
     }
 
     const officeId = this.resolveOfficeIdForResync();
     const request = this.buildReopenHardClosedPostingStatusRequest();
     if (!officeId || !request) {
-      this.toastr.error('Unable to reopen hard closed posting status for this office.', CommonMessage.Error);
+      this.toastr.error('The hard closed posting status could not be reopened. Please try again later, or contact your administrator.', CommonMessage.Error);
       return of(null);
     }
 
@@ -2443,7 +2443,7 @@ clearCheckStockLocal(): void {
     if ((result.failedCount ?? 0) > 0) {
       const firstError = (result.errors ?? []).find(message => (message || '').trim().length > 0);
       this.toastr.warning(
-        `Posting status resync finished with ${result.failedCount} failure(s) and ${result.successCount ?? 0} success(es).${firstError ? ` ${firstError}` : ''}`,
+        `${result.successCount ?? 0} posting status updates finished and ${result.failedCount} failed.${firstError ? ` ${firstError}` : ''}`,
         CommonMessage.Error,
         { timeOut: CommonTimeouts.Error }
       );
@@ -2519,7 +2519,7 @@ clearCheckStockLocal(): void {
     if ((result.failedCount ?? 0) > 0) {
       const firstError = (result.errors ?? []).find(message => (message || '').trim().length > 0);
       this.toastr.warning(
-        `Hard closed reopen finished with ${result.failedCount} failure(s) and ${result.successCount ?? 0} success(es).${firstError ? ` ${firstError}` : ''}`,
+        `${result.successCount ?? 0} hard closed updates finished and ${result.failedCount} failed.${firstError ? ` ${firstError}` : ''}`,
         CommonMessage.Error,
         { timeOut: CommonTimeouts.Error }
       );
@@ -2788,7 +2788,7 @@ clearCheckStockLocal(): void {
       return `Year must be ${this.accountingYearMax} or earlier.`;
     }
 
-    return 'Enter a valid year.';
+    return 'Please enter a valid year.';
   }
 
   showClosedPeriodPermissionDenied(message: string): void {

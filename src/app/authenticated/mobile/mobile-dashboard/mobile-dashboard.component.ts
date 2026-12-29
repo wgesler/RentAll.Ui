@@ -482,7 +482,7 @@ export class MobileDashboardComponent extends PropertyMaintenanceBase implements
     const organizationId = (this.authService.getUser()?.organizationId || '').trim();
     const selectedOfficeId = this.resolveScheduleExportOfficeId();
     if (!organizationId || selectedOfficeId == null) {
-      this.toastr.warning('The organization or office is not available. Please select an office.', CommonMessage.Error);
+      this.toastr.warning('Please select an office and try again.', CommonMessage.Error);
       return;
     }
 

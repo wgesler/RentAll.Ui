@@ -47,7 +47,7 @@
     <p>{{ loadingMessage }}</p>
   </div>
 } @else if (isServiceError) {
-  <p class="empty-msg">{{ isShowingDrafts ? 'Unable to load receipt drafts.' : 'Unable to load receipts.' }}</p>
+  <p class="empty-msg">{{ isShowingDrafts ? 'The receipt drafts could not be loaded. Please try again later, or contact your administrator.' : 'The receipts could not be loaded. Please try again later, or contact your administrator.' }}</p>
 } @else {
   <div class="mat list-layout-standard dbg-band-main" [class.shell-list-tab-layout]="embeddedInMaintenance">
     <div class="tableDiv">

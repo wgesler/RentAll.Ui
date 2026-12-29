@@ -185,14 +185,14 @@ export class ReconcileAccountReportComponent extends BaseDocumentComponent imple
       fileName: this.buildReportFileName(),
       documentType: this.resolveReportDocumentType(),
       noPreviewMessage: 'No reconciliation report is available to download.',
-      noSelectionMessage: 'The organization or office is not available. Please select an office.'
+      noSelectionMessage: 'Please select an office and try again.'
     };
     await super.onDownload(downloadConfig);
   }
 
   exportReportToExcel(): void {
     if (!this.canUseReportDocuments || !this.reportResult) {
-      this.toastr.warning('No reconciliation report is available to export.', 'No Preview');
+      this.toastr.warning('There is no reconciliation report to export.', 'No Preview');
       return;
     }
 
@@ -202,7 +202,7 @@ export class ReconcileAccountReportComponent extends BaseDocumentComponent imple
 
   async saveReportDocument(): Promise<void> {
     if (!this.canUseReportDocuments) {
-      this.toastr.warning('No reconciliation report is available to save.', 'No Preview');
+      this.toastr.warning('There is no reconciliation report to save.', 'No Preview');
       return;
     }
 
@@ -211,7 +211,7 @@ export class ReconcileAccountReportComponent extends BaseDocumentComponent imple
     try {
       const config = this.getDocumentConfig();
       if (!config.organizationId || !config.selectedOfficeId) {
-        this.toastr.warning('The organization or office is not available. Please select an office.', 'Missing Data');
+        this.toastr.warning('Please select an office and try again.', 'Missing Data');
         return;
       }
 
@@ -238,7 +238,7 @@ export class ReconcileAccountReportComponent extends BaseDocumentComponent imple
     } catch (error) {
       const detail = this.utilityService.extractApiErrorMessage(error);
       this.toastr.error(
-        detail ? `Document generation failed. ${detail}` : 'Document generation failed. Please try again.',
+        detail ? `The document could not be created. ${detail}` : 'The document could not be created. Please try again later, or contact your administrator.',
         'Error'
       );
     } finally {
@@ -385,8 +385,8 @@ export class ReconcileAccountReportComponent extends BaseDocumentComponent imple
           ? error.error
           : error.error?.title || error.error?.message || error.message;
         this.noActivityMessage = apiMessage
-          ? `Unable to load reconciliation report data: ${apiMessage}`
-          : 'Unable to load reconciliation report data.';
+          ? `The reconciliation report could not be loaded: ${apiMessage}`
+          : 'The reconciliation report could not be loaded. Please try again later, or contact your administrator.';
         this.markViewForCheck();
       }
     });

@@ -46,7 +46,7 @@ export class AgentComponent implements OnInit, OnDestroy, OnChanges {
 
   globalOfficeId: number | null = null;
   agentCodeLabel = 'Agent Code';
-  agentCodeRequiredText = 'Agent Code is required';
+  agentCodeRequiredText = 'Agent Code is required.';
   routeAgentId: string | null = null;
   agent: AgentResponse;
   form: FormGroup;
@@ -313,7 +313,7 @@ export class AgentComponent implements OnInit, OnDestroy, OnChanges {
   applyAgentLabels(): void {
     const officeId = this.agentLabelOfficeId();
     this.agentCodeLabel = this.terminologyService.replaceAgent('Agent Code', officeId);
-    this.agentCodeRequiredText = this.terminologyService.replaceAgent('Agent Code is required', officeId);
+    this.agentCodeRequiredText = this.terminologyService.replaceAgent('Agent Code is required.', officeId);
     this.markViewForCheck();
   }
 

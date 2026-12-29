@@ -22,7 +22,7 @@ export class NumberLogViewDialogComponent {
   copy(): void {
     navigator.clipboard.writeText(this.data.text).then(
       () => this.toastr.success('Number request / response copied.'),
-      () => this.toastr.error('Could not copy to the clipboard.')
+      () => this.toastr.error('The text could not be copied. Please try again.', 'Error')
     );
   }
 

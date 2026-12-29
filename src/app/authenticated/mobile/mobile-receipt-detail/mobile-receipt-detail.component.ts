@@ -298,7 +298,7 @@ export class MobileReceiptDetailComponent extends ReceiptComponent implements On
   override emitWorkOrderSelection(selection: WorkOrderSelection): void {
     const workOrderId = (selection.workOrderId || '').trim();
     if (!workOrderId) {
-      this.mobileToastr.error('Unable to open work order: missing navigation context.', 'Work Order');
+      this.mobileToastr.error('The work order could not be opened. Please refresh the page and try again.', 'Work Order');
       return;
     }
 
@@ -364,7 +364,7 @@ export class MobileReceiptDetailComponent extends ReceiptComponent implements On
           }
           void this.applyLoadedReceiptDraft(draft);
         },
-        error: () => this.mobileToastr.error('Unable to load receipt draft.', 'Error')
+        error: () => this.mobileToastr.error('The receipt draft could not be loaded. Please try again later, or contact your administrator.', 'Error')
       });
   }
 
@@ -540,7 +540,7 @@ export class MobileReceiptDetailComponent extends ReceiptComponent implements On
         return title;
       }
     }
-    return 'Unable to save receipt draft.';
+    return 'The receipt draft could not be saved. Please try again later, or contact your administrator.';
   }
 
   buildMobileReceiptDraftRequest() {

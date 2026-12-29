@@ -555,7 +555,7 @@ export class DocumentHealthComponent implements OnInit, OnDestroy {
       this.showUnresolvedIssues(key, result, !canFix ? ['Fix is not available for manual journal entries — correct in General Ledger.'] : []);
       if (showToast) {
         this.toastr.warning(
-          canFix ? `${issues.length} issue(s) found — review below or click Fix.` : `${issues.length} issue(s) require manual correction.`,
+          canFix ? `${issues.length} ${issues.length === 1 ? 'issue was' : 'issues were'} found. Please review below, or click Fix.` : `${issues.length} ${issues.length === 1 ? 'issue needs' : 'issues need'} to be corrected by hand.`,
           label
         );
       }
@@ -568,7 +568,7 @@ export class DocumentHealthComponent implements OnInit, OnDestroy {
       if (result.summary.isClean) {
         this.toastr.success('No issues found.', label);
       } else {
-        this.toastr.warning('Issues reported but no detail rows returned — run Check again.', label);
+        this.toastr.warning('Issues were found, but the details could not be loaded. Please run Check again.', label);
       }
     }
   }
@@ -658,7 +658,7 @@ export class DocumentHealthComponent implements OnInit, OnDestroy {
     this.issueRows = combinedIssues;
     this.showIssueHint = true;
     this.unresolvedHint = `Fix All finished with unresolved issues in ${unresolvedOutcomes.length} document type(s). Details are listed below.`;
-    this.toastr.error(`Fix All finished — ${unresolvedOutcomes.length} type(s) still have issues. Created ${totalCreated}, skipped ${totalSkipped}.`);
+    this.toastr.error(`Fix All finished, but ${unresolvedOutcomes.length} document ${unresolvedOutcomes.length === 1 ? 'type still has' : 'types still have'} issues. Created ${totalCreated}, skipped ${totalSkipped}.`, 'Fix All');
     this.persistSessionState();
     this.cdr.markForCheck();
   }

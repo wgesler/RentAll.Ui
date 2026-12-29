@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { SelectionModel } from '@angular/cdk/collections';
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, TemplateRef, ViewChild, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { RouterUrl } from '../../../../app.routes';
@@ -195,14 +194,11 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
         this.buildInvoicesDisplay();
         this.markViewForCheck();
       },
-      error: (error: HttpErrorResponse) => {
+      error: () => {
         this.invoices = [];
         this.invoicesDisplay = [];
         this.isServiceError = true;
-        const message = typeof error?.error === 'string'
-          ? error.error
-          : error.error?.title || error.error?.message || error.message || 'Unable to load missing invoice report.';
-        this.toastr.error(message, 'Missing Invoice Report');
+        this.toastr.error('The missing invoice report could not be loaded. Please try again later, or contact your administrator.', 'Missing Invoice Report');
         this.markViewForCheck();
       }
     });
@@ -320,7 +316,7 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
   onCreateInvoice(rowDisplay: MissingInvoiceReportDisplay): void {
     const preview = this.resolveInvoicePreview(rowDisplay);
     if (!preview) {
-      this.toastr.warning('No invoice preview is available for this row.', 'Missing Invoice Report');
+      this.toastr.warning('There is no preview for this row.', 'Missing Invoice Report');
       return;
     }
 
@@ -338,7 +334,7 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
   openInvoiceEditor(rowDisplay: MissingInvoiceReportDisplay): void {
     const source = this.resolveInvoicePreview(rowDisplay);
     if (!source || !this.canOpenInvoiceSource(source)) {
-      this.toastr.warning('No invoice is available to open for this row.', 'Missing Invoice Report');
+      this.toastr.warning('There is no invoice for this row.', 'Missing Invoice Report');
       return;
     }
 
@@ -360,7 +356,7 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
   onCreateSelectedInvoices(): void {
     const previews = this.getSelectedInvoicePreviews();
     if (previews.length === 0) {
-      this.toastr.warning('Please select an invoice to be created.', 'Missing Invoice Report');
+      this.toastr.warning('Please select an invoice to create.', 'Missing Invoice Report');
       return;
     }
 
@@ -378,7 +374,7 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
 
     const organizationId = (this.authService.getUser()?.organizationId ?? previews[0]?.organizationId ?? '').trim();
     if (!organizationId) {
-      this.toastr.error('Organization is required to create invoices.', CommonMessage.Error);
+      this.toastr.error('The invoices could not be created. Please log in again.', CommonMessage.Error);
       return;
     }
 
@@ -603,7 +599,7 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
       },
       error: () => {
         rowDisplay.ignore = previousValue;
-        this.toastr.error('Unable to update ignore.', 'Missing Invoice Report');
+        this.toastr.error('The ignore setting could not be saved. Please try again later, or contact your administrator.', 'Missing Invoice Report');
         this.markViewForCheck();
       }
     });

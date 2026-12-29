@@ -38,7 +38,7 @@
                   <mat-hint>Applies to all states</mat-hint>
                 }
                   @if (form.get('stateCode')?.hasError('required') && form.get('stateCode')?.touched) {
-                    <mat-error>State is required</mat-error>
+                    <mat-error>State is required.</mat-error>
                   }
                 </mat-form-field>
 
@@ -46,7 +46,7 @@
                   <mat-label>Form Name</mat-label>
                   <input matInput formControlName="formName" required>
                   @if (form.get('formName')?.hasError('required') && form.get('formName')?.touched) {
-                    <mat-error>Form Name is required</mat-error>
+                    <mat-error>Form Name is required.</mat-error>
                   }
                 </mat-form-field>
               </div>

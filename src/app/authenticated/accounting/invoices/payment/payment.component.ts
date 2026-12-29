@@ -248,7 +248,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     if (!this.isAddMode && !this.payment?.paymentId) {
-      this.toastr.error('Payment is still loading.', 'Error');
+      this.toastr.error('The payment is still loading. Please wait a moment and try again.', 'Error');
       return;
     }
 
@@ -1259,7 +1259,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
       next: (payment: PaymentResponse) => this.applyLoadedPayment(payment),
       error: (_err: HttpErrorResponse) => {
         if (!refreshOnly) {
-          this.toastr.error('Unable to load payment.', 'Error');
+          this.toastr.error('The payment could not be loaded. Please try again later, or contact your administrator.', 'Error');
         }
       }
     });
@@ -1507,7 +1507,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
 
   saveOwnerInboundPayment(paymentDate: string, paymentTypeId: number | null, amount: number, costCodeId: number): void {
     if (!this.isAddMode && !this.payment?.paymentId) {
-      this.toastr.error('Payment is still loading.', 'Error');
+      this.toastr.error('The payment is still loading. Please wait a moment and try again.', 'Error');
       return;
     }
     const lines = this.splitsFormArray.controls.map(control => ({
@@ -1540,7 +1540,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     if (allocations.some(allocation => !allocation.ownerId)) {
-      this.toastr.error('The property does not have an owner.', 'Error');
+      this.toastr.error('The property does not have an owner. Please add an owner to the property first.', 'Error');
       return;
     }
 
@@ -1844,11 +1844,10 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
 
   showAllocationMismatchToast(): void {
     this.cdr.markForCheck();
-    const lineCount = this.splitsFormArray.length;
     const splitTotal = this.getDisplayedSplitTotal();
     const paymentTotal = this.getPaymentAmountValue();
     this.toastr.error(
-      `${lineCount} ledger line${lineCount === 1 ? '' : 's'} totaling $${this.formatter.currency(splitTotal)}; payment amount is $${this.formatter.currency(paymentTotal)}.`,
+      `The ledger lines total $${this.formatter.currency(splitTotal)}, but the payment amount is $${this.formatter.currency(paymentTotal)}. Please correct the amounts so they match.`,
       'Error'
     );
   }
@@ -1971,7 +1970,7 @@ export class PaymentComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     this.toastr.error(
-      this.utilityService.extractApiErrorMessage(err) || 'Unable to save payment.',
+      this.utilityService.extractApiErrorMessage(err) || 'The payment could not be saved. Please try again later, or contact your administrator.',
       'Error'
     );
     this.restoreDocumentAfterClosedSaveFailure();

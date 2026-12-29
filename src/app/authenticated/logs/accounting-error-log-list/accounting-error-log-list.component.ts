@@ -101,7 +101,7 @@ export class AccountingErrorLogListComponent implements OnInit, OnChanges, OnDes
   copyNumberError(row: AccountingErrorLogResponse): void {
     navigator.clipboard.writeText(this.mappingService.mapAccountingErrorLogToNumberViewText(row)).then(
       () => this.toastr.success('Number request / response copied.'),
-      () => this.toastr.error('Could not copy to the clipboard.')
+      () => this.toastr.error('The text could not be copied. Please try again.', 'Error')
     );
   }
   //#endregion

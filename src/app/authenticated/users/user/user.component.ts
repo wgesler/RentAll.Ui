@@ -336,7 +336,7 @@ export class UserComponent implements OnInit, OnChanges, OnDestroy {
     };
 
     if (!this.isCurrentUserSuperAdmin && this.isSuperAdminAssignmentAttempt(userRequest.userGroups)) {
-      this.toastr.error('Only Super Admin users can assign the Super Admin role.', CommonMessage.Error);
+      this.toastr.error('You are not authorized to assign the Super Admin role. Please contact your administrator.', CommonMessage.Error);
       this.isSubmitting = false;
       return;
     }

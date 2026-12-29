@@ -125,7 +125,7 @@ export class CreditReportComponent implements OnInit, OnChanges, OnDestroy {
       error: () => {
         this.isServiceError = true;
         this.hasProcessed = true;
-        this.toastr.error('Unable to read the credit report.', CommonMessage.Error);
+        this.toastr.error('The credit report could not be read. Please check the file and try again.', CommonMessage.Error);
         this.emitCreateDisabled();
         this.markViewForCheck();
       }
@@ -190,7 +190,7 @@ export class CreditReportComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.isCreatingDrafts = false;
-        this.toastr.error('Unable to create draft receipts.', CommonMessage.Error);
+        this.toastr.error('The draft receipts could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.emitCreateDisabled();
         this.markViewForCheck();
       }
@@ -217,7 +217,7 @@ export class CreditReportComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.isSavingMatches = false;
-        this.toastr.error('Unable to save matches.', CommonMessage.Error);
+        this.toastr.error('The matches could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -442,7 +442,7 @@ export class CreditReportComponent implements OnInit, OnChanges, OnDestroy {
       });
     })).subscribe({
       next: () => this.toastr.success('Draft updated.', CommonMessage.Success),
-      error: () => this.toastr.error('Unable to update the card.', CommonMessage.Error)
+      error: () => this.toastr.error('The card could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error)
     });
   }
 
@@ -454,7 +454,7 @@ export class CreditReportComponent implements OnInit, OnChanges, OnDestroy {
       return this.receiptService.updateReceipt(this.mappingService.mapReceiptUpdateRequest(receipt, { bankCardId, vendorId: null }));
     })).subscribe({
       next: () => this.toastr.success('Receipt updated.', CommonMessage.Success),
-      error: () => this.toastr.error('Unable to update the card.', CommonMessage.Error)
+      error: () => this.toastr.error('The card could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error)
     });
   }
 
@@ -492,7 +492,7 @@ export class CreditReportComponent implements OnInit, OnChanges, OnDestroy {
           this.removeLineFromReport(line);
           this.toastr.success('Draft deleted.', CommonMessage.Success);
         },
-        error: () => this.toastr.error('Unable to delete the draft.', CommonMessage.Error)
+        error: () => this.toastr.error('The draft could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error)
       });
       return;
     }
@@ -502,7 +502,7 @@ export class CreditReportComponent implements OnInit, OnChanges, OnDestroy {
           this.removeLineFromReport(line);
           this.toastr.success('Receipt deleted.', CommonMessage.Success);
         },
-        error: () => this.toastr.error('Unable to delete the receipt.', CommonMessage.Error)
+        error: () => this.toastr.error('The receipt could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error)
       });
       return;
     }

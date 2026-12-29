@@ -474,7 +474,7 @@ export class PropertyComponent implements OnInit, OnChanges, AfterViewInit, OnDe
     const isPublicOwnerUpsertMode = publicOwnerToken.length > 0;
     const hasAccessToken = !!String(this.authService.getAuthData()?.accessToken || '').trim();
     if (!isPublicOwnerUpsertMode && !hasAccessToken) {
-      this.toastr.error('Unable to save property. This endpoint requires an authenticated session.', CommonMessage.Error);
+      this.toastr.error('Your session has ended. Please log in and try again.', CommonMessage.Error);
       onComplete?.(false);
       return;
     }
@@ -497,7 +497,7 @@ export class PropertyComponent implements OnInit, OnChanges, AfterViewInit, OnDe
     if (isPropertyUpdate) {
       if (!this.property) {
         this.isSubmitting = false;
-        this.toastr.error('Property is not loaded. Refresh and try again.', CommonMessage.Error);
+        this.toastr.error('The property is not loaded. Please refresh the page and try again.', CommonMessage.Error);
         onComplete?.(false);
         return;
       }
@@ -511,7 +511,7 @@ export class PropertyComponent implements OnInit, OnChanges, AfterViewInit, OnDe
         ).subscribe({
           next: (response) => {
             if (!response) {
-              this.toastr.error('Unable to save property.', CommonMessage.Error);
+              this.toastr.error('The property could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
               onComplete?.(false);
               return;
             }
@@ -531,7 +531,7 @@ export class PropertyComponent implements OnInit, OnChanges, AfterViewInit, OnDe
           },
           error: (error: unknown) => {
             const apiMessage = this.getApiErrorMessage(error);
-            this.toastr.error((apiMessage || 'Unable to save property.').toString(), CommonMessage.Error);
+            this.toastr.error((apiMessage || 'The property could not be saved. Please try again later, or contact your administrator.').toString(), CommonMessage.Error);
             onComplete?.(false);
           }
         });
@@ -575,7 +575,7 @@ export class PropertyComponent implements OnInit, OnChanges, AfterViewInit, OnDe
       this.ownersService.upsertPropertyByContext(publicOwnerToken, propertyRequest).pipe(take(1),finalize(() => { this.isSubmitting = false; })).subscribe({
         next: (response) => {
           if (!response) {
-            this.toastr.error('Unable to save property.', CommonMessage.Error);
+            this.toastr.error('The property could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
             onComplete?.(false);
             return;
           }
@@ -595,7 +595,7 @@ export class PropertyComponent implements OnInit, OnChanges, AfterViewInit, OnDe
         },
         error: (error: unknown) => {
           const apiMessage = this.getApiErrorMessage(error);
-          this.toastr.error((apiMessage || 'Unable to save property.').toString(), CommonMessage.Error);
+          this.toastr.error((apiMessage || 'The property could not be saved. Please try again later, or contact your administrator.').toString(), CommonMessage.Error);
           onComplete?.(false);
         }
       });
@@ -931,7 +931,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
         return void 0;
       }),
       catchError(() => {
-        this.toastr.error('Property created, but failed to copy Property Information.', CommonMessage.Error, PartialResultToast);
+        this.toastr.error('The property was created, but its Property Information could not be copied. Please enter it by hand.', CommonMessage.Error, PartialResultToast);
         return of(void 0);
       })
     );
@@ -975,7 +975,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
             return void 0;
           }),
           catchError(() => {
-            this.toastr.error('Property created, but failed to link copied property contacts.', CommonMessage.Error, PartialResultToast);
+            this.toastr.error('The property was created, but its contacts could not be linked. Please link them by hand.', CommonMessage.Error, PartialResultToast);
             return of(void 0);
           })
         );
@@ -1373,7 +1373,7 @@ notifyOwnerShellContextChangedIfEmbedded(): void {
         }).pipe(take(1)).subscribe();
       },
       error: () => {
-        this.toastr.error('Failed to load contact.');
+        this.toastr.error('The contact could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }

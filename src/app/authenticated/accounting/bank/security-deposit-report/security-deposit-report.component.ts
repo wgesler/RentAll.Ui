@@ -327,7 +327,7 @@ export class SecurityDepositReportComponent extends BaseDocumentComponent implem
 
     this.form.patchValue({ reportHtml: '' }, { emitEvent: false });
     this.clearPreview();
-    this.toastr.warning('No security deposit report HTML template found for this property.', 'No Template');
+    this.toastr.warning('The security deposit report template could not be found. Please contact your administrator.', 'No Template');
     this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'template');
     this.markViewForCheck();
   }
@@ -437,7 +437,7 @@ export class SecurityDepositReportComponent extends BaseDocumentComponent implem
   //#region Document Actions
   async saveReport(): Promise<void> {
     if (!this.detail || !this.selectedOffice || !this.previewIframeHtml) {
-      this.toastr.warning('Security deposit report is not ready to save.', 'Missing Selection');
+      this.toastr.warning('The report is not ready. Please wait a moment and try again.', 'Missing Selection');
       return;
     }
 
@@ -495,7 +495,7 @@ export class SecurityDepositReportComponent extends BaseDocumentComponent implem
 
   override async onEmail(): Promise<void> {
     if (!this.detail || !this.previewIframeHtml) {
-      this.toastr.warning('Security deposit report is not ready to email.', 'No Report');
+      this.toastr.warning('The report is not ready. Please wait a moment and try again.', 'No Report');
       return;
     }
 
@@ -555,14 +555,14 @@ export class SecurityDepositReportComponent extends BaseDocumentComponent implem
 
   override async onDownload(): Promise<void> {
     if (!this.detail) {
-      this.toastr.warning('Security deposit report is not ready to download.', 'No Report');
+      this.toastr.warning('The report is not ready. Please wait a moment and try again.', 'No Report');
       return;
     }
 
     const downloadConfig: DownloadConfig = {
       fileName: this.buildReportFileName('pdf'),
       documentType: DocumentType.SecurityDepositReport,
-      noPreviewMessage: 'Security deposit report is not ready to download.',
+      noPreviewMessage: 'The report is not ready. Please wait a moment and try again.',
       noSelectionMessage: 'The organization or office is not available. Please select an office.'
     };
 

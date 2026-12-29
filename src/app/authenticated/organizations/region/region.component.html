@@ -29,7 +29,7 @@
                 <mat-label>Region Code</mat-label>
                 <input matInput #firstInput formControlName="regionCode" required (input)="onCodeInput($event)">
                 @if (form.get('regionCode')?.hasError('required') && form.get('regionCode')?.touched) {
-                  <mat-error>Region Code is required</mat-error>
+                  <mat-error>Region Code is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -37,7 +37,7 @@
                 <mat-label>Name</mat-label>
                 <input matInput formControlName="name" required>
                 @if (form.get('name')?.hasError('required') && form.get('name')?.touched) {
-                  <mat-error>Name is required</mat-error>
+                  <mat-error>Name is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -55,7 +55,7 @@
                   }
                 </mat-select>
                 @if (form.get('officeId')?.hasError('required') && form.get('officeId')?.touched) {
-                  <mat-error>Office is required</mat-error>
+                  <mat-error>Office is required.</mat-error>
                 }
               </mat-form-field>
             </div>

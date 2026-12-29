@@ -118,7 +118,7 @@ export class PartnerComponent implements OnInit, OnChanges, OnDestroy {
           this.closed.emit({ saved: true, partnerId: created.partnerId });
         },
         error: () => {
-          this.toastr.error('Unable to create partner lead.', CommonMessage.Error);
+          this.toastr.error('The partner lead could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
           this.isSavingPartnerLead = false;
         }
       });
@@ -139,7 +139,7 @@ export class PartnerComponent implements OnInit, OnChanges, OnDestroy {
         this.closed.emit({ saved: true, partnerId: row.partnerId });
       },
       error: () => {
-        this.toastr.error('Unable to update partner lead.', CommonMessage.Error);
+        this.toastr.error('The partner lead could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.isSavingPartnerLead = false;
       }
     });

@@ -431,7 +431,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
 
   deleteInvoice(invoice: InvoiceResponse): void {
     if (this.invoiceHasAppliedPayments(invoice)) {
-      this.toastr.error('Invoices with payments applied may not be deleted.', CommonMessage.Error);
+      this.toastr.error('Invoices with payments applied cannot be deleted.', CommonMessage.Error);
       return;
     }
 
@@ -452,7 +452,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       error: (err: HttpErrorResponse) => {
         const message = typeof err?.error === 'string'
           ? err.error
-          : err?.error?.message ?? 'Unable to delete invoice.';
+          : err?.error?.message ?? 'The invoice could not be deleted. Please try again later, or contact your administrator.';
         this.toastr.error(message, CommonMessage.Error);
         this.markViewForCheck();
       }
@@ -561,7 +561,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
 
     this.invoiceDocumentService.printInvoice(invoice).pipe(take(1)).subscribe({
       error: (err: Error) => {
-        this.toastr.error(err?.message || 'Failed to print invoice.', CommonMessage.Error);
+        this.toastr.error(this.invoiceDocumentService.getErrorMessage(err, 'The invoice could not be printed. Please try again later, or contact your administrator.'), CommonMessage.Error);
       }
     });
   }
@@ -581,7 +581,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
         this.toastr.success('Invoice downloaded.', CommonMessage.Success);
       },
       error: (err: Error) => {
-        this.toastr.error(err?.message || 'Failed to download invoice.', CommonMessage.Error);
+        this.toastr.error(this.invoiceDocumentService.getErrorMessage(err, 'The invoice could not be downloaded. Please try again later, or contact your administrator.'), CommonMessage.Error);
       }
     });
   }
@@ -881,14 +881,14 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     }
     // Only the checked invoices, grouped into charges by each payer's Charge Grouping.
     if (!this.showProcessPaymentButton) {
-      this.toastr.warning('Check the CC or ACH invoices to process.');
+      this.toastr.warning('Please check the CC or ACH invoices to process.', 'Payments');
       return;
     }
     const charges = this.invoicesDisplay
       .filter(row => this.selectedInvoiceIds.has(String(row.invoiceId)))
       .filter(row => String(row?.reservationId || '').trim() && this.roundCurrencyValue(Number(row?.dueAmountValue) || 0) > 0.005);
     if (charges.length === 0) {
-      this.toastr.warning('None of the checked invoices have a balance due.');
+      this.toastr.warning('None of the checked invoices have a balance due.', 'Payments');
       return;
     }
 
@@ -1533,7 +1533,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   downloadSelectedInvoices(): void {
     const invoiceIds = Array.from(this.selectedInvoiceIds);
     if (invoiceIds.length === 0) {
-      this.toastr.warning('Select one or more invoices to download.', 'Download');
+      this.toastr.warning('Please select one or more invoices to download.', 'Download');
       return;
     }
 
@@ -1548,7 +1548,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
         this.markViewForCheck();
       },
       error: (err: Error) => {
-        this.toastr.error(err?.message || 'Failed to download invoices.', CommonMessage.Error);
+        this.toastr.error(this.invoiceDocumentService.getErrorMessage(err, 'The invoices could not be downloaded. Please try again later, or contact your administrator.'), CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -1560,7 +1560,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     }
     const invoiceIds = Array.from(this.selectedInvoiceIds);
     if (invoiceIds.length === 0) {
-      this.toastr.warning('Select one or more invoices to export.', 'Export');
+      this.toastr.warning('Please select one or more invoices to export.', 'Export');
       return;
     }
 
@@ -1653,13 +1653,13 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
             URL.revokeObjectURL(url);
           },
           error: () => {
-            this.toastr.error('Failed to load property details for invoice export.', CommonMessage.Error);
+            this.toastr.error('The property details could not be loaded for the export. Please try again later, or contact your administrator.', CommonMessage.Error);
             this.markViewForCheck();
           }
         });
       },
       error: () => {
-        this.toastr.error('Failed to export invoices.', CommonMessage.Error);
+        this.toastr.error('The invoices could not be exported. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -2017,7 +2017,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Failed to apply payment', CommonMessage.Error);
+        this.toastr.error('The payment could not be applied. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -2345,13 +2345,13 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
       this.paymentOfficeId = null;
       const officeId = this.selectedOffice?.officeId ?? this.officeId ?? null;
       if (!officeId) {
-        this.toastr.warning('Please select an office first');
+        this.toastr.warning('Please select an office first.', 'Payment');
         return;
       }
       this.paymentOfficeId = officeId;
     } else if (!this.paymentOfficeId) {
       // Row-level "$" applies against that invoice's office context.
-      this.toastr.warning('Unable to determine office for selected invoice.');
+      this.toastr.warning('The payment could not be created. Please refresh the page and try again.', 'Payment');
       return;
     }
 
@@ -2443,17 +2443,17 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
 
     // Validate form fields
     if (!this.selectedPaymentCostCodeId || !this.selectedPaymentCostCode) {
-      this.toastr.warning('Please select a cost code');
+      this.toastr.warning('Please select a cost code.', 'Payment');
       return;
     }
 
     if (!this.utilityService.toDateOnlyJsonString(this.paymentDate)) {
-      this.toastr.warning('Please select a payment date');
+      this.toastr.warning('Please select a payment date.', 'Payment');
       return;
     }
 
     if (this.paymentAmount === 0) {
-      this.toastr.warning('Please enter an amount');
+      this.toastr.warning('Please enter an amount.', 'Payment');
       return;
     }
 
@@ -2471,7 +2471,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
           .filter((id): id is string => id !== null && id !== undefined && id !== '');
 
     if (invoiceIdsToApply.length === 0) {
-      this.toastr.warning('No invoices available to apply payment to');
+      this.toastr.warning('There are no invoices to apply the payment to.', 'Payment');
       return;
     }
 
@@ -2489,14 +2489,14 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     });
 
     if (invoicesWithPayments.length === 0) {
-      this.toastr.warning('No payments have been applied to any invoices');
+      this.toastr.warning('Please apply the payment to at least one invoice.', 'Payment');
       return;
     }
 
     this.syncPaymentHeaderFromDisplayApplyAmounts();
 
     if (!this.isRemainingAmountZero()) {
-      this.toastr.warning(`Remaining amount must be $0.00 before submitting. Current remaining: ${this.remainingAmountDisplay}`);
+      this.toastr.warning(`The remaining amount must be $0.00 before submitting. It is currently ${this.remainingAmountDisplay}.`, 'Payment');
       return;
     }
 
@@ -2509,7 +2509,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     const totalAmount = this.sumCurrencyValues(allocations.map(allocation => allocation.amount));
     const request = this.buildApplyInvoicePaymentRequest(totalAmount, { allocations });
     if (!request) {
-      this.toastr.warning('Unable to build payment request');
+      this.toastr.warning('The payment could not be created. Please refresh the page and try again.', 'Payment');
       return;
     }
 
@@ -2527,7 +2527,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   applyPayment(invoiceIds: string[]): void {
     const request = this.buildApplyInvoicePaymentRequest(this.roundCurrencyValue(this.paymentAmount), { invoiceIds });
     if (!request) {
-      this.toastr.warning('Unable to build payment request');
+      this.toastr.warning('The payment could not be created. Please refresh the page and try again.', 'Payment');
       return;
     }
 

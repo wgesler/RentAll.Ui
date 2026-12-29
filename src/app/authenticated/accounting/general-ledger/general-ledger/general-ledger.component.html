@@ -1,7 +1,7 @@
 @if (isPageReady) {
   @if (!isAddMode && (isServiceError || !journalEntry)) {
     <div class="general-ledger-empty-state">
-      <p>Unable to load journal entry details.</p>
+      <p>The journal entry details could not be loaded. Please try again later, or contact your administrator.</p>
     </div>
   } @else {
     <form [formGroup]="form" class="info-form mb-8 form-standard-top-padding general-ledger-form" (ngSubmit)="saveJournalEntry()">

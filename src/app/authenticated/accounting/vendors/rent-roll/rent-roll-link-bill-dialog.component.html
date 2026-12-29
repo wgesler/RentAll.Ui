@@ -26,7 +26,7 @@
         <span>Loading bills and card charges...</span>
       </div>
     } @else if (loadError) {
-      <p class="rent-roll-link-bill-empty">Unable to load bills and card charges.</p>
+      <p class="rent-roll-link-bill-empty">The bills and card charges could not be loaded. Please try again later, or contact your administrator.</p>
     } @else if (billOptions.length === 0) {
       <p class="rent-roll-link-bill-empty">No matching unlinked bills or card charges found for this line, property, vendor, and period.</p>
     } @else {

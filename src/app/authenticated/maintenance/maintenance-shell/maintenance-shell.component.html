@@ -1,6 +1,6 @@
 @if (isServiceError) {
   <div class="loading-container">
-    <p>Unable to load property.</p>
+    <p>The property could not be loaded. Please try again later, or contact your administrator.</p>
   </div>
 } @else {
   <div class="flex content-card-wrap justify-center">
@@ -69,7 +69,7 @@
                 }
               </mat-select>
               @if (showPropertyRequiredErrorForWorkOrder || showPropertyRequiredErrorForReceipt) {
-                <mat-error>Property Code is required</mat-error>
+                <mat-error>Property Code is required.</mat-error>
               }
             </mat-form-field>
 

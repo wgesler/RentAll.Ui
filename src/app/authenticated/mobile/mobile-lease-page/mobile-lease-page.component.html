@@ -4,7 +4,7 @@
       <mat-spinner [diameter]="36"></mat-spinner>
     </div>
   } @else if (loadFailed || !reservation) {
-    <p class="mobile-lease-status">Unable to load this lease.</p>
+    <p class="mobile-lease-status">This lease could not be loaded. Please try again later, or contact your administrator.</p>
   } @else {
     <div class="mobile-list-actions">
       <button mat-raised-button color="accent" type="button" (click)="emailLease()">

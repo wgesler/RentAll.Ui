@@ -62,7 +62,7 @@ export class TerminologyComponent implements OnInit, OnDestroy, OnChanges {
     }
     const officeId = this.isAddMode ? this.officeId : this.terminology?.officeId;
     if (officeId == null || officeId <= 0) {
-      this.toastr.error('Select an office before saving a term.', CommonMessage.Error);
+      this.toastr.error('Please select an office before saving a term.', CommonMessage.Error);
       return;
     }
     const user = this.authService.getUser();
@@ -122,7 +122,7 @@ export class TerminologyComponent implements OnInit, OnDestroy, OnChanges {
       },
       error: () => {
         this.isServiceError = true;
-        this.toastr.error('Unable to load term.', CommonMessage.Error);
+        this.toastr.error('The term could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -140,7 +140,7 @@ export class TerminologyComponent implements OnInit, OnDestroy, OnChanges {
 
   //#region Helper Methods
   showSaveError(err: HttpErrorResponse): void {
-    this.toastr.error(err.status === 409 ? 'This term already exists for the office.' : 'Unable to save term.', CommonMessage.Error);
+    this.toastr.error(err.status === 409 ? 'This term already exists for this office. Please enter a different one.' : 'The term could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
   }
   //#endregion
 

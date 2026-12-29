@@ -133,7 +133,7 @@ export class EmailTemplateListComponent implements OnInit, OnChanges, OnDestroy 
       return;
     }
     if (this.organizationId.toLowerCase() === SYSTEM_ORGANIZATION_ID) {
-      this.toastr.error('Email templates cannot be saved on the system default.');
+      this.toastr.error('Email templates cannot be saved on the system default.', 'Email Templates');
       return;
     }
     const saveForOffice = this.officeCount > 1 && this.officeId != null && this.officeId > 0;
@@ -156,8 +156,8 @@ export class EmailTemplateListComponent implements OnInit, OnChanges, OnDestroy 
         this.emailHtmlService.remember(this.organizationId, saveForOffice ? this.officeId : null, response);
       },
       error: (err: HttpErrorResponse) => {
-        const message = err?.error?.message || 'Email template could not be saved.';
-        this.toastr.error(message);
+        const message = err?.error?.message || 'The email template could not be saved. Please try again later, or contact your administrator.';
+        this.toastr.error(message, 'Email Templates');
       }
     });
   }
@@ -188,7 +188,7 @@ export class EmailTemplateListComponent implements OnInit, OnChanges, OnDestroy 
         this.template = null;
         this.sourceLabel = '';
         this.isPageReady = true;
-        this.toastr.error('Email templates could not be loaded.');
+        this.toastr.error('The email templates could not be loaded. Please try again later, or contact your administrator.', 'Email Templates');
       }
     });
   }

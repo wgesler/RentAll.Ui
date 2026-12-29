@@ -106,7 +106,7 @@ export class PartnerListComponent implements OnInit, OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to delete partner lead.', CommonMessage.Error);
+        this.toastr.error('The partner lead could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -203,7 +203,7 @@ export class PartnerListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.applyPartnerLeadStateId(event.partnerId, previousLeadStateId);
-        this.toastr.error('Unable to update partner lead.', CommonMessage.Error);
+        this.toastr.error('The partner lead could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -227,7 +227,7 @@ export class PartnerListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.applyPartnerIsActiveValue(event.partnerId, previousValue);
-        this.toastr.error('Unable to update partner lead.', CommonMessage.Error);
+        this.toastr.error('The partner lead could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

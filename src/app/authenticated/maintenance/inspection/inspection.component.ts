@@ -551,7 +551,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
       },
       error: () => {
         this.isServiceError = true;
-        this.toastr.error('Failed to save template/inspection draft', CommonMessage.Error);
+        this.toastr.error('The inspection draft could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
         onComplete?.(false);
       }
     });
@@ -850,7 +850,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
       },
       error: () => {
         applyLocalClear();
-        this.toastr.error('Some photos could not be deleted from storage.', CommonMessage.Error);
+        this.toastr.error('Some photos could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
         autoSaveClearedInspection();
       }
     });
@@ -895,7 +895,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
     this.shellReservationFieldTouched = true;
     this.emitShellStateOutputs();
     this.cdr.markForCheck();
-    this.toastr.error('Reservation is required for Move-In and Move-Out inspections.', CommonMessage.Error);
+    this.toastr.error('Please select a reservation for Move-In and Move-Out inspections.', CommonMessage.Error);
     return false;
   }
 
@@ -923,7 +923,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
     const propertyId = this.property?.propertyId;
     if (!officeId || !propertyId) {
       this.isServiceError = true;
-      this.toastr.error('Inspection was saved, but the draft file was not updated.', CommonMessage.Error, PartialResultToast);
+      this.toastr.error('The inspection was saved, but the draft was not updated. Please contact your administrator.', CommonMessage.Error, PartialResultToast);
       complete(false);
       return;
     }
@@ -948,7 +948,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
       },
       error: () => {
         this.isServiceError = true;
-        this.toastr.error('Inspection was saved, but the draft file was not updated.', CommonMessage.Error, PartialResultToast);
+        this.toastr.error('The inspection was saved, but the draft was not updated. Please contact your administrator.', CommonMessage.Error, PartialResultToast);
         complete(false);
       }
     });
@@ -1218,7 +1218,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
       return;
     }
     if (!this.maintenanceRecord?.maintenanceId) {
-      this.toastr.error('Unable to save inspection.', CommonMessage.Error);
+      this.toastr.error('The inspection could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
       complete(false);
       return;
     }
@@ -1266,7 +1266,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
               },
               error: (_err: HttpErrorResponse) => {
                 this.isServiceError = true;
-                this.toastr.error(shouldSubmitInspection ? 'Failed to submit inspection' : 'Failed to save inspection', CommonMessage.Error);
+                this.toastr.error(shouldSubmitInspection ? 'The inspection could not be submitted. Please try again later, or contact your administrator.' : 'The inspection could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
                 complete(false);
               }
             });
@@ -1299,7 +1299,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
               },
               error: (_err: HttpErrorResponse) => {
                 this.isServiceError = true;
-                this.toastr.error(shouldSubmitInspection ? 'Failed to submit inspection' : 'Failed to save inspection', CommonMessage.Error);
+                this.toastr.error(shouldSubmitInspection ? 'The inspection could not be submitted. Please try again later, or contact your administrator.' : 'The inspection could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
                 complete(false);
               }
             });
@@ -1323,7 +1323,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
         this.isSavingAnswersInternal = false;
         this.syncInspectionTypeIdControlDisabledForSave();
         this.isServiceError = true;
-        this.toastr.error('Unable to save inspection due to missing context.', CommonMessage.Error);
+        this.toastr.error('The inspection could not be saved. Please refresh the page and try again.', CommonMessage.Error);
         complete(false);
         return;
       }
@@ -1360,7 +1360,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
               },
               error: (_err: HttpErrorResponse) => {
                 this.isServiceError = true;
-                this.toastr.error(shouldSubmitInspection ? 'Failed to submit inspection' : 'Failed to save inspection', CommonMessage.Error);
+                this.toastr.error(shouldSubmitInspection ? 'The inspection could not be submitted. Please try again later, or contact your administrator.' : 'The inspection could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
                 complete(false);
               }
             });
@@ -1381,7 +1381,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
             },
             error: (_err: HttpErrorResponse) => {
               this.isServiceError = true;
-              this.toastr.error(shouldSubmitInspection ? 'Failed to submit inspection' : 'Failed to save inspection', CommonMessage.Error);
+              this.toastr.error(shouldSubmitInspection ? 'The inspection could not be submitted. Please try again later, or contact your administrator.' : 'The inspection could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
               complete(false);
             }
           });
@@ -1401,7 +1401,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
             },
             error: (_err: HttpErrorResponse) => {
               this.isServiceError = true;
-              this.toastr.error(shouldSubmitInspection ? 'Failed to submit inspection' : 'Failed to save inspection', CommonMessage.Error);
+              this.toastr.error(shouldSubmitInspection ? 'The inspection could not be submitted. Please try again later, or contact your administrator.' : 'The inspection could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
               complete(false);
             }
           });
@@ -1438,7 +1438,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
       this.isSavingAnswersInternal = false;
       this.syncInspectionTypeIdControlDisabledForSave();
       this.isServiceError = true;
-      this.toastr.error('Failed to build inspection document', CommonMessage.Error);
+      this.toastr.error('The inspection document could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
       complete(false);
       return;
     }
@@ -1464,7 +1464,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
         this.syncInspectionTypeIdControlDisabledForSave();
         this.isServiceError = true;
         this.toastr.error(
-          shouldSubmitInspection ? 'Failed to generate inspection document' : 'Failed to save inspection draft',
+          shouldSubmitInspection ? 'The inspection document could not be created. Please try again later, or contact your administrator.' : 'The inspection draft could not be saved. Please try again later, or contact your administrator.',
           CommonMessage.Error
         );
         complete(false);
@@ -2495,7 +2495,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
       this.photoBlobUrlCache.delete(photoIdToDelete);
       this.inspectionPhotoService.deletePhoto(photoIdToDelete).pipe(take(1)).subscribe({
         error: () => {
-          this.toastr.error('Unable to delete issue photo from storage.', CommonMessage.Error);
+          this.toastr.error('The photo could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
         }
       });
     }
@@ -2550,12 +2550,12 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
     const organizationId = this.property.organizationId || this.user?.organizationId || '';
     const officeId = this.property.officeId;
     if (!organizationId || !officeId) {
-      this.toastr.warning('The organization or office is not available. Please select an office.', CommonMessage.Error);
+      this.toastr.warning('Please select an office and try again.', CommonMessage.Error);
       return;
     }
     const html = this.buildChecklistPdfHtml('Inspection Checklist');
     if (!html) {
-      this.toastr.error('Unable to prepare this inspection for email.', CommonMessage.Error);
+      this.toastr.error('The inspection email could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
       return;
     }
     const styleMatch = html.match(/<style>([\s\S]*?)<\/style>/i);
@@ -2631,7 +2631,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
   openUploadFailedDialog(): void {
     const dialogData: GenericModalData = {
       title: 'Upload Failed',
-      message: 'Unable to upload photo for this line item.',
+      message: 'The photo could not be uploaded. Please try again later, or contact your administrator.',
       icon: 'error' as any,
       iconColor: 'warn',
       no: '',
@@ -2765,7 +2765,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
         }
       });
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unable to process the selected image.';
+      const message = error instanceof Error ? error.message : 'The photo could not be used. Please choose a different photo.';
       this.toastr.error(message, CommonMessage.Error);
     } finally {
       target.value = '';
@@ -2872,7 +2872,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
     if (!context) {
-      throw new Error('Unable to process image. Please try a different file.');
+      throw new Error('The photo could not be used. Please choose a different photo.');
     }
 
     let width = scaled.width;
@@ -2925,7 +2925,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
       };
     }
 
-    throw new Error('Unable to process the selected image.');
+    throw new Error('The photo could not be used. Please choose a different photo.');
   }
 
   buildCompressedPhotoName(originalName: string, sectionKey: string, repeatIndex: number, itemId: string): string {

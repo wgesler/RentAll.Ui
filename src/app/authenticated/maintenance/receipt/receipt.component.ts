@@ -428,7 +428,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
             this.showWordReceiptDialog();
             return;
           }
-          this.toastr.error(apiMessage || 'Unable to save receipt.', 'Error');
+          this.toastr.error(apiMessage || 'The receipt could not be saved. Please try again later, or contact your administrator.', 'Error');
         }
       });
     };
@@ -896,7 +896,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
     this.receiptService.getReceipt(this.organizationId, this.receiptId).pipe(take(1), finalize(() => this.clearReceiptLoading())).subscribe({
       next: (receipt: ReceiptResponse) => this.applyLoadedReceipt(receipt),
       error: (_err: HttpErrorResponse) => {
-        this.toastr.error('Unable to load receipt.', 'Error');
+        this.toastr.error('The receipt could not be loaded. Please try again later, or contact your administrator.', 'Error');
       }
     });
   }
@@ -938,7 +938,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
           error: () => {
             this.allPropertyOptions = [];
             this.propertyOptions = [];
-            this.toastr.error('Unable to load properties.', 'Error');
+            this.toastr.error('The properties could not be loaded. Please try again later, or contact your administrator.', 'Error');
           }
         });
       }
@@ -1275,7 +1275,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
       if (error instanceof ImageOptimizationFailedError) {
         this.toastr.error(this.utilityService.getImageCompressionFailureMessage(file.name), CommonMessage.Error);
       } else {
-        this.toastr.error(`Unable to prepare ${file.name}.`, CommonMessage.Error);
+        this.toastr.error(`${file.name} could not be uploaded. Please try again, or choose a different file.`, CommonMessage.Error);
       }
       this.cdr.detectChanges();
     }
@@ -1498,7 +1498,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
   openReceiptDialog(): void {
     const imageSrc = this.receiptPreviewDataUrl;
     if (!imageSrc) {
-      this.toastr.warning('Receipt file is not available.', 'Receipt');
+      this.toastr.warning('This receipt does not have a file.', 'Receipt');
       return;
     }
 
@@ -2051,7 +2051,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.currencyDisplayService.getRateToUsd(currencyId).pipe(take(1), takeUntil(this.destroy$)).subscribe(rate => {
       if (rate == null) {
-        this.toastr.warning(`Today's ${this.currencyCodeFor(currencyId)} to USD rate could not be retrieved. Enter the bank's rate, or it will be looked up again on save.`, 'Exchange Rate');
+        this.toastr.warning(`Today's ${this.currencyCodeFor(currencyId)} to USD rate could not be loaded. Please enter the bank's rate, or it will be looked up again when you save.`, 'Exchange Rate');
         return;
       }
       if (this.getFormCurrencyId() !== currencyId) {
@@ -2871,14 +2871,14 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
       next: matchingWorkOrder => {
         if (!matchingWorkOrder) {
           const label = targetWorkOrderCode || targetWorkOrderId;
-          this.toastr.warning(`Unable to locate ${label}.`, 'Work Order');
+          this.toastr.warning(`${label} could not be found.`, 'Work Order');
           return;
         }
 
         const workOrderId = String(matchingWorkOrder.workOrderId || '').trim();
         const resolvedPropertyId = (matchingWorkOrder.propertyId || '').trim();
         if (!workOrderId || !resolvedPropertyId) {
-          this.toastr.error('Unable to open work order: missing work order context.', 'Work Order');
+          this.toastr.error('The work order could not be opened. Please refresh the page and try again.', 'Work Order');
           return;
         }
 
@@ -2891,7 +2891,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
         });
       },
       error: () => {
-        this.toastr.error('Unable to load work order.', 'Work Order');
+        this.toastr.error('The work order could not be loaded. Please try again later, or contact your administrator.', 'Work Order');
       }
     });
   }
@@ -2899,7 +2899,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
   openMissingWorkOrderFromSplit(splitIndex: number): void {
     const receiptId = String(this.receipt?.receiptId ?? this.receiptId ?? '').trim();
     if (!receiptId || receiptId === 'new') {
-      this.toastr.warning('Save the receipt before creating a work order.', 'Work Order');
+      this.toastr.warning('Please save the receipt before creating a work order.', 'Work Order');
       return;
     }
 
@@ -2908,7 +2908,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
     const splitKey = this.mappingService.buildReceiptSplitKey(receiptId, splitIndex, receiptSplitId);
     const propertyId = this.getSplitPropertyId(splitIndex);
     if (!propertyId) {
-      this.toastr.error('Unable to open work order: missing property context.', 'Work Order');
+      this.toastr.error('The work order could not be opened. Please refresh the page and try again.', 'Work Order');
       return;
     }
 
@@ -2954,7 +2954,7 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
     const propertyId = (selection.propertyId || '').trim();
     const workOrderId = (selection.workOrderId || '').trim();
     if (!propertyId || !workOrderId) {
-      this.toastr.error('Unable to open work order: missing navigation context.', 'Work Order');
+      this.toastr.error('The work order could not be opened. Please refresh the page and try again.', 'Work Order');
       return;
     }
 
@@ -3764,12 +3764,12 @@ export class ReceiptComponent implements OnInit, OnChanges, OnDestroy {
       this.applyDocumentExtractPrefill(extraction);
       const warningCount = (extraction.warnings || []).length;
       if (warningCount > 0) {
-        this.toastr.warning('Receipt read with items to review.');
+        this.toastr.warning('The receipt was read. Please review the highlighted items.', 'Receipt');
       } else {
         this.toastr.success('Receipt details were filled from the uploaded document.', CommonMessage.Success);
       }
     } catch {
-      this.toastr.warning('Receipt uploaded, but automatic reading is unavailable. Enter details manually.', undefined, PartialResultToast);
+      this.toastr.warning('The receipt was uploaded, but it could not be read automatically. Please enter the details by hand.', 'Receipt', PartialResultToast);
     } finally {
       this.isExtractingReceipt = false;
       this.cdr.detectChanges();

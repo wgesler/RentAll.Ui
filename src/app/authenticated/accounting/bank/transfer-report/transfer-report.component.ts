@@ -160,7 +160,7 @@ export class TransferReportComponent implements OnInit, OnChanges, OnDestroy {
           return;
         }
         console.error('Transfer Report - error loading transfer:', error);
-        this.showTransferReportLoadError(error, 'Unable to load transfer report');
+        this.showTransferReportLoadError(error, 'The transfer report could not be loaded');
       }
     });
   }
@@ -204,7 +204,7 @@ export class TransferReportComponent implements OnInit, OnChanges, OnDestroy {
       : error.error?.title || error.error?.message || error.message;
     this.noActivityMessage = apiMessage
       ? `${prefix}: ${apiMessage}`
-      : `${prefix}.`;
+      : `${prefix}. Please try again later, or contact your administrator.`;
     this.finishTransferReportLoad();
   }
   

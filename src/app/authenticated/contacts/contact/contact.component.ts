@@ -648,7 +648,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
           if (this.isAddMode && entityTypeId === EntityType.Owner && this.shouldCreateOwnerUser(savedContact)) {
             const ownerUserRequest = this.buildOwnerUserRequest(savedContact, contactRequest);
             if (!ownerUserRequest) {
-              this.toastr.warning('Owner saved, but user account could not be created (missing contact code or email).', CommonMessage.Error);
+              this.toastr.warning('The owner was saved, but the user account could not be created. A contact code and email are required.', CommonMessage.Error);
               finishSave();
               return;
             }
@@ -657,7 +657,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
               contactRequest,
               ownerUserRequest,
               'Owner user account created and linked successfully.',
-              'Owner saved, but user account or link step could not be completed.',
+              'The owner was saved, but the user account could not be created or linked. Please contact your administrator.',
               finishSave
             );
             return;
@@ -666,7 +666,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
           if (this.isAddMode && entityTypeId === EntityType.Vendor && this.shouldCreateVendorUser(formValue, savedContact)) {
             const vendorUserRequest = this.buildVendorUserRequest(savedContact, contactRequest);
             if (!vendorUserRequest) {
-              this.toastr.warning('Vendor saved, but user account could not be created (missing vendor code or email).', CommonMessage.Error);
+              this.toastr.warning('The vendor was saved, but the user account could not be created. A vendor code and email are required.', CommonMessage.Error);
               finishSave();
               return;
             }
@@ -675,7 +675,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
               contactRequest,
               vendorUserRequest,
               'Vendor user account created and linked successfully.',
-              'Vendor saved, but user account or link step could not be completed.',
+              'The vendor was saved, but the user account could not be created or linked. Please contact your administrator.',
               finishSave
             );
             return;
@@ -744,7 +744,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
           this.contact.contactBankId = previous.contactBankId;
           this.contact.contactBank = previous.contactBank;
         }
-        this.toastr.error('Failed to clear bank information.', CommonMessage.Error);
+        this.toastr.error('The bank information could not be cleared. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.syncAccountNumberInput();
         this.markViewForCheck();
       }
@@ -809,7 +809,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
         this.toastr.success('Bank information updated successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
       },
       error: () => {
-        this.toastr.error('Failed to update bank information.', CommonMessage.Error);
+        this.toastr.error('The bank information could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -850,7 +850,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to load account number', CommonMessage.Error);
+        this.toastr.error('The account number could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -1698,7 +1698,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
         }
       },
       error: () => {
-        this.toastr.error('Unable to load account number', CommonMessage.Error);
+        this.toastr.error('The account number could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -1895,7 +1895,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       if (error instanceof ImageOptimizationFailedError) {
         this.toastr.error(this.utilityService.getImageCompressionFailureMessage(file.name), CommonMessage.Error);
       } else {
-        this.toastr.error(`Unable to prepare ${file.name}.`, CommonMessage.Error);
+        this.toastr.error(`${file.name} could not be uploaded. Please try again, or choose a different file.`, CommonMessage.Error);
       }
     }
   }
@@ -2027,7 +2027,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
   openContactAttachmentPreview(imageSrc: string | null, title: string, event?: Event): void {
     event?.stopPropagation();
     if (!imageSrc || !String(imageSrc).startsWith('data:')) {
-      this.toastr.warning('Unable to preview this file because file bytes are unavailable.');
+      this.toastr.warning('This file could not be opened. Please upload it again.', 'Contact');
       return;
     }
     const queryParams: Record<string, string> = { returnTo: 'contacts' };
@@ -2175,7 +2175,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
         this.closed.emit({ saved: true, contactId: response.contactId, entityTypeId: response.entityTypeId });
       },
       error: () => {
-        this.toastr.error('Unable to save owner contact.', CommonMessage.Error);
+        this.toastr.error('The owner contact could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -2370,7 +2370,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
         const httpErr = err as { error?: { message?: string; title?: string }; message?: string };
         const apiMessage = String(httpErr?.error?.message || httpErr?.error?.title || httpErr?.message || '').trim();
         const message = apiMessage ? `${failureMessage} ${apiMessage}` : failureMessage;
-        this.toastr.warning(message, CommonMessage.Error);
+        this.toastr.warning(message, CommonMessage.Error, PartialResultToast);
         finalizeContactSave();
       }
     });
@@ -2472,7 +2472,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       },
       error: () => {
         this.applyContactCards(previous);
-        this.toastr.error('The default card could not be changed.', CommonMessage.Error);
+        this.toastr.error('The default card could not be changed. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -2493,7 +2493,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       error: () => {
         this.contactCards = previous;
         this.markViewForCheck();
-        this.toastr.error('The card could not be updated.', CommonMessage.Error);
+        this.toastr.error('The card could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -2534,7 +2534,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
     }
     this.contactCardService.deleteContactCard(this.contactId, card.contactCardId).pipe(take(1)).subscribe({
       next: () => this.loadContactCards(),
-      error: () => this.toastr.error('Failed to delete contact card.', CommonMessage.Error)
+      error: () => this.toastr.error('The card could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error)
     });
   }
 
@@ -2601,7 +2601,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
           this.contact.contactCard = previous;
         }
         this.syncCardNumberInput();
-        this.toastr.error('Failed to delete contact card.', CommonMessage.Error);
+        this.toastr.error('The card could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -2702,7 +2702,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
         then?.();
       },
       error: () => {
-        this.toastr.error('Contact saved, but the card on file could not be created.', CommonMessage.Error, PartialResultToast);
+        this.toastr.error('The contact was saved, but the card on file could not be saved. Please add the card again.', CommonMessage.Error, PartialResultToast);
         then?.();
       }
     });
@@ -2735,7 +2735,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Failed to update contact card.', CommonMessage.Error);
+        this.toastr.error('The card could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -2846,7 +2846,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
         }
       },
       error: () => {
-        this.toastr.error('Unable to load card number');
+        this.toastr.error('The card number could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -2890,7 +2890,7 @@ export class ContactComponent implements OnInit, OnChanges, AfterViewChecked, On
       error: () => {
         this.cardNumberVisible = false;
         this.isEditingContactCardNumber = false;
-        this.toastr.error('Unable to load card number');
+        this.toastr.error('The card number could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }

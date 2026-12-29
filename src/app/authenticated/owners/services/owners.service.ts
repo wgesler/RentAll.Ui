@@ -28,6 +28,7 @@ import { PropertyInformationService } from '../../properties/services/property-i
 import { OwnerAgreementInformationResponse } from '../models/owner-agreement-information.model';
 import { OwnerAgreementInformationRequest } from '../models/owner-agreement-information.model';
 import { OwnerHtmlResponse } from '../models/owner-html.model';
+import { CommonMessage } from '../../../enums/common-message-enum';
 import { CommonService } from '../../../services/common.service';
 import { MappingService } from '../../../services/mapping.service';
 
@@ -436,6 +437,11 @@ getOwnerHtmlByContextWithFallback(
   //#endregion
 
   //#region Helpers
+  // Owners on an emailed link are told to contact us; staff are told to contact their administrator.
+  getTryAgainMessage(token: string | null | undefined): string {
+    return this.isPublicTokenMode(token) ? CommonMessage.TryAgainPublic : CommonMessage.TryAgain;
+  }
+
   isPublicTokenMode(token: string | null | undefined): boolean {
     return this.normalizeToken(token).length > 0;
   }

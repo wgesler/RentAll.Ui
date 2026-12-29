@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, TemplateRef, inject, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -130,8 +131,12 @@ export class OwnerInformationComponent implements OnInit, OnChanges, OnDestroy {
         this.leadOwnerSnapshot = ownerLead;
         this.applyOwnerLeadPrefill(ownerLead);
       },
-      error: () => {
-        this.toastr.error('Owner lead could not be loaded for prefill.', CommonMessage.Error);
+      error: (error: HttpErrorResponse) => {
+        // The page itself tells the owner when their link is no longer available.
+        if (this.ownersService.isPublicTokenMode(this.token) && error?.status === 404) {
+          return;
+        }
+        this.toastr.error(`The owner information could not be loaded.${this.ownersService.getTryAgainMessage(this.token)}`, CommonMessage.Error);
       }
     });
   }
@@ -370,7 +375,7 @@ export class OwnerInformationComponent implements OnInit, OnChanges, OnDestroy {
     this.ownersService.createOwnerLeadFromContactByContext(contactId).pipe(take(1)).subscribe({
       next: result => {
         if (!result) {
-          this.toastr.error('Unable to create owner lead from contact.', CommonMessage.Error);
+          this.toastr.error(`The owner lead could not be created from this contact.${this.ownersService.getTryAgainMessage(this.token)}`, CommonMessage.Error);
           return;
         }
         this.leadOwnerSnapshot = result.createdLead;
@@ -379,7 +384,7 @@ export class OwnerInformationComponent implements OnInit, OnChanges, OnDestroy {
         this.ownerContextChanged.emit();
       },
       error: () => {
-        this.toastr.error('Unable to create owner lead from contact.', CommonMessage.Error);
+        this.toastr.error(`The owner lead could not be created from this contact.${this.ownersService.getTryAgainMessage(this.token)}`, CommonMessage.Error);
       }
     });
   }
@@ -411,7 +416,7 @@ export class OwnerInformationComponent implements OnInit, OnChanges, OnDestroy {
     })).subscribe({
       next: (response) => {
         if (!response) {
-          this.toastr.error('Unable to save owner information.', CommonMessage.Error);
+          this.toastr.error(`The owner information could not be saved.${this.ownersService.getTryAgainMessage(this.token)}`, CommonMessage.Error);
           return;
         }
         this.publicOwnerFormSnapshot = response;
@@ -420,7 +425,7 @@ export class OwnerInformationComponent implements OnInit, OnChanges, OnDestroy {
         this.toastr.success('Owner information saved.', CommonMessage.Success);
       },
       error: () => {
-        this.toastr.error('Unable to save owner information.', CommonMessage.Error);
+        this.toastr.error(`The owner information could not be saved.${this.ownersService.getTryAgainMessage(this.token)}`, CommonMessage.Error);
       }
     });
   }
@@ -486,7 +491,7 @@ export class OwnerInformationComponent implements OnInit, OnChanges, OnDestroy {
     })).subscribe({
       next: (updated) => {
         if (!updated) {
-          this.toastr.error('Unable to save owner information.', CommonMessage.Error);
+          this.toastr.error(`The owner information could not be saved.${this.ownersService.getTryAgainMessage(this.token)}`, CommonMessage.Error);
           return;
         }
         this.leadOwnerSnapshot = updated;
@@ -495,7 +500,7 @@ export class OwnerInformationComponent implements OnInit, OnChanges, OnDestroy {
         this.toastr.success('Owner information saved.', CommonMessage.Success);
       },
       error: () => {
-        this.toastr.error('Unable to save owner information.', CommonMessage.Error);
+        this.toastr.error(`The owner information could not be saved.${this.ownersService.getTryAgainMessage(this.token)}`, CommonMessage.Error);
       }
     });
   }

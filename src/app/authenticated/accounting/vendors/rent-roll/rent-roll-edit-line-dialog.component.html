@@ -83,7 +83,7 @@
               <mat-label>Vendor</mat-label>
               <input matInput formControlName="vendorName" />
               @if (form.get('vendorName')?.invalid && form.get('vendorName')?.touched) {
-                <mat-error>Vendor is required</mat-error>
+                <mat-error>Vendor is required.</mat-error>
               }
             </mat-form-field>
           } @else {

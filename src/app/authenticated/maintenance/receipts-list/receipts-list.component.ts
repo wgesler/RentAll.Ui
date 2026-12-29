@@ -462,7 +462,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
         this.drafts = [];
         this.allDraftDisplays = [];
         this.draftsDisplay = [];
-        this.toastr.error('Unable to load receipt drafts');
+        this.toastr.error('The receipt drafts could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -746,7 +746,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
       const payload = await this.utilityService.buildUploadPayloadFromFile(file, file.type || 'application/octet-stream');
       this.creditReportClick.emit(payload.fileDetails);
     } catch {
-      this.toastr.error(`Unable to prepare ${file.name}.`, CommonMessage.Error);
+      this.toastr.error(`${file.name} could not be uploaded. Please try again, or choose a different file.`, CommonMessage.Error);
     }
   }
 
@@ -825,7 +825,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.isServiceError = true;
-        this.toastr.error('Unable to delete receipt draft');
+        this.toastr.error('The draft could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -889,7 +889,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     if (this.mappingService.isReceiptWorkOrderMissingDisplay(targetWorkOrderCode)) {
       const missingSplit = this.mappingService.resolveFirstMissingWorkOrderSplit(rowItem);
       if (!missingSplit) {
-        this.toastr.warning('Unable to locate missing work order split.', 'Work Order');
+        this.toastr.warning('There is no split without a work order.', 'Work Order');
         this.markViewForCheck();
         return;
       }
@@ -917,7 +917,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
         || resolveFirstRealReceiptPropertyId(this.selectedPropertyId ? [this.selectedPropertyId] : null)
         || null;
       if (!propertyId) {
-        this.toastr.error('Unable to open work order: missing property context.', 'Work Order');
+        this.toastr.error('The work order could not be opened. Please refresh the page and try again.', 'Work Order');
         return;
       }
 
@@ -941,7 +941,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     }).pipe(take(1)).subscribe({
       next: matchingWorkOrder => {
         if (!matchingWorkOrder) {
-          this.toastr.warning(`Unable to locate ${targetWorkOrderCode}.`, 'Work Order');
+          this.toastr.warning(`${targetWorkOrderCode} could not be found.`, 'Work Order');
           this.markViewForCheck();
           return;
         }
@@ -949,7 +949,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
         const workOrderId = String(matchingWorkOrder.workOrderId || '').trim();
         const resolvedPropertyId = (matchingWorkOrder.propertyId || '').trim();
         if (!workOrderId || !resolvedPropertyId) {
-          this.toastr.error('Unable to open work order: missing work order context.', 'Work Order');
+          this.toastr.error('The work order could not be opened. Please refresh the page and try again.', 'Work Order');
           return;
         }
 
@@ -974,7 +974,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to load work order.', 'Work Order');
+        this.toastr.error('The work order could not be loaded. Please try again later, or contact your administrator.', 'Work Order');
         this.markViewForCheck();
       }
     });
@@ -1151,7 +1151,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
         },
         error: () => {
           this.applyReceiptCheckboxValue(event.receiptId, changedCheckboxColumn, previousValue);
-          this.toastr.error('Unable to update receipt.', CommonMessage.Error);
+          this.toastr.error('The receipt could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         }
       });
   }
@@ -1203,7 +1203,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
             this.allReceipts = this.mappingService.mapReceiptDisplays(this.receipts);
             this.applyReceiptDisplayMappings();
             this.applyFilters();
-            this.toastr.error('Unable to update receipt.', CommonMessage.Error);
+            this.toastr.error('The receipt could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
             this.markViewForCheck();
           }
         });
@@ -1264,7 +1264,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
           this.allReceipts = this.mappingService.mapReceiptDisplays(this.receipts);
           this.applyReceiptDisplayMappings();
           this.applyFilters();
-          this.toastr.error('Unable to update receipt.', CommonMessage.Error);
+          this.toastr.error('The receipt could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
           this.markViewForCheck();
         }
       });
@@ -1315,7 +1315,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
             this.allReceipts = this.mappingService.mapReceiptDisplays(this.receipts);
             this.applyReceiptDisplayMappings();
             this.applyFilters();
-            this.toastr.error('Unable to update receipt.', CommonMessage.Error);
+            this.toastr.error('The receipt could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
             this.markViewForCheck();
           }
         });
@@ -1360,7 +1360,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
         },
         error: () => {
           this.applyReceiptVendorDisplayValue(event.receiptId, previousVendorName);
-          this.toastr.error('Unable to update receipt.', CommonMessage.Error);
+          this.toastr.error('The receipt could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
           this.markViewForCheck();
         }
       });
@@ -1396,7 +1396,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.applyReceiptVendorDisplayValue(receiptDraftId, previousVendorName);
-        this.toastr.error('Unable to update the draft.', CommonMessage.Error);
+        this.toastr.error('The draft could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -1424,7 +1424,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
         (fd?.file && fd?.contentType ? `data:${fd.contentType};base64,${fd.file}` : null);
       if (!imageSrc) {
         receiptWindow.close();
-        this.toastr.warning('Receipt file is not available.', 'Receipt');
+        this.toastr.warning('This receipt does not have a file.', 'Receipt');
         this.markViewForCheck();
         return;
       }
@@ -1434,7 +1434,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
 
     const onLoadError = () => {
       receiptWindow.close();
-      this.toastr.error('Unable to load receipt.', 'Receipt');
+      this.toastr.error('The receipt could not be loaded. Please try again later, or contact your administrator.', 'Receipt');
       this.markViewForCheck();
     };
 
@@ -1654,7 +1654,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
 
     const rows = this.draftsDisplay || [];
     if (rows.length === 0) {
-      this.toastr.warning('No drafts to email for this card owner.', CommonMessage.Error);
+      this.toastr.warning('There are no drafts to email for this card owner.', CommonMessage.Error);
       return;
     }
 
@@ -1686,7 +1686,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
     if (!organizationId || selectedOfficeId == null) {
-      this.toastr.warning('The organization or office is not available. Please select an office.', CommonMessage.Error);
+      this.toastr.warning('Please select an office and try again.', CommonMessage.Error);
       return;
     }
 
@@ -2138,7 +2138,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
               this.allReceipts = this.mappingService.mapReceiptDisplays(this.receipts);
               this.applyReceiptDisplayMappings();
               this.applyFilters();
-              this.toastr.error('Unable to update receipt.', CommonMessage.Error);
+              this.toastr.error('The receipt could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
               this.markViewForCheck();
             }
           });
@@ -2901,12 +2901,12 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     if (!isRowScopedApply) {
       this.paymentOfficeId = null;
       if (!this.officeId) {
-        this.toastr.warning('Please select an office first');
+        this.toastr.warning('Please select an office first.', 'Payment');
         return;
       }
       this.paymentOfficeId = this.officeId;
     } else if (!this.paymentOfficeId) {
-      this.toastr.warning('Unable to determine office for selected bill.');
+      this.toastr.warning('The payment could not be created. Please refresh the page and try again.', 'Payment');
       return;
     }
 
@@ -2949,21 +2949,21 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
     if (!this.resolveSelectedPaymentChartOfAccountId()) {
-      this.toastr.warning(this.isCreditCardPaymentTypeSelected ? 'Please select a credit card' : 'Please select a bank account');
+      this.toastr.warning(this.isCreditCardPaymentTypeSelected ? 'Please select a credit card.' : 'Please select a bank account.', 'Payment');
       return;
     }
     if (!this.utilityService.toDateOnlyJsonString(this.paymentDate)) {
-      this.toastr.warning('Please select a payment date');
+      this.toastr.warning('Please select a payment date.', 'Payment');
       return;
     }
     if (this.paymentAmount === 0) {
-      this.toastr.warning('Please enter an amount');
+      this.toastr.warning('Please enter an amount.', 'Payment');
       return;
     }
     if (!this.resolveSelectedPaymentChartOfAccountId()) {
       this.toastr.warning(this.isCreditCardPaymentTypeSelected
-        ? 'Selected credit card is missing a linked chart of account.'
-        : 'Please select a bank account');
+        ? 'This credit card is not linked to an account. Please contact your administrator.'
+        : 'Please select a bank account.', 'Payment');
       return;
     }
     this.submitManualPayments();
@@ -2980,7 +2980,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     if (receiptsWithPayments.length === 0) {
-      this.toastr.warning('No payments have been applied to any bills');
+      this.toastr.warning('Please apply the payment to at least one bill.', 'Payment');
       return;
     }
 
@@ -2990,7 +2990,8 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
       !this.isRemainingAmountZero()
     ) {
       this.toastr.warning(
-        `Remaining amount must be $0.00 before submitting. Current remaining: ${this.remainingAmountDisplay}`
+        `The remaining amount must be $0.00 before submitting. It is currently ${this.remainingAmountDisplay}.`,
+        'Payment'
       );
       return;
     }
@@ -3007,25 +3008,25 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
       .filter(item => item.billId.length > 0);
 
     if (paymentData.length === 0) {
-      this.toastr.warning('Unable to apply payment: no bill id found for selected bill(s).');
+      this.toastr.warning('The payment could not be created. Please refresh the page and try again.', 'Payment');
       return;
     }
 
     const selectedChartOfAccountId = this.resolveSelectedPaymentChartOfAccountId();
     if (!selectedChartOfAccountId) {
-      this.toastr.warning('Unable to apply payment: missing payment account.');
+      this.toastr.warning('Please select a payment account.', 'Payment');
       return;
     }
 
     const officeId = this.resolvedPaymentOfficeId;
     if (officeId == null || officeId <= 0) {
-      this.toastr.warning('Unable to apply payment: office is required.');
+      this.toastr.warning('Please select an office first.', 'Payment');
       return;
     }
 
     const organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
     if (!organizationId) {
-      this.toastr.warning('Unable to apply payment: organization is required.');
+      this.toastr.warning('The payment could not be created. Please log in again.', 'Payment');
       return;
     }
 
@@ -3033,7 +3034,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
       this.utilityService.toDateOnlyJsonString(this.paymentDate) ?? this.utilityService.todayAsCalendarDateString();
     const totalApplied = this.utilityService.sumCurrencyAmounts(paymentData.map(item => item.paidAmount));
     if (!this.utilityService.areCurrencyAmountsEqual(totalApplied, this.paymentAmount)) {
-      this.toastr.warning('Applied bill amounts must equal the payment amount.');
+      this.toastr.warning('The bill amounts must equal the payment amount.', 'Payment');
       return;
     }
 
@@ -3083,7 +3084,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Failed to apply payment', CommonMessage.Error);
+        this.toastr.error('The payment could not be applied. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

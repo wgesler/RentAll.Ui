@@ -207,7 +207,7 @@ export class MobileTicketDetailComponent implements OnInit, OnChanges, OnDestroy
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Ticket could not be saved.', CommonMessage.Error);
+        this.toastr.error('The ticket could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -289,7 +289,7 @@ export class MobileTicketDetailComponent implements OnInit, OnChanges, OnDestroy
         void this.router.navigate(['/mobile', 'tickets', this.tabPath || 'my-tickets']);
       },
       error: () => {
-        this.toastr.error('Ticket could not be saved.', CommonMessage.Error);
+        this.toastr.error('The ticket could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -420,7 +420,7 @@ export class MobileTicketDetailComponent implements OnInit, OnChanges, OnDestroy
   openAddReceipt(): void {
     const propertyId = this.getSelectedPropertyId();
     if (!propertyId) {
-      this.toastr.warning('Select a property before adding a receipt.', 'Missing property');
+      this.toastr.warning('Please select a property before adding a receipt.', 'Missing Property');
       return;
     }
 
@@ -442,7 +442,7 @@ export class MobileTicketDetailComponent implements OnInit, OnChanges, OnDestroy
   openAddWorkOrder(): void {
     const propertyId = this.getSelectedPropertyId();
     if (!propertyId) {
-      this.toastr.warning('Select a property before adding a work order.', 'Missing property');
+      this.toastr.warning('Please select a property before adding a work order.', 'Missing Property');
       return;
     }
 

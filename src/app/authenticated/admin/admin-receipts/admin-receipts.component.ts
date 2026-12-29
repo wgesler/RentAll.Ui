@@ -158,7 +158,7 @@ export class AdminReceiptsComponent implements OnChanges, OnInit, OnDestroy {
       },
       error: () => {
         this.isMatching = false;
-        this.toastr.error('The receipt file could not be switched.', CommonMessage.Error);
+        this.toastr.error('The receipt file could not be switched. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -209,7 +209,7 @@ export class AdminReceiptsComponent implements OnChanges, OnInit, OnDestroy {
         }
         this.receipts = [];
         this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'receipts');
-        this.toastr.error('The receipts could not be loaded.', CommonMessage.Error);
+        this.toastr.error('The receipts could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
     this.loadFiles(version);
@@ -279,7 +279,7 @@ export class AdminReceiptsComponent implements OnChanges, OnInit, OnDestroy {
         }
         this.images = [];
         this.filesLoading = false;
-        this.toastr.error('The unassigned files could not be loaded.', CommonMessage.Error);
+        this.toastr.error('The unassigned files could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }

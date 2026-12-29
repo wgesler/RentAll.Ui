@@ -1599,7 +1599,7 @@ export class GeneralLedgerComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
 
-    this.toastr.error(apiMessage || 'Unable to save journal entry.', 'Error');
+    this.toastr.error(apiMessage || 'The journal entry could not be saved. Please try again later, or contact your administrator.', 'Error');
   }
 
   isExpectedManualJournalEntryGuardMessage(message: string | null | undefined): boolean {

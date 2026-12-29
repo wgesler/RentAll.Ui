@@ -303,7 +303,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
     if (!this.hasAgreementLineIdentifier(row)) {
-      this.toastr.error('Unable to create bill: missing agreement line identifier.', 'Error');
+      this.toastr.error('The bill could not be created because the agreement line could not be found. Please refresh the page and try again.', 'Error');
       return;
     }
     const existingBill = this.getExistingBillMatchForRow(row);
@@ -365,7 +365,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
 
     if (skippedMissingAgreementLineCount > 0) {
       this.toastr.warning(
-        `Skipped ${skippedMissingAgreementLineCount} selected row${skippedMissingAgreementLineCount === 1 ? '' : 's'} with no agreement line id.`,
+        `${skippedMissingAgreementLineCount} selected row${skippedMissingAgreementLineCount === 1 ? ' was skipped because it has' : 's were skipped because they have'} no agreement line.`,
         'Create Bills'
       );
     }
@@ -457,7 +457,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
     const agreementLineId = this.toAgreementLineIdNumber(row.agreementLineId);
     const billPeriod = this.resolveBillMatchPeriod(row.billDate) || this.resolveBillMatchPeriod(this.resolveDefaultBillDateForDisplay());
     if (!skipKey || !agreementLineId || !billPeriod) {
-      this.toastr.warning('Unable to skip this line. Agreement line and bill period are required.', 'Skip');
+      this.toastr.warning('This line could not be skipped because it has no agreement line or bill period.', 'Skip');
       return;
     }
     this.skippedRentRollKeys.add(skipKey);
@@ -532,7 +532,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       this.receiptService.getReceiptById(receiptId).pipe(take(1)).subscribe({
         next: receipt => {
           if (!receipt) {
-            this.toastr.error('Unable to load the selected bill.', 'Error');
+            this.toastr.error('The selected bill could not be loaded. Please try again later, or contact your administrator.', 'Error');
             return;
           }
           if ((receipt.splits || []).some(split => this.toAgreementLineIdNumber(split.agreementLineId) === agreementLineId)) {
@@ -545,12 +545,12 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
               this.loadExistingBillsForDateRange(this.loadSequence);
             },
             error: () => {
-              this.toastr.error('Unable to link bill to rent roll line.', 'Error');
+              this.toastr.error('The bill could not be linked. Please try again later, or contact your administrator.', 'Error');
             }
           });
         },
         error: () => {
-          this.toastr.error('Unable to load the selected bill.', 'Error');
+          this.toastr.error('The selected bill could not be loaded. Please try again later, or contact your administrator.', 'Error');
         }
       });
     });
@@ -583,7 +583,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
         this.loadRentRoll();
       },
       error: (error: Error) => {
-        this.toastr.error(error?.message || 'Unable to add agreement line.', 'Error');
+        this.toastr.error(error?.message || 'The agreement line could not be added. Please try again later, or contact your administrator.', 'Error');
       }
     });
   }
@@ -838,7 +838,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.restorePropertyAgreementsFromSnapshot(propertyAgreementsSnapshot);
-        this.toastr.error('Unable to update agreement line.', 'Error');
+        this.toastr.error('The agreement line could not be updated. Please try again later, or contact your administrator.', 'Error');
       }
     });
   }
@@ -857,7 +857,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
           this.loadRentRoll();
         },
         error: () => {
-          this.toastr.error('Unable to delete agreement line.', 'Error');
+          this.toastr.error('The agreement line could not be deleted. Please try again later, or contact your administrator.', 'Error');
         }
       });
       return;
@@ -880,7 +880,7 @@ export class RentRollComponent implements OnInit, OnChanges, OnDestroy {
             this.loadRentRoll();
           },
           error: () => {
-            this.toastr.error('Unable to delete agreement line.', 'Error');
+            this.toastr.error('The agreement line could not be deleted. Please try again later, or contact your administrator.', 'Error');
           }
         });
       }

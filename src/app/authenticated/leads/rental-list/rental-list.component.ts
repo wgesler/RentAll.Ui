@@ -139,7 +139,7 @@ export class RentalListComponent implements OnInit, OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to delete rental lead.', CommonMessage.Error);
+        this.toastr.error('The rental lead could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -155,7 +155,7 @@ export class RentalListComponent implements OnInit, OnChanges, OnDestroy {
     const propertyCode = String(event.propertyRefId || '').trim().toLowerCase();
     const userId = String(this.authService.getUser()?.userId || '').trim();
     if (!userId) {
-      this.toastr.warning('Unable to resolve user context for quote generation.', CommonMessage.Error);
+      this.toastr.warning('The quote could not be created. Please log in again.', CommonMessage.Error);
       return;
     }
 
@@ -169,7 +169,7 @@ export class RentalListComponent implements OnInit, OnChanges, OnDestroy {
           .filter(property => property.propertyId !== '' && property.propertyCode !== '')
           .sort((a, b) => this.propertySortService.compare(a.propertyCode, b.propertyCode));
         if (options.length === 0) {
-          this.toastr.warning('No active properties are available to generate a quote.', 'Warning');
+          this.toastr.warning('There are no active properties available for a quote.', 'Warning');
           this.markViewForCheck();
           return;
         }
@@ -209,7 +209,7 @@ export class RentalListComponent implements OnInit, OnChanges, OnDestroy {
         });
       },
       error: () => {
-        this.toastr.error('Unable to load properties for quote generation.', CommonMessage.Error);
+        this.toastr.error('The properties could not be loaded for the quote. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -303,7 +303,7 @@ export class RentalListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.applyRentalLeadStateId(event.rentalId, previousLeadStateId);
-        this.toastr.error('Unable to update rental lead.', CommonMessage.Error);
+        this.toastr.error('The rental lead could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -327,7 +327,7 @@ export class RentalListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.applyRentalIsActiveValue(event.rentalId, previousValue);
-        this.toastr.error('Unable to update rental lead.', CommonMessage.Error);
+        this.toastr.error('The rental lead could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -371,14 +371,14 @@ export class RentalListComponent implements OnInit, OnChanges, OnDestroy {
           next: documents => {
             const matchedDocument = (documents || []).find(document => String(document.documentPath || '').trim() === quotePath);
             if (!matchedDocument?.documentId) {
-              this.toastr.warning('Quote document could not be found.', 'Warning');
+              this.toastr.warning('The quote document could not be found.', 'Warning');
               this.markViewForCheck();
               return;
             }
             this.navigateToQuoteDocument(matchedDocument.documentId);
           },
           error: () => {
-            this.toastr.error('Unable to open quote document.', CommonMessage.Error);
+            this.toastr.error('The quote document could not be opened. Please try again later, or contact your administrator.', CommonMessage.Error);
             this.markViewForCheck();
           }
         });
@@ -389,7 +389,7 @@ export class RentalListComponent implements OnInit, OnChanges, OnDestroy {
   navigateToQuoteDocument(documentId: string): void {
     const normalizedDocumentId = String(documentId || '').trim();
     if (!normalizedDocumentId) {
-      this.toastr.warning('Quote document could not be found.', 'Warning');
+      this.toastr.warning('The quote document could not be found.', 'Warning');
       return;
     }
     this.ngZone.run(() => {

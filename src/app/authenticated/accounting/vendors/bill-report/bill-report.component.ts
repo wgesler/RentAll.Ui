@@ -108,12 +108,12 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
 
   async saveDocument(): Promise<void> {
     if (!this.previewIframeHtml) {
-      this.toastr.warning('No bill report is available to save.', 'No Preview');
+      this.toastr.warning('There is no bill report to save.', 'No Preview');
       return;
     }
     const config = this.getDocumentConfig();
     if (!config.organizationId || !config.selectedOfficeId) {
-      this.toastr.warning('Office or organization is not available.', 'Missing Data');
+      this.toastr.warning('Please select an office and try again.', 'Missing Data');
       return;
     }
     this.isSubmitting = true;
@@ -135,7 +135,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
       this.toastr.success('Document generated successfully', 'Success');
       this.documentReloadService.triggerReload();
     } catch {
-      this.toastr.error('Document generation failed. Please try again.', 'Error');
+      this.toastr.error('The bill report could not be created. Please try again later, or contact your administrator.', 'Error');
     } finally {
       this.isSubmitting = false;
       this.cdr.markForCheck();
@@ -206,13 +206,13 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
       fileName: this.buildFileName(),
       documentType: DocumentType.Attachment,
       noPreviewMessage: 'No bill report is available to download.',
-      noSelectionMessage: 'Office or organization is not available.'
+      noSelectionMessage: 'Please select an office and try again.'
     });
   }
 
   override async onEmail(): Promise<void> {
     if (!this.previewIframeHtml) {
-      this.toastr.warning('No bill report is available to email.', 'No Preview');
+      this.toastr.warning('There is no bill report to email.', 'No Preview');
       return;
     }
     const recipient = this.resolveEmailRecipient();
@@ -250,7 +250,7 @@ export class BillReportComponent extends BaseDocumentComponent implements OnChan
         contentType: 'application/pdf',
         file: ''
       },
-      errorMessage: 'Unable to email the bill report.'
+      errorMessage: 'The bill report could not be emailed. Please try again later, or contact your administrator.'
     };
     this.emailCreateDraftService.setDraft({
       emailConfig,

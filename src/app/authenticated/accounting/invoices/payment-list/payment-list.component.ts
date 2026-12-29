@@ -274,7 +274,7 @@ export class PaymentListComponent implements OnInit, OnChanges, OnDestroy {
         try {
           this.allPayments = this.buildPaymentDisplayList(this.payments);
         } catch {
-          this.toastr.error('Unable to load payments.', 'Error');
+          this.toastr.error('The payments could not be loaded. Please try again later, or contact your administrator.', 'Error');
           this.payments = [];
           this.allPayments = [];
           this.paymentsDisplay = [];
@@ -288,7 +288,7 @@ export class PaymentListComponent implements OnInit, OnChanges, OnDestroy {
         if (this.paymentsLoadId !== loadId) {
           return;
         }
-        this.toastr.error('Unable to load payments.', 'Error');
+        this.toastr.error('The payments could not be loaded. Please try again later, or contact your administrator.', 'Error');
         this.payments = [];
         this.allPayments = [];
         this.paymentsDisplay = [];
@@ -329,7 +329,7 @@ export class PaymentListComponent implements OnInit, OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to delete payment.', 'Error');
+        this.toastr.error('The payment could not be deleted. Please try again later, or contact your administrator.', 'Error');
         this.markViewForCheck();
       }
     });
@@ -559,7 +559,7 @@ export class PaymentListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.applyPaymentIsActiveValue(event.paymentId, previousValue);
-        this.toastr.error('Unable to update payment.', CommonMessage.Error);
+        this.toastr.error('The payment could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

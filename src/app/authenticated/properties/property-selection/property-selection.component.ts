@@ -137,7 +137,7 @@ export class PropertySelectionComponent implements OnInit, OnDestroy {
     const userId = this.authService.getUser()?.userId || '';
     if (!userId) {
       this.isServiceError = true;
-      this.toastr.error('No userId found for this session.', CommonMessage.Unauthorized);
+      this.toastr.error('Your session has ended. Please log in and try again.', CommonMessage.Unauthorized);
       this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'selection');
       return;
     }
@@ -164,7 +164,7 @@ export class PropertySelectionComponent implements OnInit, OnDestroy {
 
     const request = this.buildRequestFromForm();
     if (!request) {
-      this.toastr.error('No userId found for this session.', CommonMessage.Unauthorized);
+      this.toastr.error('Your session has ended. Please log in and try again.', CommonMessage.Unauthorized);
       return;
     }
 
@@ -446,7 +446,7 @@ export class PropertySelectionComponent implements OnInit, OnDestroy {
 
     const request = this.buildRequestFromForm();
     if (!request) {
-      this.toastr.error('No userId found for this session.', CommonMessage.Unauthorized);
+      this.toastr.error('Your session has ended. Please log in and try again.', CommonMessage.Unauthorized);
       return;
     }
 
@@ -512,7 +512,7 @@ export class PropertySelectionComponent implements OnInit, OnDestroy {
   onStickySelectionToggle(): void {
     const userId = this.authService.getUser()?.userId;
     if (!userId) {
-      this.toastr.error('No userId found for this session.', CommonMessage.Unauthorized);
+      this.toastr.error('Your session has ended. Please log in and try again.', CommonMessage.Unauthorized);
       return;
     }
 

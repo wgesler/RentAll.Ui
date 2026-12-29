@@ -228,7 +228,7 @@ export class PropertyDepartureLetterComponent extends BaseDocumentComponent impl
 
   saveDepartureLetter(): void {
     if (!this.selectedOffice || !this.selectedReservation) {
-      this.toastr.warning('Please select an office and reservation to generate the departure letter', 'Missing Selection');
+      this.toastr.warning('Please select an office and reservation to generate the departure letter.', 'Missing Selection');
       this.isSubmitting = false;
       return;
     }
@@ -1048,7 +1048,7 @@ export class PropertyDepartureLetterComponent extends BaseDocumentComponent impl
     const downloadConfig: DownloadConfig = {
       fileName: fileName,
       documentType: DocumentType.PropertyLetter,
-      noPreviewMessage: 'Please select an office and reservation to generate the departure letter',
+      noPreviewMessage: 'Please select an office and reservation to generate the departure letter.',
       noSelectionMessage: 'The organization or office is not available. Please select an office.'
     };
 
@@ -1056,7 +1056,7 @@ export class PropertyDepartureLetterComponent extends BaseDocumentComponent impl
   }
 
   override onPrint(): void {
-    super.onPrint('Please select an office and reservation to generate the departure letter');
+    super.onPrint('Please select an office and reservation to generate the departure letter.');
   }
 
   override async onEmail(): Promise<void> {

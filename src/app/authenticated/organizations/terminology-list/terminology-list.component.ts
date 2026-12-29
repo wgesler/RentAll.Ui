@@ -67,7 +67,7 @@ export class TerminologyListComponent implements OnInit, OnChanges, OnDestroy {
         this.getTerminologies();
       },
       error: () => {
-        this.toastr.error('Unable to delete term.', CommonMessage.Error);
+        this.toastr.error('The term could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -95,7 +95,7 @@ export class TerminologyListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: (err: HttpErrorResponse) => {
         if (err.status !== 404) {
-          this.toastr.error('Unable to load terminology.', CommonMessage.Error);
+          this.toastr.error('The terminology could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
         }
         this.markViewForCheck();
       }

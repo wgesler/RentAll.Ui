@@ -593,7 +593,7 @@ export class PropertyListingComponent implements OnInit, OnChanges, OnDestroy, A
 
       if (!response?.photoId) {
         this.listingPhotos = this.listingPhotos.filter(photo => photo.id !== tempId);
-        this.toastr.error(`Unable to upload ${file.name}.`, CommonMessage.Error);
+        this.toastr.error(`${file.name} could not be uploaded. Please try again later, or contact your administrator.`, CommonMessage.Error);
         return;
       }
 
@@ -614,7 +614,7 @@ export class PropertyListingComponent implements OnInit, OnChanges, OnDestroy, A
       if (error instanceof ImageOptimizationFailedError) {
         this.toastr.error(this.utilityService.getImageCompressionFailureMessage(file.name), CommonMessage.Error);
       } else {
-        this.toastr.error(`Unable to upload ${file.name}.`, CommonMessage.Error);
+        this.toastr.error(`${file.name} could not be uploaded. Please try again later, or contact your administrator.`, CommonMessage.Error);
       }
     } finally {
       URL.revokeObjectURL(previewUrl);
@@ -640,7 +640,7 @@ export class PropertyListingComponent implements OnInit, OnChanges, OnDestroy, A
         this.normalizeInMemoryPhotoOrder();
       },
       error: () => {
-        this.toastr.error('Unable to delete photo.', CommonMessage.Error);
+        this.toastr.error('The photo could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -668,7 +668,7 @@ export class PropertyListingComponent implements OnInit, OnChanges, OnDestroy, A
     }
     this.isReorderingPhotos = true;
     this.propertyPhotoService.reorderPropertyPhotos({ propertyId, photoIds }).pipe(take(1), finalize(() => { this.isReorderingPhotos = false; if (this.isPhotoOrderSavePending) { this.isPhotoOrderSavePending = false; this.savePhotoOrder(); } })).subscribe({
-      error: () => { this.toastr.error('Unable to save the photo order.', CommonMessage.Error); }
+      error: () => { this.toastr.error('The photo order could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error); }
     });
   }
 
@@ -706,10 +706,10 @@ export class PropertyListingComponent implements OnInit, OnChanges, OnDestroy, A
       if (copied) {
         this.toastr.success('Listing link copied to clipboard.', CommonMessage.Success);
       } else {
-        this.toastr.error('Unable to copy listing link.', CommonMessage.Error);
+        this.toastr.error('The listing link could not be copied. Please try again.', CommonMessage.Error);
       }
     } catch {
-      this.toastr.error('Unable to generate listing share link.', CommonMessage.Error);
+      this.toastr.error('The listing link could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
     }
   }
 

@@ -241,7 +241,7 @@ export class BillingComponent implements OnInit, OnDestroy {
     this.isSubmitting = true;
 
     if (this.ledgerLines.length === 0) {
-      this.toastr.error('At least one ledger line is required', CommonMessage.Error);
+      this.toastr.error('Please add at least one ledger line.', CommonMessage.Error);
       return;
     }
 
@@ -260,7 +260,7 @@ export class BillingComponent implements OnInit, OnDestroy {
     });
 
     if (incompleteLines.length > 0) {
-      this.toastr.error(`Ledger lines ${incompleteLines.join(', ')} are incomplete. All fields (Cost Code, Transaction Type, Description, and Amount) are required.`, CommonMessage.Error);
+      this.toastr.error(`Ledger lines ${incompleteLines.join(', ')} are incomplete. Please enter a cost code, transaction type, description, and amount.`, CommonMessage.Error);
       this.isSubmitting = false;
       return;
     }
@@ -370,7 +370,7 @@ export class BillingComponent implements OnInit, OnDestroy {
           return;
         }
 
-        this.toastr.warning('Saved successfully, but response did not include invoiceId. Returning to Billing list.', 'Missing invoice id');
+        this.toastr.warning('The invoice was saved, but it could not be opened. Please open it from the Billing list.', 'Invoice');
         this.navigateBack();
       },
       error: (err: HttpErrorResponse) => {
@@ -384,7 +384,7 @@ export class BillingComponent implements OnInit, OnDestroy {
           this.toastr.error(apiMessage, CommonMessage.Error);
           return;
         }
-        this.toastr.error('Unable to save invoice. ' + CommonMessage.TryAgain, CommonMessage.ServiceError);
+        this.toastr.error('The invoice could not be saved.' + CommonMessage.TryAgain, CommonMessage.ServiceError);
       }
     });
   }
@@ -1183,7 +1183,7 @@ export class BillingComponent implements OnInit, OnDestroy {
         this.getInvoice();
       },
       error: () => {
-        this.toastr.error('Unable to delete payment.', CommonMessage.Error);
+        this.toastr.error('The payment could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }

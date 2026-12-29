@@ -203,7 +203,7 @@ export class RentalComponent implements OnInit, OnChanges, OnDestroy {
           this.closed.emit({ saved: true, rentalId: created.rentalId });
         },
         error: () => {
-          this.toastr.error('Unable to create rental lead.', CommonMessage.Error);
+          this.toastr.error('The rental lead could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
           this.isSavingCreate = false;
         }
       });
@@ -224,7 +224,7 @@ export class RentalComponent implements OnInit, OnChanges, OnDestroy {
         this.closed.emit({ saved: true, rentalId: row.rentalId });
       },
       error: () => {
-        this.toastr.error('Unable to update rental lead.', CommonMessage.Error);
+        this.toastr.error('The rental lead could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.isSavingCreate = false;
       }
     });
@@ -245,7 +245,7 @@ export class RentalComponent implements OnInit, OnChanges, OnDestroy {
       .filter(property => property.propertyId !== '' && property.propertyCode !== '')
       .sort((a, b) => this.propertySortService.compare(a.propertyCode, b.propertyCode));
     if (options.length === 0) {
-      this.toastr.warning('No active properties are available to generate a quote.', 'Warning');
+      this.toastr.warning('There are no active properties available for a quote.', 'Warning');
       return;
     }
 

@@ -88,7 +88,7 @@ markViewForCheck(): void {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to create owner lead from contact.', CommonMessage.Error);
+        this.toastr.error('The owner lead could not be created from this contact. Please try again later, or contact your administrator.', CommonMessage.Error);
         void this.router.navigateByUrl(RouterUrl.OwnerShell);
         this.markViewForCheck();
       }

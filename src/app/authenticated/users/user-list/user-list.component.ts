@@ -139,7 +139,7 @@ export class UserListComponent implements OnInit, OnDestroy, OnChanges {
 
   deleteUser(user: UserListDisplay): void {
     if (!this.isSuperAdminUser && isDefaultOrgAdminEmail(user.email)) {
-      this.toastr.error('Only SuperAdmin can delete the default organization admin.', CommonMessage.Error);
+      this.toastr.error('You are not authorized to delete the default organization admin. Please contact your administrator.', CommonMessage.Error);
       return;
     }
     this.userService.deleteUser(user.userId).pipe(take(1)).subscribe({
@@ -155,7 +155,7 @@ export class UserListComponent implements OnInit, OnDestroy, OnChanges {
   goToUser(event: UserListDisplay): void {
     const userId = (event.userId || '').trim();
     if (!userId) {
-      this.toastr.error('Unable to open user: missing user ID.', CommonMessage.Error);
+      this.toastr.error('The user could not be opened. Please refresh the page and try again.', CommonMessage.Error);
       return;
     }
     this.openUser.emit({
@@ -194,14 +194,14 @@ export class UserListComponent implements OnInit, OnDestroy, OnChanges {
           },
           error: () => {
             this.applyUserIsActiveValue(event.userId, previousValue);
-            this.toastr.error('Unable to update user.', CommonMessage.Error);
+            this.toastr.error('The user could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
             this.markViewForCheck();
           }
         });
       },
       error: () => {
         this.applyUserIsActiveValue(event.userId, previousValue);
-        this.toastr.error('Unable to update user.', CommonMessage.Error);
+        this.toastr.error('The user could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

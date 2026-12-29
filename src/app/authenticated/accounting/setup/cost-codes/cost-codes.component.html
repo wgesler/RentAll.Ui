@@ -66,7 +66,7 @@
                   <mat-label>Office</mat-label>
                   <input matInput [value]="getOfficeName()" readonly class="readonly-field">
                   @if (showOfficeValidationError) {
-                    <mat-error>Select an office in the title bar</mat-error>
+                    <mat-error>Please select an office in the title bar.</mat-error>
                   }
                 </mat-form-field>
               }
@@ -76,7 +76,7 @@
                 <mat-label>Cost Code</mat-label>
                 <input matInput #costCodeInput formControlName="costCode" type="text" required>
                 @if (form.get('costCode')?.hasError('required') && form.get('costCode')?.touched) {
-                  <mat-error>Cost Code is required</mat-error>
+                  <mat-error>Cost Code is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -90,7 +90,7 @@
                   }
                 </mat-select>
                 @if (form.get('transactionTypeId')?.hasError('required') && form.get('transactionTypeId')?.touched) {
-                  <mat-error>Transaction Type is required</mat-error>
+                  <mat-error>Transaction Type is required.</mat-error>
                 }
               </mat-form-field>
             </div>
@@ -100,7 +100,7 @@
               <mat-label>Description</mat-label>
               <input matInput formControlName="description" required>
               @if (form.get('description')?.hasError('required') && form.get('description')?.touched) {
-                <mat-error>Description is required</mat-error>
+                <mat-error>Description is required.</mat-error>
               }
             </mat-form-field>
           </div>

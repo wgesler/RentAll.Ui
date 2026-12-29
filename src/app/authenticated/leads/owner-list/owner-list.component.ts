@@ -125,7 +125,7 @@ export class OwnerListComponent implements OnInit, OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to delete owner lead.', CommonMessage.Error);
+        this.toastr.error('The owner lead could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -140,7 +140,7 @@ export class OwnerListComponent implements OnInit, OnChanges, OnDestroy {
     const propertyCode = String(source['propertyCode'] || '').trim().toUpperCase();
     const propertyOffice = String(source['propertyOffice'] || '').trim();
     if (!propertyCode || !propertyOffice) {
-      this.toastr.error('Property Code and Property Office are required before sending an owner link.', CommonMessage.Error);
+      this.toastr.error('Please enter a property code and property office before sending an owner link.', CommonMessage.Error);
       return;
     }
     const rawOfficeId = source['officeId'] ?? source['defaultOfficeId'];
@@ -155,11 +155,11 @@ export class OwnerListComponent implements OnInit, OnChanges, OnDestroy {
           this.markViewForCheck();
           return;
         }
-        this.toastr.error('Unable to copy owner form link.', CommonMessage.Error);
+        this.toastr.error('The owner form link could not be copied. Please try again.', CommonMessage.Error);
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to generate owner form share link.', CommonMessage.Error);
+        this.toastr.error('The owner form link could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -196,7 +196,7 @@ export class OwnerListComponent implements OnInit, OnChanges, OnDestroy {
             const organizationId = String(this.authService.getUser()?.organizationId ?? '').trim();
             const officeId = Number(ownerLead.officeId);
             if (!organizationId || !Number.isFinite(officeId) || officeId <= 0) {
-              this.toastr.error('Unable to create owner contact for this lead.', CommonMessage.Error);
+              this.toastr.error('The owner contact could not be created for this lead. Please try again later, or contact your administrator.', CommonMessage.Error);
               this.markViewForCheck();
               return;
             }
@@ -263,7 +263,7 @@ export class OwnerListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.applyOwnerIsActiveValue(ownerId, true);
-        this.toastr.error('Unable to set owner lead inactive.', CommonMessage.Error);
+        this.toastr.error('The owner lead could not be made inactive. Please try again later, or contact your administrator.', CommonMessage.Error);
         onComplete();
         this.markViewForCheck();
       }
@@ -309,7 +309,7 @@ export class OwnerListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.applyOwnerLeadStateId(event.ownerId, previousLeadStateId);
-        this.toastr.error('Unable to update owner lead.', CommonMessage.Error);
+        this.toastr.error('The owner lead could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -334,7 +334,7 @@ export class OwnerListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.applyOwnerIsActiveValue(event.ownerId, previousValue);
-        this.toastr.error('Unable to update owner lead.', CommonMessage.Error);
+        this.toastr.error('The owner lead could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

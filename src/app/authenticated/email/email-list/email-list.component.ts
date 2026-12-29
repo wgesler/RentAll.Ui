@@ -632,7 +632,7 @@ export class EmailListComponent implements OnInit, OnDestroy, OnChanges {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Could not load this email.', CommonMessage.Error);
+        this.toastr.error('The email could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

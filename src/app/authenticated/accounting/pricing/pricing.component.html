@@ -31,7 +31,7 @@
             <mat-spinner [diameter]="40"></mat-spinner>
           </div>
         } @else if (loadFailed) {
-          <p class="pricing-status">Unable to load pricing.</p>
+          <p class="pricing-status">The pricing could not be loaded. Please try again later, or contact your administrator.</p>
         } @else {
           <form [formGroup]="form" class="form-hide-error-text">
             @if (form.invalid) {

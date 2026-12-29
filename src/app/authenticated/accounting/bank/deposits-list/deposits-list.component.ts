@@ -167,7 +167,7 @@ export class DepositsListComponent implements OnInit, OnChanges, OnDestroy {
         try {
           this.allDeposits = this.mappingService.mapDepositDisplays(this.deposits);
         } catch {
-          this.toastr.error('Unable to load deposits.', 'Error');
+          this.toastr.error('The deposits could not be loaded. Please try again later, or contact your administrator.', 'Error');
           this.deposits = [];
           this.allDeposits = [];
           this.depositsDisplay = [];
@@ -182,7 +182,7 @@ export class DepositsListComponent implements OnInit, OnChanges, OnDestroy {
         if (this.depositsLoadId !== loadId) {
           return;
         }
-        this.toastr.error('Unable to load deposits.', 'Error');
+        this.toastr.error('The deposits could not be loaded. Please try again later, or contact your administrator.', 'Error');
         this.deposits = [];
         this.allDeposits = [];
         this.depositsDisplay = [];
@@ -221,7 +221,7 @@ export class DepositsListComponent implements OnInit, OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to delete deposit.', 'Error');
+        this.toastr.error('The deposit could not be deleted. Please try again later, or contact your administrator.', 'Error');
         this.markViewForCheck();
       }
     });
@@ -430,7 +430,7 @@ export class DepositsListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.applyDepositIsActiveValue(event.depositId, previousValue);
-        this.toastr.error('Unable to update deposit.', CommonMessage.Error);
+        this.toastr.error('The deposit could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

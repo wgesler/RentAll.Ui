@@ -170,7 +170,7 @@ export class BillingCreateComponent extends BaseDocumentComponent implements OnI
 
   async saveInvoice(): Promise<void> {
     if (!this.selectedInvoice) {
-      this.toastr.warning('Please select an invoice to generate the invoice', 'Missing Selection');
+      this.toastr.warning('Please select an invoice.', 'Missing Selection');
       this.isSubmitting = false;
       return;
     }
@@ -216,7 +216,7 @@ export class BillingCreateComponent extends BaseDocumentComponent implements OnI
       this.iframeKey++;
       this.documentReloadService.triggerReload();
     } catch (err: any) {
-      this.toastr.error('Document generation failed. ' + CommonMessage.TryAgain, CommonMessage.ServiceError);
+      this.toastr.error('The document could not be created.' + CommonMessage.TryAgain, CommonMessage.ServiceError);
       console.error('Document save error:', err);
       console.error('Document save error payload:', err?.error);
       console.error('Document save validation errors:', err?.error?.errors);
@@ -417,7 +417,7 @@ export class BillingCreateComponent extends BaseDocumentComponent implements OnI
           }
         } else {
           this.clearPreview();
-          this.toastr.warning('No billing HTML template found in assets.', 'No Template');
+          this.toastr.warning('The invoice template could not be found. Please contact your administrator.', 'No Template');
         }
       },
       error: () => {
@@ -851,7 +851,7 @@ export class BillingCreateComponent extends BaseDocumentComponent implements OnI
  
   override async onDownload(): Promise<void> {
     if (!this.selectedInvoice) {
-      this.toastr.warning('Please select an Invoice', 'No Invoice');
+      this.toastr.warning('Please select an invoice.', 'No Invoice');
       return;
     }
 
@@ -862,7 +862,7 @@ export class BillingCreateComponent extends BaseDocumentComponent implements OnI
     const downloadConfig: DownloadConfig = {
       fileName: fileName,
       documentType: DocumentType.Invoice,
-      noPreviewMessage: 'Please select an Invoice to generate the invoice',
+      noPreviewMessage: 'Please select an invoice.',
       noSelectionMessage: 'Organization or Invoice not available'
     };
 
@@ -870,12 +870,12 @@ export class BillingCreateComponent extends BaseDocumentComponent implements OnI
   }
 
   override onPrint(): void {
-    super.onPrint('Please select an Invoice to generate the invoice');
+    super.onPrint('Please select an invoice.');
   }
 
   override async onEmail(): Promise<void> {
     if (!this.selectedInvoice || !this.previewIframeHtml) {
-      this.toastr.warning('Please select an Invoice to generate the invoice', 'No Invoice');
+      this.toastr.warning('Please select an invoice.', 'No Invoice');
       return;
     }
 

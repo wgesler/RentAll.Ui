@@ -229,7 +229,7 @@ export class PropertyWelcomeLetterComponent extends BaseDocumentComponent implem
 
   saveWelcomeLetter(): void {
     if (!this.selectedOffice || !this.selectedReservation) {
-      this.toastr.warning('Please select an office and reservation to generate the welcome letter', 'Missing Selection');
+      this.toastr.warning('Please select an office and reservation to generate the welcome letter.', 'Missing Selection');
       this.isSubmitting = false;
       return;
     }
@@ -1044,7 +1044,7 @@ export class PropertyWelcomeLetterComponent extends BaseDocumentComponent implem
     const downloadConfig: DownloadConfig = {
       fileName: fileName,
       documentType: DocumentType.PropertyLetter,
-      noPreviewMessage: 'Please select an office and reservation to generate the welcome letter',
+      noPreviewMessage: 'Please select an office and reservation to generate the welcome letter.',
       noSelectionMessage: 'The organization or office is not available. Please select an office.'
     };
 
@@ -1052,7 +1052,7 @@ export class PropertyWelcomeLetterComponent extends BaseDocumentComponent implem
   }
 
   override onPrint(): void {
-    super.onPrint('Please select an office and reservation to generate the welcome letter');
+    super.onPrint('Please select an office and reservation to generate the welcome letter.');
   }
 
   override async onEmail(): Promise<void> {

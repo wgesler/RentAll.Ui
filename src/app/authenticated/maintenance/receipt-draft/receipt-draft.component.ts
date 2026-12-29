@@ -268,7 +268,7 @@ export class ReceiptDraftComponent extends ReceiptComponent implements OnInit, O
           this.userReceiptDraftNoticeService.notifyDraftsChanged();
           this.back();
         },
-        error: () => this.draftToastr.error('Unable to delete receipt draft.', 'Error')
+        error: () => this.draftToastr.error('The receipt draft could not be deleted. Please try again later, or contact your administrator.', 'Error')
       });
   }
   //#endregion
@@ -296,7 +296,7 @@ export class ReceiptDraftComponent extends ReceiptComponent implements OnInit, O
           }
           void this.applyLoadedReceiptDraft(draft);
         },
-        error: () => this.draftToastr.error('Unable to load receipt draft.', 'Error')
+        error: () => this.draftToastr.error('The receipt draft could not be loaded. Please try again later, or contact your administrator.', 'Error')
       });
   }
 
@@ -489,7 +489,7 @@ export class ReceiptDraftComponent extends ReceiptComponent implements OnInit, O
         return title;
       }
     }
-    return 'Unable to save receipt draft.';
+    return 'The receipt draft could not be saved. Please try again later, or contact your administrator.';
   }
   //#endregion
 }

@@ -108,7 +108,7 @@
                       </button>
                       <mat-datepicker #availableUntilPicker></mat-datepicker>
                       @if (form.controls['availableUntil']?.hasError('required') && form.controls['availableUntil']?.touched) {
-                        <mat-error>Required</mat-error>
+                        <mat-error>Avail-Until is required.</mat-error>
                       }
                     </mat-form-field>
                     <app-searchable-select [disabled]="isExternalPartnerPropertyView"
@@ -275,10 +275,10 @@
                         formControlName="unitLevel"
                         required>
                       @if (form.controls['unitLevel']?.hasError('required') && form.controls['unitLevel']?.touched) {
-                        <mat-error>Required</mat-error>
+                        <mat-error>Unit Level is required.</mat-error>
                       }
                       @if (form.controls['unitLevel']?.hasError('min') && form.controls['unitLevel']?.touched) {
-                        <mat-error>Must be 0 or greater</mat-error>
+                        <mat-error>Unit Level must be 0 or greater.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="basic-compact min-w-0 col-span-2 bldg-no-field">
@@ -298,7 +298,7 @@
                         }
                       </mat-select>
                       @if (form.controls['trashPickupId']?.hasError('required') && form.controls['trashPickupId']?.touched) {
-                        <mat-error>Trash pickup is required</mat-error>
+                        <mat-error>Trash pickup is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="basic-compact min-w-0 col-span-10">
@@ -314,7 +314,7 @@
                       <mat-label>Address 1</mat-label>
                       <input matInput formControlName="address1" required>
                       @if (form.controls['address1']?.hasError('required') && form.controls['address1']?.touched) {
-                        <mat-error>Required</mat-error>
+                        <mat-error>Address 1 is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="basic-compact min-w-0 col-span-11">
@@ -332,7 +332,7 @@
                       <mat-label>Address 1</mat-label>
                       <input matInput formControlName="address1" required>
                       @if (form.controls['address1']?.hasError('required') && form.controls['address1']?.touched) {
-                        <mat-error>Required</mat-error>
+                        <mat-error>Address 1 is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="basic-compact min-w-0 col-span-6">
@@ -347,7 +347,7 @@
                       <mat-label>City</mat-label>
                       <input matInput formControlName="city" required>
                       @if (form.controls['city']?.hasError('required') && form.controls['city']?.touched) {
-                        <mat-error>Required</mat-error>
+                        <mat-error>City is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="basic-compact min-w-0 col-span-2">
@@ -359,14 +359,14 @@
                         }
                       </mat-select>
                       @if (form.controls['state']?.hasError('required') && form.controls['state']?.touched) {
-                        <mat-error>Required</mat-error>
+                        <mat-error>State is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="basic-compact min-w-0 col-span-3 address-zip-field">
                       <mat-label>Zip</mat-label>
                       <input matInput formControlName="zip" required maxlength="10" placeholder="12345-6789" inputmode="numeric" autocomplete="postal-code">
                       @if (form.controls['zip']?.hasError('required') && form.controls['zip']?.touched) {
-                        <mat-error>Required</mat-error>
+                        <mat-error>Zip is required.</mat-error>
                       }
                     </mat-form-field>
                   </div>
@@ -396,10 +396,10 @@
                       formControlName="unitLevel"
                       required>
                     @if (form.controls['unitLevel']?.hasError('required') && form.controls['unitLevel']?.touched) {
-                      <mat-error>Required</mat-error>
+                      <mat-error>Unit Level is required.</mat-error>
                     }
                     @if (form.controls['unitLevel']?.hasError('min') && form.controls['unitLevel']?.touched) {
-                      <mat-error>Must be 0 or greater</mat-error>
+                      <mat-error>Unit Level must be 0 or greater.</mat-error>
                     }
                   </mat-form-field>
                   <mat-form-field appearance="outline" class="basic-compact min-w-0 community-address-span-1 bldg-no-field">
@@ -513,14 +513,14 @@
                       <mat-label>Latitude</mat-label>
                       <input matInput type="text" inputmode="decimal" formControlName="latitude" maxlength="32" placeholder="0.00000000" (focus)="selectAllOnFocus($event)">
                       @if (form.controls['latitude']?.hasError('pattern') && form.controls['latitude']?.touched) {
-                        <mat-error>Invalid</mat-error>
+                        <mat-error>Please enter a valid Latitude.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="basic-compact min-w-0">
                       <mat-label>Longitude</mat-label>
                       <input matInput type="text" inputmode="decimal" formControlName="longitude" maxlength="32" placeholder="-0.00000000" (focus)="selectAllOnFocus($event)">
                       @if (form.controls['longitude']?.hasError('pattern') && form.controls['longitude']?.touched) {
-                        <mat-error>Invalid</mat-error>
+                        <mat-error>Please enter a valid Longitude.</mat-error>
                       }
                     </mat-form-field>
                   </div>
@@ -551,10 +551,10 @@
                     <mat-label>Accom</mat-label>
                     <input matInput type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" formControlName="accommodates" placeholder="0" (focus)="selectAllOnFocus($event)" required>
                     @if (form.controls['accommodates']?.hasError('required') && form.controls['accommodates']?.touched) {
-                      <mat-error>Required</mat-error>
+                      <mat-error>Accom is required.</mat-error>
                     }
                     @if (form.controls['accommodates']?.hasError('min') && form.controls['accommodates']?.touched) {
-                      <mat-error>Min 1</mat-error>
+                      <mat-error>Accom must be at least 1.</mat-error>
                     }
                   </mat-form-field>
                   <mat-form-field
@@ -672,7 +672,7 @@
                         }
                       </mat-select>
                       @if (form.controls['trashPickupId']?.hasError('required') && form.controls['trashPickupId']?.touched) {
-                        <mat-error>Trash pickup is required</mat-error>
+                        <mat-error>Trash pickup is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="flex-1 min-w-0">
@@ -687,42 +687,42 @@
                       <mat-label>Monthly Rate</mat-label>
                       <input matInput type="text" formControlName="monthlyRate" (blur)="formatDecimal('monthlyRate')" (input)="onDecimalInput($event, 'monthlyRate')" (focus)="selectAllOnFocus($event)" required>
                       @if (form.controls['monthlyRate']?.hasError('required') && form.controls['monthlyRate']?.touched) {
-                        <mat-error>Required</mat-error>
+                        <mat-error>Monthly Rate is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="basic-compact">
                       <mat-label>Daily Rate</mat-label>
                       <input matInput type="text" formControlName="dailyRate" (blur)="formatDecimal('dailyRate')" (input)="onDecimalInput($event, 'dailyRate')" (focus)="selectAllOnFocus($event)" required>
                       @if (form.controls['dailyRate']?.hasError('required') && form.controls['dailyRate']?.touched) {
-                        <mat-error>Required</mat-error>
+                        <mat-error>Daily Rate is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="basic-compact">
                       <mat-label>Departure Fee</mat-label>
                       <input matInput type="text" formControlName="departureFee" (blur)="formatDecimal('departureFee')" (input)="onDecimalInput($event, 'departureFee')" (focus)="selectAllOnFocus($event)" required>
                       @if (form.controls['departureFee']?.hasError('required') && form.controls['departureFee']?.touched) {
-                        <mat-error>Required</mat-error>
+                        <mat-error>Departure Fee is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="basic-compact">
                       <mat-label>Maid Fee</mat-label>
                       <input matInput type="text" formControlName="maidServiceFee" (blur)="formatDecimal('maidServiceFee')" (input)="onDecimalInput($event, 'maidServiceFee')" (focus)="selectAllOnFocus($event)" required>
                       @if (form.controls['maidServiceFee']?.hasError('required') && form.controls['maidServiceFee']?.touched) {
-                        <mat-error>Required</mat-error>
+                        <mat-error>Maid Fee is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="basic-compact">
                       <mat-label>Pet Fee</mat-label>
                       <input matInput type="text" formControlName="petFee" (blur)="formatDecimal('petFee')" (input)="onDecimalInput($event, 'petFee')" (focus)="selectAllOnFocus($event)" required>
                       @if (form.controls['petFee']?.hasError('required') && form.controls['petFee']?.touched) {
-                        <mat-error>Required</mat-error>
+                        <mat-error>Pet Fee is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="basic-compact">
                       <mat-label>Monthly Utility Allowance</mat-label>
                       <input matInput type="text" formControlName="monthlyUtilityAllowance" (blur)="formatDecimal('monthlyUtilityAllowance')" (input)="onDecimalInput($event, 'monthlyUtilityAllowance')" (focus)="selectAllOnFocus($event)" required>
                       @if (form.controls['monthlyUtilityAllowance']?.hasError('required') && form.controls['monthlyUtilityAllowance']?.touched) {
-                        <mat-error>Required</mat-error>
+                        <mat-error>Monthly Utility Allowance is required.</mat-error>
                       }
                     </mat-form-field>
                   </div>

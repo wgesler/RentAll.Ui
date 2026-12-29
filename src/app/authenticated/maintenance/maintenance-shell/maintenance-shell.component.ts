@@ -1545,7 +1545,7 @@ applyPageOfficeChangeEffects(): void {
   onRentRollCreateBills(requests: RentRollCreateBillRequest[]): void {
     const createRequests = Array.isArray(requests) ? requests : [];
     if (createRequests.length === 0) {
-      this.toastr.warning('Select at least one rent roll row first.', 'Create Bills');
+      this.toastr.warning('Please select at least one rent roll row first.', 'Create Bills');
       return;
     }
     this.startRentRollCreateQueue(createRequests);
@@ -1554,7 +1554,7 @@ applyPageOfficeChangeEffects(): void {
   startRentRollCreateQueue(requests: RentRollCreateBillRequest[]): void {
     const firstRequest = this.rentRollCreateQueue.start(requests);
     if (!firstRequest) {
-      this.toastr.warning('Select at least one rent roll row first.', 'Create Bills');
+      this.toastr.warning('Please select at least one rent roll row first.', 'Create Bills');
       return;
     }
     this.openRentRollBillEditor(firstRequest);

@@ -178,7 +178,7 @@ export class SecurityDepositsListComponent implements OnInit, OnChanges, OnDestr
         this.escrowBalance = 0;
         this.escrowAccountLabel = '';
         this.securityDepositService.setSecurityDepositsOutstanding(false);
-        this.toastr.error('Unable to load security deposits.');
+        this.toastr.error('The security deposits could not be loaded. Please try again later, or contact your administrator.', 'Security Deposits');
         this.markViewForCheck();
       }
     });
@@ -305,7 +305,7 @@ export class SecurityDepositsListComponent implements OnInit, OnChanges, OnDestr
       next: () => this.markViewForCheck(),
       error: () => {
         row.paymentProcessed = previousValue;
-        this.toastr.error('Unable to update payment processed.', 'Security Deposits');
+        this.toastr.error('Payment Processed could not be saved. Please try again later, or contact your administrator.', 'Security Deposits');
         this.markViewForCheck();
       }
     });
@@ -317,13 +317,13 @@ export class SecurityDepositsListComponent implements OnInit, OnChanges, OnDestr
 
   onTransfer(row: UnreturnedSecurityDepositDisplay): void {
     if (!row?.depositReturned) {
-      this.toastr.warning('Refund the security deposit before transferring funds.');
+      this.toastr.warning('Please refund the security deposit before transferring funds.', 'Security Deposits');
       return;
     }
 
     const reservationId = String(row.reservationId || '').trim();
     if (!reservationId) {
-      this.toastr.warning('No security deposit journal entries are available.');
+      this.toastr.warning('There are no journal entries for this security deposit.', 'Security Deposits');
       return;
     }
 
@@ -350,7 +350,7 @@ export class SecurityDepositsListComponent implements OnInit, OnChanges, OnDestr
       error: (error: HttpErrorResponse) => {
         this.isUndoing = false;
         const apiMessage = typeof error.error === 'string' ? error.error : error.error?.title || error.error?.message || error.message;
-        this.toastr.error(apiMessage || 'Unable to load what Undo will delete.', CommonMessage.Error);
+        this.toastr.error(apiMessage || 'The undo details could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -431,7 +431,7 @@ export class SecurityDepositsListComponent implements OnInit, OnChanges, OnDestr
       },
       error: (error: HttpErrorResponse) => {
         const apiMessage = typeof error.error === 'string' ? error.error : error.error?.title || error.error?.message || error.message;
-        this.toastr.error(apiMessage || 'Unable to undo security deposit.', CommonMessage.Error);
+        this.toastr.error(apiMessage || 'The security deposit could not be undone. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -444,17 +444,17 @@ export class SecurityDepositsListComponent implements OnInit, OnChanges, OnDestr
 
     if (mode === 'return') {
       if (row?.payableDisabled || Number(row?.collectedAmount ?? 0) <= 0) {
-        this.toastr.warning('No security deposit has been collected for this reservation.');
+        this.toastr.warning('No security deposit has been collected for this reservation.', 'Security Deposits');
         return;
       }
 
       if (row?.depositReturned) {
-        this.toastr.warning('Security deposit has already been returned.');
+        this.toastr.warning('The security deposit has already been returned.', 'Security Deposits');
         return;
       }
     } else {
       if (row?.transferDisabled) {
-        this.toastr.warning('No security deposit amount is available to transfer to the business bank.');
+        this.toastr.warning('No security deposit amount is available to transfer to the business bank.', 'Security Deposits');
         return;
       }
     }
@@ -462,7 +462,7 @@ export class SecurityDepositsListComponent implements OnInit, OnChanges, OnDestr
     const rowOfficeId = Number(row?.officeId ?? 0);
     this.paymentOfficeId = this.officeId ?? (Number.isFinite(rowOfficeId) && rowOfficeId > 0 ? rowOfficeId : null);
     if (!this.paymentOfficeId) {
-      this.toastr.warning('Unable to determine office for selected security deposit.');
+      this.toastr.warning('The office for this security deposit could not be found. Please refresh the page and try again.', 'Security Deposits');
       return;
     }
 
@@ -496,23 +496,23 @@ export class SecurityDepositsListComponent implements OnInit, OnChanges, OnDestr
 
     const chartOfAccountId = payment.chartOfAccountId;
     if (!chartOfAccountId) {
-      this.toastr.warning('Please select a bank account or credit card.');
+      this.toastr.warning('Please select a bank account or credit card.', 'Security Deposits');
       return;
     }
 
     if (!payment.paymentDate) {
-      this.toastr.warning('Please select a payment date');
+      this.toastr.warning('Please select a payment date.', 'Security Deposits');
       return;
     }
 
     if (payment.amount === 0 && this.paymentDialogMode !== 'return') {
-      this.toastr.warning('Please enter an amount');
+      this.toastr.warning('Please enter an amount.', 'Security Deposits');
       return;
     }
 
     const reservationId = String(this.paymentTargetReservationId || '').trim();
     if (!reservationId) {
-      this.toastr.warning('Unable to determine reservation for security deposit return.');
+      this.toastr.warning('The reservation for this security deposit could not be found. Please refresh the page and try again.', 'Security Deposits');
       return;
     }
 
@@ -546,8 +546,8 @@ export class SecurityDepositsListComponent implements OnInit, OnChanges, OnDestr
           ? error.error
           : error.error?.title || error.error?.message || error.message;
         const fallback = this.paymentDialogMode === 'transfer'
-          ? 'Unable to transfer security deposit.'
-          : 'Unable to return security deposit.';
+          ? 'The security deposit could not be transferred. Please try again later, or contact your administrator.'
+          : 'The security deposit could not be returned. Please try again later, or contact your administrator.';
         this.toastr.error(apiMessage || fallback, CommonMessage.Error);
       }
     });

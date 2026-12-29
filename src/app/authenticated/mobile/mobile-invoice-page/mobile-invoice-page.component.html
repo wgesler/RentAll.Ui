@@ -3,7 +3,7 @@
     <mat-spinner [diameter]="36"></mat-spinner>
   </div>
 } @else if (loadFailed || !invoice) {
-  <p class="mobile-invoice-status">Unable to load this invoice.</p>
+  <p class="mobile-invoice-status">This invoice could not be loaded. Please try again later, or contact your administrator.</p>
 } @else {
   <div class="mobile-list-actions">
     <button mat-raised-button color="accent" type="button" (click)="emailInvoice()" [disabled]="isPreparingEmail">

@@ -4,7 +4,7 @@
     <p>Loading work orders...</p>
   </div>
 } @else if (isServiceError) {
-  <p class="empty-msg">Unable to load work orders.</p>
+  <p class="empty-msg">The work orders could not be loaded. Please try again later, or contact your administrator.</p>
 } @else {
   <div class="mat list-layout-standard dbg-band-main" [class.shell-list-tab-layout]="embeddedInMaintenance">
     <div class="tableDiv">

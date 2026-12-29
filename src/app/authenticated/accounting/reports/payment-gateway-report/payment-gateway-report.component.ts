@@ -145,7 +145,7 @@ export class PaymentGatewayReportComponent implements OnChanges, OnDestroy, OnIn
       this.cdr.markForCheck();
     };
     const onError = (err: HttpErrorResponse) => {
-      this.message = (typeof err?.error === 'string' ? err.error : err?.error?.message || err?.error?.Message) || 'Number could not be reached. Try again.';
+      this.message = (typeof err?.error === 'string' ? err.error : err?.error?.message || err?.error?.Message) || 'Number could not be reached. Please try again.';
       this.cdr.markForCheck();
     };
 

@@ -262,7 +262,7 @@ export class DepositComponent implements OnInit, OnChanges, OnDestroy, AfterView
             this.toastr.error(closedDocumentMessage, 'Error');
             return;
           }
-          this.toastr.error('Unable to save deposit.', 'Error');
+          this.toastr.error('The deposit could not be saved. Please try again later, or contact your administrator.', 'Error');
         }
       });
     };
@@ -366,7 +366,7 @@ export class DepositComponent implements OnInit, OnChanges, OnDestroy, AfterView
           return;
         }
         if (!refreshOnly) {
-          this.toastr.error('Unable to load deposit.', 'Error');
+          this.toastr.error('The deposit could not be loaded. Please try again later, or contact your administrator.', 'Error');
           this.isDepositContentReady = true;
         }
         this.cdr.markForCheck();

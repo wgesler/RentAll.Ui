@@ -133,7 +133,7 @@ export class ChartOfAccountsListComponent implements OnInit, OnDestroy, OnChange
       },
       error: (err: HttpErrorResponse) => {
         if (err.status !== 404) {
-          this.toastr.error('Unable to delete chart of account.', CommonMessage.Error);
+          this.toastr.error('The account could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
         }
       }
     });
@@ -168,7 +168,7 @@ export class ChartOfAccountsListComponent implements OnInit, OnDestroy, OnChange
 
     if (selectedLabel !== this.noParentLabel && selectedParentAccountId == null) {
       this.applyParentAccountDropdownsToDisplays();
-      this.toastr.error('Select a valid parent account.', CommonMessage.Error);
+      this.toastr.error('Please select a valid parent account.', CommonMessage.Error);
       this.markViewForCheck();
       return;
     }
@@ -208,7 +208,7 @@ export class ChartOfAccountsListComponent implements OnInit, OnDestroy, OnChange
       },
       error: () => {
         this.applyParentAccountDropdownsToDisplays();
-        this.toastr.error('Unable to update chart of account.', CommonMessage.Error);
+        this.toastr.error('The account could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

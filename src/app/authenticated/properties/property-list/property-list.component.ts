@@ -267,7 +267,7 @@ export class PropertyListComponent implements OnInit, OnDestroy, OnChanges {
   copyPropertyListingLink(event: PropertyListDisplay): void {
     const propertyId = String(event?.propertyId || '').trim();
     if (!propertyId) {
-      this.toastr.error('Unable to generate listing share link.', CommonMessage.Error);
+      this.toastr.error('The listing link could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
       return;
     }
 
@@ -276,9 +276,9 @@ export class PropertyListComponent implements OnInit, OnDestroy, OnChanges {
         this.toastr.success('Listing link copied to clipboard.', CommonMessage.Success);
         return;
       }
-      this.toastr.error('Unable to copy listing link.', CommonMessage.Error);
+      this.toastr.error('The listing link could not be copied. Please try again.', CommonMessage.Error);
     }, () => {
-      this.toastr.error('Unable to generate listing share link.', CommonMessage.Error);
+      this.toastr.error('The listing link could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
     });
   }
 
@@ -384,7 +384,7 @@ export class PropertyListComponent implements OnInit, OnDestroy, OnChanges {
     this.propertyService.getPropertyCalendarUrl(property.propertyId).pipe(take(1)).subscribe({
       next: (response: CalendarUrlResponse) => {
         if (!response?.subscriptionUrl) {
-          this.toastr.error('No calendar URL was returned for this property.', CommonMessage.ServiceError);
+          this.toastr.error('The calendar link could not be created. Please try again later, or contact your administrator.', CommonMessage.ServiceError);
           return;
         }
 
@@ -441,7 +441,7 @@ showPropertyCalendarUrlDialog(
       this.toastr.success('Property updated.', CommonMessage.Success);
     }).catch(() => {
       this.applyPropertyIsActiveValue(event.propertyId, previousValue);
-      this.toastr.error('Unable to update property.', CommonMessage.Error);
+      this.toastr.error('The property could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
       this.markViewForCheck();
     }).finally(() => {
       this.applyFilters();
@@ -744,7 +744,7 @@ showPropertyCalendarUrlDialog(
       this.markViewForCheck();
     }).catch(() => {
       this.updatePropertyStatusDisplay(event.propertyId, previousStatusId, previousLabel);
-      this.toastr.error('Unable to update property status.', CommonMessage.Error);
+      this.toastr.error('The property status could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
       this.markViewForCheck();
     }).finally(() => {
       event.propertyStatusDropdown = this.buildStatusDropdownCell(event.propertyStatusText);

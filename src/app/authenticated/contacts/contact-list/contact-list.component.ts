@@ -268,7 +268,7 @@ export class ContactListComponent implements OnInit, OnDestroy, OnChanges {
 
     const contactId = String(event?.contactId || '').trim();
     if (!contactId) {
-      this.toastr.error('Unable to determine owner link for this contact.', CommonMessage.Error);
+      this.toastr.error('The owner link for this contact could not be found. Please try again later, or contact your administrator.', CommonMessage.Error);
       return;
     }
 
@@ -291,12 +291,12 @@ export class ContactListComponent implements OnInit, OnDestroy, OnChanges {
             this.copyOwnerFormShareUrl(createdOwnerLeadId, officeId);
           },
           error: () => {
-            this.toastr.error('Unable to generate owner form share link.', CommonMessage.Error);
+            this.toastr.error('The owner form link could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
           }
         });
       },
       error: () => {
-        this.toastr.error('Unable to determine owner link for this contact.', CommonMessage.Error);
+        this.toastr.error('The owner link for this contact could not be found. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -304,7 +304,7 @@ export class ContactListComponent implements OnInit, OnDestroy, OnChanges {
   retriggerOwnerLogin(event: ContactListDisplay): void {
     const contactId = String(event?.contactId || '').trim();
     if (!contactId) {
-      this.toastr.error('Unable to determine owner contact.', CommonMessage.Error);
+      this.toastr.error('The owner contact could not be found. Please refresh the page and try again.', CommonMessage.Error);
       return;
     }
     this.contactService.retriggerOwnerLogin(contactId).pipe(take(1)).subscribe({
@@ -312,7 +312,7 @@ export class ContactListComponent implements OnInit, OnDestroy, OnChanges {
         this.toastr.success('Owner user created or reset successfully.', CommonMessage.Success);
       },
       error: () => {
-        this.toastr.error('Unable to create or reset owner user.', CommonMessage.Error);
+        this.toastr.error("The owner's login could not be created or reset. Please try again later, or contact your administrator.", CommonMessage.Error);
       }
     });
   }
@@ -348,7 +348,7 @@ export class ContactListComponent implements OnInit, OnDestroy, OnChanges {
       },
       error: () => {
         this.applyContactIsActiveValue(event.contactId, previousValue);
-        this.toastr.error('Unable to update contact.', CommonMessage.Error);
+        this.toastr.error('The contact could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -586,15 +586,15 @@ syncContactsFromCache(contacts: ContactResponse[]): void {
               this.toastr.success('Owner form link copied to clipboard.', CommonMessage.Success);
               return;
             }
-            this.toastr.error('Unable to copy owner form link.', CommonMessage.Error);
+            this.toastr.error('The owner form link could not be copied. Please try again.', CommonMessage.Error);
           },
           error: () => {
-            this.toastr.error('Unable to generate owner form share link.', CommonMessage.Error);
+            this.toastr.error('The owner form link could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
           }
         });
       },
       error: () => {
-        this.toastr.error('Unable to generate owner form share link.', CommonMessage.Error);
+        this.toastr.error('The owner form link could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }

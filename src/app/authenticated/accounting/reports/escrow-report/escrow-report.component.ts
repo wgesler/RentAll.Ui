@@ -84,7 +84,7 @@ export class EscrowReportComponent extends BaseDocumentComponent implements OnIn
 
   async saveReportDocument(): Promise<void> {
     if (!this.canUseReportDocuments) {
-      this.toastr.warning('No escrow report is available to save.', 'No Preview');
+      this.toastr.warning('There is no escrow report to save.', 'No Preview');
       return;
     }
 
@@ -93,7 +93,7 @@ export class EscrowReportComponent extends BaseDocumentComponent implements OnIn
     try {
       const config = this.getDocumentConfig();
       if (!config.organizationId || !config.selectedOfficeId) {
-        this.toastr.warning('The organization or office is not available. Please select an office.', 'Missing Data');
+        this.toastr.warning('Please select an office and try again.', 'Missing Data');
         return;
       }
 
@@ -120,7 +120,7 @@ export class EscrowReportComponent extends BaseDocumentComponent implements OnIn
     } catch (error) {
       const detail = this.utilityService.extractApiErrorMessage(error);
       this.toastr.error(
-        detail ? `Document generation failed. ${detail}` : 'Document generation failed. Please try again.',
+        detail ? `The document could not be created. ${detail}` : 'The document could not be created. Please try again later, or contact your administrator.',
         'Error'
       );
     } finally {
@@ -218,7 +218,7 @@ export class EscrowReportComponent extends BaseDocumentComponent implements OnIn
       fileName: this.buildReportFileName(),
       documentType: DocumentType.Escrow,
       noPreviewMessage: 'No escrow report is available to download.',
-      noSelectionMessage: 'The organization or office is not available. Please select an office.'
+      noSelectionMessage: 'Please select an office and try again.'
     };
     await super.onDownload(downloadConfig);
   }
@@ -281,7 +281,7 @@ export class EscrowReportComponent extends BaseDocumentComponent implements OnIn
 
   exportReportToExcel(): void {
     if (!this.canUseReportDocuments || !this.reportResult) {
-      this.toastr.warning('No escrow report is available to export.', 'No Preview');
+      this.toastr.warning('There is no escrow report to export.', 'No Preview');
       return;
     }
 

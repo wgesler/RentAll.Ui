@@ -62,6 +62,9 @@ interface InvoiceDownloadData extends InvoiceDownloadBaseData {
   tenantBillingMethodId: number | null;
 }
 
+// A reason written for the user; any other error is technical and is not shown.
+class InvoiceDocumentError extends Error {}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -89,6 +92,10 @@ export class InvoiceDocumentService {
   private router = inject(Router);
   private tenantIncidentalsService = inject(TenantIncidentalsService);
 
+
+  getErrorMessage(err: unknown, fallbackMessage: string): string {
+    return err instanceof InvoiceDocumentError ? err.message : fallbackMessage;
+  }
 
   downloadInvoicePdf(invoiceSummary: InvoiceResponse): Observable<void> {
     const organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
@@ -151,7 +158,7 @@ export class InvoiceDocumentService {
         return this.downloadInvoicePdf(invoice).pipe(
           tap(() => this.toastr.success('Invoice downloaded.', CommonMessage.Success)),
           catchError((err: Error) => {
-            this.toastr.error(err?.message || 'Failed to download invoice.', CommonMessage.Error);
+            this.toastr.error(this.getErrorMessage(err, 'The invoice could not be downloaded. Please try again later, or contact your administrator.'), CommonMessage.Error);
             return of(undefined);
           }),
           map(() => invoice)
@@ -159,7 +166,7 @@ export class InvoiceDocumentService {
       case InvoiceMethod.Print:
         return this.printInvoice(invoice).pipe(
           catchError((err: Error) => {
-            this.toastr.error(err?.message || 'Failed to print invoice.', CommonMessage.Error);
+            this.toastr.error(this.getErrorMessage(err, 'The invoice could not be printed. Please try again later, or contact your administrator.'), CommonMessage.Error);
             return of(undefined);
           }),
           map(() => invoice)
@@ -167,7 +174,7 @@ export class InvoiceDocumentService {
       case InvoiceMethod.Email:
         return this.openInvoiceEmailDraft(invoice).pipe(
           catchError((err: Error) => {
-            this.toastr.error(err?.message || 'Failed to prepare invoice email.', CommonMessage.Error);
+            this.toastr.error(this.getErrorMessage(err, 'The invoice email could not be created. Please try again later, or contact your administrator.'), CommonMessage.Error);
             return of(undefined);
           }),
           map(() => invoice)
@@ -193,7 +200,7 @@ export class InvoiceDocumentService {
         return this.executeInvoiceMethodForReservation(invoice, reservation).pipe(map(() => undefined));
       }),
       catchError((err: Error) => {
-        this.toastr.error(err?.message || 'Failed to prepare invoice email.', CommonMessage.Error);
+        this.toastr.error(this.getErrorMessage(err, 'The invoice email could not be created. Please try again later, or contact your administrator.'), CommonMessage.Error);
         return of(undefined);
       })
     );
@@ -210,13 +217,13 @@ export class InvoiceDocumentService {
           ? data.contacts.find(item => item.contactId === reservationContactId) ?? null
           : null;
         if (!contact) {
-          return throwError(() => new Error('No contact found for this reservation.'));
+          return throwError(() => new InvoiceDocumentError('This reservation does not have a contact. Please add one and try again.'));
         }
 
         const isCompany = !tenantContactId && contact.entityTypeId === EntityType.Company;
         const toEmail = (isCompany ? contact.companyEmail : contact.email)?.trim() || '';
         if (!toEmail) {
-          return throwError(() => new Error('Contact does not have an email address.'));
+          return throwError(() => new InvoiceDocumentError('The contact does not have an email address. Please add one and try again.'));
         }
 
         const selectedAccountingOffice = data.accountingOffices.find(item => item.officeId === data.office.officeId) ?? null;
@@ -292,7 +299,7 @@ export class InvoiceDocumentService {
 loadInvoiceDocumentData(invoiceSummary: InvoiceResponse): Observable<InvoiceDownloadData> {
     const reservationId = (invoiceSummary.reservationId || '').trim();
     if (!invoiceSummary.invoiceId || !reservationId) {
-      return throwError(() => new Error('Invoice is missing reservation information.'));
+      return throwError(() => new InvoiceDocumentError('The reservation for this invoice could not be found. Please try again later, or contact your administrator.'));
     }
 
     const organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
@@ -315,12 +322,12 @@ loadInvoiceDocumentData(invoiceSummary: InvoiceResponse): Observable<InvoiceDown
       switchMap((base: InvoiceDownloadBaseData): Observable<InvoiceDownloadData> => {
         const office = base.offices.find(o => o.officeId === base.invoice.officeId) ?? null;
         if (!office) {
-          return throwError(() => new Error('Office not found for this invoice.'));
+          return throwError(() => new InvoiceDocumentError('The office for this invoice could not be found. Please try again later, or contact your administrator.'));
         }
 
         const propertyId = (base.reservation.propertyId || '').trim();
         if (!propertyId) {
-          return throwError(() => new Error('Reservation is missing property information.'));
+          return throwError(() => new InvoiceDocumentError('The property for this invoice could not be found. Please try again later, or contact your administrator.'));
         }
 
         return forkJoin({
@@ -342,7 +349,7 @@ loadInvoiceDocumentData(invoiceSummary: InvoiceResponse): Observable<InvoiceDown
           data.canonicalInvoiceTemplate
         );
         if (!templateHtml) {
-          return throwError(() => new Error('No invoice HTML template found for this property.'));
+          return throwError(() => new InvoiceDocumentError('The invoice template could not be found. Please contact your administrator.'));
         }
         return of(data);
       })

@@ -103,7 +103,7 @@ export class GeneralListComponent implements OnInit, OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to delete general lead.', CommonMessage.Error);
+        this.toastr.error('The general lead could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -122,7 +122,7 @@ export class GeneralListComponent implements OnInit, OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to move general lead to Rental leads.', CommonMessage.Error);
+        this.toastr.error('The general lead could not be moved to Rental leads. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -141,7 +141,7 @@ export class GeneralListComponent implements OnInit, OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to move general lead to Owner leads.', CommonMessage.Error);
+        this.toastr.error('The general lead could not be moved to Owner leads. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -160,7 +160,7 @@ export class GeneralListComponent implements OnInit, OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to move general lead to Partner leads.', CommonMessage.Error);
+        this.toastr.error('The general lead could not be moved to Partner leads. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -207,7 +207,7 @@ export class GeneralListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.applyGeneralLeadStateId(event.generalId, previousLeadStateId);
-        this.toastr.error('Unable to update general lead.', CommonMessage.Error);
+        this.toastr.error('The general lead could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -233,7 +233,7 @@ export class GeneralListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.applyGeneralIsActiveValue(event.generalId, previousValue);
-        this.toastr.error('Unable to update general lead.', CommonMessage.Error);
+        this.toastr.error('The general lead could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

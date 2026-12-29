@@ -85,7 +85,7 @@ export class DocumentViewComponent implements OnInit, OnDestroy {
         this.documentId = id;
         this.loadDocument();
       } else {
-        this.toastr.error('Invalid document ID', CommonMessage.Error);
+        this.toastr.error('The document could not be opened. Please open it again from the documents list.', CommonMessage.Error);
         this.back();
       }
     });

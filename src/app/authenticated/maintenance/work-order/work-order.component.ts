@@ -352,12 +352,12 @@ onWorkOrderIdChanged(): void {
       this.pendingSaveAndNew = false;
       if (!hasValidOfficeId) {
         this.toastr.error(
-          this.embeddedInMaintenance ? 'Office is required.' : 'Office is required. Select an office in the title bar.',
+          this.embeddedInMaintenance ? 'Office is required.' : 'Please select an office in the title bar.',
           'Error'
         );
       } else if (requiresPropertySelection && !resolvedPropertyId) {
         this.toastr.error(
-          this.embeddedInMaintenance ? 'Property is required.' : 'Property is required. Select a property in the title bar.',
+          this.embeddedInMaintenance ? 'Property is required.' : 'Please select a property in the title bar.',
           'Error'
         );
       } else {
@@ -372,14 +372,14 @@ onWorkOrderIdChanged(): void {
     }
     if (this.workOrderItems.length === 0) {
       this.pendingSaveAndNew = false;
-      this.toastr.warning('Add at least one work order item before saving.', 'Items Required');
+      this.toastr.warning('Please add at least one work order item before saving.', 'Items Required');
       return;
     }
 
     const isCreate = this.workOrder?.workOrderId == null;
     if (isCreate && !this.generatedWorkOrderCode) {
       this.pendingSaveAndNew = false;
-      this.toastr.warning('Work order code is still loading. Please try Save again.', 'Please Wait');
+      this.toastr.warning('The work order number is still loading. Please try again.', 'Please Wait');
       this.loadAccountingOfficeForWorkOrderCode();
       return;
     }
@@ -388,7 +388,7 @@ onWorkOrderIdChanged(): void {
     if (invalidItem) {
       this.pendingSaveAndNew = false;
       this.form.markAllAsTouched();
-      this.toastr.warning('Each work order item must have a non-zero Total. Total = receipt amount + (labor hours × labor cost).', 'Item Total Required');
+      this.toastr.warning('Each work order item must have a total other than zero. The total is the receipt amount plus labor hours times labor cost.', 'Item Total Required');
       return;
     }
 
@@ -547,7 +547,7 @@ onWorkOrderIdChanged(): void {
           return;
         }
 
-        this.toastr.warning('Work order saved, but unable to open the preview page.', 'Navigation Warning');
+        this.toastr.warning('The work order was saved, but the preview could not be opened.', 'Work Order');
       },
       error: (err: HttpErrorResponse) => {
         this.pendingSaveAndNew = false;
@@ -556,11 +556,7 @@ onWorkOrderIdChanged(): void {
           this.toastr.error(closedDocumentMessage, 'Error');
           return;
         }
-        const detail = this.utilityService.extractApiErrorMessage(err);
-        this.toastr.error(
-          detail ? `Unable to save work order. ${detail}` : 'Unable to save work order.',
-          'Error'
-        );
+        this.toastr.error('The work order could not be saved. Please try again later, or contact your administrator.', 'Error');
       }
     });
     };
@@ -609,7 +605,7 @@ onWorkOrderIdChanged(): void {
     }
     const officeId = Number(this.property?.officeId || 0);
     if (!this.property || officeId <= 0) {
-      this.toastr.warning('Work order saved, but the invoice was not created because the property is not loaded.', 'Partial Update');
+      this.toastr.warning('The work order was saved, but the invoice was not. Please refresh the page and save again.', 'Partial Update');
       return;
     }
 
@@ -618,7 +614,7 @@ onWorkOrderIdChanged(): void {
       this.tenantDamagesCcId = costCodeId;
       const numericCostCodeId = this.getNumericCostCodeIdForInvoice();
       if (numericCostCodeId === null) {
-        this.toastr.warning('Work order saved, but the invoice was not created: the Accounting Office has no tenant income account with a cost code.', 'Partial Update');
+        this.toastr.warning('The work order was saved, but the invoice was not, because the office has no tenant income account with a cost code. Please contact your administrator.', 'Partial Update');
         return;
       }
       this.createInvoiceFromWorkOrder(workOrder, totalAmount, numericCostCodeId);
@@ -687,11 +683,7 @@ onWorkOrderIdChanged(): void {
         }
       },
       error: (err: HttpErrorResponse) => {
-        const detail = this.utilityService.extractApiErrorMessage(err);
-        this.toastr.error(
-          detail ? `Unable to save invoice from work order. ${detail}` : 'Unable to save invoice from work order.',
-          'Error'
-        );
+        this.toastr.error('The invoice for this work order could not be saved. Please try again later, or contact your administrator.', 'Error');
       }
     });
   }
@@ -1137,7 +1129,7 @@ onWorkOrderIdChanged(): void {
   openWorkOrderView(): void {
     const id = this.workOrder?.workOrderId ?? this.workOrderId;
     if (!id) {
-      this.toastr.warning('Save the work order before viewing.', 'No Work Order');
+      this.toastr.warning('Please save the work order before viewing it.', 'No Work Order');
       return;
     }
 
@@ -1832,7 +1824,7 @@ onWorkOrderIdChanged(): void {
         if (this.activeWorkOrderLoadId !== loadId) {
           return;
         }
-        this.toastr.error('Unable to load work order.', 'Error');
+        this.toastr.error('The work order could not be loaded. Please try again later, or contact your administrator.', 'Error');
         this.cdr.detectChanges();
       }
     });
@@ -1886,7 +1878,7 @@ applyPropertyContextFromWorkOrder(workOrder: WorkOrderResponse): void {
         this.loadPropertyReservations();
       },
       error: () => {
-        this.toastr.error('Unable to load property for this work order.', 'Error');
+        this.toastr.error('The property for this work order could not be loaded. Please try again later, or contact your administrator.', 'Error');
       }
     });
   }
@@ -1919,7 +1911,7 @@ syncShellLocationFromWorkOrder(workOrder: WorkOrderResponse): void {
         this.setTenantDamagesCcId(property.officeId);
      },
       error: () => {
-        this.toastr.error('Unable to load property.', 'Error');
+        this.toastr.error('The property could not be loaded. Please try again later, or contact your administrator.', 'Error');
       }
     });
   }
@@ -2147,7 +2139,7 @@ syncShellLocationFromWorkOrder(workOrder: WorkOrderResponse): void {
         this.accountingOffice = { ...this.accountingOffice!, workOrderNo: updated.workOrderNo };
       },
       error: () => {
-        this.toastr.warning('Work order saved, but failed to update Accounting Office work order number.', 'Partial Update', PartialResultToast);
+        this.toastr.warning('The work order was saved, but the next work order number could not be updated. Please contact your administrator.', 'Partial Update', PartialResultToast);
       }
     });
   }
@@ -2233,7 +2225,7 @@ syncShellLocationFromWorkOrder(workOrder: WorkOrderResponse): void {
         this.loadPropertyReceipts();
       },
       error: () => {
-        this.toastr.warning('Work order saved, but one or more receipts could not be synchronized.', 'Partial Update', PartialResultToast);
+        this.toastr.warning('The work order was saved, but one or more receipts could not be updated. Please contact your administrator.', 'Partial Update', PartialResultToast);
       }
     });
   }
@@ -2413,7 +2405,7 @@ syncShellLocationFromWorkOrder(workOrder: WorkOrderResponse): void {
     }
 
     if (!propertyId) {
-      this.toastr.error('Unable to open receipt: property context is missing.', 'Receipt');
+      this.toastr.error('The receipt could not be opened. Please refresh the page and try again.', 'Receipt');
       return;
     }
 

@@ -429,7 +429,7 @@ export class AlertListComponent implements OnInit, OnChanges, OnDestroy {
           error: () => {
             this.applyAlertIsActiveValue(event.alertId, previousValue);
             this.applyFilters();
-            this.toastr.error('Failed to update alert', CommonMessage.Error);
+            this.toastr.error('The alert could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
             this.markViewForCheck();
           }
         });
@@ -437,7 +437,7 @@ export class AlertListComponent implements OnInit, OnChanges, OnDestroy {
       error: () => {
         this.applyAlertIsActiveValue(event.alertId, previousValue);
         this.applyFilters();
-        this.toastr.error('Failed to load alert for update', CommonMessage.Error);
+        this.toastr.error('The alert could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

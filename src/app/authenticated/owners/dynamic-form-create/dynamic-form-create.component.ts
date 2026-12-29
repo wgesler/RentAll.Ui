@@ -216,7 +216,7 @@ htmlNeedsTokenReplacement(html: string): boolean {
     const htmlForPrint = this.liveExportHtml || this.previewIframeHtml;
     const stylesForPrint = this.liveExportStyles || this.previewIframeStyles;
     if (!htmlForPrint) {
-      this.toastr.warning('Form preview is not ready to print.');
+      this.toastr.warning('The preview is not ready. Please wait a moment and try again.', this.formName || 'Form');
       return;
     }
     const htmlWithStyles = this.documentHtmlService.getPreviewHtmlWithStyles(
@@ -230,7 +230,7 @@ htmlNeedsTokenReplacement(html: string): boolean {
   override async onDownload(): Promise<void> {
     this.captureLiveSnapshotForExport();
     if (!this.previewIframeHtml || !this.selectedOffice) {
-      this.toastr.warning('Form preview is not ready to download.');
+      this.toastr.warning('The preview is not ready. Please wait a moment and try again.', this.formName || 'Form');
       return;
     }
     this.isDownloading = true;
@@ -242,7 +242,7 @@ htmlNeedsTokenReplacement(html: string): boolean {
       },
       error: () => {
         this.isDownloading = false;
-        this.toastr.error(`Unable to download ${String(this.formName || 'form').toLowerCase()}.`, CommonMessage.Error);
+        this.toastr.error(`The ${String(this.formName || 'form').toLowerCase()} could not be downloaded.${this.ownersService.getTryAgainMessage(this.token)}`, CommonMessage.Error);
       }
     });
   }
@@ -250,7 +250,7 @@ htmlNeedsTokenReplacement(html: string): boolean {
   onSave(): void {
     this.captureLiveSnapshotForExport();
     if (!this.previewIframeHtml || !this.selectedOffice) {
-      this.toastr.warning('Form preview is not ready to save.');
+      this.toastr.warning('The preview is not ready. Please wait a moment and try again.', this.formName || 'Form');
       return;
     }
     this.isSaving = true;
@@ -262,7 +262,7 @@ htmlNeedsTokenReplacement(html: string): boolean {
       },
       error: () => {
         this.isSaving = false;
-        this.toastr.error(`Unable to save ${String(this.formName || 'form').toLowerCase()}.`, CommonMessage.Error);
+        this.toastr.error(`The ${String(this.formName || 'form').toLowerCase()} could not be saved.${this.ownersService.getTryAgainMessage(this.token)}`, CommonMessage.Error);
       }
     });
   }
@@ -345,7 +345,7 @@ htmlNeedsTokenReplacement(html: string): boolean {
       signers,
       documentType: DocumentType.OwnerAgreement,
       fileName: this.getDocumentFileName(),
-      errorMessage: `Error sending ${String(title).toLowerCase()} for signature. Please try again.`
+      errorMessage: `The ${String(title).toLowerCase()} could not be sent for signature.${this.ownersService.getTryAgainMessage(this.token)}`
     });
   }
   //#endregion

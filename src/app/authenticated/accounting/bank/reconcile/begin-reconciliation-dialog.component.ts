@@ -118,7 +118,7 @@ export class BeginReconciliationDialogComponent implements OnInit, OnDestroy {
     const officeId = this.data.officeId;
     const accountId = Number(this.form.get('chartOfAccountId')?.value);
     if (!officeId || officeId <= 0 || !accountId) {
-      this.toastr.error('Account and office are required to undo reconciliation.', CommonMessage.Error);
+      this.toastr.error('Please select an account and office before undoing the reconciliation.', CommonMessage.Error);
       return;
     }
 
@@ -135,8 +135,8 @@ export class BeginReconciliationDialogComponent implements OnInit, OnDestroy {
       },
       error: (error: HttpErrorResponse | Error) => {
         const message = error instanceof HttpErrorResponse
-          ? (error.error?.message || error.message || 'Unable to undo the last reconciliation.')
-          : (error.message || 'Unable to undo the last reconciliation.');
+          ? (error.error?.message || error.message || 'The last reconciliation could not be undone. Please try again later, or contact your administrator.')
+          : (error.message || 'The last reconciliation could not be undone. Please try again later, or contact your administrator.');
         this.toastr.error(message, CommonMessage.Error);
       }
     });
@@ -208,14 +208,14 @@ export class BeginReconciliationDialogComponent implements OnInit, OnDestroy {
     }
 
     if (!isValid) {
-      this.toastr.error('Please correct the highlighted fields before attempting to reconcile.', CommonMessage.Error);
+      this.toastr.error('Please correct the highlighted fields before reconciling.', CommonMessage.Error);
       return;
     }
 
     const officeId = this.data.officeId;
     const organizationId = this.data.organizationId?.trim();
     if (!officeId || officeId <= 0 || !organizationId) {
-      this.toastr.error('Office and organization are required to reconcile.', CommonMessage.Error);
+      this.toastr.error('The reconciliation could not be started. Please close it and start again.', CommonMessage.Error);
       return;
     }
 
@@ -255,8 +255,8 @@ export class BeginReconciliationDialogComponent implements OnInit, OnDestroy {
       },
       error: (error: HttpErrorResponse | Error) => {
         const message = error instanceof HttpErrorResponse
-          ? (error.error?.message || error.message || 'Unable to save reconcile adjustments.')
-          : (error.message || 'Unable to save reconcile adjustments.');
+          ? (error.error?.message || error.message || 'The reconciliation could not be saved. Please try again later, or contact your administrator.')
+          : (error.message || 'The reconciliation could not be saved. Please try again later, or contact your administrator.');
         this.toastr.error(message, CommonMessage.Error);
       }
     });

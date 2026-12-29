@@ -105,7 +105,7 @@ export class ColorComponent implements OnInit, OnDestroy, OnChanges {
     const colorIdNum = typeof idToUse === 'number' ? idToUse : parseInt(idToUse.toString(), 10);
     if (isNaN(colorIdNum)) {
       this.isServiceError = true;
-      this.toastr.error('Invalid color ID', CommonMessage.Error);
+      this.toastr.error('The color could not be opened. Please open it again from the list.', CommonMessage.Error);
       return;
     }
     this.colorService.getColorById(colorIdNum).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'color'); })).subscribe({
@@ -151,7 +151,7 @@ export class ColorComponent implements OnInit, OnDestroy, OnChanges {
       const idToUse = this.id;
       const colorIdNum = typeof idToUse === 'number' ? idToUse : parseInt(idToUse?.toString() || '', 10);
       if (isNaN(colorIdNum)) {
-        this.toastr.error('Invalid color ID', CommonMessage.Error);
+        this.toastr.error('The color could not be opened. Please open it again from the list.', CommonMessage.Error);
         return;
       }
       colorRequest.colorId = colorIdNum;
@@ -169,7 +169,7 @@ export class ColorComponent implements OnInit, OnDestroy, OnChanges {
           this.backEvent.emit();
         },
         error: (_err: HttpErrorResponse) => {
-          this.toastr.error('Unable to update color.', CommonMessage.Error);
+          this.toastr.error('The color could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         }
       });
     }
@@ -280,7 +280,7 @@ export class ColorComponent implements OnInit, OnDestroy, OnChanges {
         this.backEvent.emit();
       },
       error: () => {
-        this.toastr.error('Unable to update Checked In color variants.', CommonMessage.Error);
+        this.toastr.error('The Checked In colors could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }

@@ -1488,7 +1488,7 @@ hydrateSelectedInvoiceForActiveId(): void {
   onRentRollCreateBills(requests: RentRollCreateBillRequest[]): void {
     const createRequests = Array.isArray(requests) ? requests : [];
     if (createRequests.length === 0) {
-      this.toastr.warning('Select at least one rent roll row first.', 'Create Bills');
+      this.toastr.warning('Please select at least one rent roll row first.', 'Create Bills');
       return;
     }
     this.startRentRollCreateQueue(createRequests);
@@ -1501,7 +1501,7 @@ hydrateSelectedInvoiceForActiveId(): void {
   startRentRollCreateQueue(requests: RentRollCreateBillRequest[]): void {
     const firstRequest = this.rentRollCreateQueue.start(requests);
     if (!firstRequest) {
-      this.toastr.warning('Select at least one rent roll row first.', 'Create Bills');
+      this.toastr.warning('Please select at least one rent roll row first.', 'Create Bills');
       return;
     }
     this.activateRentRollTransitionLock();
@@ -2467,7 +2467,7 @@ openOwnerStatementJournalEntryByCode(journalEntryCode: string, journalEntryLineI
     this.generalLedgerService.getJournalEntryByCode(journalEntryCode).pipe(take(1)).subscribe({
       next: journalEntry => {
         if (!journalEntry?.journalEntryId) {
-          this.toastr.error('Unable to locate journal entry by code.', 'Error');
+          this.toastr.error('The journal entry could not be found.', 'Error');
           return;
         }
 
@@ -2477,7 +2477,7 @@ openOwnerStatementJournalEntryByCode(journalEntryCode: string, journalEntryLineI
         this.selectedJournalEntryLineId = journalEntryLineId;
         this.showGeneralLedgerDetail = true;
       },
-      error: () => this.toastr.error('Unable to locate journal entry by code.', 'Error')
+      error: () => this.toastr.error('The journal entry could not be found.', 'Error')
     });
   }
 
@@ -2607,20 +2607,20 @@ openOwnerStatementInvoice(activityId: string, invoiceCode: string, officeId: num
 
     const officeIds = officeId != null ? [officeId] : (this.billsSearchRequest?.officeIds || []).filter(id => id > 0);
     if (officeIds.length === 0) {
-      this.toastr.error('Unable to resolve invoice office scope.', 'Error');
+      this.toastr.error('The invoice could not be opened because it has no office.', 'Error');
       return;
     }
 
     this.invoiceService.getInvoiceByCode(invoiceCode, officeIds).pipe(take(1)).subscribe({
       next: invoice => {
         if (!invoice?.invoiceId) {
-          this.toastr.error('Unable to locate invoice by code.', 'Error');
+          this.toastr.error('The invoice could not be found.', 'Error');
           return;
         }
 
         openInvoice(invoice.invoiceId, invoice);
       },
-      error: () => this.toastr.error('Unable to locate invoice by code.', 'Error')
+      error: () => this.toastr.error('The invoice could not be found.', 'Error')
     });
   }
 
@@ -2633,7 +2633,7 @@ openOwnerStatementReceipt(activityId: string, receiptCode: string, officeId: num
     }
 
     if (!propertyId) {
-      this.toastr.error('Unable to locate receipt without property.', 'Error');
+      this.toastr.error('The receipt could not be opened because it has no property.', 'Error');
       return;
     }
 
@@ -2644,7 +2644,7 @@ openOwnerStatementReceipt(activityId: string, receiptCode: string, officeId: num
           || (receipt.billNumber || '').trim().toLowerCase() === receiptCode.toLowerCase()
         );
         if (!matched?.receiptId) {
-          this.toastr.error('Unable to locate receipt by code.', 'Error');
+          this.toastr.error('The receipt could not be found.', 'Error');
           return;
         }
 
@@ -2652,7 +2652,7 @@ openOwnerStatementReceipt(activityId: string, receiptCode: string, officeId: num
         this.ownerStatementReturnAfterUtilityDetail = true;
         this.onOwnersUtilityReceiptSelect({ receiptId: matched.receiptId, officeId, propertyId, receipt: matched });
       },
-      error: () => this.toastr.error('Unable to locate receipt by code.', 'Error')
+      error: () => this.toastr.error('The receipt could not be found.', 'Error')
     });
   }
 
@@ -2665,7 +2665,7 @@ openOwnerStatementWorkOrder(activityId: string, workOrderCode: string, propertyI
     }
 
     if (!propertyId) {
-      this.toastr.error('Unable to locate work order without property.', 'Error');
+      this.toastr.error('The work order could not be opened because it has no property.', 'Error');
       return;
     }
 
@@ -2675,7 +2675,7 @@ openOwnerStatementWorkOrder(activityId: string, workOrderCode: string, propertyI
           (workOrder.workOrderCode || '').trim().toLowerCase() === workOrderCode.toLowerCase()
         );
         if (!matched?.workOrderId) {
-          this.toastr.error('Unable to locate work order by code.', 'Error');
+          this.toastr.error('The work order could not be found.', 'Error');
           return;
         }
 
@@ -2683,7 +2683,7 @@ openOwnerStatementWorkOrder(activityId: string, workOrderCode: string, propertyI
         this.ownerStatementReturnAfterWorkOrderDetail = true;
         this.onOwnersWorkOrderSelect({ workOrderId: matched.workOrderId, propertyId });
       },
-      error: () => this.toastr.error('Unable to locate work order by code.', 'Error')
+      error: () => this.toastr.error('The work order could not be found.', 'Error')
     });
   }
   //#endregion
@@ -3436,7 +3436,7 @@ activateBankActivity(kind: AccountingShellBankActivityKind): void {
     this.syncOwnerReportsBundleSearchRequest();
 
     if (this.billsSearchRequest.officeIds.length === 0) {
-      this.toastr.warning('Select an office before running the report.');
+      this.toastr.warning('Please select an office before running the report.', 'Report');
       return;
     }
 
@@ -3482,13 +3482,13 @@ activateBankActivity(kind: AccountingShellBankActivityKind): void {
         const message = this.utilityService.extractApiErrorMessage(error);
         if (/timeout/i.test(message)) {
           this.toastr.error(
-            'The report took too long to generate. Try a shorter date range or narrow filters.',
+            'The report took too long to create. Please try a shorter date range or fewer filters.',
             CommonMessage.ServiceError
           );
           return;
         }
 
-        this.toastr.error(message || 'Unable to load owner reports.', CommonMessage.ServiceError);
+        this.toastr.error(message || 'The owner reports could not be loaded. Please try again later, or contact your administrator.', CommonMessage.ServiceError);
       }
     });
   }
@@ -3527,13 +3527,13 @@ activateBankActivity(kind: AccountingShellBankActivityKind): void {
         const message = this.utilityService.extractApiErrorMessage(error);
         if (/timeout/i.test(message)) {
           this.toastr.error(
-            'The report took too long to generate. Try a narrower filter or a different as-of date.',
+            'The report took too long to create. Please try fewer results or a different as-of date.',
             CommonMessage.ServiceError
           );
           return;
         }
 
-        this.toastr.error(message || 'Unable to load the escrow report.', CommonMessage.ServiceError);
+        this.toastr.error(message || 'The escrow report could not be loaded. Please try again later, or contact your administrator.', CommonMessage.ServiceError);
       }
     });
   }
@@ -3633,7 +3633,7 @@ ensureDateRangeIncludesTransactionDate(transactionDate: string): void {
     }
 
     if (this.selectedOfficeId == null || this.selectedOfficeId <= 0) {
-      this.toastr.warning('Select an office before reconciling.');
+      this.toastr.warning('Please select an office before reconciling.', 'Reconcile');
       return;
     }
 
@@ -3968,7 +3968,7 @@ loadReconcileHistoryForSelectedAccount(): void {
         } else {
           this.syncReconcileStatementDateDropdown();
         }
-        this.toastr.error('Unable to load reconciliation history for the selected account.');
+        this.toastr.error('The reconciliation history could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.cdr.markForCheck();
       }
     });

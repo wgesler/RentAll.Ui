@@ -135,7 +135,7 @@ export class ApplicationLogListComponent implements OnInit, OnChanges, OnDestroy
   copyNumberRow(row: ApplicationLogResponse): void {
     navigator.clipboard.writeText(this.buildNumberRowText(row)).then(
       () => this.toastr.success('Number request / response copied.'),
-      () => this.toastr.error('Could not copy to the clipboard.')
+      () => this.toastr.error('The text could not be copied. Please try again.', 'Error')
     );
   }
 

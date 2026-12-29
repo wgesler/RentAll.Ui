@@ -122,8 +122,8 @@ export class InvoiceService {
           catchError((error: HttpErrorResponse) => {
             const closedPeriodMessage = this.utilityService.getAccountingPeriodClosedErrorMessage(error);
             const message = closedPeriodMessage
-              || (typeof error?.error === 'string' ? error.error : error.error?.title || error.error?.message || error.message)
-              || 'Unable to create invoice.';
+              || (typeof error?.error === 'string' ? error.error : error.error?.message)
+              || 'The invoice could not be created. Please try again later, or contact your administrator.';
             this.toastr.error(message, errorTitle);
             return EMPTY;
           })

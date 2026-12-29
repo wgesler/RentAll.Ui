@@ -82,7 +82,7 @@ loadEditor(): void {
       takeUntil(this.destroy$)
     ).subscribe({
       error: () => {
-        this.toastr.error('Unable to load check layout editor.', CommonMessage.Error);
+        this.toastr.error('The check layout could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }

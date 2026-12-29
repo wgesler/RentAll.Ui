@@ -7,6 +7,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, EMPTY, Subject, catchError, concatMap, defer, finalize, firstValueFrom, take, takeUntil, tap } from 'rxjs';
 import { CommonMessage, CommonTimeouts } from '../../../enums/common-message-enum';
+import { PartialResultToast } from '../../../services/single-error-toastr.service';
 import { MaterialModule } from '../../../material.module';
 import { AuthService } from '../../../services/auth.service';
 import { ImageOptimizationFailedError, UtilityService } from '../../../services/utility.service';
@@ -359,7 +360,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.backEvent.emit();
       },
       error: () => {
-        this.toastr.error('Unable to save ticket.', CommonMessage.Error);
+        this.toastr.error('The ticket could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -523,7 +524,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     event.preventDefault();
     const files = Array.from(event.dataTransfer?.files || []).filter(file => this.isTicketImageFile(file));
     if (!files.length) {
-      this.toastr.warning('Drop a picture or screenshot.');
+      this.toastr.warning('Please drop a picture or screenshot.', 'Ticket');
       return;
     }
     if (editor) {
@@ -708,7 +709,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   async insertTicketImage(editor: HTMLDivElement | undefined, controlName: string, file: File): Promise<void> {
     const officeId = this.getTicketImageOfficeId();
     if (!officeId) {
-      this.toastr.warning('Choose an office before adding a picture.');
+      this.toastr.warning('Please select an office before adding a picture.', 'Ticket');
       return;
     }
     if (!editor) {
@@ -719,7 +720,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       const response = await firstValueFrom(this.ticketService.uploadTicketImage(officeId, payload.fileDetails));
       const imagePath = String(response?.imagePath || '').trim();
       if (!imagePath) {
-        this.toastr.error('Unable to save the picture.', CommonMessage.Error);
+        this.toastr.error('The picture could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
         return;
       }
       const preview = payload.fileDetails.dataUrl || '';
@@ -734,7 +735,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.toastr.error(this.utilityService.getImageCompressionFailureMessage(file.name), CommonMessage.Error);
         return;
       }
-      this.toastr.error('Unable to add the picture.', CommonMessage.Error);
+      this.toastr.error('The picture could not be added. Please try again later, or contact your administrator.', CommonMessage.Error);
     }
   }
 
@@ -1271,7 +1272,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       : String(selectedPropertyIdControlValue).trim();
 
     if (!selectedPropertyId) {
-      this.toastr.warning('Select a property before adding a receipt.', 'Missing property');
+      this.toastr.warning('Please select a property before adding a receipt.', 'Missing Property');
       return;
     }
 
@@ -1289,13 +1290,13 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             ticketId: this.ticket?.ticketId ?? null,
             onCreated: (receipt: ReceiptResponse) => {
               const receiptNote = this.buildReceiptCreatedComment(receipt);
-              this.appendTicketComment(receiptNote, 'Receipt saved, but unable to append ticket comment.');
+              this.appendTicketComment(receiptNote, 'The receipt was saved, but the ticket comment was not. Please add the comment to the ticket.');
             }
           }
         });
       },
       error: () => {
-        this.toastr.error('Unable to load property for receipt creation.', 'Error');
+        this.toastr.error('The property could not be loaded. Please try again later, or contact your administrator.', 'Error');
       }
     });
   }
@@ -1313,13 +1314,13 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   openReceiptFromComment(code: string): void {
     const selectedPropertyId = this.getSelectedPropertyIdForDialogs();
     if (!selectedPropertyId) {
-      this.toastr.warning('No property selected for receipt lookup.', 'Missing property');
+      this.toastr.warning('Please select a property first.', 'Missing Property');
       return;
     }
 
     const normalizedCode = String(code || '').trim();
     if (!normalizedCode) {
-      this.toastr.warning('Unable to open receipt. Receipt reference was not found in the comment.', 'Missing receipt');
+      this.toastr.warning('The receipt in this comment could not be found.', 'Not Found');
       return;
     }
 
@@ -1340,7 +1341,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           });
         },
         error: () => {
-          this.toastr.error('Unable to load property for receipt dialog.', 'Error');
+          this.toastr.error('The property could not be loaded. Please try again later, or contact your administrator.', 'Error');
         }
       });
     };
@@ -1358,13 +1359,13 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           return codeValue.length > 0 && codeValue.localeCompare(receiptCode, undefined, { sensitivity: 'base' }) === 0;
         });
         if (!match?.receiptId) {
-          this.toastr.warning('Unable to open receipt. No receipt matched that comment reference.', 'Receipt not found');
+          this.toastr.warning('The receipt in this comment could not be found.', 'Not Found');
           return;
         }
         openDialog(match.receiptId);
       },
       error: () => {
-        this.toastr.error('Unable to load receipts for this property.', 'Error');
+        this.toastr.error('The receipts could not be loaded. Please try again later, or contact your administrator.', 'Error');
       }
     });
   }
@@ -1391,7 +1392,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       : String(selectedPropertyIdControlValue).trim();
 
     if (!selectedPropertyId) {
-      this.toastr.warning('Select a property before adding a work order.', 'Missing property');
+      this.toastr.warning('Please select a property before adding a work order.', 'Missing Property');
       return;
     }
 
@@ -1412,13 +1413,13 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             initialReservationId: this.getTicketReservationIdForWorkOrder(),
             onCreated: (workOrder: WorkOrderResponse) => {
               const workOrderCode = this.resolveWorkOrderCode(workOrder);
-              this.appendTicketComment(`Work Order Created: ${workOrderCode}`, 'Work order saved, but unable to append ticket comment.');
+              this.appendTicketComment(`Work Order Created: ${workOrderCode}`, 'The work order was saved, but the ticket comment was not. Please add the comment to the ticket.');
             }
           }
         });
       },
       error: () => {
-        this.toastr.error('Unable to load property for work order creation.', 'Error');
+        this.toastr.error('The property could not be loaded. Please try again later, or contact your administrator.', 'Error');
       }
     });
   }
@@ -1464,7 +1465,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   openWorkOrderFromComment(code: string): void {
     const selectedPropertyId = this.getSelectedPropertyIdForDialogs();
     if (!selectedPropertyId) {
-      this.toastr.warning('No property selected for work order lookup.', 'Missing property');
+      this.toastr.warning('Please select a property first.', 'Missing Property');
       return;
     }
 
@@ -1477,7 +1478,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               String(workOrder.workOrderCode || '').trim().toLowerCase() === targetCode.toLowerCase())
               || null;
             if (!matched?.workOrderId) {
-              this.toastr.warning('Unable to find work order by code from comment.', 'Not found');
+              this.toastr.warning('The work order in this comment could not be found.', 'Not Found');
               return;
             }
             this.dialog.open(TicketWorkOrderDialogComponent, {
@@ -1494,12 +1495,12 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             });
           },
           error: () => {
-            this.toastr.error('Unable to load work order list.', 'Error');
+            this.toastr.error('The work orders could not be loaded. Please try again later, or contact your administrator.', 'Error');
           }
         });
       },
       error: () => {
-        this.toastr.error('Unable to load property for work order dialog.', 'Error');
+        this.toastr.error('The property could not be loaded. Please try again later, or contact your administrator.', 'Error');
       }
     });
   }
@@ -1598,7 +1599,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }).pipe(
       catchError(() => {
         this.removePendingTicketComment(noteText);
-        this.toastr.error(errorMessage, 'Warning');
+        this.toastr.error(errorMessage, 'Warning', PartialResultToast);
         this.cdr.markForCheck();
         return EMPTY;
       })
@@ -1654,8 +1655,8 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   openCannotCloseDialog(): void {
     const dialogData: GenericModalData = {
-      title: 'Unable to Close Ticket',
-      message: 'This ticket cannot be closed until all tenant/owner communication(s) have occurred and work orders completed.',
+      title: 'Ticket Cannot Be Closed',
+      message: 'This ticket cannot be closed until all tenant and owner communications have occurred and all work orders are completed.',
       icon: 'warning' as any,
       iconColor: 'accent',
       no: '',
@@ -1732,7 +1733,7 @@ export class TicketComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   //#region Print
   onPrint(): void {
     if (this.isAddMode || !this.ticket) {
-      this.toastr.warning('Save the ticket before printing.', 'No Ticket');
+      this.toastr.warning('Please save the ticket before printing.', 'No Ticket');
       return;
     }
 

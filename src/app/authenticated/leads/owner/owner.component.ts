@@ -219,7 +219,7 @@ export class OwnerComponent implements OnInit, OnChanges, OnDestroy {
           this.closed.emit({ saved: true, ownerId: created.ownerId });
         },
         error: () => {
-          this.toastr.error('Unable to create owner lead.', CommonMessage.Error);
+          this.toastr.error('The owner lead could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
           this.isSavingCreate = false;
         }
       });
@@ -240,7 +240,7 @@ export class OwnerComponent implements OnInit, OnChanges, OnDestroy {
         this.closed.emit({ saved: true, ownerId: row.ownerId });
       },
       error: () => {
-        this.toastr.error('Unable to update owner lead.', CommonMessage.Error);
+        this.toastr.error('The owner lead could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.isSavingCreate = false;
       }
     });
@@ -267,7 +267,7 @@ export class OwnerComponent implements OnInit, OnChanges, OnDestroy {
             const organizationId = String(this.authService.getUser()?.organizationId ?? '').trim();
             const officeId = Number(ownerLead.officeId);
             if (!organizationId || !Number.isFinite(officeId) || officeId <= 0) {
-              this.toastr.error('Unable to create owner contact for this lead.', CommonMessage.Error);
+              this.toastr.error('The owner contact could not be created for this lead. Please try again later, or contact your administrator.', CommonMessage.Error);
               return;
             }
             const createContactRequest: ContactRequest = {
@@ -304,7 +304,7 @@ export class OwnerComponent implements OnInit, OnChanges, OnDestroy {
         });
       },
       error: () => {
-        this.toastr.error('Unable to load owner lead for conversion.', CommonMessage.Error);
+        this.toastr.error('The owner lead could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -520,7 +520,7 @@ export class OwnerComponent implements OnInit, OnChanges, OnDestroy {
         complete();
       },
       error: () => {
-        this.toastr.error('Unable to set owner lead inactive.', CommonMessage.Error);
+        this.toastr.error('The owner lead could not be made inactive. Please try again later, or contact your administrator.', CommonMessage.Error);
         complete();
       }
     });

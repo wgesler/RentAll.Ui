@@ -37,7 +37,7 @@
                 <mat-label>Name</mat-label>
                 <input matInput formControlName="name" required>
                 @if (form.get('name')?.hasError('required') && form.get('name')?.touched) {
-                  <mat-error>Name is required</mat-error>
+                  <mat-error>Name is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -49,7 +49,7 @@
                   }
                 </mat-select>
                 @if (form.get('offices')?.hasError('required') && form.get('offices')?.touched) {
-                  <mat-error>At least one Office is required</mat-error>
+                  <mat-error>Please select at least one office.</mat-error>
                 }
               </mat-form-field>
 
@@ -62,7 +62,7 @@
                   }
                 </mat-select>
                 @if (form.get('officeId')?.hasError('required') && form.get('officeId')?.touched) {
-                  <mat-error>Primary Office is required</mat-error>
+                  <mat-error>Primary Office is required.</mat-error>
                 }
               </mat-form-field>
             </div>

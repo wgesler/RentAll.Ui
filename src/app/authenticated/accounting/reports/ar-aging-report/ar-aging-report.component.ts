@@ -343,7 +343,7 @@ export class ArAgingReportComponent extends BaseDocumentComponent implements OnI
         this.reservationsByReservationId = new Map();
         this.isServiceError = true;
         this.reportResult = null;
-        const message = typeof error?.error === 'string' ? error.error : 'Unable to load AR journal lines.';
+        const message = typeof error?.error === 'string' ? error.error : 'The AR journal lines could not be loaded. Please try again later, or contact your administrator.';
         this.toastr.error(message, 'AR Aging');
         this.markViewForCheck();
       }
@@ -775,7 +775,7 @@ export class ArAgingReportComponent extends BaseDocumentComponent implements OnI
   openInvoiceByReference(referenceNo: string, row: ArAgingDetailRow): void {
     const officeIds = row.officeId ? [Number(row.officeId)] : this.resolveOfficeIds();
     if (officeIds.length === 0) {
-      this.toastr.error('Unable to resolve invoice office scope.', 'AR Aging');
+      this.toastr.error('The invoice could not be opened because it has no office.', 'AR Aging');
       return;
     }
 
@@ -785,9 +785,9 @@ export class ArAgingReportComponent extends BaseDocumentComponent implements OnI
           this.openInvoiceDetail(invoice);
           return;
         }
-        this.toastr.error('Unable to locate invoice by Ref No.', 'AR Aging');
+        this.toastr.error('The invoice could not be found.', 'AR Aging');
       },
-      error: () => this.toastr.error('Unable to locate invoice by Ref No.', 'AR Aging')
+      error: () => this.toastr.error('The invoice could not be found.', 'AR Aging')
     });
   }
 
@@ -806,16 +806,16 @@ export class ArAgingReportComponent extends BaseDocumentComponent implements OnI
           this.openReceiptDetail(receipt);
           return;
         }
-        this.toastr.error('Unable to locate receipt by Ref No.', 'AR Aging');
+        this.toastr.error('The receipt could not be found.', 'AR Aging');
       },
-      error: () => this.toastr.error('Unable to locate receipt by Ref No.', 'AR Aging')
+      error: () => this.toastr.error('The receipt could not be found.', 'AR Aging')
     });
   }
 
   openWorkOrderByReference(referenceNo: string, row: ArAgingDetailRow): void {
     const officeIds = row.officeId ? [Number(row.officeId)] : this.resolveOfficeIds();
     if (officeIds.length === 0) {
-      this.toastr.error('Unable to resolve work order office scope.', 'AR Aging');
+      this.toastr.error('The work order could not be opened because it has no office.', 'AR Aging');
       return;
     }
 
@@ -833,9 +833,9 @@ export class ArAgingReportComponent extends BaseDocumentComponent implements OnI
           this.openWorkOrderDetail(workOrder);
           return;
         }
-        this.toastr.error('Unable to locate work order by Ref No.', 'AR Aging');
+        this.toastr.error('The work order could not be found.', 'AR Aging');
       },
-      error: () => this.toastr.error('Unable to locate work order by Ref No.', 'AR Aging')
+      error: () => this.toastr.error('The work order could not be found.', 'AR Aging')
     });
   }
 
@@ -947,14 +947,14 @@ export class ArAgingReportComponent extends BaseDocumentComponent implements OnI
       fileName: this.buildReportFileName(),
       documentType: DocumentType.ArAging,
       noPreviewMessage: 'No AR aging report is available to download.',
-      noSelectionMessage: 'The organization or office is not available. Please select an office.'
+      noSelectionMessage: 'Please select an office and try again.'
     };
     await super.onDownload(downloadConfig);
   }
 
   exportReportToExcel(): void {
     if (!this.canUseReportDocuments || !this.reportResult) {
-      this.toastr.warning('No AR aging report is available to export.', 'No Preview');
+      this.toastr.warning('There is no AR aging report to export.', 'No Preview');
       return;
     }
 
@@ -964,7 +964,7 @@ export class ArAgingReportComponent extends BaseDocumentComponent implements OnI
 
   async saveReportDocument(): Promise<void> {
     if (!this.canUseReportDocuments) {
-      this.toastr.warning('No AR aging report is available to save.', 'No Preview');
+      this.toastr.warning('There is no AR aging report to save.', 'No Preview');
       return;
     }
 
@@ -973,7 +973,7 @@ export class ArAgingReportComponent extends BaseDocumentComponent implements OnI
     try {
       const config = this.getDocumentConfig();
       if (!config.organizationId || !config.selectedOfficeId) {
-        this.toastr.warning('The organization or office is not available. Please select an office.', 'Missing Data');
+        this.toastr.warning('Please select an office and try again.', 'Missing Data');
         return;
       }
 
@@ -1000,7 +1000,7 @@ export class ArAgingReportComponent extends BaseDocumentComponent implements OnI
     } catch (error) {
       const detail = this.utilityService.extractApiErrorMessage(error);
       this.toastr.error(
-        detail ? `Document generation failed. ${detail}` : 'Document generation failed. Please try again.',
+        detail ? `The document could not be created. ${detail}` : 'The document could not be created. Please try again later, or contact your administrator.',
         'Error'
       );
     } finally {

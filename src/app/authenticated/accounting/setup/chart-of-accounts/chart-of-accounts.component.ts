@@ -144,7 +144,7 @@ export class ChartOfAccountComponent implements OnInit, OnDestroy, OnChanges {
         if (err.status === 404) {
           return;
         }
-        this.toastr.error('Unable to load chart of account.', CommonMessage.Error);
+        this.toastr.error('The account could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -188,7 +188,7 @@ export class ChartOfAccountComponent implements OnInit, OnDestroy, OnChanges {
     if (this.isAddMode) {
       if (isSubaccount && request.subAccountId == null) {
         this.isSubmitting = false;
-        this.toastr.error('Select a valid parent account for the subaccount.', CommonMessage.Error);
+        this.toastr.error('Please select a valid parent account.', CommonMessage.Error);
         return;
       }
     } else {
@@ -196,13 +196,13 @@ export class ChartOfAccountComponent implements OnInit, OnDestroy, OnChanges {
 
       if (request.accountId == null) {
         this.isSubmitting = false;
-        this.toastr.error('Unable to determine account id.', CommonMessage.Error);
+        this.toastr.error('The account could not be found. Please refresh the page and try again.', CommonMessage.Error);
         return;
       }
 
       if (isSubaccount && (request.subAccountId == null || request.subAccountId === request.accountId)) {
         this.isSubmitting = false;
-        this.toastr.error('Select a valid parent account for the subaccount.', CommonMessage.Error);
+        this.toastr.error('Please select a valid parent account.', CommonMessage.Error);
         return;
       }
     }
@@ -228,7 +228,7 @@ export class ChartOfAccountComponent implements OnInit, OnDestroy, OnChanges {
       },
       error: (err: HttpErrorResponse) => {
         if (err.status && (err.status >= 500 || (err.status >= 400 && err.status < 500 && err.status !== 400))) {
-          this.toastr.error('Save chart of account request has failed. ' + CommonMessage.TryAgain, CommonMessage.ServiceError);
+          this.toastr.error('The account could not be saved.' + CommonMessage.TryAgain, CommonMessage.ServiceError);
         }
       }
     });

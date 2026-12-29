@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { MatTabGroup } from '@angular/material/tabs';
@@ -70,6 +71,7 @@ export class OwnerShellComponent implements OnInit, OnDestroy {
   isOwnerAddMode = false;
   selectedTabIndex = 0;
   token = '';
+  ownerLinkUnavailable = false;
   leadOwnerId: number | null = null;
   ownerAgreementContext$: Observable<OwnerAgreementContext> | null = null;
 
@@ -135,6 +137,7 @@ export class OwnerShellComponent implements OnInit, OnDestroy {
 
   syncOwnerShellFromRoute(token: string, leadOwnerId: number, officeId: number, propertyCode: string, propertyOffice: string, isNewOwner = false): void {
     this.token = token;
+    this.ownerLinkUnavailable = false;
     this.tokenPropertyOffice = String(propertyOffice || '').trim();
     this.loadOffices();
     this.applyOwnerAuthorization(resolveOwnerAuthorization({
@@ -670,7 +673,7 @@ applyOwnerLeadAddressSeedFromPublicForm(token: string): void {
       error: () => {
         this.stateFormOrganizationId = '';
         this.applyLoadedStateForms([], '');
-        this.toastr.error('Unable to load owner state forms.', CommonMessage.Error);
+        this.toastr.error(this.getStateFormsErrorMessage(), CommonMessage.Error);
       }
     });
   }
@@ -699,7 +702,10 @@ applyOwnerLeadAddressSeedFromPublicForm(token: string): void {
   loadStateFormsByRequestedStates(token: string | null, requestedStates: string[], organizationId: string, preferredStateCode: string): void {
     const requestId = ++this.stateFormsRequestId;
     from(requestedStates).pipe(
-      concatMap(stateCode => this.ownersService.getStateFormsByContext(token, stateCode, organizationId).pipe(take(1), catchError(() => of([] as StateFormResponse[])))),
+      concatMap(stateCode => this.ownersService.getStateFormsByContext(token, stateCode, organizationId).pipe(take(1), catchError((error: HttpErrorResponse) => {
+        this.ownerLinkUnavailable = !!token && error?.status === 404;
+        return of([] as StateFormResponse[]);
+      }))),
       toArray()
     ).subscribe({
       next: responsesByState => {
@@ -713,15 +719,21 @@ applyOwnerLeadAddressSeedFromPublicForm(token: string): void {
           return;
         }
         this.applyLoadedStateForms([], preferredStateCode);
-        this.toastr.error('Unable to load owner state forms.', CommonMessage.Error);
+        this.toastr.error(this.getStateFormsErrorMessage(), CommonMessage.Error);
       }
     });
+  }
+
+  getStateFormsErrorMessage(): string {
+    return this.ownerLinkUnavailable
+      ? 'This link is no longer available. Please contact us for a new link.'
+      : `The state forms could not be loaded.${this.ownersService.getTryAgainMessage(this.token)}`;
   }
 
   applyLoadedStateForms(forms: StateFormResponse[], preferredStateCode: string): void {
     this.stateForms = this.mapOwnerStateForms(forms, preferredStateCode);
     if ((this.stateForms || []).length === 0) {
-      this.toastr.error('Unable to load owner state forms.', CommonMessage.Error);
+      this.toastr.error(this.getStateFormsErrorMessage(), CommonMessage.Error);
     }
     this.refreshOwnerShellTabStrip();
   }

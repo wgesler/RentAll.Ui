@@ -99,7 +99,7 @@ export class RegionComponent implements OnInit, OnDestroy, OnChanges {
     const regionIdNum = typeof idToUse === 'number' ? idToUse : parseInt(idToUse.toString(), 10);
     if (isNaN(regionIdNum)) {
       this.isServiceError = true;
-      this.toastr.error('Invalid region ID', CommonMessage.Error);
+      this.toastr.error('The region could not be opened. Please open it again from the list.', CommonMessage.Error);
       return;
     }
 
@@ -153,7 +153,7 @@ export class RegionComponent implements OnInit, OnDestroy, OnChanges {
       const idToUse = this.id || this.routeRegionId;
       const regionIdNum = typeof idToUse === 'number' ? idToUse : parseInt(idToUse?.toString() || '', 10);
       if (isNaN(regionIdNum)) {
-        this.toastr.error('Invalid region ID', CommonMessage.Error);
+        this.toastr.error('The region could not be opened. Please open it again from the list.', CommonMessage.Error);
         return;
       }
       regionRequest.regionId = regionIdNum;

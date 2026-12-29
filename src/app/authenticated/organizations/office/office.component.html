@@ -40,14 +40,14 @@
                       <mat-label>Office Code</mat-label>
                       <input matInput #firstInput formControlName="officeCode" required (input)="onCodeInput($event)">
                       @if (form.get('officeCode')?.hasError('required') && form.get('officeCode')?.touched) {
-                        <mat-error>Office Code is required</mat-error>
+                        <mat-error>Office Code is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="col-span-3 w-full">
                       <mat-label>Name</mat-label>
                       <input matInput formControlName="name" required>
                       @if (form.get('name')?.hasError('required') && form.get('name')?.touched) {
-                        <mat-error>Name is required</mat-error>
+                        <mat-error>Name is required.</mat-error>
                       }
                     </mat-form-field>
                   </div>
@@ -58,7 +58,7 @@
                       <mat-label>Address 1</mat-label>
                       <input matInput formControlName="address1" required>
                       @if (form.get('address1')?.hasError('required') && form.get('address1')?.touched) {
-                        <mat-error>Address 1 is required</mat-error>
+                        <mat-error>Address 1 is required.</mat-error>
                       }
                     </mat-form-field>
 
@@ -73,7 +73,7 @@
                         <mat-label>Address 1</mat-label>
                         <input matInput formControlName="address1" required>
                         @if (form.get('address1')?.hasError('required') && form.get('address1')?.touched) {
-                          <mat-error>Address 1 is required</mat-error>
+                          <mat-error>Address 1 is required.</mat-error>
                         }
                       </mat-form-field>
 
@@ -98,7 +98,7 @@
                         <mat-label>City</mat-label>
                         <input matInput formControlName="city" required>
                         @if (form.get('city')?.hasError('required') && form.get('city')?.touched) {
-                          <mat-error>City is required</mat-error>
+                          <mat-error>City is required.</mat-error>
                         }
                       </mat-form-field>
 
@@ -111,7 +111,7 @@
                           }
                         </mat-select>
                         @if (form.get('state')?.hasError('required') && form.get('state')?.touched) {
-                          <mat-error>State is required</mat-error>
+                          <mat-error>State is required.</mat-error>
                         }
                       </mat-form-field>
 
@@ -119,7 +119,7 @@
                         <mat-label>Zip</mat-label>
                         <input matInput formControlName="zip" required maxlength="10">
                         @if (form.get('zip')?.hasError('required') && form.get('zip')?.touched) {
-                          <mat-error>Zip is required</mat-error>
+                          <mat-error>Zip is required.</mat-error>
                         }
                       </mat-form-field>
                     }
@@ -127,10 +127,10 @@
                       <mat-label>Phone</mat-label>
                       <input matInput formControlName="phone" required maxlength="20" (blur)="formatPhone()" (input)="onPhoneInput($event)" placeholder="(555) 555-5555 or +1 234 567 8900">
                       @if (form.get('phone')?.hasError('required') && form.get('phone')?.touched) {
-                        <mat-error>Phone is required</mat-error>
+                        <mat-error>Phone is required.</mat-error>
                       }
                       @if (form.get('phone')?.hasError('pattern') && form.get('phone')?.touched && !form.get('phone')?.hasError('required')) {
-                        <mat-error>Invalid phone format</mat-error>
+                        <mat-error>Please enter a valid phone number.</mat-error>
                       }
                     </mat-form-field>
 
@@ -138,7 +138,7 @@
                       <mat-label>Fax</mat-label>
                       <input matInput formControlName="fax" maxlength="20" (blur)="formatFax()" (input)="onFaxInput($event)" placeholder="(555) 555-5555 or +1 234 567 8900">
                       @if (form.get('fax')?.hasError('pattern') && form.get('fax')?.touched) {
-                        <mat-error>Invalid phone format</mat-error>
+                        <mat-error>Please enter a valid phone number.</mat-error>
                       }
                     </mat-form-field>
                   </div>
@@ -290,7 +290,7 @@
                       }
                     </mat-select>
                     @if (form.get('irsMethodTypeId')?.hasError('required') && form.get('irsMethodTypeId')?.touched) {
-                      <mat-error>IRS Method Type is required</mat-error>
+                      <mat-error>IRS Method Type is required.</mat-error>
                     }
                   </mat-form-field>
 
@@ -302,7 +302,7 @@
                       (input)="onDecimalInput($event, 'defaultDeposit')"
                       (focus)="selectAllOnFocus($event)">
                     @if (form.get('defaultDeposit')?.hasError('required') && form.get('defaultDeposit')?.touched) {
-                      <mat-error>Default Rental Deposit is required</mat-error>
+                      <mat-error>Default Rental Deposit is required.</mat-error>
                     }
                   </mat-form-field>
 
@@ -325,7 +325,7 @@
                       (input)="onIntegerInput($event, 'daysToRefundDeposit')"
                       (focus)="selectAllOnFocus($event)">
                     @if (form.get('daysToRefundDeposit')?.hasError('required') && form.get('daysToRefundDeposit')?.touched) {
-                      <mat-error>Days to Refund Deposit is required</mat-error>
+                      <mat-error>Days to Refund Deposit is required.</mat-error>
                     }
                   </mat-form-field>
 
@@ -337,7 +337,7 @@
                       (input)="onDecimalInput($event, 'defaultKeyFee')"
                       (focus)="selectAllOnFocus($event)">
                     @if (form.get('defaultKeyFee')?.hasError('required') && form.get('defaultKeyFee')?.touched) {
-                      <mat-error>Default Key Fee is required</mat-error>
+                      <mat-error>Default Key Fee is required.</mat-error>
                     }
                   </mat-form-field>
 
@@ -349,7 +349,7 @@
                       (input)="onDecimalInput($event, 'undisclosedPetFee')"
                       (focus)="selectAllOnFocus($event)">
                     @if (form.get('undisclosedPetFee')?.hasError('required') && form.get('undisclosedPetFee')?.touched) {
-                      <mat-error>Undisclosed Pet Fee is required</mat-error>
+                      <mat-error>Undisclosed Pet Fee is required.</mat-error>
                     }
                   </mat-form-field>
 
@@ -361,7 +361,7 @@
                       (input)="onDecimalInput($event, 'minimumSmokingFee')"
                       (focus)="selectAllOnFocus($event)">
                     @if (form.get('minimumSmokingFee')?.hasError('required') && form.get('minimumSmokingFee')?.touched) {
-                      <mat-error>Minimum Smoking Fee is required</mat-error>
+                      <mat-error>Minimum Smoking Fee is required.</mat-error>
                     }
                   </mat-form-field>
 
@@ -371,10 +371,10 @@
                     <mat-label>Maintenance Email</mat-label>
                     <input matInput type="email" formControlName="maintenanceEmail" placeholder="email@example.com" required>
                     @if (form.get('maintenanceEmail')?.hasError('required') && form.get('maintenanceEmail')?.touched) {
-                      <mat-error>Maintenance Email is required</mat-error>
+                      <mat-error>Maintenance Email is required.</mat-error>
                     }
                     @if (form.get('maintenanceEmail')?.hasError('email') && form.get('maintenanceEmail')?.touched && !form.get('maintenanceEmail')?.hasError('required')) {
-                      <mat-error>Invalid email format</mat-error>
+                      <mat-error>Please enter a valid email.</mat-error>
                     }
                   </mat-form-field>
 
@@ -384,10 +384,10 @@
                     <input matInput type="text" formControlName="afterHoursPhone" placeholder="(555) 555-5555 or +1 234 567 8900" required
                       maxlength="20" (blur)="formatConfigPhone()" (input)="onConfigPhoneInput($event)" (focus)="selectAllOnFocus($event)">
                     @if (form.get('afterHoursPhone')?.hasError('required') && form.get('afterHoursPhone')?.touched) {
-                      <mat-error>After Hours Phone is required</mat-error>
+                      <mat-error>After Hours Phone is required.</mat-error>
                     }
                     @if (form.get('afterHoursPhone')?.hasError('pattern') && form.get('afterHoursPhone')?.touched && !form.get('afterHoursPhone')?.hasError('required')) {
-                      <mat-error>Invalid phone format</mat-error>
+                      <mat-error>Please enter a valid phone number.</mat-error>
                     }
                   </mat-form-field>
                   }
@@ -415,7 +415,7 @@
                         (input)="onDecimalInput($event, 'utilityOneBed')"
                         (focus)="selectAllOnFocus($event)">
                       @if (form.get('utilityOneBed')?.hasError('required') && form.get('utilityOneBed')?.touched) {
-                        <mat-error>1 Bedroom is required</mat-error>
+                        <mat-error>1 Bedroom is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="col-span-1 w-full">
@@ -425,7 +425,7 @@
                         (input)="onDecimalInput($event, 'utilityTwoBed')"
                         (focus)="selectAllOnFocus($event)">
                       @if (form.get('utilityTwoBed')?.hasError('required') && form.get('utilityTwoBed')?.touched) {
-                        <mat-error>2 Bedroom is required</mat-error>
+                        <mat-error>2 Bedroom is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="col-span-1 w-full">
@@ -435,7 +435,7 @@
                         (input)="onDecimalInput($event, 'utilityThreeBed')"
                         (focus)="selectAllOnFocus($event)">
                       @if (form.get('utilityThreeBed')?.hasError('required') && form.get('utilityThreeBed')?.touched) {
-                        <mat-error>3 Bedroom is required</mat-error>
+                        <mat-error>3 Bedroom is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="col-span-1 w-full">
@@ -445,7 +445,7 @@
                         (input)="onDecimalInput($event, 'utilityFourBed')"
                         (focus)="selectAllOnFocus($event)">
                       @if (form.get('utilityFourBed')?.hasError('required') && form.get('utilityFourBed')?.touched) {
-                        <mat-error>4 Bedroom is required</mat-error>
+                        <mat-error>4 Bedroom is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="col-span-1 w-full">
@@ -455,7 +455,7 @@
                         (input)="onDecimalInput($event, 'utilityHouse')"
                         (focus)="selectAllOnFocus($event)">
                       @if (form.get('utilityHouse')?.hasError('required') && form.get('utilityHouse')?.touched) {
-                        <mat-error>House is required</mat-error>
+                        <mat-error>House is required.</mat-error>
                       }
                     </mat-form-field>
                   </div>
@@ -472,7 +472,7 @@
                         (input)="onDecimalInput($event, 'maidOneBed')"
                         (focus)="selectAllOnFocus($event)">
                       @if (form.get('maidOneBed')?.hasError('required') && form.get('maidOneBed')?.touched) {
-                        <mat-error>1 Bedroom is required</mat-error>
+                        <mat-error>1 Bedroom is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="col-span-1 w-full">
@@ -482,7 +482,7 @@
                         (input)="onDecimalInput($event, 'maidTwoBed')"
                         (focus)="selectAllOnFocus($event)">
                       @if (form.get('maidTwoBed')?.hasError('required') && form.get('maidTwoBed')?.touched) {
-                        <mat-error>2 Bedroom is required</mat-error>
+                        <mat-error>2 Bedroom is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="col-span-1 w-full">
@@ -492,7 +492,7 @@
                         (input)="onDecimalInput($event, 'maidThreeBed')"
                         (focus)="selectAllOnFocus($event)">
                       @if (form.get('maidThreeBed')?.hasError('required') && form.get('maidThreeBed')?.touched) {
-                        <mat-error>3 Bedroom is required</mat-error>
+                        <mat-error>3 Bedroom is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="col-span-1 w-full">
@@ -502,7 +502,7 @@
                         (input)="onDecimalInput($event, 'maidFourBed')"
                         (focus)="selectAllOnFocus($event)">
                       @if (form.get('maidFourBed')?.hasError('required') && form.get('maidFourBed')?.touched) {
-                        <mat-error>4 Bedroom is required</mat-error>
+                        <mat-error>4 Bedroom is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="col-span-1 w-full">
@@ -512,7 +512,7 @@
                         (input)="onDecimalInput($event, 'maidHouse')"
                         (focus)="selectAllOnFocus($event)">
                       @if (form.get('maidHouse')?.hasError('required') && form.get('maidHouse')?.touched) {
-                        <mat-error>House is required</mat-error>
+                        <mat-error>House is required.</mat-error>
                       }
                     </mat-form-field>
                   </div>
@@ -529,7 +529,7 @@
                         (input)="onDecimalInput($event, 'parkingLowEnd')"
                         (focus)="selectAllOnFocus($event)">
                       @if (form.get('parkingLowEnd')?.hasError('required') && form.get('parkingLowEnd')?.touched) {
-                        <mat-error>Low End is required</mat-error>
+                        <mat-error>Low End is required.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="col-span-1 w-full">
@@ -539,7 +539,7 @@
                         (input)="onDecimalInput($event, 'parkingHighEnd')"
                         (focus)="selectAllOnFocus($event)">
                       @if (form.get('parkingHighEnd')?.hasError('required') && form.get('parkingHighEnd')?.touched) {
-                        <mat-error>High End is required</mat-error>
+                        <mat-error>High End is required.</mat-error>
                       }
                     </mat-form-field>
                   </div>
@@ -926,14 +926,14 @@
                       <mat-label>Base Uri</mat-label>
                       <input matInput formControlName="docuSignBaseUri" placeholder="https://na4.docusign.net">
                       @if (form.get('docuSignBaseUri')?.hasError('pattern') && form.get('docuSignBaseUri')?.touched) {
-                        <mat-error>Enter a valid URL starting with http:// or https://</mat-error>
+                        <mat-error>Please enter a valid link starting with http:// or https://.</mat-error>
                       }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="col-span-2 w-full">
                       <mat-label>Api Account Id</mat-label>
                       <input matInput formControlName="docuSignApiAccountId" placeholder="00000000-0000-0000-0000-000000000000">
                       @if (form.get('docuSignApiAccountId')?.hasError('pattern') && form.get('docuSignApiAccountId')?.touched) {
-                        <mat-error>Enter a valid GUID</mat-error>
+                        <mat-error>Please enter a valid DocuSign ID.</mat-error>
                       }
                     </mat-form-field>
                   </div>

@@ -729,7 +729,7 @@ resolveOfficeIdsForRequest(): number[] {
         void this.router.navigateByUrl(RouterUrl.EmailCreate);
       },
       error: () => {
-        this.toastr.error('Unable to open this document for email.', CommonMessage.Error);
+        this.toastr.error('The document could not be opened for email. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }

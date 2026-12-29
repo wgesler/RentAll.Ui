@@ -157,7 +157,7 @@ export class GeneralComponent implements OnInit, OnChanges, OnDestroy {
           this.closed.emit({ saved: true, generalId: created.generalId });
         },
         error: () => {
-          this.toastr.error('Unable to create general lead.', CommonMessage.Error);
+          this.toastr.error('The general lead could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
           this.isSavingGeneralLead = false;
         }
       });
@@ -178,7 +178,7 @@ export class GeneralComponent implements OnInit, OnChanges, OnDestroy {
         this.closed.emit({ saved: true, generalId: row.generalId });
       },
       error: () => {
-        this.toastr.error('Unable to update general lead.', CommonMessage.Error);
+        this.toastr.error('The general lead could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.isSavingGeneralLead = false;
       }
     });

@@ -38,7 +38,7 @@
                     }
                   </mat-select>
                   @if (showOfficeValidationError) {
-                    <mat-error>Office is required</mat-error>
+                    <mat-error>Office is required.</mat-error>
                   }
                 </mat-form-field>
               } @else {
@@ -52,7 +52,7 @@
                 <mat-label>Account No</mat-label>
                 <input matInput #accountNoInput formControlName="accountNo" type="text" required>
                 @if (form.get('accountNo')?.hasError('required') && form.get('accountNo')?.touched) {
-                  <mat-error>Account No is required</mat-error>
+                  <mat-error>Account No is required.</mat-error>
                 }
               </mat-form-field>
             </div>
@@ -67,7 +67,7 @@
                   }
                 </mat-select>
                 @if (form.get('accountTypeId')?.hasError('required') && form.get('accountTypeId')?.touched) {
-                  <mat-error>Account Type is required</mat-error>
+                  <mat-error>Account Type is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -75,7 +75,7 @@
                 <mat-label>Name</mat-label>
                 <input matInput formControlName="name" required>
                 @if (form.get('name')?.hasError('required') && form.get('name')?.touched) {
-                  <mat-error>Name is required</mat-error>
+                  <mat-error>Name is required.</mat-error>
                 }
               </mat-form-field>
             </div>
@@ -90,7 +90,7 @@
                   }
                 </mat-select>
                 @if (form.get('subAccountId')?.hasError('required') && form.get('subAccountId')?.touched) {
-                  <mat-error>Parent Account is required</mat-error>
+                  <mat-error>Parent Account is required.</mat-error>
                 }
               </mat-form-field>
             }

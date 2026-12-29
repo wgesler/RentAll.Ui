@@ -246,12 +246,12 @@ export class MobilePropertyDetailComponent implements OnInit, OnChanges, OnDestr
         this.queueMultilineTextareaHeightSync();
         this.toastr.success('Property updated successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
         if (!ok) {
-          this.toastr.warning('Property saved, but agreement changes were not saved.', 'Agreement Not Saved', { ...PartialResultToast, timeOut: CommonTimeouts.Extended });
+          this.toastr.warning('The property was saved, but the agreement changes were not. Please save the agreement again.', 'Agreement Not Saved', { ...PartialResultToast, timeOut: CommonTimeouts.Extended });
         }
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Property could not be saved.', CommonMessage.Error);
+        this.toastr.error('The property could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

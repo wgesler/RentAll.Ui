@@ -245,7 +245,7 @@ export class TransferComponent implements OnInit, OnChanges, OnDestroy, AfterVie
             this.toastr.error(closedDocumentMessage, 'Error');
             return;
           }
-          this.toastr.error('Unable to save transfer.', 'Error');
+          this.toastr.error('The transfer could not be saved. Please try again later, or contact your administrator.', 'Error');
         }
       });
     };
@@ -328,7 +328,7 @@ export class TransferComponent implements OnInit, OnChanges, OnDestroy, AfterVie
     this.transferService.getTransferById(this.transferId).pipe(take(1), finalize(() => this.clearTransferLoading())).subscribe({
       next: (transfer: TransferResponse) => this.applyLoadedTransfer(transfer),
       error: (_err: HttpErrorResponse) => {
-        this.toastr.error('Unable to load transfer.', 'Error');
+        this.toastr.error('The transfer could not be loaded. Please try again later, or contact your administrator.', 'Error');
       }
     });
   }

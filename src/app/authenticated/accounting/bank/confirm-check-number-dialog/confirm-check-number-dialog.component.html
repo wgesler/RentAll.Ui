@@ -19,10 +19,10 @@
         <mat-label>Starting check number</mat-label>
         <input matInput type="number" min="1" formControlName="startingCheckNumber" inputmode="numeric">
         @if (form.get('startingCheckNumber')?.hasError('required') && form.get('startingCheckNumber')?.touched) {
-          <mat-error>Check number is required</mat-error>
+          <mat-error>Check number is required.</mat-error>
         }
         @if (form.get('startingCheckNumber')?.hasError('min') && form.get('startingCheckNumber')?.touched) {
-          <mat-error>Check number must be at least 1</mat-error>
+          <mat-error>Check number must be at least 1.</mat-error>
         }
       </mat-form-field>
 

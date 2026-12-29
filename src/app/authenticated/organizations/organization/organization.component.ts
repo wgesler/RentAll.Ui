@@ -391,7 +391,7 @@ export class OrganizationComponent implements OnInit, OnDestroy {
           toggle.featureId = previousFeatureId;
           event.source.checked = previousHasAccess;
           console.error('Organization Component - Error updating feature:', err);
-          this.toastr.error('Unable to update feature access', CommonMessage.Error, { timeOut: CommonTimeouts.Error });
+          this.toastr.error('The feature access could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error, { timeOut: CommonTimeouts.Error });
         }
       });
       return;
@@ -418,7 +418,7 @@ export class OrganizationComponent implements OnInit, OnDestroy {
         toggle.featureId = previousFeatureId;
         event.source.checked = previousHasAccess;
         console.error('Organization Component - Error creating feature:', err);
-        this.toastr.error('Unable to enable feature access', CommonMessage.Error, { timeOut: CommonTimeouts.Error });
+        this.toastr.error('The feature access could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error, { timeOut: CommonTimeouts.Error });
       }
     });
   }
@@ -470,7 +470,7 @@ export class OrganizationComponent implements OnInit, OnDestroy {
     this.clientRequestService.updateClientRequestStatus(this.clientRequestId, { clientRequestStatusId: ClientRequestStatus.Converted, organizationId }).pipe(take(1)).subscribe({
       next: () => this.router.navigateByUrl(RouterUrl.OrganizationList),
       error: () => {
-        this.toastr.error('The organization was created, but the client request could not be marked Converted.', CommonMessage.Error, PartialResultToast);
+        this.toastr.error('The organization was created, but the client request could not be marked Converted. Please mark it Converted on the client request.', CommonMessage.Error, PartialResultToast);
         this.router.navigateByUrl(RouterUrl.OrganizationList);
       }
     });

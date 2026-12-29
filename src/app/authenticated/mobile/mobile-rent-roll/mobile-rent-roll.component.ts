@@ -134,7 +134,7 @@ export class MobileRentRollComponent implements OnInit, OnDestroy {
   /** Same pre-filled bill as desktop: hands it to the mobile receipt screen, which returns here after saving. */
   createBill(line: RentRollMobileLine): void {
     if (!String(line.row.agreementLineId || '').trim()) {
-      this.toastr.error('Unable to create bill: missing agreement line identifier.', 'Error');
+      this.toastr.error('The bill could not be created because the agreement line could not be found. Please refresh the page and try again.', 'Error');
       return;
     }
     const request = this.rentRollService.buildCreateBillRequest(line.row, this.searchDateRange);
@@ -175,7 +175,7 @@ export class MobileRentRollComponent implements OnInit, OnDestroy {
           this.reloadRentRoll();
         },
         error: () => {
-          this.toastr.error('Unable to update agreement line.', 'Error');
+          this.toastr.error('The agreement line could not be updated. Please try again later, or contact your administrator.', 'Error');
         }
       });
     });
@@ -199,7 +199,7 @@ export class MobileRentRollComponent implements OnInit, OnDestroy {
           this.reloadRentRoll();
         },
         error: (error: Error) => {
-          this.toastr.error(error?.message || 'Unable to add agreement line.', 'Error');
+          this.toastr.error(error?.message || 'The agreement line could not be added. Please try again later, or contact your administrator.', 'Error');
         }
       });
     });

@@ -136,7 +136,7 @@ export class TrackerListComponent implements OnInit, OnDestroy, OnChanges {
       error: (err: HttpErrorResponse) => {
         const message = typeof err.error === 'string'
           ? err.error
-          : err.error?.message || err.message || 'Unable to copy trackers.';
+          : err.error?.message || 'The trackers could not be copied. Please try again later, or contact your administrator.';
         this.toastr.error(message, CommonMessage.Error);
         this.markViewForCheck();
       }
@@ -167,7 +167,7 @@ export class TrackerListComponent implements OnInit, OnDestroy, OnChanges {
       error: (err: HttpErrorResponse) => {
         const message = typeof err.error === 'string'
           ? err.error
-          : err.error?.message || err.message || 'Unable to reset trackers.';
+          : err.error?.message || 'The trackers could not be reset. Please try again later, or contact your administrator.';
         this.toastr.error(message, CommonMessage.Error);
         this.markViewForCheck();
       }

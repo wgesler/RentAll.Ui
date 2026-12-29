@@ -57,7 +57,7 @@ export class AccountingErrorLogComponent implements OnInit, OnDestroy {
     const sourceId = (this.row?.sourceId || '').trim();
     const sourceUrl = this.resolveSourceUrl(this.row?.sourceTypeId, sourceId);
     if (!sourceId || !sourceUrl) {
-      this.toastr.error('Unable to open source document for this source type.', CommonMessage.Error);
+      this.toastr.error('This type of source document cannot be opened from here.', CommonMessage.Error);
       return;
     }
 

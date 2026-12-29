@@ -196,7 +196,7 @@ applyShellInputs(): void {
 
 initializeInvoicePreview(): void {
     if (this.officeId == null || !this.reservationId?.trim() || !this.invoiceId?.trim()) {
-      this.toastr.error('officeId, reservationId, and invoiceId are required.', 'Missing Parameters');
+      this.toastr.error('The invoice could not be opened. Please open it again from the invoice list.', 'Error');
       this.utilityService.setLoadItems(this.itemsToLoad$, []);
       return;
     }
@@ -262,7 +262,7 @@ initializeInvoicePreview(): void {
 
   async saveInvoice(): Promise<void> {
     if (!this.selectedOffice || !this.selectedReservation || !this.selectedInvoice) {
-      this.toastr.warning('Please select an office, reservation, and invoice to generate the invoice', 'Missing Selection');
+      this.toastr.warning('Please select an office, reservation, and invoice.', 'Missing Selection');
       this.isSubmitting = false;
       return;
     }
@@ -609,7 +609,7 @@ initializeInvoicePreview(): void {
             this.processAndSetHtml(processedHtml);
           } else {
             this.clearPreview();
-            this.toastr.warning('No invoice HTML template found in assets.', 'No Template');
+            this.toastr.warning('The invoice template could not be found. Please contact your administrator.', 'No Template');
           }
         },
         error: () => {
@@ -633,7 +633,7 @@ initializeInvoicePreview(): void {
           this.processAndSetHtml(processedHtml);
         } else {
           this.clearPreview();
-          this.toastr.warning('No invoice HTML template found for this property.', 'No Template');
+          this.toastr.warning('The invoice template could not be found. Please contact your administrator.', 'No Template');
         }
       },
       error: () => {
@@ -877,7 +877,7 @@ initializeInvoicePreview(): void {
  
   override async onDownload(): Promise<void> {
     if (!this.selectedInvoice) {
-      this.toastr.warning('Please select an Invoice', 'No Invoice');
+      this.toastr.warning('Please select an invoice.', 'No Invoice');
       return;
     }
 

@@ -32,7 +32,7 @@
                 }
               </mat-select>
               @if (form.get('officeId')?.hasError('required') && form.get('officeId')?.touched) {
-                <mat-error>Office is required</mat-error>
+                <mat-error>Office is required.</mat-error>
               }
             </mat-form-field>
 
@@ -48,7 +48,7 @@
                 <mat-hint>Context is preselected from the board section.</mat-hint>
               }
               @if (form.get('trackerContextId')?.hasError('required') && form.get('trackerContextId')?.touched) {
-                <mat-error>Context is required</mat-error>
+                <mat-error>Context is required.</mat-error>
               }
             </mat-form-field>
 
@@ -57,7 +57,7 @@
                 <mat-label>Sort</mat-label>
                 <input matInput formControlName="sortOrder" type="number" min="0">
                 @if (form.get('sortOrder')?.hasError('min') && form.get('sortOrder')?.touched) {
-                  <mat-error>Sort Order must be zero or greater</mat-error>
+                  <mat-error>Sort Order must be zero or greater.</mat-error>
                 }
               </mat-form-field>
 
@@ -65,7 +65,7 @@
                 <mat-label>Display Name</mat-label>
                 <input matInput formControlName="displayName" required>
                 @if (form.get('displayName')?.hasError('required') && form.get('displayName')?.touched) {
-                  <mat-error>Display Name is required</mat-error>
+                  <mat-error>Display Name is required.</mat-error>
                 }
               </mat-form-field>
 

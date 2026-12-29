@@ -110,7 +110,7 @@ export class DynamicFormEditorComponent implements OnInit, OnChanges, OnDestroy 
   saveDraft(): void {
     const htmlSnapshot = this.captureLiveHtmlSnapshot();
     if (!htmlSnapshot) {
-      this.toastr.warning('There is no form content to save.');
+      this.toastr.warning('There is nothing to save. Please reload the form.', this.formName || 'Form');
       return;
     }
     this.dynamicFormDraftService.saveDraft(this.getDraftStorageKey(), htmlSnapshot);
@@ -128,7 +128,7 @@ export class DynamicFormEditorComponent implements OnInit, OnChanges, OnDestroy 
   viewForm(): void {
     const htmlSnapshot = this.captureLiveHtmlSnapshot();
     if (!htmlSnapshot) {
-      this.toastr.warning('There is no form content to view.');
+      this.toastr.warning('There is nothing to view. Please reload the form.', this.formName || 'Form');
       return;
     }
     this.dynamicFormDraftService.saveDraft(this.getDraftStorageKey(), htmlSnapshot);

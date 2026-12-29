@@ -112,7 +112,7 @@
                       <mat-label>Vendor</mat-label>
                       <input matInput formControlName="vendorName" required>
                       @if (shouldShowControlError(form.get('vendorName'))) {
-                        <mat-error>Vendor is required</mat-error>
+                        <mat-error>Vendor is required.</mat-error>
                       }
                     </mat-form-field>
                   } @else {
@@ -189,7 +189,7 @@
                         (input)="onAmountInput($event)"
                         (keydown.enter)="onAmountKeydown($event)">
                       @if (shouldShowControlError(form.get('amount'))) {
-                        <mat-error>Amount is required</mat-error>
+                        <mat-error>Amount is required.</mat-error>
                       }
                     </mat-form-field>
                     @if (showConversionFields) {
@@ -252,7 +252,7 @@
                         (input)="onAmountInput($event)"
                         (keydown.enter)="onAmountKeydown($event)">
                       @if (shouldShowControlError(form.get('amount'))) {
-                        <mat-error>Amount is required</mat-error>
+                        <mat-error>Amount is required.</mat-error>
                       }
                     </mat-form-field>
                     @if (showConversionFields) {
@@ -532,7 +532,7 @@
                       <mat-label>Vendor</mat-label>
                       <input matInput formControlName="vendorName" required>
                       @if (shouldShowControlError(form.get('vendorName'))) {
-                        <mat-error>Vendor is required</mat-error>
+                        <mat-error>Vendor is required.</mat-error>
                       }
                     </mat-form-field>
                   } @else {
@@ -596,7 +596,7 @@
                       (input)="onAmountInput($event)"
                       (keydown.enter)="onAmountKeydown($event)">
                     @if (shouldShowControlError(form.get('amount'))) {
-                      <mat-error>Amount is required</mat-error>
+                      <mat-error>Amount is required.</mat-error>
                     }
                   </mat-form-field>
                   @if (showConversionFields) {

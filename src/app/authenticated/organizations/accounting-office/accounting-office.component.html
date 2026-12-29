@@ -46,7 +46,7 @@
                       <mat-label>Name</mat-label>
                       <input matInput formControlName="name" required>
                       @if (form.get('name')?.hasError('required') && form.get('name')?.touched) {
-                        <mat-error>Name is required</mat-error>
+                        <mat-error>Name is required.</mat-error>
                       }
                     </mat-form-field>
                   </div>
@@ -56,7 +56,7 @@
                       <mat-label>Address 1</mat-label>
                       <input matInput formControlName="address1" required>
                       @if (form.get('address1')?.hasError('required') && form.get('address1')?.touched) {
-                        <mat-error>Address 1 is required</mat-error>
+                        <mat-error>Address 1 is required.</mat-error>
                       }
                     </mat-form-field>
 
@@ -75,7 +75,7 @@
                     <mat-label>City</mat-label>
                     <input matInput formControlName="city" required>
                     @if (form.get('city')?.hasError('required') && form.get('city')?.touched) {
-                      <mat-error>City is required</mat-error>
+                      <mat-error>City is required.</mat-error>
                     }
                   </mat-form-field>
 
@@ -88,7 +88,7 @@
                       }
                     </mat-select>
                     @if (form.get('state')?.hasError('required') && form.get('state')?.touched) {
-                      <mat-error>State is required</mat-error>
+                      <mat-error>State is required.</mat-error>
                     }
                   </mat-form-field>
 
@@ -96,7 +96,7 @@
                     <mat-label>Zip</mat-label>
                     <input matInput formControlName="zip" required>
                     @if (form.get('zip')?.hasError('required') && form.get('zip')?.touched) {
-                      <mat-error>Zip is required</mat-error>
+                      <mat-error>Zip is required.</mat-error>
                     }
                   </mat-form-field>
 
@@ -105,10 +105,10 @@
                       <mat-label>Phone</mat-label>
                       <input matInput formControlName="phone" required maxlength="20" (blur)="formatPhone()" (input)="onPhoneInput($event)" placeholder="(555) 555-5555 or +1 234 567 8900">
                       @if (form.get('phone')?.hasError('required') && form.get('phone')?.touched) {
-                        <mat-error>Phone is required</mat-error>
+                        <mat-error>Phone is required.</mat-error>
                       }
                       @if (form.get('phone')?.hasError('pattern') && form.get('phone')?.touched && !form.get('phone')?.hasError('required')) {
-                        <mat-error>Invalid phone format</mat-error>
+                        <mat-error>Please enter a valid phone number.</mat-error>
                       }
                     </mat-form-field>
 
@@ -116,7 +116,7 @@
                       <mat-label>Fax</mat-label>
                       <input matInput formControlName="fax" maxlength="20" (blur)="formatFax()" (input)="onFaxInput($event)" placeholder="(555) 555-5555 or +1 234 567 8900">
                       @if (form.get('fax')?.hasError('pattern') && form.get('fax')?.touched) {
-                        <mat-error>Invalid phone format</mat-error>
+                        <mat-error>Please enter a valid phone number.</mat-error>
                       }
                     </mat-form-field>
 
@@ -124,10 +124,10 @@
                       <mat-label>Email</mat-label>
                       <input matInput formControlName="email" type="email" required>
                       @if (form.get('email')?.hasError('required') && form.get('email')?.touched) {
-                        <mat-error>Email is required</mat-error>
+                        <mat-error>Email is required.</mat-error>
                       }
                       @if (form.get('email')?.hasError('email') && form.get('email')?.touched && !form.get('email')?.hasError('required')) {
-                        <mat-error>Invalid email format</mat-error>
+                        <mat-error>Please enter a valid email.</mat-error>
                       }
                     </mat-form-field>
 
@@ -344,7 +344,7 @@
                       <mat-label>Bank Name</mat-label>
                       <input matInput formControlName="bankName" required>
                       @if (form.get('bankName')?.hasError('required') && form.get('bankName')?.touched) {
-                        <mat-error>Bank Name is required</mat-error>
+                        <mat-error>Bank Name is required.</mat-error>
                       }
                     </mat-form-field>
 
@@ -352,10 +352,10 @@
                       <mat-label>Bank Routing</mat-label>
                       <input matInput formControlName="bankRouting" required inputmode="numeric" (input)="onIntegerInput($event, 'bankRouting')">
                       @if (form.get('bankRouting')?.hasError('required') && form.get('bankRouting')?.touched) {
-                        <mat-error>Bank Routing is required</mat-error>
+                        <mat-error>Bank Routing is required.</mat-error>
                       }
                       @if (form.get('bankRouting')?.hasError('pattern') && form.get('bankRouting')?.touched && !form.get('bankRouting')?.hasError('required')) {
-                        <mat-error>Bank Routing must be numbers only</mat-error>
+                        <mat-error>Please enter numbers only.</mat-error>
                       }
                     </mat-form-field>
 
@@ -364,7 +364,7 @@
                       <input matInput type="text" formControlName="bankSwiftCode" required
                         (focus)="selectAllOnFocus($event)">
                       @if (form.get('bankSwiftCode')?.hasError('required') && form.get('bankSwiftCode')?.touched) {
-                        <mat-error>Bank SWIFT Code is required</mat-error>
+                        <mat-error>Bank SWIFT Code is required.</mat-error>
                       }
                     </mat-form-field>
                   </div>
@@ -375,7 +375,7 @@
                       <input matInput type="text" formControlName="bankAddress" required
                         (focus)="selectAllOnFocus($event)">
                       @if (form.get('bankAddress')?.hasError('required') && form.get('bankAddress')?.touched) {
-                        <mat-error>Bank Address is required</mat-error>
+                        <mat-error>Bank Address is required.</mat-error>
                       }
                     </mat-form-field>
 
@@ -383,10 +383,10 @@
                       <mat-label>Bank Phone</mat-label>
                       <input matInput formControlName="bankPhone" required maxlength="20" (blur)="formatBankPhone()" (input)="onBankPhoneInput($event)" placeholder="(555) 555-5555 or +1 234 567 8900">
                       @if (form.get('bankPhone')?.hasError('required') && form.get('bankPhone')?.touched) {
-                        <mat-error>Bank Phone is required</mat-error>
+                        <mat-error>Bank Phone is required.</mat-error>
                       }
                       @if (form.get('bankPhone')?.hasError('pattern') && form.get('bankPhone')?.touched && !form.get('bankPhone')?.hasError('required')) {
-                        <mat-error>Invalid phone format</mat-error>
+                        <mat-error>Please enter a valid phone number.</mat-error>
                       }
                     </mat-form-field>
                   </div>
@@ -423,10 +423,10 @@
                           <mat-icon>{{ primaryBankAccountVisible ? 'visibility' : 'visibility_off' }}</mat-icon>
                         </button>
                         @if (form.get('bankAccount')?.hasError('required') && form.get('bankAccount')?.touched) {
-                          <mat-error>Bank Account is required</mat-error>
+                          <mat-error>Bank Account is required.</mat-error>
                         }
                         @if (form.get('bankAccount')?.hasError('pattern') && form.get('bankAccount')?.touched && !form.get('bankAccount')?.hasError('required')) {
-                          <mat-error>Bank Account must be numbers only</mat-error>
+                          <mat-error>Please enter numbers only.</mat-error>
                         }
                       </mat-form-field>
                       <mat-form-field appearance="outline" class="bank-account-check-number">
@@ -632,7 +632,7 @@
                     <mat-label>Merchant ID</mat-label>
                     <input matInput type="text" formControlName="merchId" inputmode="numeric" [required]="isNumberPaymentIntegration" (input)="onIntegerInput($event, 'merchId')">
                     @if (form.get('merchId')?.invalid && form.get('merchId')?.touched) {
-                      <mat-error>Merchant ID is required for Number</mat-error>
+                      <mat-error>Merchant ID is required for Number.</mat-error>
                     }
                   </mat-form-field>
                 </div>

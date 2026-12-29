@@ -122,7 +122,7 @@ export class TrackerComponent implements OnInit, OnDestroy, OnChanges {
 
     const user = this.authService.getUser();
     if (!user?.organizationId) {
-      this.toastr.error('Organization is required', CommonMessage.Error);
+      this.toastr.error('The tracker could not be saved. Please log in again.', CommonMessage.Error);
       return;
     }
 

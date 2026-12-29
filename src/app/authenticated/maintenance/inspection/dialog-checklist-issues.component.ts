@@ -336,12 +336,12 @@ export class DialogChecklistIssuesComponent extends BaseDocumentComponent {
     }
     const officeId = this.data?.officeId ?? null;
     if (officeId == null) {
-      this.toastr.error('Office is required to create a ticket.');
+      this.toastr.error('Please select an office before creating a ticket.', 'Error');
       return;
     }
     const organizationId = (this.data?.organizationId || this.authService.getUser()?.organizationId || '').trim();
     if (!organizationId) {
-      this.toastr.error('Organization is required to create a ticket.');
+      this.toastr.error('The ticket could not be created. Please log in again.', 'Error');
       return;
     }
 
@@ -377,7 +377,7 @@ export class DialogChecklistIssuesComponent extends BaseDocumentComponent {
         this.dialogRef.close();
       },
       error: () => {
-        this.toastr.error('Unable to create ticket.');
+        this.toastr.error('The ticket could not be created. Please try again later, or contact your administrator.', 'Error');
         this.isCreatingTicket = false;
       },
       complete: () => {

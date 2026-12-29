@@ -196,13 +196,13 @@ export class PropertyInformationComponent implements OnChanges, OnDestroy {
 
   savePropertyInformation(): void {
     if (!this.token && (!Number.isFinite(Number(this.ownerLeadId)) || Number(this.ownerLeadId) <= 0)) {
-      this.toastr.error('Unable to save property information. Owner context is missing.', CommonMessage.Error);
+      this.toastr.error('Please save the owner information before saving the property information.', CommonMessage.Error);
       return;
     }
     this.isSaving = true;
     if (this.token && !this.publicOwnerFormSnapshot) {
       this.isSaving = false;
-      this.toastr.error('Unable to save property information. Link context is not loaded yet; refresh and try again.', CommonMessage.Error);
+      this.toastr.error('The page has not finished loading. Please refresh the page and try again.', CommonMessage.Error);
       return;
     }
     if (this.token && this.publicOwnerFormSnapshot) {
@@ -216,7 +216,7 @@ export class PropertyInformationComponent implements OnChanges, OnDestroy {
       })).subscribe({
         next: (response) => {
           if (!response) {
-            this.toastr.error('Unable to save property information.', CommonMessage.Error);
+            this.toastr.error(`The property information could not be saved.${this.ownersService.getTryAgainMessage(this.token)}`, CommonMessage.Error);
             return;
           }
           this.publicOwnerFormSnapshot = response;
@@ -225,7 +225,7 @@ export class PropertyInformationComponent implements OnChanges, OnDestroy {
           this.toastr.success('Property information saved.', CommonMessage.Success);
         },
         error: () => {
-          this.toastr.error('Unable to save property information.', CommonMessage.Error);
+          this.toastr.error(`The property information could not be saved.${this.ownersService.getTryAgainMessage(this.token)}`, CommonMessage.Error);
         }
       });
       return;
@@ -235,7 +235,7 @@ export class PropertyInformationComponent implements OnChanges, OnDestroy {
     const organizationId = String(this.authService.getUser()?.organizationId ?? '').trim();
     if (!Number.isFinite(ownerId) || ownerId <= 0 || !organizationId) {
       this.isSaving = false;
-      this.toastr.error('Unable to save property information. Authentication context is missing.', CommonMessage.Error);
+      this.toastr.error('The property information could not be saved. Please log in again.', CommonMessage.Error);
       return;
     }
 
@@ -268,7 +268,7 @@ export class PropertyInformationComponent implements OnChanges, OnDestroy {
     })).subscribe({
       next: (response) => {
         if (!response) {
-          this.toastr.error('Unable to save property information.', CommonMessage.Error);
+          this.toastr.error(`The property information could not be saved.${this.ownersService.getTryAgainMessage(this.token)}`, CommonMessage.Error);
           return;
         }
         this.ownerForm.patchValue({
@@ -294,7 +294,7 @@ export class PropertyInformationComponent implements OnChanges, OnDestroy {
         this.toastr.success('Property information saved.', CommonMessage.Success);
       },
       error: () => {
-        this.toastr.error('Unable to save property information.', CommonMessage.Error);
+        this.toastr.error(`The property information could not be saved.${this.ownersService.getTryAgainMessage(this.token)}`, CommonMessage.Error);
       }
     });
   }

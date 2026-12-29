@@ -186,7 +186,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
     if (!this.agreementForm.valid) {
       this.agreementForm.markAllAsTouched();
       this.toastr.warning(
-        'Property agreement has validation errors. Fix the fields in Property Agreements, then save the property again.',
+        'Please correct the highlighted fields in Property Agreements, then save again.',
         'Agreement Not Saved',
         { timeOut: CommonTimeouts.Extended }
       );
@@ -194,7 +194,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
     }
     const lineValidation = this.validateAgreementLinesForSave();
     if (!lineValidation.isValid) {
-      this.toastr.warning(lineValidation.errorMessage || 'Agreement lines are invalid.');
+      this.toastr.warning(lineValidation.errorMessage || 'The agreement lines are not valid. Please review them and try again.', 'Agreement Not Saved');
       return of(false);
     }
     const payload = this.buildPropertyAgreementRequest();
@@ -212,7 +212,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
         return true;
       }),
       catchError(() => {
-        this.toastr.error('Failed to save property agreement', CommonMessage.Error);
+        this.toastr.error('The property agreement could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
         return of(false);
       }),
       finalize(() => {
@@ -230,12 +230,12 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
     }
     if (!this.agreementForm.valid) {
       this.agreementForm.markAllAsTouched();
-      this.toastr.warning('Property agreement has validation errors. Open Property Agreements, fix the fields, then save.', 'Agreement Not Saved', { timeOut: CommonTimeouts.Extended });
+      this.toastr.warning('Please correct the highlighted fields in Property Agreements, then save again.', 'Agreement Not Saved', { timeOut: CommonTimeouts.Extended });
       return of(false);
     }
     const lineValidation = this.validateAgreementLinesForSave();
     if (!lineValidation.isValid) {
-      this.toastr.warning(lineValidation.errorMessage || 'Agreement lines are invalid.');
+      this.toastr.warning(lineValidation.errorMessage || 'The agreement lines are not valid. Please review them and try again.', 'Agreement Not Saved');
       return of(false);
     }
     const payload: PropertyAgreementRequest = {
@@ -253,7 +253,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
         return true;
       }),
       catchError(() => {
-        this.toastr.error('Failed to save property agreement', CommonMessage.Error);
+        this.toastr.error('The property agreement could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
         return of(false);
       }),
       finalize(() => {
@@ -961,7 +961,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
         return { isValid: false, errorMessage: `Agreement Line ${lineNumber}: Start Date is required.` };
       }
       if (line.endDate && line.endDate < line.startDate) {
-        return { isValid: false, errorMessage: `Agreement Line ${lineNumber}: End Date must be on or after Start Date.` };
+        return { isValid: false, errorMessage: `Agreement Line ${lineNumber}: End Date must be on or after the Start Date.` };
       }
     }
     return { isValid: true };
@@ -1439,7 +1439,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
         }
       },
       error: () => {
-        this.toastr.error('Unable to load account number', CommonMessage.Error);
+        this.toastr.error('The account number could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -1496,7 +1496,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to load account number', CommonMessage.Error);
+        this.toastr.error('The account number could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -1536,7 +1536,7 @@ export class PropertyAgreementComponent implements OnInit, OnChanges, OnDestroy 
   openAgreementPreview(imageSrc: string | null, title: string, event?: Event): void {
     event?.stopPropagation();
     if (!imageSrc || !String(imageSrc).startsWith('data:')) {
-      this.toastr.warning('Unable to preview this file because file bytes are unavailable.');
+      this.toastr.warning('This file could not be opened. Please upload it again.', 'Agreement');
       return;
     }
     const queryParams: Record<string, string> = {

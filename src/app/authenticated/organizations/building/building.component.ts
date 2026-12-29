@@ -102,7 +102,7 @@ export class BuildingComponent implements OnInit, OnDestroy, OnChanges {
     const buildingIdNum = typeof idToUse === 'number' ? idToUse : parseInt(idToUse.toString(), 10);
     if (isNaN(buildingIdNum)) {
       this.isServiceError = true;
-      this.toastr.error('Invalid building ID', CommonMessage.Error);
+      this.toastr.error('The building could not be opened. Please open it again from the list.', CommonMessage.Error);
       return;
     }
     this.buildingService.getBuildingById(buildingIdNum).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'building'); })).subscribe({
@@ -172,7 +172,7 @@ export class BuildingComponent implements OnInit, OnDestroy, OnChanges {
       const idToUse = this.id || this.routeBuildingId;
       const buildingIdNum = typeof idToUse === 'number' ? idToUse : parseInt(idToUse?.toString() || '', 10);
       if (isNaN(buildingIdNum)) {
-        this.toastr.error('Invalid building ID', CommonMessage.Error);
+        this.toastr.error('The building could not be opened. Please open it again from the list.', CommonMessage.Error);
         return;
       }
       buildingRequest.buildingId = buildingIdNum;

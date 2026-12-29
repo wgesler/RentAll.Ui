@@ -139,7 +139,7 @@ export class JournalEntryPostingDialogComponent implements OnInit, OnDestroy {
     }
 
     if (this.displayedEntries.length === 0 && action === 'post') {
-      this.toastr.warning('Select one or more journal entries to post.');
+      this.toastr.warning('Please select one or more journal entries to post.', 'Journal Entries');
       return;
     }
 
@@ -184,7 +184,7 @@ export class JournalEntryPostingDialogComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.displayedEntries = [];
-        this.toastr.error('Unable to load journal entries for the selected date range.', CommonMessage.Error);
+        this.toastr.error('The journal entries could not be loaded for this date range. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }

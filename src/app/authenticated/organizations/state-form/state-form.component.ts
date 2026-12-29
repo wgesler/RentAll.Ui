@@ -103,7 +103,7 @@ export class StateFormComponent implements OnInit, OnDestroy, OnChanges {
   getStateForm(id: string | number): void {
     const stateFormId = typeof id === 'number' ? id : parseInt(id.toString(), 10);
     if (isNaN(stateFormId) || stateFormId <= 0) {
-      this.toastr.error('Invalid state form ID', CommonMessage.Error);
+      this.toastr.error('The state form could not be opened. Please open it again from the list.', CommonMessage.Error);
       this.isServiceError = true;
       this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'stateForm');
       return;
@@ -292,7 +292,7 @@ export class StateFormComponent implements OnInit, OnDestroy, OnChanges {
       || file.name.toLowerCase().endsWith('.htm')
       || file.type.toLowerCase().includes('text/html');
     if (!isHtmlFile) {
-      this.toastr.warning('Please choose an HTML file (.html or .htm).');
+      this.toastr.warning('Please choose an HTML file (.html or .htm).', 'State Form');
       return;
     }
 
@@ -304,7 +304,7 @@ export class StateFormComponent implements OnInit, OnDestroy, OnChanges {
   viewRawHtml(): void {
     const htmlText = String(this.form?.get('formAsHtml')?.value || '');
     if (!htmlText.trim()) {
-      this.toastr.warning('No HTML content loaded to view.');
+      this.toastr.warning('There is no form to view. Please upload a file first.', 'State Form');
       return;
     }
 
@@ -352,7 +352,7 @@ export class StateFormComponent implements OnInit, OnDestroy, OnChanges {
   openStateFormPreview(event?: Event): void {
     event?.stopPropagation();
     if (!this.previewDataUrl || !String(this.previewDataUrl).startsWith('data:')) {
-      this.toastr.warning('Unable to preview this file because file bytes are unavailable.');
+      this.toastr.warning('This file could not be opened. Please upload it again.', 'State Form');
       return;
     }
 

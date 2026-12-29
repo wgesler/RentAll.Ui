@@ -18,7 +18,7 @@
     <mat-spinner [diameter]="36"></mat-spinner>
   </div>
 } @else if (isServiceError) {
-  <p class="mobile-document-status">Unable to load this document.</p>
+  <p class="mobile-document-status">This document could not be loaded. Please try again later, or contact your administrator.</p>
 } @else if (canViewInBrowser && imageSrc) {
   <img class="mobile-document-image" [src]="imageSrc" [alt]="title" />
 } @else if (canViewInBrowser && iframeSrc) {
@@ -26,5 +26,5 @@
 } @else if (!canViewInBrowser) {
   <p class="mobile-document-status">This document type cannot be previewed in the browser.</p>
 } @else {
-  <p class="mobile-document-status">Unable to load document content.</p>
+  <p class="mobile-document-status">This document could not be loaded. Please try again later, or contact your administrator.</p>
 }

@@ -10,6 +10,7 @@ import { GenericModalData } from '../../../shared/modals/generic/models/generic-
 import { BehaviorSubject, Subject, finalize, map, of, skip, switchMap, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../../app.routes';
 import { CommonMessage, CommonTimeouts } from '../../../../enums/common-message-enum';
+import { PartialResultToast } from '../../../../services/single-error-toastr.service';
 import { MaterialModule } from '../../../../material.module';
 import { AuthService } from '../../../../services/auth.service';
 import { FormatterService } from '../../../../services/formatter-service';
@@ -1016,7 +1017,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     this.isSubmitting = true;
 
     if (this.ledgerLines.length === 0) {
-      this.toastr.error('Add or generate ledger lines before saving.', CommonMessage.Error);
+      this.toastr.error('Please add or generate ledger lines before saving.', CommonMessage.Error);
       this.isSubmitting = false;
       this.cdr.markForCheck();
       return;
@@ -1174,9 +1175,8 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
               this.toastr.success(`Tenant invoice ${tenantInvoice?.invoiceCode ?? ''} created`, CommonMessage.Success, { timeOut: CommonTimeouts.Success });
               finishCreate();
             },
-            error: (tenantErr: HttpErrorResponse) => {
-              const apiMessage = this.utilityService.extractApiErrorMessage(tenantErr);
-              this.toastr.error(apiMessage || 'The company invoice was saved, but the tenant invoice was not. Create it from the Tenant invoices list.', CommonMessage.Error);
+            error: () => {
+              this.toastr.error('The company invoice was saved, but the tenant invoice was not. Please create it from the Tenant invoices list.', CommonMessage.Error, PartialResultToast);
               finishCreate();
             }
           });
@@ -1208,7 +1208,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
           this.toastr.error(apiMessage, CommonMessage.Error);
           return;
         }
-        this.toastr.error('Unable to save invoice. ' + CommonMessage.TryAgain, CommonMessage.ServiceError);
+        this.toastr.error('The invoice could not be saved.' + CommonMessage.TryAgain, CommonMessage.ServiceError);
       }
     });
   }
@@ -1443,7 +1443,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     const invoiceCode = this.form.get('invoiceCode')?.value || '';
     
     if (!startDate || !endDate) {
-      this.toastr.warning('Start Date and End Date are required to load ledger lines', 'Missing Dates');
+      this.toastr.warning('Please enter a Start Date and End Date to load ledger lines.', 'Missing Dates');
       return;
     }
     
@@ -2302,7 +2302,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     if (reservationId) {
       this.loadMonthlyLedgerLines(reservationId);
     } else {
-      this.toastr.warning('Please select a reservation before generating ledger lines', 'No Reservation Selected');
+      this.toastr.warning('Please select a reservation before generating ledger lines.', 'No Reservation Selected');
     }
   }
 
@@ -2440,7 +2440,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
 
     const line = this.ledgerLines[index];
     if (this.isLinkedPaymentLine(line)) {
-      this.toastr.error('This line is linked to a payment and cannot be removed here. Delete the payment record first.', CommonMessage.Error);
+      this.toastr.error('This line is linked to a payment and cannot be removed here. Please delete the payment first.', CommonMessage.Error);
       return;
     }
 

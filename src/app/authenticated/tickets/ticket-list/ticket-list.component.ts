@@ -192,7 +192,7 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to delete ticket.', CommonMessage.Error);
+        this.toastr.error('The ticket could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -235,7 +235,7 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
 
     this.ticketService.getTicketById(String(event.ticketId)).pipe(take(1)).subscribe({
       next: ticket => this.ticketPrintService.printFromTicket(ticket),
-      error: () => this.toastr.error('Unable to load ticket for printing.', CommonMessage.Error)
+      error: () => this.toastr.error('The ticket could not be loaded for printing. Please try again later, or contact your administrator.', CommonMessage.Error)
     });
   }
 
@@ -319,7 +319,7 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
           this.applyTicketAssigneeValue(event.ticketId, previousAssigneeId, previousAssigneeLabel);
         }
         this.applyTicketStateValue(event.ticketId, previousStateId);
-        this.toastr.error('Unable to update ticket state.', CommonMessage.Error);
+        this.toastr.error('The ticket status could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -394,7 +394,7 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
       error: () => {
         this.applyTicketAssigneeValue(ticketId, previousAssigneeId, previousAssigneeLabel);
         this.applyTicketStateValue(ticketId, previousStateId);
-        this.toastr.error('Unable to update ticket assignee.', CommonMessage.Error);
+        this.toastr.error('The ticket assignee could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -460,7 +460,7 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
         } else {
           this.applyTicketIsForRentAllValue(event.ticketId, previousValue);
         }
-        this.toastr.error('Unable to update ticket.', CommonMessage.Error);
+        this.toastr.error('The ticket could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -918,8 +918,8 @@ export class TicketListComponent implements OnInit, OnChanges, OnDestroy {
 
   openCannotCloseDialog(): void {
     const dialogData: GenericModalData = {
-      title: 'Unable to Close Ticket',
-      message: 'This ticket cannot be closed until all tenant/owner communication(s) have occurred and work orders completed.',
+      title: 'Ticket Cannot Be Closed',
+      message: 'This ticket cannot be closed until all tenant and owner communications have occurred and all work orders are completed.',
       icon: 'warning' as any,
       iconColor: 'accent',
       no: '',

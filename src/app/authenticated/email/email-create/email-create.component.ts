@@ -111,7 +111,7 @@ export class EmailCreateComponent implements OnInit, OnDestroy {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.toastr.warning(
-        this.form.get('toEmail')?.invalid ? 'Enter a recipient email address.' : 'Complete the required email fields.',
+        this.form.get('toEmail')?.invalid ? 'Please enter a recipient email address.' : 'Please complete the required email fields.',
         CommonMessage.Error
       );
       return;
@@ -223,7 +223,7 @@ export class EmailCreateComponent implements OnInit, OnDestroy {
 
     const filesToAdd = files.slice(0, remainingSlots);
     if (files.length > remainingSlots) {
-      this.toastr.warning(`Only ${remainingSlots} more attachment(s) can be added.`, CommonMessage.Error);
+      this.toastr.warning(`Only ${remainingSlots} more ${remainingSlots === 1 ? 'attachment' : 'attachments'} can be added.`, CommonMessage.Error);
     }
 
     for (const file of filesToAdd) {
@@ -239,7 +239,7 @@ export class EmailCreateComponent implements OnInit, OnDestroy {
         const payload = await this.utilityService.buildOptimizedUploadPayload(file);
         const optimizedSize = payload.uploadFile?.size ?? file.size;
         if (optimizedSize > this.maxAdditionalAttachmentBytes) {
-          this.toastr.error(`${payload.fileDetails.fileName || file.name} exceeds the 10 MB attachment limit.`, CommonMessage.Error);
+          this.toastr.error(`${payload.fileDetails.fileName || file.name} is larger than the 10 MB limit. Please choose a smaller file.`, CommonMessage.Error);
           continue;
         }
 
@@ -251,7 +251,7 @@ export class EmailCreateComponent implements OnInit, OnDestroy {
         if (error instanceof ImageOptimizationFailedError) {
           this.toastr.error(this.utilityService.getImageCompressionFailureMessage(file.name), CommonMessage.Error);
         } else {
-          this.toastr.error(`Unable to prepare ${file.name}.`, CommonMessage.Error);
+          this.toastr.error(`${file.name} could not be uploaded. Please try again, or choose a different file.`, CommonMessage.Error);
         }
       }
     }
@@ -375,7 +375,7 @@ export class EmailCreateComponent implements OnInit, OnDestroy {
     }
 
     if (!draft.documentConfig.organizationId || !draft.documentConfig.selectedOfficeId) {
-      this.toastr.warning('The organization or office is not available. Please select an office.', 'No Selection');
+      this.toastr.warning('Please select an office and try again.', 'No Selection');
       return false;
     }
 

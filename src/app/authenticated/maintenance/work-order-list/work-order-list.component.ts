@@ -480,7 +480,7 @@ export class WorkOrderListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.isServiceError = true;
-        this.toastr.error('Unable to delete work order and clear receipt associations.', 'Error');
+        this.toastr.error('The work order could not be deleted. Please try again later, or contact your administrator.', 'Error');
         this.markViewForCheck();
       }
     });
@@ -502,7 +502,7 @@ export class WorkOrderListComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
     if (!resolvedPropertyId && Number(event.workOrderTypeId) !== WorkOrderType.Company) {
-      this.toastr.error('Unable to open work order: property was not provided.', 'Missing Property');
+      this.toastr.error('The work order could not be opened because it has no property.', 'Missing Property');
       return;
     }
     const url = '/' + RouterUrl.replaceTokens(RouterUrl.MaintenanceWorkOrder, [workOrderId]);
@@ -517,7 +517,7 @@ export class WorkOrderListComponent implements OnInit, OnChanges, OnDestroy {
     if (!workOrderId) return;
     const propertyId = this.resolvePropertyIdForWorkOrder(event);
     if (!propertyId && Number(event.workOrderTypeId) !== WorkOrderType.Company) {
-      this.toastr.error('Unable to view work order: property was not provided.', 'Missing Property');
+      this.toastr.error('The work order could not be opened because it has no property.', 'Missing Property');
       return;
     }
     const reservationId = (event.reservationId || '').toString().trim();
@@ -817,7 +817,7 @@ export class WorkOrderListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.applyWorkOrderCheckboxValue(workOrderId, changedCheckboxColumn, previousValue);
-        this.toastr.error('Unable to update work order.', 'Error');
+        this.toastr.error('The work order could not be updated. Please try again later, or contact your administrator.', 'Error');
         this.markViewForCheck();
       }
     });

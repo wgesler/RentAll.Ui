@@ -262,7 +262,7 @@ export class ReconcileComponent implements OnInit, OnChanges, OnDestroy {
 
     const request = this.buildCompleteReconcileRequest();
     if (!request) {
-      this.toastr.error('Reconcile setup is incomplete.', CommonMessage.Error);
+      this.toastr.error('The reconciliation could not be completed. Please close it and start again.', CommonMessage.Error);
       return;
     }
 
@@ -279,7 +279,7 @@ export class ReconcileComponent implements OnInit, OnChanges, OnDestroy {
         this.reconcileCompleteEvent.emit();
       },
       error: (error: HttpErrorResponse) => {
-        const message = error.error?.message || error.message || 'Unable to complete reconciliation.';
+        const message = error.error?.message || error.message || 'The reconciliation could not be completed. Please try again later, or contact your administrator.';
         this.toastr.error(message, CommonMessage.Error);
       }
     });
@@ -311,7 +311,7 @@ export class ReconcileComponent implements OnInit, OnChanges, OnDestroy {
         this.leaveEvent.emit();
       },
       error: (error: HttpErrorResponse) => {
-        const message = error.error?.message || error.message || 'Unable to save reconcile state.';
+        const message = error.error?.message || error.message || 'The reconciliation could not be saved. Please try again later, or contact your administrator.';
         this.toastr.error(message, CommonMessage.Error);
       }
     });
@@ -339,7 +339,7 @@ export class ReconcileComponent implements OnInit, OnChanges, OnDestroy {
         this.modifyEvent.emit();
       },
       error: (error: HttpErrorResponse) => {
-        const message = error.error?.message || error.message || 'Unable to save reconcile marks.';
+        const message = error.error?.message || error.message || 'The reconciliation could not be saved. Please try again later, or contact your administrator.';
         this.toastr.error(message, CommonMessage.Error);
       }
     });
@@ -422,7 +422,7 @@ export class ReconcileComponent implements OnInit, OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.placeholderMessage = 'Unable to load reconcile journal entry lines.';
+        this.placeholderMessage = 'The journal entry lines could not be loaded. Please try again later, or contact your administrator.';
         if (!this.filterSticky) {
           this.filterVal = '';
         }

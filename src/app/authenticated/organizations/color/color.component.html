@@ -29,7 +29,7 @@
                   }
                 </mat-select>
                 @if (form.get('reservationStatusId')?.hasError('required') && form.get('reservationStatusId')?.touched) {
-                  <mat-error>Reservation Status is required</mat-error>
+                  <mat-error>Reservation Status is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -54,10 +54,10 @@
                          class="flex-1">
                 </div>
                 @if (form.get('color')?.hasError('required') && form.get('color')?.touched) {
-                  <mat-error>Color is required</mat-error>
+                  <mat-error>Color is required.</mat-error>
                 }
                 @if (form.get('color')?.hasError('pattern') && form.get('color')?.touched) {
-                  <mat-error>Color must be in hex format (e.g., #FF0000)</mat-error>
+                  <mat-error>Please enter a valid color, such as #FF0000.</mat-error>
                 }
                 <mat-hint>Click the color box to open color picker</mat-hint>
               </mat-form-field>

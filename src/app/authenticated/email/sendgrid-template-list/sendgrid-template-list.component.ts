@@ -65,7 +65,7 @@ export class SendGridTemplateListComponent implements OnInit, OnChanges, OnDestr
       return;
     }
     if (!/^d-\S+$/i.test(templateId)) {
-      this.toastr.error('Paste a SendGrid dynamic template ID. It starts with d-.');
+      this.toastr.error('Please enter a valid SendGrid template ID. It starts with d-.', 'SendGrid Templates');
       return;
     }
 
@@ -81,7 +81,7 @@ export class SendGridTemplateListComponent implements OnInit, OnChanges, OnDestr
         row.templateId = saved.templateId;
         this.toastr.success(`${row.displayName} template saved for ${this.scopeLabel}`);
       },
-      error: (err: HttpErrorResponse) => this.toastr.error(this.errorMessage(err, `${row.displayName} template could not be saved.`))
+      error: (err: HttpErrorResponse) => this.toastr.error(this.errorMessage(err, `The ${row.displayName} template could not be saved. Please try again later, or contact your administrator.`), 'SendGrid Templates')
     });
   }
 
@@ -103,7 +103,7 @@ export class SendGridTemplateListComponent implements OnInit, OnChanges, OnDestr
           row.templateId = '';
           this.toastr.success(`${row.displayName} template removed for ${this.scopeLabel}`);
         },
-        error: (err: HttpErrorResponse) => this.toastr.error(this.errorMessage(err, `${row.displayName} template could not be removed.`))
+        error: (err: HttpErrorResponse) => this.toastr.error(this.errorMessage(err, `The ${row.displayName} template could not be removed. Please try again later, or contact your administrator.`), 'SendGrid Templates')
       });
   }
   //#endregion
@@ -147,7 +147,7 @@ export class SendGridTemplateListComponent implements OnInit, OnChanges, OnDestr
       error: () => {
         if (token === this.loadToken) {
           this.rows = [];
-          this.toastr.error('SendGrid templates could not be loaded.');
+          this.toastr.error('The SendGrid templates could not be loaded. Please try again later, or contact your administrator.', 'SendGrid Templates');
         }
       }
     });

@@ -395,10 +395,10 @@ export class RentRollService {
   addAgreementLine(result: RentRollEditLineDialogResult): Observable<void> {
     const propertyId = (result.propertyId || '').trim();
     if (!propertyId) {
-      return throwError(() => new Error('Unable to add agreement line: missing property.'));
+      return throwError(() => new Error('The agreement line could not be added because it has no property.'));
     }
     if (!result.officeId) {
-      return throwError(() => new Error('Unable to add agreement line: missing office.'));
+      return throwError(() => new Error('The agreement line could not be added because it has no office.'));
     }
 
     const newLine: PropertyAgreementLineRequest = {
@@ -425,12 +425,12 @@ export class RentRollService {
     if (isReceiptCompanyPropertyId(propertyId)) {
       return this.propertyAgreementService.createRentRollAgreementLine(newLine).pipe(
         map(() => undefined),
-        catchError(() => throwError(() => new Error('Unable to add company agreement line.')))
+        catchError(() => throwError(() => new Error('The company agreement line could not be added. Please try again later, or contact your administrator.')))
       );
     }
 
     return this.propertyAgreementService.getPropertyAgreement(propertyId).pipe(
-      catchError(() => throwError(() => new Error('Unable to load property agreement.'))),
+      catchError(() => throwError(() => new Error('The property agreement could not be loaded. Please try again later, or contact your administrator.'))),
       switchMap(agreement => {
         if (!agreement) {
           const createPayload: PropertyAgreementRequest = {
@@ -442,7 +442,7 @@ export class RentRollService {
           };
           return this.propertyAgreementService.createPropertyAgreement(createPayload).pipe(
             map(() => undefined),
-            catchError(() => throwError(() => new Error('Unable to create property agreement and add line.')))
+            catchError(() => throwError(() => new Error('The property agreement could not be created. Please try again later, or contact your administrator.')))
           );
         }
         const updatePayload: PropertyAgreementRequest = {
@@ -451,7 +451,7 @@ export class RentRollService {
         };
         return this.propertyAgreementService.updatePropertyAgreement(updatePayload).pipe(
           map(() => undefined),
-          catchError(() => throwError(() => new Error('Unable to add agreement line.')))
+          catchError(() => throwError(() => new Error('The agreement line could not be added. Please try again later, or contact your administrator.')))
         );
       })
     );

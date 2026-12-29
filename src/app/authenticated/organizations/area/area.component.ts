@@ -98,7 +98,7 @@ export class AreaComponent implements OnInit, OnDestroy, OnChanges {
     const areaIdNum = typeof idToUse === 'number' ? idToUse : parseInt(idToUse.toString(), 10);
     if (isNaN(areaIdNum)) {
       this.isServiceError = true;
-      this.toastr.error('Invalid area ID', CommonMessage.Error);
+      this.toastr.error('The area could not be opened. Please open it again from the list.', CommonMessage.Error);
       return;
     }
     this.areaService.getAreaById(areaIdNum).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'area'); })).subscribe({
@@ -144,7 +144,7 @@ export class AreaComponent implements OnInit, OnDestroy, OnChanges {
       const idToUse = this.id || this.routeAreaId;
       const areaIdNum = typeof idToUse === 'number' ? idToUse : parseInt(idToUse?.toString() || '', 10);
       if (isNaN(areaIdNum)) {
-        this.toastr.error('Invalid area ID', CommonMessage.Error);
+        this.toastr.error('The area could not be opened. Please open it again from the list.', CommonMessage.Error);
         return;
       }
       areaRequest.areaId = areaIdNum;

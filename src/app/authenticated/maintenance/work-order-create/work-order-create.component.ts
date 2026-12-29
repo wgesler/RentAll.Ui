@@ -157,7 +157,7 @@ applyShellInputs(): void {
 
 initializeWorkOrderPreview(): void {
     if (!this.workOrderId) {
-      this.toastr.error('workOrderId is required.', 'Missing Parameters');
+      this.toastr.error('Please select a work order.', 'No Work Order');
       this.utilityService.setLoadItems(this.itemsToLoad$, []);
       return;
     }
@@ -196,7 +196,7 @@ initializeWorkOrderPreview(): void {
 
   async saveWorkOrder(): Promise<void> {
     if (!this.previewIframeHtml || !this.workOrder) {
-      this.toastr.warning('No work order preview is available to save.', 'No Preview');
+      this.toastr.warning('There is no work order to save.', 'No Preview');
       return;
     }
 
@@ -204,7 +204,7 @@ initializeWorkOrderPreview(): void {
     try {
       const config = this.getDocumentConfig();
       if (!config.organizationId || !config.selectedOfficeId) {
-        this.toastr.warning('Work order office/organization is not available.', 'Missing Data');
+        this.toastr.warning('Please select an office and try again.', 'Missing Data');
         return;
       }
 
@@ -231,11 +231,7 @@ initializeWorkOrderPreview(): void {
       this.documentReloadService.triggerReload();
       this.iframeKey++;
     } catch (error) {
-      const detail = this.utilityService.extractApiErrorMessage(error);
-      this.toastr.error(
-        detail ? `Document generation failed. ${detail}` : 'Document generation failed. Please try again.',
-        'Error'
-      );
+      this.toastr.error('The document could not be created. Please try again later, or contact your administrator.', 'Error');
       this.iframeKey++;
     } finally {
       this.isSubmitting = false;
@@ -302,7 +298,7 @@ initializeWorkOrderPreview(): void {
       },
       error: () => {
         this.templateHtml = '';
-        this.toastr.error('Unable to load work order HTML template.', 'Template Error');
+        this.toastr.error('The work order template could not be found. Please contact your administrator.', 'No Template');
       }
     });
   }
@@ -337,7 +333,7 @@ initializeWorkOrderPreview(): void {
         this.workOrder = null;
         this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'reservation');
         this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'propertyReceipts');
-        this.toastr.error('Unable to load work order.', 'Error');
+        this.toastr.error('The work order could not be loaded. Please try again later, or contact your administrator.', 'Error');
       }
     });
   }
@@ -1153,7 +1149,7 @@ initializeWorkOrderPreview(): void {
 
   override async onDownload(): Promise<void> {
     if (!this.workOrder) {
-      this.toastr.warning('No work order selected.', 'No Work Order');
+      this.toastr.warning('Please select a work order.', 'No Work Order');
       return;
     }
     const fileName = this.getWorkOrderFileName();
@@ -1162,14 +1158,14 @@ initializeWorkOrderPreview(): void {
       fileName,
       documentType: DocumentType.WorkOrder,
       noPreviewMessage: 'No work order preview is available to download.',
-      noSelectionMessage: 'Work order office/organization is not available.'
+      noSelectionMessage: 'Please select an office and try again.'
     };
     await super.onDownload(downloadConfig);
   }
 
   override async onEmail(): Promise<void> {
     if (!this.workOrder) {
-      this.toastr.warning('No work order selected.', 'No Work Order');
+      this.toastr.warning('Please select a work order.', 'No Work Order');
       return;
     }
     const currentUser = this.authService.getUser();

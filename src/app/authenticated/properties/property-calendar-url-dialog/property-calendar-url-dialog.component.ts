@@ -25,7 +25,7 @@ export class PropertyCalendarUrlDialogComponent {
     if (wasCopied) {
       this.toastr.success('Calendar URL copied to clipboard.', CommonMessage.Success);
     } else {
-      this.toastr.error('Unable to copy the calendar URL.', CommonMessage.Error);
+      this.toastr.error('The calendar link could not be copied. Please try again.', CommonMessage.Error);
     }
   }
   //#endregion

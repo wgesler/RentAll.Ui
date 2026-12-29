@@ -200,7 +200,7 @@ export class CostCodesListComponent implements OnInit, OnDestroy, OnChanges {
       },
       error: () => {
         this.applyCostCodeIsActiveValue(event.costCodeId, event.officeId, previousValue);
-        this.toastr.error('Unable to update cost code.', CommonMessage.Error);
+        this.toastr.error('The cost code could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -309,7 +309,7 @@ export class CostCodesListComponent implements OnInit, OnDestroy, OnChanges {
     }
 
     if (copyPairs.length === 0) {
-      this.toastr.error('No copies to create. Select different target office(s).', CommonMessage.Error);
+      this.toastr.error('There is nothing to copy. Please select a different office.', CommonMessage.Error);
       return;
     }
 
@@ -338,7 +338,7 @@ export class CostCodesListComponent implements OnInit, OnDestroy, OnChanges {
           this.toastr.success(`${successCount} cost code${successCount === 1 ? '' : 's'} copied successfully.`, CommonMessage.Success);
         }
         if (failCount > 0) {
-          this.toastr.error(`${failCount} cost code cop${failCount === 1 ? 'y' : 'ies'} failed.` + CommonMessage.TryAgain, CommonMessage.ServiceError, PartialResultToast);
+          this.toastr.error(`${failCount} cost code${failCount === 1 ? '' : 's'} could not be copied.` + CommonMessage.TryAgain, CommonMessage.ServiceError, PartialResultToast);
         }
         this.costCodesService.refreshAllCostCodes();
         this.filterCostCodes();

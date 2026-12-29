@@ -80,7 +80,7 @@ export class MobileContactDetailComponent implements OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Contact could not be saved.', CommonMessage.Error);
+        this.toastr.error('The contact could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

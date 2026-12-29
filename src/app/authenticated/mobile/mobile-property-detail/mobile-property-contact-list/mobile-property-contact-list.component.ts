@@ -93,7 +93,7 @@ export class MobilePropertyContactListComponent implements OnInit, OnChanges, On
           this.loadContacts();
         },
         error: () => {
-          this.toastr.error('Unable to delete contact.', CommonMessage.Error);
+          this.toastr.error('The contact could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
         }
       });
       return;
@@ -289,7 +289,7 @@ export class MobilePropertyContactListComponent implements OnInit, OnChanges, On
         });
       },
       error: () => {
-        this.toastr.error('Unable to save contacts.', CommonMessage.Error);
+        this.toastr.error('The contacts could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }

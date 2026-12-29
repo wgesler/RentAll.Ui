@@ -71,7 +71,7 @@ export class MobileLeadDetailComponent implements OnChanges {
   }
 
   onOfficeSelectionRequired(): void {
-    this.toastr.error('Select a specific office before saving.', CommonMessage.Error);
+    this.toastr.error('Please select a specific office before saving.', CommonMessage.Error);
   }
   //#endregion
 

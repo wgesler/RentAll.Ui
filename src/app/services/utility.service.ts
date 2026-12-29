@@ -1130,7 +1130,7 @@ export class UtilityService {
   }
 
   getImageCompressionFailureMessage(fileName: string): string {
-    return `Unable to compress ${fileName}. Please resize the image or choose a different file.`;
+    return `${fileName} is too large. Please resize the image, or choose a different file.`;
   }
 
   async buildOptimizedUploadPayload(

@@ -234,7 +234,7 @@ export class OwnerStatementCreateComponent extends BaseDocumentComponent impleme
 
   async saveOwnerStatement(): Promise<void> {
     if (!this.previewIframeHtml || !this.line) {
-      this.toastr.warning('No owner statement preview is available to save.', 'No Preview');
+      this.toastr.warning('There is no owner statement to save.', 'No Preview');
       return;
     }
 
@@ -243,7 +243,7 @@ export class OwnerStatementCreateComponent extends BaseDocumentComponent impleme
     try {
       const config = this.getDocumentConfig();
       if (!config.organizationId || !config.selectedOfficeId) {
-        this.toastr.warning('Office or organization is not available.', 'Missing Data');
+        this.toastr.warning('Please select an office and try again.', 'Missing Data');
         return;
       }
 
@@ -271,7 +271,7 @@ export class OwnerStatementCreateComponent extends BaseDocumentComponent impleme
     } catch (error) {
       const detail = this.utilityService.extractApiErrorMessage(error);
       this.toastr.error(
-        detail ? `Document generation failed. ${detail}` : 'Document generation failed. Please try again.',
+        detail ? `The document could not be created. ${detail}` : 'The document could not be created. Please try again later, or contact your administrator.',
         'Error'
       );
       this.iframeKey++;
@@ -376,7 +376,7 @@ export class OwnerStatementCreateComponent extends BaseDocumentComponent impleme
     }
 
     this.clearPreview();
-    this.toastr.warning('No owner statement HTML template found for this property.', 'No Template');
+    this.toastr.warning('The owner statement template could not be found. Please contact your administrator.', 'No Template');
     finishPreviewLoad();
   }
 
@@ -483,7 +483,7 @@ export class OwnerStatementCreateComponent extends BaseDocumentComponent impleme
     const toEmail = this.getOwnerEmail();
     const toName = this.getOwnerName();
     if (!toEmail || !toName) {
-      this.toastr.warning('Owner email information is missing.', 'No Email');
+      this.toastr.warning('The owner does not have an email address. Please add one and try again.', 'No Email');
       return;
     }
 

@@ -517,8 +517,8 @@ export class GeneralLedgerListComponent implements OnInit, OnDestroy, OnChanges 
           ? error.error
           : error.error?.title || error.error?.message || error.message;
         this.noActivityMessage = apiMessage
-          ? `Unable to load general ledger activity: ${apiMessage}`
-          : 'Unable to load general ledger activity.';
+          ? `The general ledger activity could not be loaded: ${apiMessage}`
+          : 'The general ledger activity could not be loaded. Please try again later, or contact your administrator.';
         this.finishJournalEntryLinesLoad(loadId);
       }
     });
@@ -603,7 +603,7 @@ export class GeneralLedgerListComponent implements OnInit, OnDestroy, OnChanges 
 
     const postingDate = this.utilityService.todayAsCalendarDateString();
     if (!postingDate) {
-      this.toastr.warning('Accounting period is required.');
+      this.toastr.warning('Accounting period is required.', 'Journal Entries');
       return;
     }
 
@@ -649,7 +649,7 @@ export class GeneralLedgerListComponent implements OnInit, OnDestroy, OnChanges 
   executeCloseAccountingPeriod(result: JournalEntryPostingDialogResult, journalEntryIds: string[]): void {
     const officeId = result.officeId ?? this.officeId;
     if (!officeId || !result.startDate || !result.endDate) {
-      this.toastr.error('Office and date range are required to close an accounting period.', CommonMessage.Error);
+      this.toastr.error('Please select an office and date range before closing an accounting period.', CommonMessage.Error);
       return;
     }
 
@@ -684,7 +684,7 @@ export class GeneralLedgerListComponent implements OnInit, OnDestroy, OnChanges 
           this.journalEntryCreatedEvent.emit();
         } else if (closeResult.successCount > 0) {
           this.toastr.success(this.buildPostingSuccessMessage(result.action, closeResult.successCount), CommonMessage.Success);
-          this.toastr.warning('Journal entries were closed, but the closed date range was not saved.', CommonMessage.Error);
+          this.toastr.warning('The journal entries were closed, but the closed date range was not saved. Please contact your administrator.', CommonMessage.Error);
           this.journalEntryCreatedEvent.emit();
         }
 
@@ -702,8 +702,8 @@ export class GeneralLedgerListComponent implements OnInit, OnDestroy, OnChanges 
         const apiMessage = this.utilityService.extractApiErrorMessage(err);
         this.toastr.error(
           apiMessage || (result.action === 'softClose'
-            ? 'Unable to soft close the accounting period.'
-            : 'Unable to hard close the accounting period.'),
+            ? 'The accounting period could not be soft closed. Please try again later, or contact your administrator.'
+            : 'The accounting period could not be hard closed. Please try again later, or contact your administrator.'),
           CommonMessage.Error
         );
       }
@@ -749,12 +749,12 @@ export class GeneralLedgerListComponent implements OnInit, OnDestroy, OnChanges 
 
   buildPostingFailureMessage(action: JournalEntryPostingAction, count: number): string {
     if (action === 'softClose') {
-      return count === 1 ? 'Unable to soft close one journal entry.' : `Unable to soft close ${count} journal entries.`;
+      return `${count} journal ${count === 1 ? 'entry' : 'entries'} could not be soft closed. Please try again later, or contact your administrator.`;
     }
     if (action === 'hardClose') {
-      return count === 1 ? 'Unable to hard close one journal entry.' : `Unable to hard close ${count} journal entries.`;
+      return `${count} journal ${count === 1 ? 'entry' : 'entries'} could not be hard closed. Please try again later, or contact your administrator.`;
     }
-    return count === 1 ? 'Unable to post one journal entry.' : `Unable to post ${count} journal entries.`;
+    return `${count} journal ${count === 1 ? 'entry' : 'entries'} could not be posted. Please try again later, or contact your administrator.`;
   }
 
   onPostJournalEntrySelectionSet(): void {
@@ -852,7 +852,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
     this.generalLedgerService.getJournalEntryById(journalEntryId).pipe(take(1)).subscribe({
       next: journalEntry => {
         if (!journalEntry?.journalEntryId) {
-          this.toastr.error('Unable to copy journal entry.', 'Error');
+          this.toastr.error('The journal entry could not be copied. Please try again later, or contact your administrator.', 'Error');
           this.markViewForCheck();
           return;
         }
@@ -861,7 +861,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to copy journal entry.', 'Error');
+        this.toastr.error('The journal entry could not be copied. Please try again later, or contact your administrator.', 'Error');
         this.markViewForCheck();
       }
     });
@@ -895,7 +895,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
       },
       error: (error: HttpErrorResponse) => {
         const message = this.utilityService.extractApiErrorMessage(error);
-        this.toastr.error(message || 'Unable to delete journal entry.', CommonMessage.Error);
+        this.toastr.error(message || 'The journal entry could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -1906,7 +1906,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
 
   openMakeDepositDialog(): void {
     if (!this.officeId) {
-      this.toastr.warning('Please select an office first');
+      this.toastr.warning('Please select an office first.', 'Deposit');
       return;
     }
 
@@ -1932,7 +1932,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
 
     const officeId = this.resolvedDepositOfficeId;
     if (!officeId) {
-      this.toastr.warning('Please select an office first');
+      this.toastr.warning('Please select an office first.', 'Deposit');
       return;
     }
 
@@ -1940,7 +1940,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
       this.selectedJournalEntryLineIds.has(line.journalEntryLineId)
     );
     if (selectedLines.length === 0) {
-      this.toastr.warning('Select one or more undeposited funds lines to deposit.');
+      this.toastr.warning('Please select one or more undeposited funds lines to deposit.', 'Deposit');
       return;
     }
 
@@ -1948,7 +1948,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
       ?? this.utilityService.todayAsCalendarDateString();
     const description = (this.depositDescription || '').trim();
     if (!description) {
-      this.toastr.warning('Description is required.');
+      this.toastr.warning('Description is required.', 'Deposit');
       return;
     }
 
@@ -1963,13 +1963,13 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
         .map(item => `${(item.line.paymentCode || item.line.journalEntryCode || 'Payment').trim()} dated ${item.lineDate}`)
         .join(', ');
       this.toastr.error(
-        `Deposit date ${depositDate} is before ${detail}. Increase the deposit date or unselect that payment.`,
+        `The deposit date ${depositDate} is before ${detail}. Please choose a later deposit date, or unselect that payment.`,
         CommonMessage.Error);
       return;
     }
 
     if (!this.organizationId) {
-      this.toastr.warning('Organization is required.');
+      this.toastr.warning('The deposit could not be created. Please log in again.', 'Deposit');
       return;
     }
 
@@ -1978,7 +1978,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
       ? undepositedFundsAccountIds[0]
       : null;
     if (!undepositedFundsAccountId) {
-      this.toastr.error('Undeposited Funds account is not configured for this office.', CommonMessage.Error);
+      this.toastr.error('The Undeposited Funds account is not set up for this office. Please contact your administrator.', CommonMessage.Error);
       return;
     }
 
@@ -2028,7 +2028,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
         const apiMessage = typeof error.error === 'string'
           ? error.error
           : error.error?.title || error.error?.message || error.message;
-        this.toastr.error(apiMessage || 'Unable to create deposit.', CommonMessage.Error);
+        this.toastr.error(apiMessage || 'The deposit could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -2291,7 +2291,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
 
   openMakeTransferDialog(): void {
     if (!this.officeId) {
-      this.toastr.warning('Please select an office first');
+      this.toastr.warning('Please select an office first.', 'Transfer');
       return;
     }
 
@@ -2316,7 +2316,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
 
     const officeId = this.resolvedTransferOfficeId;
     if (!officeId) {
-      this.toastr.warning('Please select an office first');
+      this.toastr.warning('Please select an office first.', 'Transfer');
       return;
     }
 
@@ -2324,7 +2324,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
       this.selectedJournalEntryLineIds.has(line.journalEntryLineId)
     );
     if (selectedLines.length === 0) {
-      this.toastr.warning('Select one or more untransferred funds lines to transfer.');
+      this.toastr.warning('Please select one or more untransferred funds lines to transfer.', 'Transfer');
       return;
     }
 
@@ -2332,7 +2332,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
       ?? this.utilityService.todayAsCalendarDateString();
 
     if (!this.organizationId) {
-      this.toastr.warning('Organization is required.');
+      this.toastr.warning('The transfer could not be created. Please log in again.', 'Transfer');
       return;
     }
 
@@ -2341,7 +2341,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
       selectedLines.map(line => line.journalEntryLineId)
     );
     if (!escrowDepositAccountId) {
-      this.toastr.error('Escrow Deposits account is not configured for this office.', CommonMessage.Error);
+      this.toastr.error('The Escrow Deposits account is not set up for this office. Please contact your administrator.', CommonMessage.Error);
       return;
     }
 
@@ -2393,7 +2393,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
       error: (error: HttpErrorResponse | Error) => {
         if (createdCount > 0) {
           this.loadJournalEntryLines();
-          this.toastr.warning(`${createdCount} transfer${createdCount === 1 ? '' : 's'} created before the next one failed.`, undefined, PartialResultToast);
+          this.toastr.warning(`${createdCount} transfer${createdCount === 1 ? ' was' : 's were'} created before the next one failed. Please check the transfers list before trying again.`, 'Transfer', PartialResultToast);
         }
         const closedPeriodMessage = this.utilityService.getAccountingPeriodClosedErrorMessage(error);
         if (closedPeriodMessage) {
@@ -2402,10 +2402,10 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
         }
         if (error instanceof HttpErrorResponse) {
           const apiMessage = typeof error.error === 'string' ? error.error : error.error?.title || error.error?.message || error.message;
-          this.toastr.error(apiMessage || 'Unable to create transfer.', CommonMessage.Error);
+          this.toastr.error(apiMessage || 'The transfer could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
           return;
         }
-        this.toastr.error(error.message || 'Unable to create transfer.', CommonMessage.Error);
+        this.toastr.error(error.message || 'The transfer could not be created. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -2512,7 +2512,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
         allocations || []
       );
       if (resolvedAllocations.length === 0) {
-        throw new Error('Unable to resolve deposit allocation for the selected line.');
+        throw new Error('The deposit amounts for the selected lines could not be worked out. Please try again later, or contact your administrator.');
       }
 
       for (const resolved of resolvedAllocations) {
@@ -2529,13 +2529,13 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
 
         const cardRefund = !!resolved.allocation.securityDepositCardRefund;
         if (cardRefund && Number(resolved.allocation.sourceBankAccountId || allocationAccountIds.secDep || 0) <= 0) {
-          throw new Error('Security deposit escrow is not configured for this office.');
+          throw new Error('The security deposit escrow account is not set up for this office. Please contact your administrator.');
         }
         if (!cardRefund && (!allocationAccountIds.owners || !allocationAccountIds.bank)) {
-          throw new Error('Owner escrow and bank accounts must be configured for this office.');
+          throw new Error('The owner escrow and bank accounts are not set up for this office. Please contact your administrator.');
         }
         if (cardRefund && Math.abs(Number(resolved.allocation.chargeAmount || 0)) > 0.005 && !allocationAccountIds.bank) {
-          throw new Error('Business bank account is not configured for this office.');
+          throw new Error('The business bank account is not set up for this office. Please contact your administrator.');
         }
 
         const built = this.buildTransferSplitsFromAllocation(
@@ -2554,7 +2554,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
     }
 
     if (splits.length === 0) {
-      throw new Error('Unable to resolve transfer allocations for the selected lines.');
+      throw new Error('The transfer amounts for the selected lines could not be worked out. Please try again later, or contact your administrator.');
     }
     const validationMessage = this.validateBuiltTransferSplits(splits, allocationAccountIds);
     if (validationMessage) {
@@ -2617,7 +2617,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
         allocations || []
       );
       if (resolvedAllocations.length === 0) {
-        throw new Error('Unable to resolve deposit allocation for the selected line.');
+        throw new Error('The deposit amounts for the selected lines could not be worked out. Please try again later, or contact your administrator.');
       }
 
       for (const resolved of resolvedAllocations) {
@@ -3147,7 +3147,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
     }
   ): string | null {
     if (splits.length === 0) {
-      return 'Unable to resolve transfer allocations for the selected lines.';
+      return 'The transfer amounts for the selected lines could not be worked out. Please try again later, or contact your administrator.';
     }
 
     const totals = splits.reduce((acc, split) => {
@@ -3166,13 +3166,13 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
     }, { owners: 0, secDep: 0, sdw: 0, bank: 0 });
 
     if (totals.secDep !== 0 && !accountIds.secDep) {
-      return 'Security deposit escrow account is not configured for this office.';
+      return 'The security deposit escrow account is not set up for this office. Please contact your administrator.';
     }
     if (totals.sdw !== 0 && !accountIds.sdw) {
-      return this.terminologyService.applyDepositTerms('SDW escrow account is not configured for this office.', this.officeId);
+      return this.terminologyService.applyDepositTerms('The SDW escrow account is not set up for this office. Please contact your administrator.', this.officeId);
     }
     if (totals.bank !== 0 && !accountIds.bank) {
-      return 'Business bank account is not configured for this office.';
+      return 'The business bank account is not set up for this office. Please contact your administrator.';
     }
 
     return null;
@@ -3285,10 +3285,10 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
     const rejectedDifferentBank = this.rejectPrintCheckRowsWithDifferentBank(previousSelectedIds);
 
     if (rejectedDifferentVendor) {
-      this.toastr.warning('A single check can only be sent to one vendor at a time.');
+      this.toastr.warning('A single check can only be sent to one vendor at a time.', 'Checks');
     }
     if (rejectedDifferentBank) {
-      this.toastr.warning('A single check can only be drawn on one bank account.');
+      this.toastr.warning('A single check can only be drawn on one bank account.', 'Checks');
     }
 
     this.syncPrintCheckLineSelectionInPlace();
@@ -3306,7 +3306,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
     }
 
     if (this.selectedCheckLinesUseMultipleBanks(selectedLines)) {
-      this.toastr.warning('A single check can only be drawn on one bank account.');
+      this.toastr.warning('A single check can only be drawn on one bank account.', 'Checks');
       return;
     }
 
@@ -3314,7 +3314,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
     const chartOfAccountId = this.resolveSelectedCheckChartOfAccountId(selectedLines);
     const printingBank = this.resolvePrintingBank(accountingOffice, chartOfAccountId);
     if (!printingBank) {
-      this.toastr.warning('Link this bank account to its chart of account in Settings → Accounting Office before printing checks.');
+      this.toastr.warning('Please link this bank account to its chart of account in Settings → Accounting Office before printing checks.', 'Checks');
       return;
     }
     const startingCheckNumber = printingBank.currentCheckNumber;
@@ -3391,7 +3391,7 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
           this.loadJournalEntryLines();
         },
         error: () => {
-          this.toastr.error('Unable to assign check numbers.', CommonMessage.Error);
+          this.toastr.error('The check numbers could not be assigned. Please try again later, or contact your administrator.', CommonMessage.Error);
         }
       });
     });
@@ -3399,12 +3399,12 @@ emitJournalEntryLineSelection(journalEntryId: string | null | undefined, journal
 
 resolveSelectedCheckLines(): JournalEntryLineListDisplay[] | null {
     if (!this.isPrintChecksFormValid) {
-      this.toastr.warning('Select one or more checks to view.');
+      this.toastr.warning('Please select one or more checks to view.', 'Checks');
       return null;
     }
 
     if (!this.officeId) {
-      this.toastr.warning('Please select an office first');
+      this.toastr.warning('Please select an office first.', 'Checks');
       return null;
     }
 
@@ -3412,7 +3412,7 @@ resolveSelectedCheckLines(): JournalEntryLineListDisplay[] | null {
       this.selectedJournalEntryLineIds.has(line.journalEntryLineId)
     );
     if (selectedLines.length === 0) {
-      this.toastr.warning('Select one or more checks to view.');
+      this.toastr.warning('Please select one or more checks to view.', 'Checks');
       return null;
     }
 
@@ -3451,7 +3451,7 @@ previewSelectedChecks(
     }
 
     if (this.selectedCheckLinesUseMultipleBanks(selectedLines)) {
-      this.toastr.warning('A single check can only be drawn on one bank account.');
+      this.toastr.warning('A single check can only be drawn on one bank account.', 'Checks');
       return;
     }
 
@@ -3459,7 +3459,7 @@ previewSelectedChecks(
     const chartOfAccountId = this.resolveSelectedCheckChartOfAccountId(selectedLines);
     const printingBank = this.resolvePrintingBank(listedOffice, chartOfAccountId);
     if (!printingBank) {
-      this.toastr.warning('Link this bank account to its chart of account in Settings → Accounting Office before printing checks.');
+      this.toastr.warning('Please link this bank account to its chart of account in Settings → Accounting Office before printing checks.', 'Checks');
       return;
     }
     const draftStartingNumber = startingCheckNumber ?? printingBank.currentCheckNumber;
@@ -3577,7 +3577,7 @@ renderCheckPreview(
     stockImageUrl: string | null
   ): void {
     if (!template) {
-      this.toastr.error('Check HTML template was not found.', CommonMessage.Error);
+      this.toastr.error('The check template could not be found. Please contact your administrator.', CommonMessage.Error);
       return;
     }
 
@@ -3610,7 +3610,7 @@ triggerCheckPrint(): void {
     const iframe = this.checkPreviewIframe?.nativeElement;
     const printWindow = iframe?.contentWindow;
     if (!printWindow) {
-      this.toastr.warning('Check preview is not ready to print yet.');
+      this.toastr.warning('The preview is not ready. Please wait a moment and try again.', 'Checks');
       return;
     }
 

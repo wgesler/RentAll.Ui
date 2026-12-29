@@ -29,7 +29,7 @@
                 <mat-label>Building Code</mat-label>
                 <input matInput #firstInput formControlName="buildingCode" required (input)="onCodeInput($event)">
                 @if (form.get('buildingCode')?.hasError('required') && form.get('buildingCode')?.touched) {
-                  <mat-error>Building Code is required</mat-error>
+                  <mat-error>Building Code is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -37,7 +37,7 @@
                 <mat-label>Name</mat-label>
                 <input matInput formControlName="name" required>
                 @if (form.get('name')?.hasError('required') && form.get('name')?.touched) {
-                  <mat-error>Name is required</mat-error>
+                  <mat-error>Name is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -55,7 +55,7 @@
                   }
                 </mat-select>
                 @if (form.get('officeId')?.hasError('required') && form.get('officeId')?.touched) {
-                  <mat-error>Office is required</mat-error>
+                  <mat-error>Office is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -71,7 +71,7 @@
                   <input matInput formControlName="hoaPhone" placeholder="(555) 555-5555 or +1 234 567 8900"
                     maxlength="20" (blur)="formatHoaPhone()" (input)="onHoaPhoneInput($event)">
                   @if (form.get('hoaPhone')?.hasError('pattern') && form.get('hoaPhone')?.touched) {
-                    <mat-error>Invalid phone format</mat-error>
+                    <mat-error>Please enter a valid phone number.</mat-error>
                   }
                 </mat-form-field>
 
@@ -79,7 +79,7 @@
                   <mat-label>HOA Email</mat-label>
                   <input matInput type="email" formControlName="hoaEmail" placeholder="email@example.com">
                   @if (form.get('hoaEmail')?.hasError('email') && form.get('hoaEmail')?.touched) {
-                    <mat-error>Invalid email format</mat-error>
+                    <mat-error>Please enter a valid email.</mat-error>
                   }
                 </mat-form-field>
               </div>
@@ -109,7 +109,7 @@
                           }
                         </mat-select>
                         @if (form.get('trashPickupId')?.hasError('required') && form.get('trashPickupId')?.touched) {
-                          <mat-error>Trash pickup is required</mat-error>
+                          <mat-error>Trash pickup is required.</mat-error>
                         }
                       </mat-form-field>
                       <mat-form-field appearance="outline" class="flex-1 min-w-0">

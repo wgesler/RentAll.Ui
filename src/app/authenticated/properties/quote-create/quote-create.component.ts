@@ -205,18 +205,18 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
     for (const link of this.propertyListingLinks) {
       const rawUrl = this.getResolvedListingUrl(link);
       if (!rawUrl) {
-        this.toastr.error('A property listing link is missing. Reload the quote or check the share-link API.', 'Listing link');
+        this.toastr.error('A property listing link is missing. Please reload the quote and try again.', 'Listing Link');
         return false;
       }
       let parsed: URL;
       try {
         parsed = new URL(rawUrl);
       } catch {
-        this.toastr.error('A property listing link is not a valid URL.', 'Listing link');
+        this.toastr.error('A property listing link is not valid. Please reload the quote and try again.', 'Listing Link');
         return false;
       }
       if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-        this.toastr.error('A property listing link uses an unsupported URL scheme.', 'Listing link');
+        this.toastr.error('A property listing link is not valid. Please reload the quote and try again.', 'Listing Link');
         return false;
       }
     }
@@ -324,7 +324,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
   async saveQuote(): Promise<void> {
     const rawTemplate = this.form.get('quoteHtml')?.value?.trim() || '';
     if (!rawTemplate || !this.previewIframeHtml) {
-      this.toastr.warning('Quote preview is not available.', 'Missing Preview');
+      this.toastr.warning('The quote preview is not available. Please load the preview first.', 'Missing Preview');
       return;
     }
 
@@ -358,7 +358,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
       this.iframeKey++;
     } catch (err: unknown) {
       console.error('Quote save error:', err);
-      this.toastr.error('Error generating quote document.', 'Error');
+      this.toastr.error('The quote could not be created. Please try again later, or contact your administrator.', 'Error');
       this.iframeKey++;
     } finally {
       this.isSubmitting = false;
@@ -480,7 +480,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
     })).then(links => {
       const resolved = links.filter((link): link is QuotePropertyListingLink => link !== null);
       if (resolved.length < requestedCount) {
-        this.toastr.warning('Some properties could not generate listing links. Check the API or network.', 'Quote links');
+        this.toastr.warning('Some listing links could not be created. Please try again later, or contact your administrator.', 'Quote Links');
       }
       if (!environment.production && environment.propertyListingHrefLogDebug && resolved.length > 0) {
         console.info('[Quote listing href debug]', resolved.map(l => ({ propertyCode: l.propertyCode, url: l.url })));
@@ -909,7 +909,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
 
   override async onEmail(_emailConfig?: EmailConfig): Promise<void> {
     if (!this.previewIframeHtml) {
-      this.toastr.warning('Please load quote preview before emailing.', 'No Preview');
+      this.toastr.warning('Please load the quote preview before emailing.', 'No Preview');
       return;
     }
 
@@ -981,7 +981,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
   }
 
   override onPrint(): void {
-    super.onPrint('Please load quote preview before printing.');
+    super.onPrint('Please load the quote preview before printing.');
   }
 
   override async onDownload(): Promise<void> {
@@ -989,7 +989,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
     const downloadConfig: DownloadConfig = {
       fileName,
       documentType: DocumentType.Quote,
-      noPreviewMessage: 'Please load quote preview before downloading.',
+      noPreviewMessage: 'Please load the quote preview before downloading.',
       noSelectionMessage: 'The organization or office is not available. Please select an office.'
     };
     await super.onDownload(downloadConfig);
@@ -1021,7 +1021,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
       await firstValueFrom(this.leadsService.updateRentalLead(updateBody));
     } catch (error: unknown) {
       console.error('Quote attachment update failed for rental lead', { rentalId, documentPath: normalizedPath }, error);
-      this.toastr.warning('Quote document was saved but could not be attached to the lead.', 'Attachment warning', PartialResultToast);
+      this.toastr.warning('The quote was saved, but it could not be attached to the lead.', 'Attachment Warning', PartialResultToast);
     }
   }
 

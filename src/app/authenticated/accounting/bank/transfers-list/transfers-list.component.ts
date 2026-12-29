@@ -167,7 +167,7 @@ export class TransfersListComponent implements OnInit, OnChanges, OnDestroy {
         try {
           this.allTransfers = this.mappingService.mapTransferDisplays(this.transfers);
         } catch {
-          this.toastr.error('Unable to load transfers.', 'Error');
+          this.toastr.error('The transfers could not be loaded. Please try again later, or contact your administrator.', 'Error');
           this.transfers = [];
           this.allTransfers = [];
           this.transfersDisplay = [];
@@ -182,7 +182,7 @@ export class TransfersListComponent implements OnInit, OnChanges, OnDestroy {
         if (this.transfersLoadId !== loadId) {
           return;
         }
-        this.toastr.error('Unable to load transfers.', 'Error');
+        this.toastr.error('The transfers could not be loaded. Please try again later, or contact your administrator.', 'Error');
         this.transfers = [];
         this.allTransfers = [];
         this.transfersDisplay = [];
@@ -221,7 +221,7 @@ export class TransfersListComponent implements OnInit, OnChanges, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Unable to delete transfer.', 'Error');
+        this.toastr.error('The transfer could not be deleted. Please try again later, or contact your administrator.', 'Error');
         this.markViewForCheck();
       }
     });
@@ -439,7 +439,7 @@ export class TransfersListComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => {
         this.applyTransferIsActiveValue(event.transferId, previousValue);
-        this.toastr.error('Unable to update transfer.', CommonMessage.Error);
+        this.toastr.error('The transfer could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

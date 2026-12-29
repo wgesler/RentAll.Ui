@@ -60,7 +60,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
   private terminologyService = inject(TerminologyService);
 
   securityDepositWaiverLabel = 'Security Deposit Waiver';
-  securityDepositWaiverRequiredText = 'Security Deposit Waiver is required';
+  securityDepositWaiverRequiredText = 'Security Deposit Waiver is required.';
 
   office: OfficeResponse;
   form: FormGroup;
@@ -169,7 +169,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
     const officeIdNum = typeof idToUse === 'number' ? idToUse : parseInt(idToUse.toString(), 10);
     if (isNaN(officeIdNum)) {
       this.isServiceError = true;
-      this.toastr.error('Invalid office ID', CommonMessage.Error);
+      this.toastr.error('The office could not be opened. Please open it again from the list.', CommonMessage.Error);
       this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'office');
       return;
     }
@@ -315,7 +315,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
             next: (isUpdated: boolean) => {
               this.toastr.success('Office created successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
               if (!isUpdated) {
-                this.toastr.warning('Office created, but failed to update your office access.', 'Partial Update', PartialResultToast);
+                this.toastr.warning('The office was saved, but your access to it was not updated. Please contact your administrator.', 'Partial Update', PartialResultToast);
               }
               if (orgId) this.officeService.notifyOfficesChanged(orgId);
               this.savedEvent.emit();
@@ -323,7 +323,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
             },
             error: () => {
               this.toastr.success('Office created successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
-              this.toastr.warning('Office created, but failed to update your office access.', 'Partial Update', PartialResultToast);
+              this.toastr.warning('The office was saved, but your access to it was not updated. Please contact your administrator.', 'Partial Update', PartialResultToast);
               if (orgId) this.officeService.notifyOfficesChanged(orgId);
               this.savedEvent.emit();
               this.backEvent.emit();
@@ -336,7 +336,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
       const idToUse = this.id;
       const officeIdNum = typeof idToUse === 'number' ? idToUse : parseInt(idToUse?.toString() || '', 10);
       if (isNaN(officeIdNum)) {
-        this.toastr.error('Invalid office ID', CommonMessage.Error);
+        this.toastr.error('The office could not be opened. Please open it again from the list.', CommonMessage.Error);
         this.isSubmitting = false;
         return;
       }
@@ -355,7 +355,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
               next: (allUpdated: boolean) => {
                 this.toastr.success('Office updated successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
                 if (!allUpdated) {
-                  this.toastr.warning('Office updated, but failed to update your office access.', 'Partial Update', PartialResultToast);
+                  this.toastr.warning('The office was saved, but your access to it was not updated. Please contact your administrator.', 'Partial Update', PartialResultToast);
                 }
                 if (orgId) this.officeService.notifyOfficesChanged(orgId);
                 this.savedEvent.emit();
@@ -363,7 +363,7 @@ export class OfficeComponent implements OnInit, OnDestroy, OnChanges, AfterViewI
               },
               error: () => {
                 this.toastr.success('Office updated successfully', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
-                this.toastr.warning('Office updated, but failed to update your office access.', 'Partial Update', PartialResultToast);
+                this.toastr.warning('The office was saved, but your access to it was not updated. Please contact your administrator.', 'Partial Update', PartialResultToast);
                 if (orgId) this.officeService.notifyOfficesChanged(orgId);
                 this.savedEvent.emit();
                 this.backEvent.emit();
@@ -1368,7 +1368,7 @@ quotePastePlainToHtml(plain: string): string {
   applyDepositTermLabels(): void {
     const officeId = this.office?.officeId ?? null;
     this.securityDepositWaiverLabel = this.terminologyService.applyDepositTerms('Security Deposit Waiver', officeId);
-    this.securityDepositWaiverRequiredText = this.terminologyService.applyDepositTerms('Security Deposit Waiver is required', officeId);
+    this.securityDepositWaiverRequiredText = this.terminologyService.applyDepositTerms('Security Deposit Waiver is required.', officeId);
     this.markViewForCheck();
   }
 

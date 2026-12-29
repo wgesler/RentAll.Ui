@@ -69,7 +69,7 @@ export class MobileReceiptCaptureService {
     const selectedOfficeId = Number(this.globalSelectionService.getSelectedOfficeIdValue() ?? 0);
     const officeId = Number.isFinite(selectedOfficeId) && selectedOfficeId > 0 ? selectedOfficeId : null;
     if (!organizationId) {
-      this.toastr.error('Organization is not available.', CommonMessage.Error);
+      this.toastr.error('The receipt could not be saved. Please log in again.', CommonMessage.Error);
       return;
     }
 
@@ -80,10 +80,10 @@ export class MobileReceiptCaptureService {
       try {
         extraction = await this.receiptService.extractReceipt(organizationId, payload.fileDetails, officeId ?? undefined).pipe(take(1)).toPromise() ?? null;
         if ((extraction?.warnings || []).length > 0) {
-          this.toastr.warning('Receipt read with items to review.');
+          this.toastr.warning('The receipt was read. Please review the highlighted items.', 'Receipt');
         }
       } catch {
-        this.toastr.warning('Receipt captured, but automatic reading is unavailable. Enter details manually.', undefined, PartialResultToast);
+        this.toastr.warning('The receipt was uploaded, but it could not be read automatically. Please enter the details by hand.', 'Receipt', PartialResultToast);
       }
 
       this.captureReceiptDraftService.setDraft({
@@ -99,7 +99,7 @@ export class MobileReceiptCaptureService {
       if (error instanceof ImageOptimizationFailedError) {
         this.toastr.error(this.utilityService.getImageCompressionFailureMessage(file.name), CommonMessage.Error);
       } else {
-        this.toastr.error(`Unable to prepare ${file.name}.`, CommonMessage.Error);
+        this.toastr.error(`${file.name} could not be uploaded. Please try again, or choose a different file.`, CommonMessage.Error);
       }
     } finally {
       this.setCaptureInProgress(false);

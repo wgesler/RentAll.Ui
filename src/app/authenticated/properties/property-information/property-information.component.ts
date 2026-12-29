@@ -133,7 +133,7 @@ export class PropertyInformationComponent implements OnInit, OnDestroy, OnChange
     
   savePropertyInformation(): void {
     if (!this.hasPersistedPropertyId()) {
-      this.toastr.error('Property must be saved first before saving property information.', CommonMessage.Error);
+      this.toastr.error('Please save the property before saving property information.', CommonMessage.Error);
       return;
     }
 

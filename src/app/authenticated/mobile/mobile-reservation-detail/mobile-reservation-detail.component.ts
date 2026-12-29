@@ -170,7 +170,7 @@ export class MobileReservationDetailComponent implements OnInit, OnChanges, OnDe
         this.markViewForCheck();
       },
       error: () => {
-        this.toastr.error('Reservation could not be saved.', CommonMessage.Error);
+        this.toastr.error('The reservation could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -183,7 +183,7 @@ export class MobileReservationDetailComponent implements OnInit, OnChanges, OnDe
     const propertyId = String(this.reservation.propertyId || '').trim();
     const officeId = Number(this.reservation.officeId || 0);
     if (!propertyId || !officeId) {
-      this.toastr.error('Office and property are required to create a reservation.', CommonMessage.Error);
+      this.toastr.error('Please select an office and property before creating a reservation.', CommonMessage.Error);
       return;
     }
     this.isSaving = true;
@@ -206,7 +206,7 @@ export class MobileReservationDetailComponent implements OnInit, OnChanges, OnDe
         void this.router.navigateByUrl(getMobileReservationBackUrl(resolveMobileReservationReturnTo(this.router.url)));
       },
       error: () => {
-        this.toastr.error('Reservation could not be saved.', CommonMessage.Error);
+        this.toastr.error('The reservation could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }

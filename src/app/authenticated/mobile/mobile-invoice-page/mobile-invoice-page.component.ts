@@ -102,7 +102,7 @@ export class MobileInvoicePageComponent implements OnInit, OnChanges, OnDestroy 
       try {
         await firstValueFrom(this.invoiceDocumentService.openInvoiceEmailDraft(invoice));
       } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : 'Failed to prepare invoice email.';
+        const message = this.invoiceDocumentService.getErrorMessage(err, 'The invoice email could not be created. Please try again later, or contact your administrator.');
         this.toastr.error(message, CommonMessage.Error);
       } finally {
         this.isPreparingEmail = false;

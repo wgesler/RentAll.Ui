@@ -96,7 +96,7 @@ export class ColorListComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.setStatusEnabled(event.reservationStatusId, previousValue);
-        this.toastr.error('Failed to update status', CommonMessage.Error);
+        this.toastr.error('The status could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });

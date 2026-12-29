@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { SelectionModel } from '@angular/cdk/collections';
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, TemplateRef, ViewChild, inject } from '@angular/core';
 import { BehaviorSubject, Subject, finalize, take, takeUntil } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
@@ -177,14 +176,11 @@ export class ReservationInvoicePreviewComponent implements OnInit, OnChanges, On
         }
         this.markViewForCheck();
       },
-      error: (error: HttpErrorResponse) => {
+      error: () => {
         this.invoices = [];
         this.invoicesDisplay = [];
         this.isServiceError = true;
-        const message = typeof error?.error === 'string'
-          ? error.error
-          : error.error?.title || error.error?.message || error.message || 'Unable to load invoice previews.';
-        this.toastr.error(message, 'Preview All');
+        this.toastr.error('The invoice previews could not be loaded. Please try again later, or contact your administrator.', 'Preview All');
         this.markViewForCheck();
       }
     });
@@ -303,7 +299,7 @@ export class ReservationInvoicePreviewComponent implements OnInit, OnChanges, On
   onCreateSelectedInvoices(): void {
     const previews = this.getSelectedInvoicePreviews();
     if (previews.length === 0) {
-      this.toastr.warning('Please select an invoice to be created.', 'Preview All');
+      this.toastr.warning('Please select an invoice to create.', 'Preview All');
       return;
     }
 
@@ -321,7 +317,7 @@ export class ReservationInvoicePreviewComponent implements OnInit, OnChanges, On
 
     const organizationId = (this.authService.getUser()?.organizationId ?? previews[0]?.organizationId ?? '').trim();
     if (!organizationId) {
-      this.toastr.error('Organization is required to create invoices.', CommonMessage.Error);
+      this.toastr.error('The invoices could not be created. Please log in again.', CommonMessage.Error);
       return;
     }
 

@@ -275,8 +275,8 @@ export class FinancialReportComponent extends BaseDocumentComponent implements O
           ? error.error
           : this.formatApiValidationMessage(error.error) || error.error?.title || error.error?.message || error.message;
         this.noActivityMessage = apiMessage
-          ? `Unable to load financial report data: ${apiMessage}`
-          : 'Unable to load financial report data.';
+          ? `The financial report could not be loaded: ${apiMessage}`
+          : 'The financial report could not be loaded. Please try again later, or contact your administrator.';
         this.markViewForCheck();
       }
     });
@@ -665,7 +665,7 @@ export class FinancialReportComponent extends BaseDocumentComponent implements O
     this.journalEntrySourceService.resolveSource(row).pipe(take(1)).subscribe({
       next: target => {
         if (!target) {
-          this.toastr.error('Unable to load the source document.', 'Error');
+          this.toastr.error('The source document could not be loaded. Please try again later, or contact your administrator.', 'Error');
           return;
         }
 
@@ -686,7 +686,7 @@ export class FinancialReportComponent extends BaseDocumentComponent implements O
           );
         }
       },
-      error: () => this.toastr.error('Unable to load the source document.', 'Error')
+      error: () => this.toastr.error('The source document could not be loaded. Please try again later, or contact your administrator.', 'Error')
     });
   }
 
@@ -906,7 +906,7 @@ refreshDrillDownView(): void {
       this.reportResult = null;
       this.visibleRows = [];
       this.clearPrintableHtml();
-      this.noActivityMessage = 'Unable to build the financial report display.';
+      this.noActivityMessage = 'The financial report could not be displayed. Please try again later, or contact your administrator.';
     } finally {
       this.markViewForCheck();
     }
@@ -1153,7 +1153,7 @@ refreshDrillDownView(): void {
       fileName: this.buildReportFileName(),
       documentType: this.resolveReportDocumentType(),
       noPreviewMessage: this.buildNoPreviewMessage(),
-      noSelectionMessage: 'The organization or office is not available. Please select an office.'
+      noSelectionMessage: 'Please select an office and try again.'
     };
     await super.onDownload(downloadConfig);
   }
@@ -1182,7 +1182,7 @@ refreshDrillDownView(): void {
     try {
       const config = this.getDocumentConfig();
       if (!config.organizationId || !config.selectedOfficeId) {
-        this.toastr.warning('The organization or office is not available. Please select an office.', 'Missing Data');
+        this.toastr.warning('Please select an office and try again.', 'Missing Data');
         return;
       }
 
@@ -1209,7 +1209,7 @@ refreshDrillDownView(): void {
     } catch (error) {
       const detail = this.utilityService.extractApiErrorMessage(error);
       this.toastr.error(
-        detail ? `Document generation failed. ${detail}` : 'Document generation failed. Please try again.',
+        detail ? `The document could not be created. ${detail}` : 'The document could not be created. Please try again later, or contact your administrator.',
         'Error'
       );
     } finally {

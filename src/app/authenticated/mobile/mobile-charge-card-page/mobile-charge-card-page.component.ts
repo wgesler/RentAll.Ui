@@ -133,7 +133,7 @@ export class MobileChargeCardPageComponent implements OnInit, OnDestroy {
   /** Invoice, then its reservation (and Tenant Incidentals) to know who is charged, then that payer's cards and unpaid invoices. */
   loadCharge(): void {
     if (!this.reservationId || !this.invoiceId) {
-      this.loadError = 'This invoice could not be found.';
+      this.loadError = 'This invoice could not be found. Please open it again from the invoice list.';
       this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'charge');
       return;
     }
@@ -147,7 +147,7 @@ export class MobileChargeCardPageComponent implements OnInit, OnDestroy {
         this.chargeBadge = this.invoiceChargeService.getChargeBadge(invoice, reservation, tenantIncidentals);
         this.contactId = this.invoiceChargeService.getChargeContactId(invoice, reservation);
         return this.chargeBadge === 'CC' ? this.paymentGatewayService.getChargeCardOnFileOptions(this.reservationId, this.contactId).pipe(catchError(() => {
-          this.cardsError = 'Could not load the cards on file.';
+          this.cardsError = 'The cards on file could not be loaded. Please try again later, or contact your administrator.';
           return of(null);
         })) : of(null);
       }),
@@ -163,7 +163,7 @@ export class MobileChargeCardPageComponent implements OnInit, OnDestroy {
         this.cards = options?.cards ?? [];
         this.form.get('contactCardId')?.setValue(this.cards[0]?.contactCardId ?? null);
         if (options && this.cards.length === 0) {
-          this.cardsError = 'This tenant has no card on file from Number.';
+          this.cardsError = 'This tenant does not have a card on file.';
         }
         // This invoice starts picked; otherwise every unpaid invoice is.
         this.invoices = options?.invoices ?? [];
@@ -177,7 +177,7 @@ export class MobileChargeCardPageComponent implements OnInit, OnDestroy {
         this.markViewForCheck();
       },
       error: () => {
-        this.loadError = 'This invoice could not be loaded.';
+        this.loadError = 'This invoice could not be loaded. Please try again later, or contact your administrator.';
         this.markViewForCheck();
       }
     });

@@ -363,7 +363,7 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
         this.contactNameByContactId = new Map();
         this.isServiceError = true;
         this.reportResult = null;
-        const message = typeof error?.error === 'string' ? error.error : 'Unable to load AP journal lines.';
+        const message = typeof error?.error === 'string' ? error.error : 'The AP journal lines could not be loaded. Please try again later, or contact your administrator.';
         this.toastr.error(message, 'AP Aging');
         this.markViewForCheck();
       }
@@ -454,7 +454,7 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
         this.contactNameByContactId = new Map();
         this.isServiceError = true;
         this.reportResult = null;
-        const message = typeof error?.error === 'string' ? error.error : 'Unable to load Owner AP journal lines.';
+        const message = typeof error?.error === 'string' ? error.error : 'The Owner AP journal lines could not be loaded. Please try again later, or contact your administrator.';
         this.toastr.error(message, 'Owner AP Aging');
         this.markViewForCheck();
       }
@@ -1101,7 +1101,7 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
 
     if (/^WO/i.test(referenceNo)) {
       if (officeIds.length === 0) {
-        this.toastr.error('Unable to resolve work order office scope.', 'Owner AP Aging');
+        this.toastr.error('The work order could not be opened because it has no office.', 'Owner AP Aging');
         return;
       }
 
@@ -1116,12 +1116,12 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
             (workOrder.workOrderCode || '').trim().toLowerCase() === referenceNo.toLowerCase()
           );
           if (!matched?.workOrderId) {
-            this.toastr.error('Unable to locate work order by Ref No.', 'Owner AP Aging');
+            this.toastr.error('The work order could not be found.', 'Owner AP Aging');
             return;
           }
           this.openWorkOrderDetail(matched);
         },
-        error: () => this.toastr.error('Unable to locate work order by Ref No.', 'Owner AP Aging')
+        error: () => this.toastr.error('The work order could not be found.', 'Owner AP Aging')
       });
       return;
     }
@@ -1140,31 +1140,31 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
             || (receipt.billNumber || '').trim().toLowerCase() === referenceNo.toLowerCase()
           );
           if (!matched?.receiptId) {
-            this.toastr.error('Unable to locate receipt by Ref No.', 'Owner AP Aging');
+            this.toastr.error('The receipt could not be found.', 'Owner AP Aging');
             return;
           }
           this.openReceiptDetail(matched);
         },
-        error: () => this.toastr.error('Unable to locate receipt by Ref No.', 'Owner AP Aging')
+        error: () => this.toastr.error('The receipt could not be found.', 'Owner AP Aging')
       });
       return;
     }
 
     if (/^R-\d+/i.test(referenceNo)) {
       if (officeIds.length === 0) {
-        this.toastr.error('Unable to resolve invoice office scope.', 'Owner AP Aging');
+        this.toastr.error('The invoice could not be opened because it has no office.', 'Owner AP Aging');
         return;
       }
 
       this.invoiceService.getInvoiceByCode(referenceNo, officeIds).pipe(take(1)).subscribe({
         next: invoice => {
           if (!invoice?.invoiceId) {
-            this.toastr.error('Unable to locate invoice by Ref No.', 'Owner AP Aging');
+            this.toastr.error('The invoice could not be found.', 'Owner AP Aging');
             return;
           }
           this.openInvoiceDetail(invoice);
         },
-        error: () => this.toastr.error('Unable to locate invoice by Ref No.', 'Owner AP Aging')
+        error: () => this.toastr.error('The invoice could not be found.', 'Owner AP Aging')
       });
       return;
     }
@@ -1174,7 +1174,7 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
       return;
     }
 
-    this.toastr.error('Unable to open supporting document for this Ref No.', this.detailReportToastTitle);
+    this.toastr.error('The supporting document could not be opened.', this.detailReportToastTitle);
   }
 
   get detailReportToastTitle(): string {
@@ -1198,12 +1198,12 @@ export class ApAgingReportComponent extends BaseDocumentComponent implements OnI
     this.generalLedgerService.getJournalEntryByCode(referenceNo).pipe(take(1)).subscribe({
       next: journalEntry => {
         if (!journalEntry?.journalEntryId) {
-          this.toastr.error('Unable to locate journal entry by Ref No.', this.detailReportToastTitle);
+          this.toastr.error('The journal entry could not be found.', this.detailReportToastTitle);
           return;
         }
         this.setActiveJournalEntry(journalEntry.journalEntryId, journalEntryLineId);
       },
-      error: () => this.toastr.error('Unable to locate journal entry by Ref No.', this.detailReportToastTitle)
+      error: () => this.toastr.error('The journal entry could not be found.', this.detailReportToastTitle)
     });
   }
 
@@ -1343,14 +1343,14 @@ buildWorkOrderPropertyStub(workOrder: WorkOrderResponse): PropertyResponse {
       fileName: this.buildReportFileName(),
       documentType: this.resolveReportDocumentType(),
       noPreviewMessage: 'No AP aging report is available to download.',
-      noSelectionMessage: 'The organization or office is not available. Please select an office.'
+      noSelectionMessage: 'Please select an office and try again.'
     };
     await super.onDownload(downloadConfig);
   }
 
   exportReportToExcel(): void {
     if (!this.canUseReportDocuments || !this.reportResult) {
-      this.toastr.warning('No AP aging report is available to export.', 'No Preview');
+      this.toastr.warning('There is no AP aging report to export.', 'No Preview');
       return;
     }
 
@@ -1360,7 +1360,7 @@ buildWorkOrderPropertyStub(workOrder: WorkOrderResponse): PropertyResponse {
 
   async saveReportDocument(): Promise<void> {
     if (!this.canUseReportDocuments) {
-      this.toastr.warning('No AP aging report is available to save.', 'No Preview');
+      this.toastr.warning('There is no AP aging report to save.', 'No Preview');
       return;
     }
 
@@ -1369,7 +1369,7 @@ buildWorkOrderPropertyStub(workOrder: WorkOrderResponse): PropertyResponse {
     try {
       const config = this.getDocumentConfig();
       if (!config.organizationId || !config.selectedOfficeId) {
-        this.toastr.warning('The organization or office is not available. Please select an office.', 'Missing Data');
+        this.toastr.warning('Please select an office and try again.', 'Missing Data');
         return;
       }
 
@@ -1396,7 +1396,7 @@ buildWorkOrderPropertyStub(workOrder: WorkOrderResponse): PropertyResponse {
     } catch (error) {
       const detail = this.utilityService.extractApiErrorMessage(error);
       this.toastr.error(
-        detail ? `Document generation failed. ${detail}` : 'Document generation failed. Please try again.',
+        detail ? `The document could not be created. ${detail}` : 'The document could not be created. Please try again later, or contact your administrator.',
         'Error'
       );
     } finally {

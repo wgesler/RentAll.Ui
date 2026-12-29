@@ -142,7 +142,7 @@ export class OwnerStatementListComponent implements OnInit, OnChanges, OnDestroy
 
     this.ownerStatementDocumentService.printOwnerStatement(row).pipe(take(1)).subscribe({
       error: (err: Error) => {
-        this.toastr.error(err?.message || 'Failed to print owner statement.', CommonMessage.Error);
+        this.toastr.error(err?.message || 'The owner statement could not be printed. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -157,7 +157,7 @@ export class OwnerStatementListComponent implements OnInit, OnChanges, OnDestroy
         this.toastr.success('Owner statement downloaded.', CommonMessage.Success);
       },
       error: (err: Error) => {
-        this.toastr.error(err?.message || 'Failed to download owner statement.', CommonMessage.Error);
+        this.toastr.error(err?.message || 'The owner statement could not be downloaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -209,17 +209,17 @@ export class OwnerStatementListComponent implements OnInit, OnChanges, OnDestroy
   closeOwnerStatementMonth(): void {
     const request = this.mappingService.mapOwnerStatementMonthLineSearchRequest(this.searchRequest);
     if (request.officeIds.length === 0) {
-      this.toastr.warning('Select at least one office before closing the month.', 'Close Month');
+      this.toastr.warning('Please select at least one office before closing the month.', 'Close Month');
       return;
     }
 
     if (!request.endDate) {
-      this.toastr.warning('Run the report for a specific month before closing.', 'Close Month');
+      this.toastr.warning('Please run the report for a specific month before closing.', 'Close Month');
       return;
     }
 
     if (this.allLines.length === 0) {
-      this.toastr.warning('No owner statement rows to close.', 'Close Month');
+      this.toastr.warning('There are no owner statements to close.', 'Close Month');
       return;
     }
 
@@ -284,7 +284,7 @@ export class OwnerStatementListComponent implements OnInit, OnChanges, OnDestroy
       error: (err: HttpErrorResponse) => {
         const message = typeof err.error === 'string'
           ? err.error
-          : (err.error?.message || err.message || 'Unable to close owner statement month.');
+          : (err.error?.message || err.message || 'The owner statement month could not be closed. Please try again later, or contact your administrator.');
         this.toastr.error(message, CommonMessage.Error);
       }
     });
@@ -292,7 +292,7 @@ export class OwnerStatementListComponent implements OnInit, OnChanges, OnDestroy
 
   downloadSelectedOwnerStatements(): void {
     if (this.selectedOwnerStatementLines.length === 0) {
-      this.toastr.warning('Select one or more owner statements to download.', 'Download');
+      this.toastr.warning('Please select one or more owner statements to download.', 'Download');
       return;
     }
 
@@ -311,7 +311,7 @@ export class OwnerStatementListComponent implements OnInit, OnChanges, OnDestroy
         this.markViewForCheck();
       },
       error: (err: Error) => {
-        this.toastr.error(err?.message || 'Failed to download owner statements.', CommonMessage.Error);
+        this.toastr.error(err?.message || 'The owner statements could not be downloaded. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -369,7 +369,7 @@ export class OwnerStatementListComponent implements OnInit, OnChanges, OnDestroy
       },
       error: (error: HttpErrorResponse) => {
         const message = this.utilityService.extractApiErrorMessage(error);
-        this.toastr.error(message || 'Failed to apply owner payments', CommonMessage.Error);
+        this.toastr.error(message || 'The owner payments could not be applied. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.markViewForCheck();
       }
     });
@@ -381,13 +381,13 @@ export class OwnerStatementListComponent implements OnInit, OnChanges, OnDestroy
       ?? this.utilityService.todayAsCalendarDateString();
     const chartOfAccountId = this.resolveSelectedPaymentChartOfAccountId();
     if (chartOfAccountId == null) {
-      this.toastr.warning(this.isCreditCardPaymentTypeSelected ? 'Please select a credit card' : 'Please select a bank account');
+      this.toastr.warning(this.isCreditCardPaymentTypeSelected ? 'Please select a credit card.' : 'Please select a bank account.', 'Owner Payments');
       return null;
     }
 
     const officeIds = [...new Set(lines.map(line => line.officeId).filter(officeId => officeId > 0))];
     if (officeIds.length > 1) {
-      this.toastr.warning('Select owners from one office to apply payment.');
+      this.toastr.warning('Please select owners from one office only.', 'Owner Payments');
       return null;
     }
 
@@ -400,13 +400,13 @@ export class OwnerStatementListComponent implements OnInit, OnChanges, OnDestroy
     );
 
     if (request.payments.length === 0) {
-      this.toastr.warning('Selected lines have no payment amount to apply.', CommonMessage.Error);
+      this.toastr.warning('The selected lines do not have an amount to pay.', CommonMessage.Error);
       return null;
     }
 
     const selectedTotal = request.payments.reduce((sum, payment) => sum + payment.amount, 0);
     if (!this.utilityService.areCurrencyAmountsEqual(selectedTotal, this.paymentAmount)) {
-      this.toastr.warning('Applied owner amounts must equal the payment amount.');
+      this.toastr.warning('The owner amounts must equal the payment amount.', 'Owner Payments');
       return null;
     }
 
