@@ -3908,6 +3908,13 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     control?.setValue(value == null || value === '' ? null : Number(value));
     control?.markAsTouched();
     control?.markAsDirty();
+
+    // A Firm End Date notice means the stay cannot be extended.
+    if (controlName === 'reservationNoticeId' && control?.value === ReservationNotice.FirmEndDate) {
+      const allowExtensionsControl = this.form.get('allowExtensions');
+      allowExtensionsControl?.setValue(false);
+      allowExtensionsControl?.markAsDirty();
+    }
   }
 
   onPropertyDropdownChange(value: string | number | null): void {
