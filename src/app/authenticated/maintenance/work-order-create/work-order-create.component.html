@@ -34,7 +34,7 @@
               [srcdoc]="safePreviewIframeHtml"
               class="document-preview-iframe preview-iframe"
               [attr.key]="iframeKey"
-              (load)="injectStylesIntoIframe()"
+              (load)="injectStylesIntoIframe(); fitPreviewIframe($event)"
               frameborder="0">
             </iframe>
           </div>
@@ -49,7 +49,7 @@
               [srcdoc]="safePreviewIframeHtml"
               class="document-preview-iframe preview-iframe"
               [attr.key]="iframeKey"
-              (load)="injectStylesIntoIframe()"
+              (load)="injectStylesIntoIframe(); fitPreviewIframe($event)"
               frameborder="0">
             </iframe>
           </div>

@@ -4,10 +4,11 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { BehaviorSubject, Subject, catchError, filter, finalize, firstValueFrom, forkJoin, of, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, catchError, filter, finalize, firstValueFrom, forkJoin, of, switchMap, take, takeUntil } from 'rxjs';
 import { RouterUrl } from '../../../app.routes';
 import { MaterialModule } from '../../../material.module';
 import { FormatterService } from '../../../services/formatter-service';
+import { PdfThumbnailService } from '../../../services/pdf-thumbnail.service';
 import { UtilityService } from '../../../services/utility.service';
 import { ContactResponse } from '../../contacts/models/contact.model';
 import { ContactService } from '../../contacts/services/contact.service';
@@ -57,6 +58,7 @@ export class WorkOrderCreateComponent extends BaseDocumentComponent implements O
   private reservationService = inject(ReservationService);
   private contactService = inject(ContactService);
   private receiptService = inject(ReceiptService);
+  private pdfThumbnailService = inject(PdfThumbnailService);
   private emailHtmlService = inject(EmailHtmlService);
   private http = inject(HttpClient);
   private formatter = inject(FormatterService);
@@ -92,6 +94,7 @@ export class WorkOrderCreateComponent extends BaseDocumentComponent implements O
   contacts: ContactResponse[] = [];
 
   propertyReceipts: ReceiptResponse[] = [];
+  receiptPdfPagesById = new Map<string, string[]>();
   emailHtml: EmailHtmlResponse | null = null;
   accountingOffices: AccountingOfficeResponse[] = [];
   selectedAccountingOffice: AccountingOfficeResponse | null = null;
@@ -399,7 +402,7 @@ initializeWorkOrderPreview(): void {
           const detail$ = organizationId? this.receiptService.getReceipt(organizationId, receiptId) : this.receiptService.getReceiptById(receiptId);
           return detail$.pipe(take(1), catchError(() => of(null)));
         });
-        forkJoin(detailRequests).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'propertyReceipts'); })).subscribe({
+        forkJoin(detailRequests).pipe(take(1), switchMap(detailedReceipts => this.loadReceiptPdfPages(detailedReceipts)), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'propertyReceipts'); })).subscribe({
           next: detailedReceipts => {
             const detailsById = new Map<string, ReceiptResponse>();
             detailedReceipts.forEach(receipt => {
@@ -427,6 +430,19 @@ initializeWorkOrderPreview(): void {
         this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'propertyReceipts');
       }
     });
+  }
+
+  /** PDF receipts become page images before the preview is built: an embedded PDF viewer prints and downloads as a grey box. */
+  async loadReceiptPdfPages(receipts: (ReceiptResponse | null)[]): Promise<(ReceiptResponse | null)[]> {
+    const pdfPagesById = new Map<string, string[]>();
+    for (const receipt of receipts) {
+      const pdfSrc = receipt ? this.getReceiptPdfSrc(receipt) : '';
+      if (receipt && pdfSrc) {
+        pdfPagesById.set(receipt.receiptId, await this.pdfThumbnailService.getAllPageDataUrls(pdfSrc));
+      }
+    }
+    this.receiptPdfPagesById = pdfPagesById;
+    return receipts;
   }
 
   loadAccountingOffice(): void {
@@ -812,46 +828,61 @@ initializeWorkOrderPreview(): void {
       return '';
     }
 
-    const receiptBlocks = includedReceiptIds.map(receiptId => {
+    // Photos print two to a page. Each page of a PDF receipt gets its own page, so its text is readable.
+    const pages: string[] = [];
+    let halfPageBlocks: string[] = [];
+    const addHalfPages = () => {
+      for (let i = 0; i < halfPageBlocks.length; i += 2) {
+        const secondBlock = halfPageBlocks[i + 1] ?? '';
+        const secondBlockHtml = secondBlock
+          ? `<div style="position: absolute; top: 50%; left: 0; right: 0;">${secondBlock}</div>`
+          : '';
+        pages.push(`<div class="page" style="position: relative; min-height: 10.5in;"><div style="padding: 0 10px;">${halfPageBlocks[i]}</div>${secondBlockHtml}</div>`);
+      }
+      halfPageBlocks = [];
+    };
+
+    includedReceiptIds.forEach(receiptId => {
       const receipt = this.propertyReceipts.find(r => r.receiptId === receiptId);
       if (!receipt) {
-        return '';
+        return;
       }
 
       const description = this.escapeHtml(this.getShortReceiptDescription(receipt.description));
       const amount = this.escapeHtml(this.formatter.currencyUsd(receipt.amount ?? 0));
       const imageSrc = this.getReceiptImageSrc(receipt);
-      const pdfSrc = this.getReceiptPdfSrc(receipt);
-      const receiptSummaryLine = `<p style="text-align: left; margin: 0 0 8px; font-size: 10pt; line-height: 1.4;">
+      const pdfPages = this.receiptPdfPagesById.get(receiptId) ?? [];
+      const isPdf = this.getReceiptPdfSrc(receipt) !== '';
+      const summaryLine = (pageNote: string) => `<p style="text-align: left; margin: 0 0 8px; font-size: 10pt; line-height: 1.4;">
       <span style="font-weight: 700;">Receipt Description:</span>
       <span style="font-weight: 400;">${description}</span>
       <span style="font-weight: 700; margin-left: 8px;">Amount:</span>
-      <span style="font-weight: 400;">${amount}</span>
+      <span style="font-weight: 400;">${amount}</span>${pageNote}
     </p>`;
-      const imageHtml = imageSrc
-        ? `<img src="${imageSrc}" alt="Receipt #${receipt.receiptId}" style="max-width: 100%; max-height: 3.8in; display: block; margin-top: 6px; border: 1px solid #ddd;">`
-        : (pdfSrc
-          ? `<embed src="${pdfSrc}" type="application/pdf" style="width: 100%; height: 3.8in; display: block; margin-top: 6px; border: 1px solid #ddd;" />`
-          : '<div style="margin-top: 12px; padding: 12px; border: 1px dashed #ccc; color: #666; font-size: 10pt;">No uploaded receipt image available.</div>');
-
-      return `<div style="padding: 8px 10px 10px;">
-  ${receiptSummaryLine}
-  ${imageHtml}
+      const receiptBlock = (contentHtml: string, pageNote = '') => `<div style="padding: 8px 10px 10px;">
+  ${summaryLine(pageNote)}
+  ${contentHtml}
 </div>`;
-    }).filter(block => block.length > 0);
+      const imageTag = (src: string, maxHeight: string) => `<img src="${src}" alt="Receipt #${receipt.receiptId}" style="max-width: 100%; max-height: ${maxHeight}; display: block; margin-top: 6px; border: 1px solid #ddd;">`;
+      const noticeTag = (text: string) => `<div style="margin-top: 12px; padding: 12px; border: 1px dashed #ccc; color: #666; font-size: 10pt;">${text}</div>`;
 
-    if (!receiptBlocks.length) {
+      if (pdfPages.length > 0) {
+        addHalfPages();
+        pdfPages.forEach((pageSrc, index) => {
+          const pageNote = pdfPages.length > 1 ? ` <span style="font-weight: 400; margin-left: 8px;">(Page ${index + 1} of ${pdfPages.length})</span>` : '';
+          pages.push(`<div class="page" style="padding: 0 10px;">${receiptBlock(imageTag(pageSrc, '8.9in'), pageNote)}</div>`);
+        });
+        return;
+      }
+
+      halfPageBlocks.push(receiptBlock(imageSrc
+        ? imageTag(imageSrc, '3.8in')
+        : noticeTag(isPdf ? 'This receipt could not be displayed.' : 'No uploaded receipt image available.')));
+    });
+    addHalfPages();
+
+    if (!pages.length) {
       return '';
-    }
-
-    const pages: string[] = [];
-    for (let i = 0; i < receiptBlocks.length; i += 2) {
-      const firstBlock = receiptBlocks[i] ?? '';
-      const secondBlock = receiptBlocks[i + 1] ?? '';
-      const secondBlockHtml = secondBlock
-        ? `<div style="position: absolute; top: 50%; left: 0; right: 0;">${secondBlock}</div>`
-        : '';
-      pages.push(`<div class="page" style="position: relative; min-height: 10.5in;"><div style="padding: 0 10px;">${firstBlock}</div>${secondBlockHtml}</div>`);
     }
 
     return `<p class="breakhere"></p>${pages.join('\n<p class="breakhere"></p>\n')}`;

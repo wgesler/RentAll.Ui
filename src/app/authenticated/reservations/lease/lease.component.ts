@@ -468,8 +468,11 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
     }
   }
 
-  onEditIframeLoad(): void {
+  onEditIframeLoad(event: Event): void {
     this.ensureEditorControlsInteractive();
+    this.fitPreviewIframe(event);
+    const iframe = event.target as HTMLIFrameElement | null;
+    iframe?.contentDocument?.addEventListener('input', () => this.documentHtmlService.resizeIframeToContent(iframe));
     if (this.pendingOpenInViewMode && this.openInViewOnTabSelect) {
       this.switchToViewModeFromTabSelection();
     }

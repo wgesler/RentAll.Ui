@@ -241,6 +241,33 @@ export class DocumentHtmlService {
     return this.buildHtmlDocument(bodyContent, pdfStyles, previewIframeStyles);
   }
 
+  /** Makes the preview as tall as its document, so the page scrolls instead of a small window. Runs again as fonts and images settle. */
+  fitIframeToContent(iframe: HTMLIFrameElement | null | undefined): void {
+    if (!iframe) {
+      return;
+    }
+
+    // Start from the minimum height, so a shorter document also shrinks the preview.
+    iframe.style.height = '';
+    this.resizeIframeToContent(iframe);
+    window.setTimeout(() => this.resizeIframeToContent(iframe), 150);
+    window.setTimeout(() => this.resizeIframeToContent(iframe), 500);
+  }
+
+  resizeIframeToContent(iframe: HTMLIFrameElement): void {
+    const doc = iframe.contentDocument || iframe.contentWindow?.document;
+    const contentHeight = Math.max(
+      doc?.body?.scrollHeight || 0,
+      doc?.body?.offsetHeight || 0,
+      doc?.documentElement?.scrollHeight || 0,
+      doc?.documentElement?.offsetHeight || 0
+    );
+    // Only when the document doesn't fit: otherwise the 12px margin would grow the preview on every call.
+    if (contentHeight > 0 && contentHeight > iframe.clientHeight) {
+      iframe.style.height = `${contentHeight + 12}px`;
+    }
+  }
+
   injectStylesIntoIframe(previewIframeStyles: string): void {
     if (!previewIframeStyles) {
       return;

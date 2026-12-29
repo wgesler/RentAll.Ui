@@ -96,7 +96,7 @@
               class="preview-iframe"
               [attr.key]="iframeKey"
               #editIframe
-              (load)="onEditIframeLoad()"
+              (load)="onEditIframeLoad($event)"
               frameborder="0">
             </iframe>
           </div>
@@ -107,6 +107,7 @@
               class="preview-iframe"
               [attr.key]="iframeKey"
               #previewIframe
+              (load)="fitPreviewIframe($event)"
               frameborder="0">
             </iframe>
           </div>

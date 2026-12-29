@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from 'pdfjs-dist';
+import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy, type PDFPageProxy } from 'pdfjs-dist';
 
-/** Renders the first page of a PDF (data URL or base64) as an image data URL for use as a thumbnail. */
+/** Renders the pages of a PDF (data URL or base64) as image data URLs, for thumbnails and printed documents. */
 @Injectable({ providedIn: 'root' })
 export class PdfThumbnailService {
   private workerInitialized = false;
@@ -91,21 +91,7 @@ export class PdfThumbnailService {
     try {
       const loadingTask = getDocument({ data, useSystemFonts: true });
       pdf = await loadingTask.promise;
-      const page = await pdf.getPage(1);
-      const viewport = page.getViewport({ scale: 1 });
-      const scale = Math.min(maxSize / viewport.width, maxSize / viewport.height, maxScale);
-      const scaledViewport = page.getViewport({ scale });
-
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.ceil(scaledViewport.width));
-      canvas.height = Math.max(1, Math.ceil(scaledViewport.height));
-
-      await page.render({
-        canvas,
-        viewport: scaledViewport,
-      }).promise;
-
-      return canvas.toDataURL('image/jpeg', 0.85);
+      return await this.renderPageDataUrl(await pdf.getPage(1), maxSize, maxScale);
     } catch {
       return null;
     } finally {
@@ -113,5 +99,50 @@ export class PdfThumbnailService {
         await pdf.destroy().catch(() => undefined);
       }
     }
+  }
+
+  /**
+   * Renders every page of the PDF as JPEG data URLs, in page order.
+   * @returns Promise of the page images, or an empty list when the PDF cannot be read
+   */
+  async getAllPageDataUrls(pdfDataUrl: string | null, maxSize = 1650, maxScale = 3): Promise<string[]> {
+    this.ensureWorkerReady();
+    const data = this.decodePdfBytes(pdfDataUrl);
+    if (!data) {
+      return [];
+    }
+
+    let pdf: PDFDocumentProxy | null = null;
+    try {
+      pdf = await getDocument({ data, useSystemFonts: true }).promise;
+      const pages: string[] = [];
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        pages.push(await this.renderPageDataUrl(await pdf.getPage(pageNumber), maxSize, maxScale));
+      }
+      return pages;
+    } catch {
+      return [];
+    } finally {
+      if (pdf) {
+        await pdf.destroy().catch(() => undefined);
+      }
+    }
+  }
+
+  async renderPageDataUrl(page: PDFPageProxy, maxSize: number, maxScale: number): Promise<string> {
+    const viewport = page.getViewport({ scale: 1 });
+    const scale = Math.min(maxSize / viewport.width, maxSize / viewport.height, maxScale);
+    const scaledViewport = page.getViewport({ scale });
+
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.ceil(scaledViewport.width));
+    canvas.height = Math.max(1, Math.ceil(scaledViewport.height));
+
+    await page.render({
+      canvas,
+      viewport: scaledViewport,
+    }).promise;
+
+    return canvas.toDataURL('image/jpeg', 0.85);
   }
 }

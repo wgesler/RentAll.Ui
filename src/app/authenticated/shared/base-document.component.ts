@@ -318,6 +318,10 @@ resolveDocuSignSenderViewUrl(
     return String(response?.senderViewUrl || response?.SenderViewUrl || '').trim();
   }
 
+  fitPreviewIframe(event: Event): void {
+    this.documentHtmlService.fitIframeToContent(event.target as HTMLIFrameElement | null);
+  }
+
   injectStylesIntoIframe(): void {
     const config = this.getDocumentConfig();
     this.documentHtmlService.injectStylesIntoIframe(config.previewIframeStyles);

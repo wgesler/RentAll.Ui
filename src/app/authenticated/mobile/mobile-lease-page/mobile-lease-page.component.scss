@@ -39,13 +39,13 @@
     width: 100%;
     min-height: calc(100dvh - 16rem);
     max-height: none;
-    height: calc(100dvh - 16rem);
+    height: calc(100dvh - 16rem) !important;
   }
 }
 
 @media (orientation: landscape) {
   :host ::ng-deep app-lease .preview-iframe {
     min-height: calc(100dvh - 8rem);
-    height: calc(100dvh - 8rem);
+    height: calc(100dvh - 8rem) !important;
   }
 }
