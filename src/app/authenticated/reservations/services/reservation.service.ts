@@ -275,7 +275,7 @@ export class ReservationService {
   ): Observable<{ allowed: boolean; message?: string }> {
     const normalizedOfficeIds = (officeIds ?? []).filter(id => id > 0);
     if (normalizedOfficeIds.length === 0) {
-      return of({ allowed: false, message: 'Unable to verify invoices for this reservation.' });
+      return of({ allowed: false, message: 'The invoices for this reservation could not be verified. Please try again later, or contact your administrator.' });
     }
 
     return forkJoin({

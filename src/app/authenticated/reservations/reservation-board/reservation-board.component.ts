@@ -2313,7 +2313,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
       property.propertyStatusId = previousStatusId;
       property.statusLetter = getPropertyStatusLetter(previousStatusId);
       this.syncPropertyStatusInSourceRows(property.propertyId, previousStatusId);
-      this.toastr.error('Unable to update property status.', CommonMessage.Error);
+      this.toastr.error('The property status could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
       this.markViewForCheck();
     }).finally(() => {
       this.updatingPropertyStatusIds.delete(property.propertyId);
@@ -2454,7 +2454,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
         }
       },
       error: () => {
-        this.toastr.error('Unable to load the lease agreement.', CommonMessage.Error);
+        this.toastr.error('The lease agreement could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -2462,7 +2462,7 @@ export class ReservationBoardComponent implements OnInit, OnChanges, AfterViewCh
   showNoLeaseAgreementDialog(): void {
     const dialogData: GenericModalData = {
       title: 'Lease Agreement',
-      message: 'No lease agreement stored for this tenant',
+      message: 'There is no lease agreement on file for this tenant.',
       icon: 'info',
       iconColor: 'primary',
       no: '',

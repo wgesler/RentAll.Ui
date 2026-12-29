@@ -129,7 +129,7 @@ export class LeaseInformationComponent implements OnInit, OnDestroy, OnChanges {
 
     const scope = this.resolveScope();
     if (!scope) {
-      this.toastr.warning('The selected scope is missing required values.', 'Warning');
+      this.toastr.warning('Please select an office or property for this scope.', 'Warning');
       return;
     }
 

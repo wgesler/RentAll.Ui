@@ -528,12 +528,12 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
         );
         if (!validation.allowed) {
           this.form.get('isActive')?.setValue(true, { emitEvent: false });
-          this.toastr.error(validation.message ?? 'Unable to update reservation.', CommonMessage.Error);
+          this.toastr.error(validation.message ?? 'The reservation could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
           return;
         }
       } catch {
         this.form.get('isActive')?.setValue(true, { emitEvent: false });
-        this.toastr.error('Unable to verify reservation deactivation rules.', CommonMessage.Error);
+        this.toastr.error('The reservation could not be made inactive. Please try again later, or contact your administrator.', CommonMessage.Error);
         return;
       }
     }
@@ -604,7 +604,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       } as ReservationRequest;
     } else {
       if (!this.reservation) {
-        this.toastr.error('Reservation not loaded.', CommonMessage.Error);
+        this.toastr.error('The reservation is not loaded. Please refresh the page and try again.', CommonMessage.Error);
         this.isSubmitting = false;
         return;
       }
@@ -624,7 +624,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     if (!this.isAddMode && !isOwnerReservationType && nextBillingRate !== previousBillingRate) {
       const effectiveDate = this.getRentChangeEffectiveDateForSave();
       if (!effectiveDate) {
-        this.toastr.error('Reservation billing dates are required to apply a rent change.', CommonMessage.Error);
+        this.toastr.error('Billing start and end dates are required.', CommonMessage.Error);
         this.isSubmitting = false;
         this.rentHistoryPanelOpen = true;
         return;
@@ -642,8 +642,8 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
         await firstValueFrom(this.loadRentHistories$());
       } catch (err: unknown) {
         const message = err instanceof HttpErrorResponse
-          ? (typeof err.error === 'string' ? err.error : err.error?.message || err.error?.title || 'Unable to apply rent change.')
-          : 'Unable to apply rent change.';
+          ? (typeof err.error === 'string' ? err.error : err.error?.message || err.error?.title || 'The rent change could not be saved. Please try again later, or contact your administrator.')
+          : 'The rent change could not be saved. Please try again later, or contact your administrator.';
         this.toastr.error(String(message), CommonMessage.Error);
         this.isSubmitting = false;
         return;
@@ -727,7 +727,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
           const errorData = err?.error;
           if (errorData && typeof errorData === 'object') {
             const problemDetails = errorData as ValidationProblemDetails;
-            let message = problemDetails.title || problemDetails.message || problemDetails.Message || 'Validation failed.';
+            let message = problemDetails.title || problemDetails.message || problemDetails.Message || CommonMessage.InvalidData;
             if (problemDetails.errors && typeof problemDetails.errors === 'object') {
               const fieldErrors: string[] = [];
               Object.keys(problemDetails.errors).forEach(key => {
@@ -742,7 +742,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
             }
             this.toastr.error(message, CommonMessage.Error, { timeOut: 10000 });
           } else {
-            this.toastr.error('Validation failed. Please check your input.', CommonMessage.Error);
+            this.toastr.error(CommonMessage.InvalidData, CommonMessage.Error);
           }
         }
       }
@@ -766,7 +766,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     if (!isPreBooking && arrivalDate && now >= arrivalDate) {
       const dialogData: GenericModalData = {
         title: 'Cancel Reservation',
-        message: 'It is not possible to cancel a reservation that has already begun.',
+        message: 'A reservation that has already started cannot be canceled.',
         icon: 'warning',
         iconColor: 'warn',
         no: '',
@@ -784,7 +784,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
 
     const officeId = Number(this.reservation?.officeId ?? this.form.get('officeId')?.value ?? 0);
     if (officeId <= 0) {
-      this.toastr.error('Unable to verify invoices for this reservation.', CommonMessage.Error);
+      this.toastr.error('The invoices for this reservation could not be checked. Please try again later, or contact your administrator.', CommonMessage.Error);
       return;
     }
 
@@ -792,7 +792,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       next: invoices => {
         if ((invoices?.length ?? 0) > 0) {
           this.toastr.error(
-            'This reservation has invoices billed to it. It may not be deleted.',
+            'This reservation has invoices and cannot be deleted.',
             CommonMessage.Error
           );
           return;
@@ -801,7 +801,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
         this.openDeleteReservationConfirmDialog();
       },
       error: () => {
-        this.toastr.error('Unable to verify invoices for this reservation.', CommonMessage.Error);
+        this.toastr.error('The invoices for this reservation could not be checked. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -848,7 +848,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
         error: (err: HttpErrorResponse) => {
           const message = typeof err?.error === 'string'
             ? err.error
-            : err?.error?.message ?? 'Failed to delete reservation';
+            : err?.error?.message ?? 'The reservation could not be deleted. Please try again later, or contact your administrator.';
           this.toastr.error(message, CommonMessage.Error);
         }
       });
@@ -998,12 +998,12 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   sendPaymentEmail(): void {
     const reservationId = String(this.reservation?.reservationId || this.reservationId || '').trim();
     if (!reservationId || reservationId === 'new') {
-      this.toastr.warning('Save the reservation before sending the payment email.', CommonMessage.Error);
+      this.toastr.warning('Please save the reservation before sending the payment email.', CommonMessage.Error);
       return;
     }
     const toEmail = String(this.form?.get('contactEmail')?.value || this.selectedContact?.email || '').trim();
     if (!toEmail) {
-      this.toastr.warning('The tenant does not have an email address.', CommonMessage.Error);
+      this.toastr.warning('The tenant does not have an email address. Please add one and try again.', CommonMessage.Error);
       return;
     }
 
@@ -1011,7 +1011,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       next: () => this.toastr.success('Payment request email sent.', CommonMessage.Success),
       error: (err: HttpErrorResponse) => {
         const body = err?.error as { message?: string; Message?: string } | string | null;
-        const message = typeof body === 'string' ? body : String(body?.message || body?.Message || 'Payment request email could not be sent.');
+        const message = typeof body === 'string' ? body : String(body?.message || body?.Message || 'The payment request email could not be sent. Please try again later, or contact your administrator.');
         this.toastr.error(message, CommonMessage.Error);
       }
     });
@@ -2150,11 +2150,11 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
           }
 
           this.form.get('isActive')?.setValue(true, { emitEvent: false });
-          this.toastr.error(validation.message ?? 'Unable to update reservation.', CommonMessage.Error);
+          this.toastr.error(validation.message ?? 'The reservation could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         },
         error: () => {
           this.form.get('isActive')?.setValue(true, { emitEvent: false });
-          this.toastr.error('Unable to verify reservation deactivation rules.', CommonMessage.Error);
+          this.toastr.error('The reservation could not be made inactive. Please try again later, or contact your administrator.', CommonMessage.Error);
         }
       });
     });
@@ -3386,25 +3386,25 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       
       // Check if feeDescription is provided
       if (!line.feeDescription || line.feeDescription.trim() === '') {
-        this.toastr.error(`Extra Fee Line ${i + 1}: Fee Description is required`, CommonMessage.Error);
+        this.toastr.error(`Extra Fee Line ${i + 1}: Fee Description is required.`, CommonMessage.Error);
         return false;
       }
 
       // Check if feeAmount is provided and greater than 0
       if (line.feeAmount === undefined || line.feeAmount === null || line.feeAmount == 0) {
-        this.toastr.error(`Extra Fee Line ${i + 1}: Fee Amount should not be 0`, CommonMessage.Error);
+        this.toastr.error(`Extra Fee Line ${i + 1}: Fee Amount cannot be 0.`, CommonMessage.Error);
         return false;
       }
 
       // Check if feeFrequencyId is provided (must be a valid Frequency enum value)
       if (line.feeFrequencyId === undefined || line.feeFrequencyId === null) {
-        this.toastr.error(`Extra Fee Line ${i + 1}: Frequency is required`, CommonMessage.Error);
+        this.toastr.error(`Extra Fee Line ${i + 1}: Frequency is required.`, CommonMessage.Error);
         return false;
       }
 
       // Check if costCodeId is provided
       if (line.costCodeId === undefined || line.costCodeId === null) {
-        this.toastr.error(`Extra Fee Line ${i + 1}: Cost Code is required`, CommonMessage.Error);
+        this.toastr.error(`Extra Fee Line ${i + 1}: Cost Code is required.`, CommonMessage.Error);
         return false;
       }
     }
@@ -3576,7 +3576,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       },
       error: () => {
         if (offendingField === 'save') {
-          this.toastr.error('Unable to validate reservation dates. Please try again.', CommonMessage.Error);
+          this.toastr.error('The reservation dates could not be checked. Please try again later, or contact your administrator.', CommonMessage.Error);
         }
       }
     });
@@ -3721,7 +3721,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       next: () => this.toastr.success('Payment request email sent to the tenant.', CommonMessage.Success, { timeOut: CommonTimeouts.Success }),
       error: (err: HttpErrorResponse) => {
         const body = err?.error as { message?: string; Message?: string } | string | null;
-        const message = typeof body === 'string' ? body : String(body?.message || body?.Message || 'Payment request email could not be sent.');
+        const message = typeof body === 'string' ? body : String(body?.message || body?.Message || 'The payment request email could not be sent. Please try again later, or contact your administrator.');
         this.toastr.error(message, CommonMessage.Error);
       }
     });
@@ -3851,7 +3851,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
         }).pipe(take(1)).subscribe();
       },
       error: () => {
-        this.toastr.error('Failed to load contact.');
+        this.toastr.error('The contact could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -4198,7 +4198,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       if (needsArrivalOverride) {
         this.toastr.error('Arrival date cannot be changed after the reservation has started.', CommonMessage.Error);
       } else {
-        this.toastr.error('Billing start must be on or before arrival date.', CommonMessage.Error);
+        this.toastr.error('Billing start date must be on or before the arrival date.', CommonMessage.Error);
       }
       return;
     }
@@ -5116,7 +5116,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
 
     const parsed = this.parseDateOnly(trimmed);
     if (!parsed) {
-      this.toastr.error('Enter a valid date (MM/DD/YY).', CommonMessage.Error);
+      this.toastr.error('Please enter a valid date (MM/DD/YY).', CommonMessage.Error);
       if (input) {
         input.value = this.formatRentHistoryDateDisplay(currentDate);
       }
@@ -5320,12 +5320,12 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
 
     for (const row of this.rentHistories) {
       if (!row.startDate || !row.endDate) {
-        this.toastr.error('Each rent history row requires a start date and end date.', CommonMessage.Error);
+        this.toastr.error('Each rent history row must have a start date and an end date.', CommonMessage.Error);
         return false;
       }
 
       if (row.startDate > row.endDate) {
-        this.toastr.error('Rent start date must be on or before end date.', CommonMessage.Error);
+        this.toastr.error('Rent start date must be on or before the end date.', CommonMessage.Error);
         return false;
       }
 
@@ -5371,7 +5371,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       .filter((request): request is NonNullable<typeof request> => request != null);
 
     if (saveRequests.length !== changedIndices.length) {
-      this.toastr.error('Each changed rent history row requires a start date and end date.', CommonMessage.Error);
+      this.toastr.error('Each rent history row must have a start date and an end date.', CommonMessage.Error);
       return;
     }
 
@@ -5514,7 +5514,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     const startDate = this.utilityService.formatDateOnlyForApi(row.startDate);
     const endDate = this.utilityService.formatDateOnlyForApi(row.endDate);
     if (!startDate || !endDate) {
-      this.toastr.error('Start and end dates are required.', CommonMessage.Error);
+      this.toastr.error('Start date and end date are required.', CommonMessage.Error);
       return null;
     }
 
@@ -5530,7 +5530,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
   getRentHistoryErrorMessage(err: HttpErrorResponse): string {
     return typeof err.error === 'string'
       ? err.error
-      : err.error?.message || err.error?.title || 'Unable to save rent history.';
+      : err.error?.message || err.error?.title || 'The rent history could not be saved. Please try again later, or contact your administrator.';
   }
 
   initializeRentHistory(): void {
@@ -5543,7 +5543,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
     const endDate = this.utilityService.formatDateOnlyForApi(billingEnd);
     const amount = parseFloat(String(this.form.get('billingRate')?.value ?? 0)) || 0;
     if (!startDate || !endDate) {
-      this.toastr.error('Reservation billing dates are required.', CommonMessage.Error);
+      this.toastr.error('Billing start and end dates are required.', CommonMessage.Error);
       return;
     }
     this.isSavingRentHistoryAction = true;
@@ -5563,7 +5563,7 @@ export class ReservationComponent implements OnInit, OnChanges, OnDestroy, CanCo
       error: (err: HttpErrorResponse) => {
         const message = typeof err.error === 'string'
           ? err.error
-          : err.error?.message || err.error?.title || 'Unable to initialize rent history.';
+          : err.error?.message || err.error?.title || 'The rent history could not be saved. Please try again later, or contact your administrator.';
         this.toastr.error(String(message), CommonMessage.Error);
       }
     });

@@ -1,6 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { SUPPRESS_GLOBAL_ERROR_TOAST } from '../../../interceptor/http-context';
 import { ConfigService } from '../../../services/config.service';
 import { PaymentGatewayReportRequest, PaymentGatewaySettlementReportRowResponse, PaymentGatewayTransactionReportRowResponse } from '../../accounting/models/payment-gateway-report.model';
 import { ChargeCardOnFileOptions, ChargeCardOnFileRequest, ChargeCardOnFileResponse, PaymentLinkResponse, PaymentMethodsOnFileResponse } from '../models/payment-gateway.model';
@@ -42,13 +43,13 @@ export class PaymentGatewayService {
 
   chargeCardOnFile(reservationId: string, amount: number, contactCardId?: number | null, contactId?: string | null, invoiceIds?: string[] | null): Observable<ChargeCardOnFileResponse> {
     const request: ChargeCardOnFileRequest = { amount, contactCardId: contactCardId ?? null, invoiceIds: invoiceIds ?? null };
-    return this.http.post<ChargeCardOnFileResponse>(this.controller + 'reservation/' + reservationId + '/charge-card-on-file' + this.payerQuery(contactId), request);
+    return this.http.post<ChargeCardOnFileResponse>(this.controller + 'reservation/' + reservationId + '/charge-card-on-file' + this.payerQuery(contactId), request, { context: this.resultDialogContext() });
   }
 
   /** ACH Debit: debits the payer's saved bank account. Same request and response as the card charge. */
   chargeBankOnFile(reservationId: string, amount: number, contactId?: string | null, invoiceIds?: string[] | null): Observable<ChargeCardOnFileResponse> {
     const request: ChargeCardOnFileRequest = { amount, invoiceIds: invoiceIds ?? null };
-    return this.http.post<ChargeCardOnFileResponse>(this.controller + 'reservation/' + reservationId + '/charge-bank-on-file' + this.payerQuery(contactId), request);
+    return this.http.post<ChargeCardOnFileResponse>(this.controller + 'reservation/' + reservationId + '/charge-bank-on-file' + this.payerQuery(contactId), request, { context: this.resultDialogContext() });
   }
   //#endregion
 
@@ -68,6 +69,11 @@ export class PaymentGatewayService {
   //#endregion
 
   //#region Utility Methods
+  /** Every charge opens its own result dialog, so the shared error pop-up is turned off. */
+  private resultDialogContext(): HttpContext {
+    return new HttpContext().set(SUPPRESS_GLOBAL_ERROR_TOAST, true);
+  }
+
   /** ?contactId=… for a Tenant Incidentals tenant paying their own invoices; empty for the reservation's contact. */
   private payerQuery(contactId?: string | null): string {
     return contactId ? `?contactId=${encodeURIComponent(contactId)}` : '';

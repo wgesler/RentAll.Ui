@@ -53,7 +53,7 @@ export class ChargeCardDialogComponent implements OnInit {
           // The default card comes first and starts selected; staff can pick another.
           this.form.get('contactCardId')?.setValue(this.cards[0]?.contactCardId ?? null);
           if (this.cards.length === 0) {
-            this.cardsError = 'This tenant has no card on file from Number.';
+            this.cardsError = 'This tenant does not have a card on file.';
           }
         }
 
@@ -66,7 +66,7 @@ export class ChargeCardDialogComponent implements OnInit {
         this.cdr.markForCheck();
       },
       error: () => {
-        this.cardsError = 'Could not load the cards on file.';
+        this.cardsError = 'The cards on file could not be loaded. Please try again later, or contact your administrator.';
         this.isLoadingCards = false;
         this.cdr.markForCheck();
       }

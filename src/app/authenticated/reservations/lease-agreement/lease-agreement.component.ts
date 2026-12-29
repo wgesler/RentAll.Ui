@@ -61,7 +61,7 @@ export class LeaseAgreementComponent implements OnChanges, OnInit, OnDestroy {
     this.utilityService.addLoadItem(this.itemsToLoad$, 'leaseAgreement');
     this.leaseAgreementService.getLeaseAgreement(this.reservationId).pipe(take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'leaseAgreement'); this.markViewForCheck(); })).subscribe({
       next: response => this.populate(response),
-      error: () => this.toastr.error('Unable to load the lease agreement.', CommonMessage.Error)
+      error: () => this.toastr.error('The lease agreement could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error)
     });
   }
 
@@ -128,7 +128,7 @@ export class LeaseAgreementComponent implements OnChanges, OnInit, OnDestroy {
           this.toastr.success('Lease agreement uploaded.', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
           this.uploaded.emit();
         },
-        error: () => this.toastr.error('Unable to upload the lease agreement.', CommonMessage.Error)
+        error: () => this.toastr.error('The lease agreement could not be uploaded. Please try again later, or contact your administrator.', CommonMessage.Error)
       });
   }
 
@@ -144,14 +144,14 @@ export class LeaseAgreementComponent implements OnChanges, OnInit, OnDestroy {
           this.clearUi();
           this.toastr.success('Lease agreement deleted.', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
         },
-        error: () => this.toastr.error('Unable to delete the lease agreement.', CommonMessage.Error)
+        error: () => this.toastr.error('The lease agreement could not be deleted. Please try again later, or contact your administrator.', CommonMessage.Error)
       });
   }
 
   /** Opens the lease agreement full screen in a new browser tab (PDFs in the browser's viewer). */
   openLeaseAgreement(): void {
     if (!this.fileDataUrl?.startsWith('data:')) {
-      this.toastr.warning('Unable to open this file because file bytes are unavailable.', 'Lease Agreement');
+      this.toastr.warning('This file could not be opened. Please upload it again.', 'Lease Agreement');
       return;
     }
     const [header, base64] = this.fileDataUrl.split(',');
@@ -163,7 +163,7 @@ export class LeaseAgreementComponent implements OnChanges, OnInit, OnDestroy {
     const newTab = window.open(url, '_blank');
     if (!newTab) {
       URL.revokeObjectURL(url);
-      this.toastr.warning('The browser blocked the new tab. Allow pop-ups for this site to view the lease agreement.', 'Lease Agreement');
+      this.toastr.warning('Your browser blocked the new tab. Please allow pop-ups for this site.', 'Lease Agreement');
       return;
     }
     newTab.opener = null;

@@ -380,7 +380,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
 
   saveLease(): void {
     if (!this.selectedOffice || !this.selectedReservation) {
-      this.toastr.warning('Please select an office and reservation to generate the lease', 'Missing Selection');
+      this.toastr.warning('Please select an office and reservation to generate the lease.', 'Missing Selection');
       this.isSubmitting = false;
       return;
     }
@@ -429,7 +429,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
   saveDraft(): void {
     const htmlSnapshot = this.captureLiveHtmlSnapshot();
     if (!htmlSnapshot) {
-      this.toastr.warning('There is no lease content to save.');
+      this.toastr.warning('There is no lease content to save.', 'Lease');
       return;
     }
     this.dynamicFormDraftService.saveDraft(this.getDraftStorageKey(), htmlSnapshot);
@@ -446,7 +446,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
     const htmlSnapshot = this.captureLiveHtmlSnapshot();
     const htmlForView = htmlSnapshot || this.baseTemplateHtml || this.previewIframeHtml || '';
     if (!htmlForView) {
-      this.toastr.warning('There is no lease content to view.');
+      this.toastr.warning('There is no lease content to view.', 'Lease');
       return;
     }
     this.dynamicFormDraftService.saveDraft(this.getDraftStorageKey(), htmlSnapshot || htmlForView);
@@ -2404,7 +2404,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
     const downloadConfig: DownloadConfig = {
       fileName: fileName,
       documentType: DocumentType.ReservationLease,
-      noPreviewMessage: 'Please select an office and reservation to generate the lease',
+      noPreviewMessage: 'Please select an office and reservation to generate the lease.',
       noSelectionMessage: 'The organization or office is not available. Please select an office.'
     };
 
@@ -2412,7 +2412,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
   }
 
   override onPrint(): void {
-    super.onPrint('Please select an office and reservation to generate the lease');
+    super.onPrint('Please select an office and reservation to generate the lease.');
   }
 
   override async onEmail(): Promise<void> {
@@ -2575,7 +2575,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
       signers,
       documentType: DocumentType.ReservationLease,
       fileName,
-      errorMessage: 'Error sending lease for signature. Please try again.'
+      errorMessage: 'The lease could not be sent for signature. Please try again later, or contact your administrator.'
     });
   }
   //#endregion

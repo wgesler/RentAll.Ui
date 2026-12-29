@@ -288,7 +288,7 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
         });
       },
       error: () => {
-        this.toastr.error('Could not load reservation to copy', CommonMessage.Error);
+        this.toastr.error('The reservation could not be copied. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -303,7 +303,7 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
       if (now >= arrivalDate) {
         const dialogData: GenericModalData = {
           title: 'Cancel Reservation',
-          message: 'It is not possible to cancel a reservation that has already begun.',
+          message: 'A reservation that has already started cannot be canceled.',
           icon: 'warning' as any,
           iconColor: 'warn',
           no: '',
@@ -325,7 +325,7 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
       next: invoices => {
         if ((invoices?.length ?? 0) > 0) {
           this.toastr.error(
-            'This reservation has invoices billed to it. It may not be deleted.',
+            'This reservation has invoices and cannot be deleted.',
             CommonMessage.Error
           );
           return;
@@ -334,7 +334,7 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
         this.openDeleteReservationConfirmDialog(reservation);
       },
       error: () => {
-        this.toastr.error('Unable to verify invoices for this reservation.', CommonMessage.Error);
+        this.toastr.error('The invoices for this reservation could not be checked. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
@@ -383,7 +383,7 @@ export class ReservationListComponent implements OnInit, OnDestroy, OnChanges {
       error: (err: HttpErrorResponse) => {
         const message = typeof err?.error === 'string'
           ? err.error
-          : err?.error?.message ?? 'Unable to delete reservation.';
+          : err?.error?.message ?? 'The reservation could not be deleted. Please try again later, or contact your administrator.';
         this.toastr.error(message, CommonMessage.Error);
       }
     });
@@ -511,7 +511,7 @@ resolveOfficeIdsForInvoiceCheck(): number[] {
         });
       },
       error: () => {
-        this.toastr.warning('Could not load property selection; showing all reservations.', CommonMessage.ServiceError);
+        this.toastr.warning('Your property selection could not be loaded, so all reservations are shown.', CommonMessage.ServiceError);
         this.allowedPropertyIds = null;
         this.applyFilters();
         this.markViewForCheck();
@@ -829,7 +829,7 @@ resolveOfficeIdsForInvoiceCheck(): number[] {
       );
       if (!validation.allowed) {
         this.applyReservationIsActiveValue(reservationId, true);
-        this.toastr.error(validation.message ?? 'Unable to update reservation.', CommonMessage.Error);
+        this.toastr.error(validation.message ?? 'The reservation could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.applyFilters();
         this.markViewForCheck();
         return;
@@ -838,7 +838,7 @@ resolveOfficeIdsForInvoiceCheck(): number[] {
       this.updateReservationIsActive(reservationId, previousValue, false);
     } catch {
       this.applyReservationIsActiveValue(reservationId, previousValue);
-      this.toastr.error('Unable to update reservation.', CommonMessage.Error);
+      this.toastr.error('The reservation could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
       this.applyFilters();
       this.markViewForCheck();
     }
@@ -860,7 +860,7 @@ resolveOfficeIdsForInvoiceCheck(): number[] {
       }
     }).catch(() => {
       this.applyReservationIsActiveValue(reservationId, previousValue);
-      this.toastr.error('Unable to update reservation.', CommonMessage.Error);
+      this.toastr.error('The reservation could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
       this.markViewForCheck();
     }).finally(() => {
       this.applyFilters();
@@ -897,7 +897,7 @@ resolveOfficeIdsForInvoiceCheck(): number[] {
       this.reservationService.notifyReservationCodesChanged();
     }).catch(() => {
       this.applyReservationBillingMethodValue(event.reservationId, previousBillingMethodId);
-      this.toastr.error('Unable to update reservation.', CommonMessage.Error);
+      this.toastr.error('The reservation could not be updated. Please try again later, or contact your administrator.', CommonMessage.Error);
     }).finally(() => {
       this.applyFilters();
       this.markViewForCheck();

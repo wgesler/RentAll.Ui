@@ -146,7 +146,7 @@ export class TenantIncidentalsComponent implements OnChanges, OnDestroy, OnInit 
           this.loadPaymentMethodsOnFile();
         }
       },
-      error: () => this.toastr.error('Unable to load the tenant incidentals.', CommonMessage.Error)
+      error: () => this.toastr.error('The tenant incidentals could not be loaded. Please try again later, or contact your administrator.', CommonMessage.Error)
     });
   }
 
@@ -304,7 +304,7 @@ export class TenantIncidentalsComponent implements OnChanges, OnDestroy, OnInit 
         this.removed.emit();
         this.toastr.success('Tenant incidentals removed.', CommonMessage.Success, { timeOut: CommonTimeouts.Success });
       },
-      error: () => this.toastr.error('Unable to remove the tenant incidentals.', CommonMessage.Error)
+      error: () => this.toastr.error('The tenant incidentals could not be removed. Please try again later, or contact your administrator.', CommonMessage.Error)
     });
   }
 
@@ -349,12 +349,12 @@ export class TenantIncidentalsComponent implements OnChanges, OnDestroy, OnInit 
     }
     this.form.markAllAsTouched();
     if (!this.form.get('tenantContactId')?.value) {
-      this.toastr.error('Tenant Incidentals: a tenant contact is required.', CommonMessage.Error);
+      this.toastr.error('Tenant Incidentals: Tenant contact is required.', CommonMessage.Error);
       onDone?.(false);
       return;
     }
     if (this.form.invalid) {
-      this.toastr.error('Tenant Incidentals: please correct the highlighted fields before saving.', CommonMessage.Error);
+      this.toastr.error('Tenant Incidentals: Please correct the highlighted fields before saving.', CommonMessage.Error);
       onDone?.(false);
       return;
     }
@@ -376,7 +376,7 @@ export class TenantIncidentalsComponent implements OnChanges, OnDestroy, OnInit 
         onDone?.(true);
       },
       error: (err) => {
-        this.toastr.error(typeof err?.error === 'string' ? err.error : 'Unable to save the tenant incidentals.', CommonMessage.Error);
+        this.toastr.error(typeof err?.error === 'string' ? err.error : 'The tenant incidentals could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
         onDone?.(false);
       }
     });

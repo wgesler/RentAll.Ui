@@ -460,7 +460,7 @@
                 <mat-label>Number of People</mat-label>
                 <input matInput type="text" inputmode="numeric" pattern="[0-9]*" formControlName="numberOfPeople" placeholder="1" (focus)="selectAllOnFocus($event)" (input)="onIntegerInput($event, 'numberOfPeople')" required>
                 @if (form.get('numberOfPeople')?.hasError('required') && form.get('numberOfPeople')?.touched) {
-                  <mat-error>Number of People is required</mat-error>
+                  <mat-error>Number of People is required.</mat-error>
                 } @else if (form.get('numberOfPeople')?.hasError('minContacts') && form.get('numberOfPeople')?.touched) {
                   <mat-error>Number of People must be equal to or greater than selected contacts ({{ getSelectedContactCount() }}).</mat-error>
                 }
@@ -470,9 +470,9 @@
                 <mat-label>Tenant Name(s)</mat-label>
                 <input matInput formControlName="tenantName" maxlength="200" required>
                 @if (form.get('tenantName')?.hasError('required') && form.get('tenantName')?.touched) {
-                  <mat-error>Tenant Name(s) is required</mat-error>
+                  <mat-error>Tenant Name(s) is required.</mat-error>
                 } @else if (form.get('tenantName')?.hasError('maxlength')) {
-                  <mat-error>Tenant Name(s) must be 200 characters or fewer</mat-error>
+                  <mat-error>Tenant Name(s) must be 200 characters or fewer.</mat-error>
                 }
               </mat-form-field>
 
@@ -495,11 +495,11 @@
                   <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="arrivalPicker"></mat-datepicker-toggle>
                   <mat-datepicker #arrivalPicker></mat-datepicker>
                   @if (form.get('arrivalDate')?.hasError('required') && form.get('arrivalDate')?.touched) {
-                    <mat-error>Arrival Date is required</mat-error>
+                    <mat-error>Arrival Date is required.</mat-error>
                   } @else if (form.get('arrivalDate')?.hasError('arrivalNotChangedAfterStart') && form.get('arrivalDate')?.touched) {
-                    <mat-error>Arrival date cannot be changed after the reservation has started</mat-error>
+                    <mat-error>Arrival date cannot be changed after the reservation has started.</mat-error>
                   } @else if (form.get('arrivalDate')?.hasError('arrivalBeforeDeparture') && form.get('arrivalDate')?.touched) {
-                    <mat-error>Arrival must be before departure date</mat-error>
+                    <mat-error>Arrival date must be before the departure date.</mat-error>
                   }
                 </mat-form-field>
 
@@ -515,9 +515,9 @@
                   <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="departurePicker"></mat-datepicker-toggle>
                   <mat-datepicker #departurePicker [startAt]="departureDateStartAt"></mat-datepicker>
                   @if (form.get('departureDate')?.hasError('required') && form.get('departureDate')?.touched) {
-                    <mat-error>Departure Date is required</mat-error>
+                    <mat-error>Departure Date is required.</mat-error>
                   } @else if (form.get('departureDate')?.hasError('departureAfterArrival') && form.get('departureDate')?.touched) {
-                    <mat-error>Departure must be after arrival date</mat-error>
+                    <mat-error>Departure date must be after the arrival date.</mat-error>
                   }
                 </mat-form-field>
 
@@ -528,9 +528,9 @@
                     <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="billingStartDatePicker"></mat-datepicker-toggle>
                     <mat-datepicker #billingStartDatePicker></mat-datepicker>
                     @if (form.get('billingStartDate')?.hasError('billingStartBeforeBillingEnd') && form.get('billingStartDate')?.touched) {
-                      <mat-error>Billing start must be before billing end</mat-error>
+                      <mat-error>Billing start date must be before the billing end date.</mat-error>
                     } @else if (form.get('billingStartDate')?.hasError('billingStartBeforeArrival') && form.get('billingStartDate')?.touched) {
-                      <mat-error>Billing start must be on or before arrival date</mat-error>
+                      <mat-error>Billing start date must be on or before the arrival date.</mat-error>
                     }
                   </mat-form-field>
 
@@ -540,9 +540,9 @@
                     <mat-datepicker-toggle tabindex="-1" matIconSuffix [for]="billingEndDatePicker"></mat-datepicker-toggle>
                     <mat-datepicker #billingEndDatePicker></mat-datepicker>
                     @if (form.get('billingEndDate')?.hasError('billingEndAfterBillingStart') && form.get('billingEndDate')?.touched) {
-                      <mat-error>Billing end must be after billing start</mat-error>
+                      <mat-error>Billing end date must be after the billing start date.</mat-error>
                     } @else if (form.get('billingEndDate')?.hasError('billingEndAfterDeparture') && form.get('billingEndDate')?.touched) {
-                      <mat-error>Billing end must be on or after departure date</mat-error>
+                      <mat-error>Billing end date must be on or after the departure date.</mat-error>
                     }
                   </mat-form-field>
                 }
@@ -695,7 +695,7 @@
                   }
                 </mat-select>
                 @if (form.get('billingTypeId')?.invalid && form.get('billingTypeId')?.touched) {
-                  <mat-error>Billing Type is required</mat-error>
+                  <mat-error>Billing Type is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -703,7 +703,7 @@
                 <mat-label>Billing Rate</mat-label>
                 <input matInput type="text" formControlName="billingRate" placeholder="0.00" (blur)="formatDecimal('billingRate')" (input)="onDecimalInput($event, 'billingRate')" (focus)="selectAllOnFocus($event)" required>
                 @if (form.get('billingRate')?.invalid && form.get('billingRate')?.touched) {
-                  <mat-error>Billing Rate is required</mat-error>
+                  <mat-error>Billing Rate is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -732,7 +732,7 @@
                   }
                 </mat-select>
                 @if (form.get('depositType')?.invalid && form.get('depositType')?.touched) {
-                  <mat-error>DepositType is required</mat-error>
+                  <mat-error>Deposit Type is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -740,10 +740,10 @@
                 <mat-label>Deposit</mat-label>
                 <input matInput type="text" formControlName="deposit" placeholder="0.00" (blur)="formatDecimal('deposit')" (input)="onDecimalInput($event, 'deposit')" (focus)="selectAllOnFocus($event)">
                 @if (form.get('deposit')?.hasError('required') && form.get('deposit')?.touched) {
-                  <mat-error>Deposit is required</mat-error>
+                  <mat-error>Deposit is required.</mat-error>
                 }
                 @if (form.get('deposit')?.hasError('mustBeGreaterThanZero') && form.get('deposit')?.touched) {
-                  <mat-error>Deposit must be greater than 0</mat-error>
+                  <mat-error>Deposit must be greater than 0.</mat-error>
                 }
               </mat-form-field>
 
@@ -762,7 +762,7 @@
                   }
                 </mat-select>
                 @if (form.get('billingMethodId')?.invalid && form.get('billingMethodId')?.touched) {
-                  <mat-error>Billing Method is required</mat-error>
+                  <mat-error>Billing Method is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -774,7 +774,7 @@
                   }
                 </mat-select>
                 @if (!isOwnerReservationType && form.get('prorateTypeId')?.invalid && form.get('prorateTypeId')?.touched) {
-                  <mat-error>Client Prorate Month is required</mat-error>
+                  <mat-error>Client Prorate Month is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -782,7 +782,7 @@
                 <mat-label>Departure Fee</mat-label>
                 <input matInput type="text" formControlName="departureFee" placeholder="0.00" (blur)="formatDecimal('departureFee')" (input)="onDecimalInput($event, 'departureFee')" (focus)="selectAllOnFocus($event)" required>
                 @if (form.get('departureFee')?.invalid && form.get('departureFee')?.touched) {
-                  <mat-error>Departure Fee is required</mat-error>
+                  <mat-error>Departure Fee is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -815,7 +815,7 @@
                   <mat-option [value]="true">Yes</mat-option>
                 </mat-select>
                 @if (form.get('pets')?.invalid && form.get('pets')?.touched) {
-                  <mat-error>Pets is required</mat-error>
+                  <mat-error>Pets is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -823,7 +823,7 @@
                 <mat-label>Pet Fee</mat-label>
                 <input matInput type="text" formControlName="petFee" placeholder="0.00" (blur)="formatDecimal('petFee')" (input)="onDecimalInput($event, 'petFee')" (focus)="selectAllOnFocus($event)" [required]="form.get('pets')?.value === true">
                 @if (form.get('petFee')?.invalid && form.get('petFee')?.touched) {
-                  <mat-error>Pet Fee is required</mat-error>
+                  <mat-error>Pet Fee is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -841,7 +841,7 @@
                   <mat-option [value]="4">4</mat-option>
                 </mat-select>
                 @if (form.get('numberOfPets')?.invalid && form.get('numberOfPets')?.touched) {
-                  <mat-error>Number of Pets is required</mat-error>
+                  <mat-error>Number of Pets is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -849,7 +849,7 @@
                 <mat-label>Pet(s) Description</mat-label>
                 <input matInput type="text" formControlName="petDescription" placeholder="" [required]="form.get('pets')?.value === true">
                 @if (form.get('petDescription')?.invalid && form.get('petDescription')?.touched) {
-                  <mat-error>Pet Description is required</mat-error>
+                  <mat-error>Pet Description is required.</mat-error>
                 }
               </mat-form-field>
               @if (showTenantPays) {
@@ -869,7 +869,7 @@
                   <mat-option [value]="true">Yes</mat-option>
                 </mat-select>
                 @if (form.get('maidService')?.invalid && form.get('maidService')?.touched) {
-                  <mat-error>MaidService is required</mat-error>
+                  <mat-error>Maid Service is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -877,10 +877,10 @@
                 <mat-label>Maid Fee</mat-label>
                 <input matInput type="text" formControlName="maidServiceFee" placeholder="0.00" (blur)="formatDecimal('maidServiceFee')" (input)="onDecimalInput($event, 'maidServiceFee')" (focus)="selectAllOnFocus($event)" [required]="form.get('maidService')?.value === true">
                 @if (form.get('maidServiceFee')?.hasError('required') && form.get('maidServiceFee')?.touched) {
-                  <mat-error>Maid Service Fee is required</mat-error>
+                  <mat-error>Maid Service Fee is required.</mat-error>
                 }
                 @if (form.get('maidServiceFee')?.hasError('mustBeGreaterThanZero') && form.get('maidServiceFee')?.touched) {
-                  <mat-error>Maid Service Fee must be greater than 0</mat-error>
+                  <mat-error>Maid Service Fee must be greater than 0.</mat-error>
                 }
               </mat-form-field>
 
@@ -892,10 +892,10 @@
                   }
                 </mat-select>
                 @if (form.get('frequencyId')?.hasError('required') && form.get('frequencyId')?.touched) {
-                  <mat-error>Frequency is required</mat-error>
+                  <mat-error>Frequency is required.</mat-error>
                 }
                 @if (form.get('frequencyId')?.hasError('mustNotBeNA') && form.get('frequencyId')?.touched) {
-                  <mat-error>Frequency must be selected when MaidService is Yes</mat-error>
+                  <mat-error>Frequency is required when there is maid service.</mat-error>
                 }
               </mat-form-field>
 
@@ -939,7 +939,7 @@
                     <mat-option [value]="true">Yes</mat-option>
                   </mat-select>
                   @if (form.get('overrideOwnerPayout')?.invalid && form.get('overrideOwnerPayout')?.touched) {
-                    <mat-error>Override Owner Payout is required</mat-error>
+                    <mat-error>Override Owner Payout is required.</mat-error>
                   }
                 </mat-form-field>
                 <mat-radio-group formControlName="managementFeeMode">
@@ -970,7 +970,7 @@
                   <mat-option [value]="true">Yes</mat-option>
                 </mat-select>
                 @if (form.get('referralFee')?.invalid && form.get('referralFee')?.touched) {
-                  <mat-error>Referral Fee is required</mat-error>
+                  <mat-error>Referral Fee is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -982,7 +982,7 @@
                   }
                 </mat-select>
                 @if (form.get('referralMethodId')?.hasError('referralMethodRequired') && form.get('referralMethodId')?.touched) {
-                  <mat-error>Referral Method is required</mat-error>
+                  <mat-error>Referral Method is required.</mat-error>
                 }
               </mat-form-field>
 
@@ -990,9 +990,9 @@
                 <mat-label>Referral Percentage</mat-label>
                 <input matInput type="text" formControlName="referralPercentage" placeholder="0%" (focus)="clearReferralPercentageOnFocus($event)" (input)="onReferralPercentageInput($event)" (blur)="formatReferralPercentageOnBlur()" (keydown)="formatReferralPercentageOnEnter($event)">
                 @if (form.get('referralPercentage')?.hasError('referralAmountRequired') && form.get('referralPercentage')?.touched) {
-                  <mat-error>Referral Percentage or Flat Rate is required</mat-error>
+                  <mat-error>Referral Percentage or Flat Rate is required.</mat-error>
                 } @else if (form.get('referralPercentage')?.hasError('referralAmountMutuallyExclusive') && form.get('referralPercentage')?.touched) {
-                  <mat-error>Enter Referral Percentage or Flat Rate, not both</mat-error>
+                  <mat-error>Please enter a referral percentage or a flat rate, not both.</mat-error>
                 }
               </mat-form-field>
 
@@ -1000,9 +1000,9 @@
                 <mat-label>Referral Flat Rate</mat-label>
                 <input matInput type="text" formControlName="referralFlatRate" placeholder="0.00" (blur)="formatDecimal('referralFlatRate')" (input)="onDecimalInput($event, 'referralFlatRate')" (focus)="selectAllOnFocus($event)">
                 @if (form.get('referralFlatRate')?.hasError('referralAmountRequired') && form.get('referralFlatRate')?.touched) {
-                  <mat-error>Referral Percentage or Flat Rate is required</mat-error>
+                  <mat-error>Referral Percentage or Flat Rate is required.</mat-error>
                 } @else if (form.get('referralFlatRate')?.hasError('referralAmountMutuallyExclusive') && form.get('referralFlatRate')?.touched) {
-                  <mat-error>Enter Referral Percentage or Flat Rate, not both</mat-error>
+                  <mat-error>Please enter a referral percentage or a flat rate, not both.</mat-error>
                 }
               </mat-form-field>
               </div>

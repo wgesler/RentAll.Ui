@@ -48,9 +48,9 @@
         <span matTextPrefix>$&nbsp;</span>
         <input matInput type="text" formControlName="amount" inputmode="decimal" autocomplete="off" (blur)="formatAmount()">
         @if (form.get('amount')?.hasError('max')) {
-          <mat-error>Pick at least one invoice; the amount can't be more than {{ selectedInvoicesTotal | currency }}</mat-error>
+          <mat-error>Please select at least one invoice. The amount cannot be more than {{ selectedInvoicesTotal | currency }}.</mat-error>
         } @else if (form.get('amount')?.invalid && form.get('amount')?.touched) {
-          <mat-error>Enter an amount greater than zero, like 1250.00</mat-error>
+          <mat-error>Please enter an amount greater than zero, such as 1250.00.</mat-error>
         }
       </mat-form-field>
 

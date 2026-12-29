@@ -323,10 +323,10 @@ export enum DepositType {
 }
 
 export const UNRETURNED_SECURITY_DEPOSIT_INACTIVATION_MESSAGE =
-  'Reservations with a collected security deposit may not be made inactive until the deposit is returned and payment is processed.';
+  'A reservation with a collected security deposit cannot be made inactive until the deposit is returned and the payment is processed.';
 
 export const UNPAID_INVOICES_INACTIVATION_MESSAGE =
-  'Reservations with unpaid invoices may not be made inactive.';
+  'A reservation with unpaid invoices cannot be made inactive.';
 
 export function getDepositType(depositTypeId: number | undefined): string {
   if (depositTypeId === undefined || depositTypeId === null) return '';

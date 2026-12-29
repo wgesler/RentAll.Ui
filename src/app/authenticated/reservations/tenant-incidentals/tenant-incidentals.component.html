@@ -37,7 +37,7 @@
             }
           </mat-select>
           @if (form.get('billingTypeId')?.invalid && form.get('billingTypeId')?.touched) {
-            <mat-error>Billing Type is required</mat-error>
+            <mat-error>Billing Type is required.</mat-error>
           }
         </mat-form-field>
 
@@ -45,7 +45,7 @@
           <mat-label>Tenant Billing Rate</mat-label>
           <input matInput type="text" formControlName="billingRate" placeholder="0.00" (blur)="formatDecimal('billingRate')" (input)="onDecimalInput($event, 'billingRate')" (focus)="selectAllOnFocus($event)" required>
           @if (form.get('billingRate')?.invalid && form.get('billingRate')?.touched) {
-            <mat-error>Billing Rate is required</mat-error>
+            <mat-error>Billing Rate is required.</mat-error>
           }
         </mat-form-field>
 
@@ -57,7 +57,7 @@
             }
           </mat-select>
           @if (form.get('billingMethodId')?.invalid && form.get('billingMethodId')?.touched) {
-            <mat-error>Billing Method is required</mat-error>
+            <mat-error>Billing Method is required.</mat-error>
           }
         </mat-form-field>
       </div>
