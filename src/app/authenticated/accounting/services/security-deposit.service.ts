@@ -6,6 +6,7 @@ import { ConfigService } from '../../../services/config.service';
 import { UtilityService } from '../../../services/utility.service';
 import { ReservationDepartureResponse, ReservationResponse, SecurityDepositReturnRequest, UnreturnedSecurityDepositsResponse} from '../../reservations/models/reservation-model';
 import { ReservationType } from '../../reservations/models/reservation-enum';
+import { SidebarAttentionService } from '../../shared/layout/services/sidebar-attention.service';
 import { SecurityDepositUndoPreviewResponse } from '../models/security-deposit-undo.model';
 
 export interface SecurityDepositsOutstandingRefreshOptions {
@@ -20,6 +21,7 @@ export class SecurityDepositService {
   private http = inject(HttpClient);
   private configService = inject(ConfigService);
   private utility = inject(UtilityService);
+  private sidebarAttentionService = inject(SidebarAttentionService);
 
   private readonly controller = this.configService.config().apiUrl + 'accounting/security-deposit/';
   private readonly securityDepositsOutstandingSubject = new BehaviorSubject<boolean>(false);
@@ -167,13 +169,14 @@ export class SecurityDepositService {
   executeSecurityDepositsOutstandingRefresh(): void {
     const loadId = ++this.securityDepositsOutstandingLoadId;
 
-    this.getUnreturnedSecurityDepositsForBadge().pipe(take(1)).subscribe({
-      next: response => {
+    // The menu count, not the full security deposits list: the list also totals the escrow accounts, which is slow.
+    this.sidebarAttentionService.getSummary().pipe(take(1)).subscribe({
+      next: summary => {
         if (loadId !== this.securityDepositsOutstandingLoadId) {
           return;
         }
 
-        this.setSecurityDepositsOutstanding(this.hasSecurityDepositsNeedingAttention(response?.rows));
+        this.setSecurityDepositsOutstanding(summary.securityDepositCount > 0);
       },
       error: () => {
         if (loadId !== this.securityDepositsOutstandingLoadId) {
@@ -182,13 +185,6 @@ export class SecurityDepositService {
 
         this.setSecurityDepositsOutstanding(false);
       }
-    });
-  }
-
-  getUnreturnedSecurityDepositsForBadge(): Observable<UnreturnedSecurityDepositsResponse> {
-    // Same endpoint as the list, all offices in access (no officeId) — used for sidebar/login badge.
-    return this.http.get<UnreturnedSecurityDepositsResponse>(this.controller + 'unreturned', {
-      context: new HttpContext().set(SUPPRESS_GLOBAL_ERROR_TOAST, true)
     });
   }
 

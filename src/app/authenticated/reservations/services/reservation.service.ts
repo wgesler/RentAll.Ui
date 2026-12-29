@@ -328,8 +328,8 @@ export class ReservationService {
   }
 
   notifyReservationSaved(reservationId: string): void {
+    // The sidebar refreshes its badges from this event, including security deposits.
     this.reservationEvents.notifyReservationSaved(reservationId);
-    this.securityDepositService.refreshSecurityDepositsOutstanding();
     this.notifyReservationCodesChanged();
   }
 
