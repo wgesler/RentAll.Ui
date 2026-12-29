@@ -370,7 +370,7 @@ export class DashboardCompanyDataComponent extends PropertyMaintenanceBase imple
   }
 
   loadCommissionAgents(): void {
-    this.agentService.getAgents().pipe(take(1), takeUntil(this.destroy$), finalize(() => {
+    this.agentService.ensureAgentsLoaded().pipe(take(1), takeUntil(this.destroy$), finalize(() => {
       this.commissionsAgentsReady = true;
       this.tryPublishCommissionSlice();
     })).subscribe({

@@ -8,7 +8,8 @@ import { LoadingBarService } from '../services/loading-bar.service';
 import { SingleErrorToastrService } from '../services/single-error-toastr.service';
 import { PurposefulAny } from '../shared/models/amorphous';
 import { ErrorResponseDto } from '../shared/models/error-response';
-import { SUPPRESS_AUTH_LOGOUT_ON_ERROR, SUPPRESS_GLOBAL_ERROR_TOAST } from './http-context';
+import { retryTemporaryFailure } from '../shared/utils/startup-load.util';
+import { STARTUP_REQUEST, SUPPRESS_AUTH_LOGOUT_ON_ERROR, SUPPRESS_GLOBAL_ERROR_TOAST } from './http-context';
 
 
 const tokenSubject$: BehaviorSubject<PurposefulAny> = new BehaviorSubject<PurposefulAny>(null);
@@ -56,7 +57,17 @@ function extractApiErrorMessage(error: HttpErrorResponse): string | null {
 }
 
 function shouldSuppressGlobalErrorToast(req: HttpRequest<PurposefulAny>): boolean {
-  return req.context.get(SUPPRESS_GLOBAL_ERROR_TOAST);
+  return req.context.get(SUPPRESS_GLOBAL_ERROR_TOAST) || req.context.get(STARTUP_REQUEST);
+}
+
+// Startup requests are tried again quietly, but not once the user has signed out or another user has signed in.
+function sendRequest(req: HttpRequest<PurposefulAny>, next: HttpHandlerFn, authService: AuthService): Observable<HttpEvent<PurposefulAny>> {
+  if (!req.context.get(STARTUP_REQUEST)) {
+    return next(req);
+  }
+
+  const userId = authService.getUser()?.userId;
+  return next(req).pipe(retryTemporaryFailure(() => !authService.isLoggingOut() && authService.getUser()?.userId === userId));
 }
 
 function shouldSuppressAuthLogoutOnError(req: HttpRequest<PurposefulAny>): boolean {
@@ -270,7 +281,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   loadingBarService.show();
   req = addToken(req, authService);
 
-  return next(req).pipe(
+  return sendRequest(req, next, authService).pipe(
     catchError(error => {
       if (error instanceof HttpErrorResponse) {
         if (isConnectionError(error)) {

@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable, catchError, finalize, map, shareReplay, switchMap, take, tap, throwError } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
@@ -16,8 +16,8 @@ export class TerminologyService {
   private terminologiesLoaded$ = new BehaviorSubject<boolean>(false);
   private terminologiesLoad$: Observable<TerminologyResponse[]> | null = null;
 
-  loadAllTerminologies(): Observable<TerminologyResponse[]> {
-    return this.http.get<TerminologyResponse[]>(this.controller).pipe(
+  loadAllTerminologies(context?: HttpContext): Observable<TerminologyResponse[]> {
+    return this.http.get<TerminologyResponse[]>(this.controller, { context }).pipe(
       tap(terminologies => {
         this.allTerminologies$.next(terminologies || []);
         this.terminologiesLoaded$.next(true);
@@ -29,10 +29,10 @@ export class TerminologyService {
     );
   }
 
-  ensureTerminologiesLoaded(): Observable<TerminologyResponse[]> {
+  ensureTerminologiesLoaded(context?: HttpContext): Observable<TerminologyResponse[]> {
     if (this.terminologiesLoaded$.value) return this.getAllTerminologies().pipe(take(1));
     if (!this.terminologiesLoad$) {
-      this.terminologiesLoad$ = this.loadAllTerminologies().pipe(
+      this.terminologiesLoad$ = this.loadAllTerminologies(context).pipe(
         take(1),
         switchMap(() => this.getAllTerminologies().pipe(take(1))),
         finalize(() => this.terminologiesLoad$ = null),

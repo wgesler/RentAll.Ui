@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, Injector, inject } from '@angular/core';
 import { BehaviorSubject, Observable, asyncScheduler, catchError, finalize, firstValueFrom, forkJoin, map, observeOn, of, shareReplay, switchMap, take, tap } from 'rxjs';
 import { InvoiceService } from '../../accounting/services/invoice.service';
@@ -12,6 +12,7 @@ import { ApplyReservationRentChangeRequest, RentHistoryRequest, RentHistoryRespo
 import { BilledMatchupResponse } from '../models/billed-matchup.model';
 import { SecurityDepositService } from '../../accounting/services/security-deposit.service';
 import { UNPAID_INVOICES_INACTIVATION_MESSAGE, UNRETURNED_SECURITY_DEPOSIT_INACTIVATION_MESSAGE } from '../models/reservation-enum';
+import { FailedLoad } from '../../../shared/utils/startup-load.util';
 
 @Injectable({
   providedIn: 'root'
@@ -33,6 +34,7 @@ export class ReservationService {
   private loadedOrganizationId: string | null = null;
   private reservationCodesLoad$: Observable<ReservationCodeResponse[]> | null = null;
   private reservationCodesLoadOrganizationId: string | null = null;
+  private failedLoad = new FailedLoad();
   private reservationLists = new Map<string, BehaviorSubject<ReservationListResponse[]>>();
   private reservationListLoads = new Map<string, Observable<ReservationListResponse[]>>();
   private reservationListOrganizationId: string | null = null;
@@ -55,24 +57,26 @@ export class ReservationService {
     return this.http.get<ReservationListResponse[]>(this.controller + 'owner/' + ownerId);
   }
 
-  getReservationCodes(): Observable<ReservationCodeResponse[]> {
-    return this.http.get<ReservationCodeResponse[]>(this.controller + 'codes');
+  getReservationCodes(context?: HttpContext): Observable<ReservationCodeResponse[]> {
+    return this.http.get<ReservationCodeResponse[]>(this.controller + 'codes', { context });
   }
 
-  loadAllReservationCodes(): Observable<ReservationCodeResponse[]> {
+  loadAllReservationCodes(context?: HttpContext): Observable<ReservationCodeResponse[]> {
     const id = this.getOrganizationId();
     if (!id) {
       this.clearReservationCodes();
       return of([]);
     }
-    return this.getReservationCodes().pipe(
+    return this.getReservationCodes(context).pipe(
       tap((codes) => {
+        this.failedLoad.clear();
         this.allReservationCodes$.next(codes || []);
         this.reservationCodesLoaded$.next(true);
         this.loadedOrganizationId = id;
       }),
       catchError((err: HttpErrorResponse) => {
         console.error('Reservation Service - Error loading reservation codes:', err);
+        this.failedLoad.markFailed();
         this.allReservationCodes$.next([]);
         this.reservationCodesLoaded$.next(true);
         this.loadedOrganizationId = id;
@@ -81,18 +85,18 @@ export class ReservationService {
     );
   }
 
-  ensureReservationCodesLoaded(): Observable<ReservationCodeResponse[]> {
+  ensureReservationCodesLoaded(context?: HttpContext): Observable<ReservationCodeResponse[]> {
     const id = this.getOrganizationId();
     if (!id) {
       this.clearReservationCodes();
       return of([]);
     }
-    if (this.reservationCodesLoaded$.value && this.loadedOrganizationId === id) {
+    if (this.reservationCodesLoaded$.value && this.loadedOrganizationId === id && !this.failedLoad.isTimeToTryAgain()) {
       return this.getAllReservationCodes().pipe(take(1));
     }
     if (!this.reservationCodesLoad$ || this.reservationCodesLoadOrganizationId !== id) {
       this.reservationCodesLoadOrganizationId = id;
-      this.reservationCodesLoad$ = this.loadAllReservationCodes().pipe(
+      this.reservationCodesLoad$ = this.loadAllReservationCodes(context).pipe(
         take(1),
         switchMap(() => this.getAllReservationCodes().pipe(take(1))),
         finalize(() => {
@@ -126,6 +130,7 @@ export class ReservationService {
   }
 
   clearReservationCodes(): void {
+    this.failedLoad.clear();
     this.reservationCodesLoad$ = null;
     this.reservationCodesLoadOrganizationId = null;
     this.allReservationCodes$.next([]);

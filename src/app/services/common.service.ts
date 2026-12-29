@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Observable, take } from 'rxjs';
+import { BehaviorSubject, Observable, finalize, take } from 'rxjs';
 import { EmailRequest, EmailResponse } from '../authenticated/email/models/email.model';
 import { getOrganizationType } from '../authenticated/organizations/models/organization-enum';
 import { OrganizationResponse } from '../authenticated/organizations/models/organization.model';
@@ -8,6 +8,7 @@ import { ExternalCalendarImportRequest, ExternalCalendarImportResponse } from '.
 import { OrganizationService } from '../authenticated/organizations/services/organization.service';
 import { DailyQuote } from '../shared/models/daily-quote';
 import { StateResponse } from '../shared/models/state-response';
+import { retryTemporaryFailure } from '../shared/utils/startup-load.util';
 import { AuthService } from './auth.service';
 import { ConfigService } from './config.service';
 @Injectable({
@@ -23,6 +24,7 @@ export class CommonService {
   private states$ = new BehaviorSubject<StateResponse[]>([]);
   private validStates$ = new BehaviorSubject<string[]>([]);
   private organization$ = new BehaviorSubject<OrganizationResponse>(null);
+  private loadingOrganizationId: string | null = null;
   private readonly controller = this.configService.config().apiUrl + 'common/';
 
   // Daily Quote Methods
@@ -31,7 +33,7 @@ export class CommonService {
   }
 
   loadDailyQuote(): void {
-    this.http.get<DailyQuote>(this.controller + 'daily-quote').pipe(take(1)).subscribe({
+    this.http.get<DailyQuote>(this.controller + 'daily-quote').pipe(retryTemporaryFailure(), take(1)).subscribe({
       next: (response) => {
         this.dailyQuote$.next(response);
       },
@@ -54,7 +56,7 @@ export class CommonService {
   }
 
   loadStates(): void {
-    this.http.get<StateResponse[]>(this.controller + 'state').pipe(take(1)).subscribe({
+    this.http.get<StateResponse[]>(this.controller + 'state').pipe(retryTemporaryFailure(), take(1)).subscribe({
       next: (response) => {
         const states = response || [];
         // Save the entire structure
@@ -76,7 +78,7 @@ export class CommonService {
     return this.organization$.value;
   }
 
-  loadOrganization(): void {
+  loadOrganization(context?: HttpContext): void {
     if (!this.authService.getIsLoggedIn()) {
       return;
     }
@@ -86,7 +88,18 @@ export class CommonService {
       return;
     }
 
-    this.organizationService.getOrganizationByGuid(user.organizationId).pipe(take(1)).subscribe({
+    // At login the app and the start page both ask for this, so a request already on its way is not repeated.
+    const organizationId = user.organizationId;
+    if (this.loadingOrganizationId === organizationId) {
+      return;
+    }
+
+    this.loadingOrganizationId = organizationId;
+    this.organizationService.getOrganizationByGuid(organizationId, context).pipe(take(1), finalize(() => {
+      if (this.loadingOrganizationId === organizationId) {
+        this.loadingOrganizationId = null;
+      }
+    })).subscribe({
       next: (response) => {
         this.organization$.next(this.withOrganizationType(response));
       },

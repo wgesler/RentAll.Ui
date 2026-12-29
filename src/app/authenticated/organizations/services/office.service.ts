@@ -1,9 +1,10 @@
-import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable, catchError, finalize, of, shareReplay, switchMap, take, tap, throwError } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
 import { OfficeRequest, OfficeResponse } from '../models/office.model';
 import { GlobalSelectionService } from './global-selection.service';
+import { FailedLoad } from '../../../shared/utils/startup-load.util';
 
 @Injectable({
     providedIn: 'root'
@@ -20,8 +21,9 @@ export class OfficeService {
   private officesLoaded$ = new BehaviorSubject<boolean>(false);
   private loadedOrganizationId: string | null = null;
   private officesLoad$: Observable<OfficeResponse[]> | null = null;
+  private failedLoad = new FailedLoad();
 
-   loadAllOffices(organizationId: string): Observable<OfficeResponse[]> {
+   loadAllOffices(organizationId: string, context?: HttpContext): Observable<OfficeResponse[]> {
     const id = organizationId?.trim();
     if (!id) {
       this.allOffices$.next([]);
@@ -29,32 +31,34 @@ export class OfficeService {
       this.loadedOrganizationId = null;
       return of([]);
     }
-    return this.http.get<OfficeResponse[]>(this.controller + id).pipe(
+    return this.http.get<OfficeResponse[]>(this.controller + id, { context }).pipe(
       tap((offices) => {
+        this.failedLoad.clear();
         this.allOffices$.next(this.globalSelectionService.filterOfficeListForUser(offices || []));
         this.officesLoaded$.next(true);
         this.loadedOrganizationId = id;
       }),
       catchError((err: HttpErrorResponse) => {
         console.error('Office Service - Error loading all offices:', err);
+        this.failedLoad.markFailed();
         this.allOffices$.next([]);
-        this.officesLoaded$.next(true); // Mark as loaded even on error
+        this.officesLoaded$.next(true); // Pages waiting for offices can go on. failedLoad makes the next page ask again.
         this.loadedOrganizationId = id;
         return of([]);
       })
     );
   }
 
-  ensureOfficesLoaded(organizationId: string): Observable<OfficeResponse[]> {
+  ensureOfficesLoaded(organizationId: string, context?: HttpContext): Observable<OfficeResponse[]> {
     const id = organizationId?.trim();
     if (!id) {
       this.clearOffices();
       return of([]);
     }
-    if (this.officesLoaded$.value && this.loadedOrganizationId === id) return this.getAllOffices().pipe(take(1));
+    if (this.officesLoaded$.value && this.loadedOrganizationId === id && !this.failedLoad.isTimeToTryAgain()) return this.getAllOffices().pipe(take(1));
     if (this.officesLoad$ && this.loadedOrganizationId === id) return this.officesLoad$;
     this.loadedOrganizationId = id;
-    this.officesLoad$ = this.loadAllOffices(id).pipe(
+    this.officesLoad$ = this.loadAllOffices(id, context).pipe(
       take(1),
       switchMap(() => this.getAllOffices().pipe(take(1))),
       finalize(() => this.officesLoad$ = null),
@@ -79,6 +83,11 @@ export class OfficeService {
     this.refreshOffices(id).pipe(take(1)).subscribe();
   }
 
+  /** True when the last load failed, so the office list is empty because of an error. */
+  isOfficeLoadFailed(): boolean {
+    return this.failedLoad.isFailed();
+  }
+
   // Check if offices have been loaded
   areOfficesLoaded(): Observable<boolean> {
     return this.officesLoaded$.asObservable();
@@ -86,6 +95,7 @@ export class OfficeService {
 
   // Clear all offices (e.g., on logout)
   clearOffices(): void {
+    this.failedLoad.clear();
     this.officesLoad$ = null;
     this.allOffices$.next([]);
     this.officesLoaded$.next(false);

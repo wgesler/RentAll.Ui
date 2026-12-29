@@ -1,8 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable, catchError, finalize, map, of, shareReplay, switchMap, take, tap } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
 import { AgentRequest, AgentResponse } from '../models/agent.model';
+import { FailedLoad } from '../../../shared/utils/startup-load.util';
 
 @Injectable({
     providedIn: 'root'
@@ -16,15 +17,18 @@ export class AgentService {
   private allAgents$ = new BehaviorSubject<AgentResponse[]>([]);
   private agentsLoaded$ = new BehaviorSubject<boolean>(false);
   private agentsLoad$: Observable<AgentResponse[]> | null = null;
+  private failedLoad = new FailedLoad();
 
-  loadAllAgents(): Observable<AgentResponse[]> {
-    return this.http.get<AgentResponse[]>(this.controller).pipe(
+  loadAllAgents(context?: HttpContext): Observable<AgentResponse[]> {
+    return this.http.get<AgentResponse[]>(this.controller, { context }).pipe(
       map(agents => agents || []),
       tap(agents => {
+        this.failedLoad.clear();
         this.allAgents$.next(agents);
         this.agentsLoaded$.next(true);
       }),
       catchError(() => {
+        this.failedLoad.markFailed();
         this.allAgents$.next([]);
         this.agentsLoaded$.next(true);
         return of([]);
@@ -32,12 +36,12 @@ export class AgentService {
     );
   }
 
-  ensureAgentsLoaded(): Observable<AgentResponse[]> {
-    if (this.agentsLoaded$.value) {
+  ensureAgentsLoaded(context?: HttpContext): Observable<AgentResponse[]> {
+    if (this.agentsLoaded$.value && !this.failedLoad.isTimeToTryAgain()) {
       return this.getAllAgents().pipe(take(1));
     }
     if (!this.agentsLoad$) {
-      this.agentsLoad$ = this.loadAllAgents().pipe(
+      this.agentsLoad$ = this.loadAllAgents(context).pipe(
         take(1),
         switchMap(() => this.getAllAgents().pipe(take(1))),
         finalize(() => this.agentsLoad$ = null),
@@ -56,6 +60,7 @@ export class AgentService {
   }
 
   clearAgents(): void {
+    this.failedLoad.clear();
     this.agentsLoad$ = null;
     this.allAgents$.next([]);
     this.agentsLoaded$.next(false);

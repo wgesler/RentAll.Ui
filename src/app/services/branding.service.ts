@@ -1,4 +1,5 @@
 import { DOCUMENT } from '@angular/common';
+import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable, catchError, of, take, tap } from 'rxjs';
 import { BrandingResponse } from '../authenticated/organizations/models/branding.model';
@@ -44,13 +45,13 @@ export class BrandingService {
     return this.collapsedLogoUrl$.asObservable();
   }
 
-  loadBrandingForCurrentOrganization(): Observable<BrandingResponse> {
+  loadBrandingForCurrentOrganization(context?: HttpContext): Observable<BrandingResponse> {
     if (!this.authService.getIsLoggedIn()) {
       this.clearBranding();
       return of(this.systemDefaultBranding);
     }
 
-    return this.organizationService.getBranding().pipe(
+    return this.organizationService.getBranding(context).pipe(
       take(1),
       tap(branding => this.applyBranding(branding)),
       catchError(() => {

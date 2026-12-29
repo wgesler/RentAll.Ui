@@ -1,9 +1,10 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable, catchError, of, switchMap, take, tap } from 'rxjs';
 import { map, filter } from 'rxjs/operators';
 import { ConfigService } from '../../../services/config.service';
 import { CostCodesRequest, CostCodesResponse } from '../models/cost-codes.model';
+import { FailedLoad } from '../../../shared/utils/startup-load.util';
 
 @Injectable({
     providedIn: 'root'
@@ -18,6 +19,7 @@ export class CostCodesService {
   private allCostCodes$ = new BehaviorSubject<CostCodesResponse[]>([]);
   private costCodesLoaded$ = new BehaviorSubject<boolean>(false);
   private isCostCodesLoading = false;
+  private failedLoad = new FailedLoad();
   private costCodeIdByOfficeAndCode = new Map<string, number>();
 
   // Transform API response: map "Code" property to "costCode"
@@ -31,8 +33,8 @@ export class CostCodesService {
   }
 
   // GET: Get cost codes for all offices
-  getCostCodesForAllOffices(): Observable<CostCodesResponse[]> {
-    return this.http.get<any[]>(this.controller + 'office').pipe(
+  getCostCodesForAllOffices(context?: HttpContext): Observable<CostCodesResponse[]> {
+    return this.http.get<any[]>(this.controller + 'office', { context }).pipe(
       map(items => (items || []).map(item => this.transformCostCodeResponse(item)))
     );
   }
@@ -69,15 +71,17 @@ export class CostCodesService {
   }
 
   // Load all cost codes for all offices on startup
-  loadAllCostCodes(): Observable<CostCodesResponse[]> {
-    return this.getCostCodesForAllOffices().pipe(
+  loadAllCostCodes(context?: HttpContext): Observable<CostCodesResponse[]> {
+    return this.getCostCodesForAllOffices(context).pipe(
       tap((costCodes) => {
+        this.failedLoad.clear();
         this.setAllCostCodes(costCodes || []);
         this.costCodesLoaded$.next(true);
         this.isCostCodesLoading = false;
       }),
       catchError((err: HttpErrorResponse) => {
         console.error('Cost Codes Service - Error loading all cost codes:', err);
+        this.failedLoad.markFailed();
         this.setAllCostCodes([]);
         this.costCodesLoaded$.next(true);
         this.isCostCodesLoading = false;
@@ -91,8 +95,8 @@ export class CostCodesService {
     return this.loadAllCostCodes().pipe(take(1), switchMap(() => this.getAllCostCodes().pipe(take(1))));
   }
 
-  ensureCostCodesLoaded(): Observable<CostCodesResponse[]> {
-    if (this.costCodesLoaded$.value) {
+  ensureCostCodesLoaded(context?: HttpContext): Observable<CostCodesResponse[]> {
+    if (this.costCodesLoaded$.value && !this.failedLoad.isTimeToTryAgain()) {
       return this.getAllCostCodes().pipe(take(1));
     }
     if (this.isCostCodesLoading) {
@@ -103,7 +107,7 @@ export class CostCodesService {
       );
     }
     this.isCostCodesLoading = true;
-    return this.loadAllCostCodes().pipe(take(1), switchMap(() => this.getAllCostCodes().pipe(take(1))));
+    return this.loadAllCostCodes(context).pipe(take(1), switchMap(() => this.getAllCostCodes().pipe(take(1))));
   }
 
   // Check if cost codes have been loaded
@@ -113,6 +117,7 @@ export class CostCodesService {
 
   // Clear all cost codes (e.g., on logout)
   clearCostCodes(): void {
+    this.failedLoad.clear();
     this.setAllCostCodes([]);
     this.costCodesLoaded$.next(false);
     this.isCostCodesLoading = false;

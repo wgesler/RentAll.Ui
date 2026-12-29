@@ -1,6 +1,6 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Observable, catchError, of, switchMap, take, tap, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, finalize, of, shareReplay, switchMap, take, tap, throwError } from 'rxjs';
 import { FeatureType, getFeatureTypeCode } from '../models/organization-enum';
 import { ConfigService } from '../../../services/config.service';
 import { FeatureRequest, FeatureResponse } from '../models/organization-feature.model';
@@ -18,8 +18,10 @@ export class OrganizationFeatureService {
   private allFeatures$ = new BehaviorSubject<FeatureResponse[]>([]);
   private featuresLoaded$ = new BehaviorSubject<boolean>(false);
   private loadedOrganizationId: string | null = null;
+  private featuresLoad$: Observable<FeatureResponse[]> | null = null;
+  private featuresLoadOrganizationId: string | null = null;
 
-  loadAllFeatures(organizationId: string): Observable<FeatureResponse[]> {
+  loadAllFeatures(organizationId: string, context?: HttpContext): Observable<FeatureResponse[]> {
     const id = organizationId?.trim();
     if (!id) {
       this.allFeatures$.next([]);
@@ -27,7 +29,7 @@ export class OrganizationFeatureService {
       this.loadedOrganizationId = null;
       return of([]);
     }
-    return this.http.get<FeatureResponse[]>(this.controller + id).pipe(
+    return this.http.get<FeatureResponse[]>(this.controller + id, { context }).pipe(
       tap((features) => {
         this.allFeatures$.next((features || []).map(feature => this.normalizeFeatureResponse(feature)));
         this.featuresLoaded$.next(true);
@@ -43,23 +45,44 @@ export class OrganizationFeatureService {
     );
   }
 
-  ensureFeaturesLoaded(organizationId: string): Observable<FeatureResponse[]> {
+  ensureFeaturesLoaded(organizationId: string, context?: HttpContext): Observable<FeatureResponse[]> {
     const id = organizationId?.trim();
     if (!id) {
       this.clearFeatures();
       return of([]);
     }
     if (this.featuresLoaded$.value && this.isSameOrganizationId(this.loadedOrganizationId, id)) return this.getAllFeatures().pipe(take(1));
-    return this.loadAllFeatures(id).pipe(take(1), switchMap(() => this.getAllFeatures().pipe(take(1))));
+    if (this.featuresLoad$ && this.isSameOrganizationId(this.featuresLoadOrganizationId, id)) return this.featuresLoad$;
+    return this.startFeaturesLoad(id, context);
   }
 
-  refreshFeatures(organizationId: string): Observable<FeatureResponse[]> {
+  // The login page and the app both need the features, so they share one request.
+  private startFeaturesLoad(organizationId: string, context?: HttpContext): Observable<FeatureResponse[]> {
+    const load$ = this.loadAllFeatures(organizationId, context).pipe(
+      take(1),
+      switchMap(() => this.getAllFeatures().pipe(take(1))),
+      finalize(() => {
+        if (this.featuresLoad$ === load$) {
+          this.featuresLoad$ = null;
+          this.featuresLoadOrganizationId = null;
+        }
+      }),
+      shareReplay({ bufferSize: 1, refCount: false })
+    );
+    this.featuresLoad$ = load$;
+    this.featuresLoadOrganizationId = organizationId;
+    return load$;
+  }
+
+  refreshFeatures(organizationId: string, context?: HttpContext): Observable<FeatureResponse[]> {
     this.featuresLoaded$.next(false);
     this.loadedOrganizationId = null;
-    return this.loadAllFeatures(organizationId).pipe(take(1), switchMap(() => this.getAllFeatures().pipe(take(1))));
+    return this.startFeaturesLoad(organizationId, context);
   }
 
   clearFeatures(): void {
+    this.featuresLoad$ = null;
+    this.featuresLoadOrganizationId = null;
     this.allFeatures$.next([]);
     this.featuresLoaded$.next(false);
     this.loadedOrganizationId = null;

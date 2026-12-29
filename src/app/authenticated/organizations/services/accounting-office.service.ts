@@ -1,8 +1,9 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable, catchError, finalize, map, of, shareReplay, switchMap, take, tap } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
 import { AccountingOfficeRequest, AccountingOfficeResponse, AccountingOfficeCheckNumberUpdateRequest, AccountingOfficeCheckNumberUpdateResponse, AccountingOfficeCheckStockUpdateRequest, AccountingOfficeCheckStockUpdateResponse, AccountingOfficeWorkOrderNoUpdateRequest, AccountingOfficeWorkOrderNoUpdateResponse, ResyncAccountingOfficePostingStatusRequest, ReopenHardClosedPostingStatusRequest, ResyncAccountingOfficeClosedPeriodResult } from '../models/accounting-office.model';
+import { FailedLoad } from '../../../shared/utils/startup-load.util';
 
 @Injectable({
   providedIn: 'root'
@@ -17,6 +18,7 @@ export class AccountingOfficeService {
   private accountingOfficesLoaded$ = new BehaviorSubject<boolean>(false);
   private loadedOrganizationId: string | null = null;
   private accountingOfficesLoad$: Observable<AccountingOfficeResponse[]> | null = null;
+  private failedLoad = new FailedLoad();
   private accountingOfficesLoadOrganizationId: string | null = null;
   private readonly controller = this.configService.config().apiUrl + 'organization/accounting-office/';
 
@@ -60,17 +62,19 @@ export class AccountingOfficeService {
   }
 
   /** GET api/organization/accounting-office; SuperAdmin may pass organizationId to scope the list. */
-  loadAllAccountingOffices(organizationId?: string): Observable<AccountingOfficeResponse[]> {
+  loadAllAccountingOffices(organizationId?: string, context?: HttpContext): Observable<AccountingOfficeResponse[]> {
     const id = organizationId?.trim() || '';
     const url = id ? `${this.controller}?organizationId=${encodeURIComponent(id)}` : this.controller;
-    return this.http.get<AccountingOfficeResponse[]>(url).pipe(
+    return this.http.get<AccountingOfficeResponse[]>(url, { context }).pipe(
       tap((rows) => {
+        this.failedLoad.clear();
         this.allAccountingOffices$.next(rows || []);
         this.accountingOfficesLoaded$.next(true);
         this.loadedOrganizationId = id;
       }),
       catchError((err: HttpErrorResponse) => {
         console.error('Accounting Office Service - Error loading all accounting offices:', err);
+        this.failedLoad.markFailed();
         this.allAccountingOffices$.next([]);
         this.accountingOfficesLoaded$.next(true);
         this.loadedOrganizationId = id;
@@ -79,14 +83,14 @@ export class AccountingOfficeService {
     );
   }
 
-  ensureAccountingOfficesLoaded(organizationId?: string): Observable<AccountingOfficeResponse[]> {
+  ensureAccountingOfficesLoaded(organizationId?: string, context?: HttpContext): Observable<AccountingOfficeResponse[]> {
     const id = organizationId?.trim() || '';
-    if (this.accountingOfficesLoaded$.value && this.loadedOrganizationId === id) {
+    if (this.accountingOfficesLoaded$.value && this.loadedOrganizationId === id && !this.failedLoad.isTimeToTryAgain()) {
       return this.getAllAccountingOffices().pipe(take(1));
     }
     if (!this.accountingOfficesLoad$ || this.accountingOfficesLoadOrganizationId !== id) {
       this.accountingOfficesLoadOrganizationId = id;
-      this.accountingOfficesLoad$ = this.loadAllAccountingOffices(id || undefined).pipe(
+      this.accountingOfficesLoad$ = this.loadAllAccountingOffices(id || undefined, context).pipe(
         take(1),
         switchMap(() => this.getAllAccountingOffices().pipe(take(1))),
         finalize(() => {
@@ -111,6 +115,7 @@ export class AccountingOfficeService {
   }
 
   clearAccountingOffices(): void {
+    this.failedLoad.clear();
     this.accountingOfficesLoad$ = null;
     this.accountingOfficesLoadOrganizationId = null;
     this.allAccountingOffices$.next([]);

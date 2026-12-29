@@ -1,8 +1,9 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable, catchError, finalize, of, shareReplay, tap } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
 import { EmailHtmlResponse } from '../models/email-html.model';
+import { FailedLoad } from '../../../shared/utils/startup-load.util';
 
 @Injectable({
   providedIn: 'root'
@@ -17,6 +18,7 @@ export class EmailHtmlService {
   private loaded = false;
   private inflightKey: string | null = null;
   private inflight$: Observable<EmailHtmlResponse | null> | null = null;
+  private failedLoad = new FailedLoad();
 
   getEmailHtml$(): Observable<EmailHtmlResponse | null> {
     return this.emailHtml$.asObservable();
@@ -26,7 +28,7 @@ export class EmailHtmlService {
     return this.loaded && this.cacheKey === this.scopeKey(organizationId, officeId);
   }
 
-  getEmailHtml(officeId?: number | null, organizationId?: string | null): Observable<EmailHtmlResponse> {
+  getEmailHtml(officeId?: number | null, organizationId?: string | null, context?: HttpContext): Observable<EmailHtmlResponse> {
     let params = new HttpParams();
     if (officeId != null && officeId > 0) {
       params = params.set('officeId', String(officeId));
@@ -34,25 +36,26 @@ export class EmailHtmlService {
     if (organizationId) {
       params = params.set('organizationId', organizationId);
     }
-    return this.http.get<EmailHtmlResponse>(this.controller, { params });
+    return this.http.get<EmailHtmlResponse>(this.controller, { params, context });
   }
 
-  ensureEmailHtmlLoaded(organizationId: string | null, officeId?: number | null): Observable<EmailHtmlResponse | null> {
+  ensureEmailHtmlLoaded(organizationId: string | null, officeId?: number | null, context?: HttpContext): Observable<EmailHtmlResponse | null> {
     const key = this.scopeKey(organizationId, officeId ?? null);
     if (!organizationId) {
       this.clearEmailHtml();
       return of(null);
     }
-    if (this.loaded && this.cacheKey === key) {
+    if (this.loaded && this.cacheKey === key && !this.failedLoad.isTimeToTryAgain()) {
       return of(this.emailHtml$.value);
     }
     if (this.inflight$ && this.inflightKey === key) {
       return this.inflight$;
     }
     this.inflightKey = key;
-    this.inflight$ = this.getEmailHtml(officeId, organizationId).pipe(
+    this.inflight$ = this.getEmailHtml(officeId, organizationId, context).pipe(
       tap(emailHtml => this.remember(organizationId, officeId ?? null, emailHtml)),
       catchError(() => {
+        this.failedLoad.markFailed();
         this.cacheKey = key;
         this.loaded = true;
         this.emailHtml$.next(null);
@@ -68,12 +71,14 @@ export class EmailHtmlService {
   }
 
   remember(organizationId: string | null, officeId: number | null, emailHtml: EmailHtmlResponse | null): void {
+    this.failedLoad.clear();
     this.cacheKey = this.scopeKey(organizationId, officeId);
     this.loaded = true;
     this.emailHtml$.next(emailHtml);
   }
 
   clearEmailHtml(): void {
+    this.failedLoad.clear();
     this.cacheKey = null;
     this.loaded = false;
     this.inflight$ = null;

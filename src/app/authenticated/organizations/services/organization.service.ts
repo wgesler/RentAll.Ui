@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
@@ -17,13 +17,13 @@ export class OrganizationService {
   private readonly controller = this.configService.config().apiUrl + 'organization/';
 
   // GET: Get all organizations
-  getOrganizations(): Observable<OrganizationResponse[]> {
-    return this.http.get<OrganizationResponse[]>(this.controller);
+  getOrganizations(context?: HttpContext): Observable<OrganizationResponse[]> {
+    return this.http.get<OrganizationResponse[]>(this.controller, { context });
   }
 
   // GET: Get organization by ID
-  getOrganizationByGuid(organizationId: string): Observable<OrganizationResponse> {
-    return this.http.get<OrganizationResponse>(this.controller + organizationId);
+  getOrganizationByGuid(organizationId: string, context?: HttpContext): Observable<OrganizationResponse> {
+    return this.http.get<OrganizationResponse>(this.controller + organizationId, { context });
   }
 
   // POST: Create a new organization
@@ -61,8 +61,8 @@ export class OrganizationService {
     return this.http.delete<void>(this.controller + organizationId + '/partners/out/' + partnerOrganizationId);
   }
 
-  getBranding(): Observable<BrandingResponse> {
-    return this.http.get<BrandingResponse>(this.controller + 'branding');
+  getBranding(context?: HttpContext): Observable<BrandingResponse> {
+    return this.http.get<BrandingResponse>(this.controller + 'branding', { context });
   }
 
   updateBranding(branding: BrandingRequest): Observable<BrandingResponse> {

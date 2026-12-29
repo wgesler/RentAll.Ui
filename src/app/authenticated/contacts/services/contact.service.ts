@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable, catchError, finalize, map, of, shareReplay, switchMap, take, tap, throwError } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
@@ -7,6 +7,7 @@ import { LeadOwnerUpdateRequest } from '../../leads/models/lead-owner.model';
 import { EntityType } from '../models/contact-enum';
 import { AppendPropertyCodeToContactsRequest, AppendPropertyCodeToContactsResponse, ContactRequest, ContactResponse, W9ExtractResponse } from '../models/contact.model';
 import { FileDetails } from '../../documents/models/document.model';
+import { FailedLoad } from '../../../shared/utils/startup-load.util';
 
 @Injectable({
     providedIn: 'root'
@@ -22,17 +23,20 @@ export class ContactService {
   private allContacts$ = new BehaviorSubject<ContactResponse[]>([]);
   private contactsLoaded$ = new BehaviorSubject<boolean>(false);
   private contactsLoad$: Observable<ContactResponse[]> | null = null;
+  private failedLoad = new FailedLoad();
 
-  loadAllContacts(): Observable<ContactResponse[]> {
+  loadAllContacts(context?: HttpContext): Observable<ContactResponse[]> {
     const url = this.controller;
-    return this.http.get<ContactResponse[]>(url).pipe(
+    return this.http.get<ContactResponse[]>(url, { context }).pipe(
       map(contacts =>(contacts || []).map(c => this.mappingService.mapContactResponse(c as unknown as Record<string, unknown>))),
       tap(contacts => {
+        this.failedLoad.clear();
         this.allContacts$.next(contacts || []);
         this.contactsLoaded$.next(true);
       }),
       catchError((err: HttpErrorResponse) => {
         console.error('Contact Service - Error loading all contacts:', err);
+        this.failedLoad.markFailed();
         this.allContacts$.next([]);
         this.contactsLoaded$.next(true);
         return of([]);
@@ -40,10 +44,10 @@ export class ContactService {
     );
   }
 
-  ensureContactsLoaded(): Observable<ContactResponse[]> {
-    if (this.contactsLoaded$.value) return this.getAllContacts().pipe(take(1));
+  ensureContactsLoaded(context?: HttpContext): Observable<ContactResponse[]> {
+    if (this.contactsLoaded$.value && !this.failedLoad.isTimeToTryAgain()) return this.getAllContacts().pipe(take(1));
     if (!this.contactsLoad$) {
-      this.contactsLoad$ = this.loadAllContacts().pipe(
+      this.contactsLoad$ = this.loadAllContacts(context).pipe(
         take(1),
         switchMap(() => this.getAllContacts().pipe(take(1))),
         finalize(() => this.contactsLoad$ = null),
@@ -73,6 +77,7 @@ export class ContactService {
   }
 
   clearContacts(): void {
+    this.failedLoad.clear();
     this.contactsLoad$ = null;
     this.allContacts$.next([]);
     this.contactsLoaded$.next(false);

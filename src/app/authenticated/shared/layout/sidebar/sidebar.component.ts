@@ -130,10 +130,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.reservationEvents.reservationSaved$.pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.refreshSecurityDepositsOutstandingBadge();
     });
-
-    if (this.authService.getIsLoggedIn()) {
-      this.refreshAttentionSummary();
-    }
   }
 
   /** Highlights the clicked item and paints it before navigating, so the click is acknowledged at once. */

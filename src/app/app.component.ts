@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit, inject, ChangeDetectorRef } from '@angula
 import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { RouterToken } from './app.routes.tokens';
 import { teardownCdkOverlayStateAfterPaint } from './shared/utils/cdk-overlay.util';
-import { BehaviorSubject, Observable, Subject, catchError, filter, finalize, forkJoin, map, of, switchMap, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, asapScheduler, catchError, distinctUntilChanged, filter, finalize, forkJoin, map, observeOn, of, switchMap, take, takeUntil } from 'rxjs';
 import { ChartOfAccountsService } from './authenticated/accounting/services/chart-of-accounts.service';
 import { CostCodesService } from './authenticated/accounting/services/cost-codes.service';
 import { ContactService } from './authenticated/contacts/services/contact.service';
@@ -19,6 +19,7 @@ import { EmailHtmlService } from './authenticated/email/services/email-html.serv
 import { FeatureResponse } from './authenticated/organizations/models/organization-feature.model';
 import { OrganizationListService } from './authenticated/organizations/services/organization-list.service';
 import { OrganizationService } from './authenticated/organizations/services/organization.service';
+import { startupRequest } from './interceptor/http-context';
 import { AuthService } from './services/auth.service';
 import { BrandingService } from './services/branding.service';
 import { CommonService } from './services/common.service';
@@ -101,8 +102,12 @@ export class AppComponent implements OnInit, OnDestroy {
     this.loadDailyQuote();
     this.loadStates();
 
-    // Prime shared application caches once. Routed feature code still loads lazily.
-    this.authService.getIsLoggedIn$().pipe(takeUntil(this.destroy$)).subscribe(isLoggedIn => {
+    // Prime shared application caches once per signed-in user. A token refresh also reports "logged in" and must not load everything again.
+    this.authService.getIsLoggedIn$().pipe(
+      map(isLoggedIn => ({ isLoggedIn, user: isLoggedIn ? this.authService.getUser() : null })),
+      distinctUntilChanged((previous, current) => previous.isLoggedIn === current.isLoggedIn && previous.user?.userId === current.user?.userId && previous.user?.organizationId === current.user?.organizationId),
+      takeUntil(this.destroy$)
+    ).subscribe(({ isLoggedIn }) => {
       if (isLoggedIn) {
         this.organizationId = this.authService.getUser()?.organizationId?.trim() ?? '';
         this.loadBranding();
@@ -138,6 +143,14 @@ export class AppComponent implements OnInit, OnDestroy {
       }
     });
 
+    // Every token refresh brings the organization's current features, so check that this program is still enabled.
+    this.authService.getIsLoggedIn$().pipe(filter(isLoggedIn => isLoggedIn), observeOn(asapScheduler), takeUntil(this.destroy$)).subscribe(() => {
+      const onLoginRoute = this.normalizePath(this.router.url) === '/login';
+      if (!onLoginRoute && this.organizationFeatureService.isFeaturesLoadedForOrganization(this.organizationId)) {
+        this.verifyMainProgramAccess();
+      }
+    });
+
     this.router.events.pipe(filter(event => event instanceof NavigationEnd), takeUntil(this.destroy$)).subscribe(event => {
       const url = (event as NavigationEnd).urlAfterRedirects;
       if (url === `/${RouterToken.Login}` || url.startsWith(`/${RouterToken.Login}?`)) {
@@ -157,7 +170,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   //#region Data Load Methods
   loadBranding(): void {
-    this.brandingService.loadBrandingForCurrentOrganization().pipe(take(1), finalize(() => {
+    this.brandingService.loadBrandingForCurrentOrganization(startupRequest()).pipe(take(1), finalize(() => {
       this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'branding');
     })).subscribe({
       next: () => {},
@@ -182,14 +195,14 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   loadContacts(): void {
-    this.contactService.ensureContactsLoaded().pipe(take(1)).subscribe({
+    this.contactService.ensureContactsLoaded(startupRequest()).pipe(take(1)).subscribe({
       next: () => {},
       error: () => {}
     });
   }
 
   loadAgents(): void {
-    this.agentService.ensureAgentsLoaded().pipe(take(1)).subscribe({
+    this.agentService.ensureAgentsLoaded(startupRequest()).pipe(take(1)).subscribe({
       next: () => {},
       error: () => {}
     });
@@ -210,20 +223,23 @@ export class AppComponent implements OnInit, OnDestroy {
       this.terminologyService.clearTerminologies();
       return;
     }
-    this.officeService.ensureOfficesLoaded(this.organizationId).pipe(
+    this.officeService.ensureOfficesLoaded(this.organizationId, startupRequest()).pipe(
       take(1),
       switchMap(offices => {
         const activeOffices = (offices || []).filter(office => office.isActive);
         return forkJoin({
-          accountingOffices: this.accountingOfficeService.ensureAccountingOfficesLoaded().pipe(take(1)),
-          features: this.organizationFeatureService.ensureFeaturesLoaded(this.organizationId).pipe(take(1))
+          accountingOffices: this.accountingOfficeService.ensureAccountingOfficesLoaded(undefined, startupRequest()).pipe(take(1)),
+          features: this.organizationFeatureService.ensureFeaturesLoaded(this.organizationId, startupRequest()).pipe(take(1))
         }).pipe(
           map(({ features }) => {
-            this.globalSelectionService.reconcileGlobalOfficeWithAvailableOffices(activeOffices);
+            // An empty list after a failed load says nothing about the user's offices, so their saved office is kept.
+            if (!this.officeService.isOfficeLoadFailed()) {
+              this.globalSelectionService.reconcileGlobalOfficeWithAvailableOffices(activeOffices);
+            }
             const templateOfficeId = activeOffices.length > 1
               ? this.globalOfficeId
               : null;
-            this.emailHtmlService.ensureEmailHtmlLoaded(this.organizationId, templateOfficeId).pipe(take(1)).subscribe();
+            this.emailHtmlService.ensureEmailHtmlLoaded(this.organizationId, templateOfficeId, startupRequest()).pipe(take(1)).subscribe();
             return features || [];
           })
         );
@@ -245,7 +261,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.propertyService.clearPropertyCodes();
       return;
     }
-    this.propertyService.ensurePropertyCodesLoaded().pipe(take(1)).subscribe({ error: () => {} });
+    this.propertyService.ensurePropertyCodesLoaded(startupRequest()).pipe(take(1)).subscribe({ error: () => {} });
   }
 
   loadReservationCodes(): void {
@@ -253,13 +269,13 @@ export class AppComponent implements OnInit, OnDestroy {
       this.reservationService.clearReservationCodes();
       return;
     }
-    this.reservationService.ensureReservationCodesLoaded().pipe(take(1)).subscribe({ error: () => {} });
+    this.reservationService.ensureReservationCodesLoaded(startupRequest()).pipe(take(1)).subscribe({ error: () => {} });
   }
 
   loadCostCodes(): void {
     forkJoin({
-      costCodes: this.costCodesService.ensureCostCodesLoaded().pipe(take(1)),
-      chartOfAccounts: this.chartOfAccountsService.ensureChartOfAccountsLoaded().pipe(take(1))
+      costCodes: this.costCodesService.ensureCostCodesLoaded(startupRequest()).pipe(take(1)),
+      chartOfAccounts: this.chartOfAccountsService.ensureChartOfAccountsLoaded(startupRequest()).pipe(take(1))
     }).pipe(take(1)).subscribe({
       next: () => {},
       error: () => {}
@@ -271,7 +287,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.terminologyService.clearTerminologies();
       return;
     }
-    this.terminologyService.ensureTerminologiesLoaded().pipe(take(1)).subscribe({ error: () => {} });
+    this.terminologyService.ensureTerminologiesLoaded(startupRequest()).pipe(take(1)).subscribe({ error: () => {} });
   }
 
   loadPropertySelectionFilterState(): void {
@@ -281,7 +297,7 @@ export class AppComponent implements OnInit, OnDestroy {
       return;
     }
     this.propertyService
-      .getPropertySelection(userId)
+      .getPropertySelection(userId, startupRequest())
       .pipe(
         take(1),
         catchError((err: { status?: number }) => {
@@ -365,7 +381,7 @@ export class AppComponent implements OnInit, OnDestroy {
     const adminUserGuid = '00000000-0000-0000-0000-000000000000';
 
     if (userGuid === adminUserGuid || this.authService.hasRole(UserGroups.SuperAdmin)) {
-      this.organizationService.getOrganizations().pipe(take(1),finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'organizations'); })).subscribe({
+      this.organizationService.getOrganizations(startupRequest()).pipe(take(1),finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'organizations'); })).subscribe({
         next: (organizations) => {
           this.organizationListService.setOrganizations(organizations);
         },
@@ -373,7 +389,7 @@ export class AppComponent implements OnInit, OnDestroy {
       });
     } else {
       // Regular user: Load and add their single organization to the list
-      this.commonService.loadOrganization();
+      this.commonService.loadOrganization(startupRequest());
       this.commonService.getOrganization().pipe(filter(org => org !== null), take(1), finalize(() => { this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'organizations'); })).subscribe({
         next: (organization) => {
           if (organization) {

@@ -1,8 +1,9 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable, catchError, finalize, of, shareReplay, switchMap, take, tap } from 'rxjs';
 import { ConfigService } from '../../../services/config.service';
 import { ChartOfAccountRequest, ChartOfAccountResponse } from '../models/chart-of-accounts.model';
+import { FailedLoad } from '../../../shared/utils/startup-load.util';
 
 @Injectable({
   providedIn: 'root'
@@ -15,9 +16,10 @@ export class ChartOfAccountsService {
   private allChartOfAccounts$ = new BehaviorSubject<ChartOfAccountResponse[]>([]);
   private chartOfAccountsLoaded$ = new BehaviorSubject<boolean>(false);
   private chartOfAccountsLoad$: Observable<ChartOfAccountResponse[]> | null = null;
+  private failedLoad = new FailedLoad();
 
-  getChartOfAccountsForAllOffices(): Observable<ChartOfAccountResponse[]> {
-    return this.http.get<ChartOfAccountResponse[]>(this.controller + 'office');
+  getChartOfAccountsForAllOffices(context?: HttpContext): Observable<ChartOfAccountResponse[]> {
+    return this.http.get<ChartOfAccountResponse[]>(this.controller + 'office', { context });
   }
 
   getChartOfAccountById(officeId: number, accountId: number): Observable<ChartOfAccountResponse> {
@@ -36,14 +38,16 @@ export class ChartOfAccountsService {
     return this.http.delete<void>(this.controller + 'office/' + officeId + '/accountId/' + accountId);
   }
 
-  loadAllChartOfAccounts(): Observable<ChartOfAccountResponse[]> {
-    return this.getChartOfAccountsForAllOffices().pipe(
+  loadAllChartOfAccounts(context?: HttpContext): Observable<ChartOfAccountResponse[]> {
+    return this.getChartOfAccountsForAllOffices(context).pipe(
       tap((accounts) => {
+        this.failedLoad.clear();
         this.allChartOfAccounts$.next(accounts || []);
         this.chartOfAccountsLoaded$.next(true);
       }),
       catchError((err: HttpErrorResponse) => {
         console.error('Chart of Accounts Service - Error loading all accounts:', err);
+        this.failedLoad.markFailed();
         this.allChartOfAccounts$.next([]);
         this.chartOfAccountsLoaded$.next(true);
         return of([]);
@@ -51,12 +55,12 @@ export class ChartOfAccountsService {
     );
   }
 
-  ensureChartOfAccountsLoaded(): Observable<ChartOfAccountResponse[]> {
-    if (this.chartOfAccountsLoaded$.value) {
+  ensureChartOfAccountsLoaded(context?: HttpContext): Observable<ChartOfAccountResponse[]> {
+    if (this.chartOfAccountsLoaded$.value && !this.failedLoad.isTimeToTryAgain()) {
       return this.getAllChartOfAccounts().pipe(take(1));
     }
     if (!this.chartOfAccountsLoad$) {
-      this.chartOfAccountsLoad$ = this.loadAllChartOfAccounts().pipe(
+      this.chartOfAccountsLoad$ = this.loadAllChartOfAccounts(context).pipe(
         take(1),
         switchMap(() => this.getAllChartOfAccounts().pipe(take(1))),
         finalize(() => this.chartOfAccountsLoad$ = null),
@@ -83,6 +87,7 @@ export class ChartOfAccountsService {
 
   /** @deprecated Use notifyChartOfAccountsChanged() */
   clearChartOfAccounts(): void {
+    this.failedLoad.clear();
     this.chartOfAccountsLoad$ = null;
     this.allChartOfAccounts$.next([]);
     this.chartOfAccountsLoaded$.next(false);

@@ -1,5 +1,6 @@
 
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpContext, HttpErrorResponse } from '@angular/common/http';
+import { SUPPRESS_GLOBAL_ERROR_TOAST } from '../../interceptor/http-context';
 import { AfterViewInit, Component, CUSTOM_ELEMENTS_SCHEMA, HostListener, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -102,7 +103,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
         if (!organizationId) {
           return of(true);
         }
-        return this.organizationFeatureService.refreshFeatures(organizationId).pipe(
+        return this.organizationFeatureService.refreshFeatures(organizationId, new HttpContext().set(SUPPRESS_GLOBAL_ERROR_TOAST, true)).pipe(
           take(1),
           map(features => {
             if (!features?.length) {

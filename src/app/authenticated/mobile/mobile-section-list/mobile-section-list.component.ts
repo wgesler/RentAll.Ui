@@ -484,7 +484,7 @@ export class MobileSectionListComponent implements OnInit, OnChanges, OnDestroy 
       return of<number[]>([]);
     }
 
-    return this.officeService.getOffices(organizationId).pipe(
+    return this.officeService.ensureOfficesLoaded(organizationId).pipe(
       map(offices => (offices || []).map(office => office.officeId).filter(id => id > 0))
     );
   }

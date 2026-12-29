@@ -61,6 +61,8 @@ export class AuthService {
     login(request: LoginRequest): Observable<AuthResponse> {
         this.isLoggingOut$.next(false);
         this.clearSensitiveData();
+        // Signing in again without signing out first must also reload the shared lists.
+        this.isLoggedIn$.next(false);
         this.clearBootstrapCaches();
         return this.http.post<AuthResponse>(this.controller + 'login', request).pipe(
             tap(() => {

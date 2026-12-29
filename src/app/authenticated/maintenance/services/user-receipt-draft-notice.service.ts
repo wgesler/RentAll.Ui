@@ -128,7 +128,7 @@ export class UserReceiptDraftNoticeService {
     organizationId: string,
     user: { userId?: string | null; firstName?: string | null; lastName?: string | null }
   ): Observable<boolean> {
-    return this.officeService.getOffices(organizationId).pipe(
+    return this.officeService.ensureOfficesLoaded(organizationId).pipe(
       take(1),
       switchMap(offices => {
         const officeIds = (offices || []).map(office => office.officeId).filter(id => id > 0);
