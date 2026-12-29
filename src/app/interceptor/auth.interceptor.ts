@@ -40,36 +40,15 @@ function extractApiErrorMessage(error: HttpErrorResponse): string | null {
       return altMessage.trim();
     }
 
-    const title = (errorData as any).title;
-    if (typeof title === 'string' && title.trim()) {
-      const detail = (errorData as any).detail;
-      if (typeof detail === 'string' && detail.trim()) {
-        return `${title.trim()}: ${detail.trim()}`;
-      }
-      return title.trim();
-    }
-
-    const detailOnly = (errorData as any).detail;
-    if (typeof detailOnly === 'string' && detailOnly.trim()) {
-      return detailOnly.trim();
-    }
-
+    // The server could not read the data that was sent. Its own title and field list are technical, so they are not shown.
     const errors = (errorData as any).errors;
     if (errors && typeof errors === 'object') {
-      const flattened: string[] = [];
-      for (const key of Object.keys(errors)) {
-        const value = errors[key];
-        if (Array.isArray(value)) {
-          flattened.push(...value
-            .filter(item => typeof item === 'string' && item.trim())
-            .map(item => `${key}: ${String(item).trim()}`));
-        } else if (typeof value === 'string' && value.trim()) {
-          flattened.push(`${key}: ${value.trim()}`);
-        }
-      }
-      if (flattened.length > 0) {
-        return flattened.join(' | ');
-      }
+      return CommonMessage.InvalidData;
+    }
+
+    const detail = (errorData as any).detail;
+    if (typeof detail === 'string' && detail.trim()) {
+      return detail.trim();
     }
   }
 
@@ -102,16 +81,19 @@ function rejectDeniedRequest(req: HttpRequest<PurposefulAny>, error: HttpErrorRe
 
 function showErrorToast(error: HttpErrorResponse, toastrService: ToastrService, title: string = CommonMessage.Error, appendTryAgain: boolean = false): void {
   const apiMessage = extractApiErrorMessage(error);
-  if (apiMessage) {
+  if (apiMessage && apiMessage !== CommonMessage.RequestFailed) {
     const message = appendTryAgain ? apiMessage + CommonMessage.TryAgain : apiMessage;
     toastrService.error(message, title);
     return;
   }
 
-  // Keep fallback user-facing output generic; never leak transport objects to the UI.
-  const statusPart = error.status ? `HTTP ${error.status}${error.statusText ? ` ${error.statusText}` : ''}` : CommonMessage.Unexpected;
-  const finalMessage = appendTryAgain ? statusPart + CommonMessage.TryAgain : statusPart;
-  toastrService.error(finalMessage, title);
+  if (!apiMessage && (error.status === 401 || error.status === 403)) {
+    toastrService.error(CommonMessage.NoAccess, CommonMessage.Error);
+    return;
+  }
+
+  // The API sends RequestFailed for a database failure, whatever the status. Otherwise the server gave no reason. Never show status codes.
+  toastrService.error(CommonMessage.RequestFailed + CommonMessage.TryAgain, apiMessage ? CommonMessage.ServiceError : title);
 }
 
 function addToken(req: HttpRequest<PurposefulAny>, authService: AuthService): HttpRequest<PurposefulAny> {

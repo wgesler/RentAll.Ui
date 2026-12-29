@@ -83,7 +83,7 @@ export class MobileDocumentViewPageComponent implements OnInit, OnDestroy {
     const fromEmail = (user?.email || '').trim();
     const fromName = `${user?.firstName || ''} ${user?.lastName || ''}`.trim();
     if (!fromEmail || !fromName) {
-      this.toastr.warning('Current user email sender information is not available.', CommonMessage.Error);
+      this.toastr.warning('Your email information is not available. Please contact your administrator.', CommonMessage.Error);
       return;
     }
     const file = this.attachmentFileContent(this.document);
@@ -109,7 +109,7 @@ export class MobileDocumentViewPageComponent implements OnInit, OnDestroy {
           contentType: this.document.contentType || this.document.fileDetails?.contentType || 'application/pdf',
           file
         },
-        errorMessage: 'Error sending email. Please try again.'
+        errorMessage: 'The email could not be sent. Please try again later, or contact your administrator.'
       },
       documentConfig: {
         previewIframeHtml: ' ',

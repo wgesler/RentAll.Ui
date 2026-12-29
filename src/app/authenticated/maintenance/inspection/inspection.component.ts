@@ -2543,13 +2543,13 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
     const fromEmail = (this.user?.email || '').trim();
     const fromName = `${this.user?.firstName || ''} ${this.user?.lastName || ''}`.trim();
     if (!fromEmail || !fromName) {
-      this.toastr.warning('Current user email sender information is not available.', CommonMessage.Error);
+      this.toastr.warning('Your email information is not available. Please contact your administrator.', CommonMessage.Error);
       return;
     }
     const organizationId = this.property.organizationId || this.user?.organizationId || '';
     const officeId = this.property.officeId;
     if (!organizationId || !officeId) {
-      this.toastr.warning('Organization or Office not available', CommonMessage.Error);
+      this.toastr.warning('The organization or office is not available. Please select an office.', CommonMessage.Error);
       return;
     }
     const html = this.buildChecklistPdfHtml('Inspection Checklist');
@@ -2581,7 +2581,7 @@ export class InspectionComponent implements OnChanges, OnDestroy, OnInit {
           contentType: 'application/pdf',
           file: ''
         },
-        errorMessage: 'Error sending email. Please try again.'
+        errorMessage: 'The email could not be sent. Please try again later, or contact your administrator.'
       },
       documentConfig: {
         previewIframeHtml: html,

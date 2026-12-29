@@ -1045,7 +1045,7 @@ export class PropertyWelcomeLetterComponent extends BaseDocumentComponent implem
       fileName: fileName,
       documentType: DocumentType.PropertyLetter,
       noPreviewMessage: 'Please select an office and reservation to generate the welcome letter',
-      noSelectionMessage: 'Organization or Office not available'
+      noSelectionMessage: 'The organization or office is not available. Please select an office.'
     };
 
     await super.onDownload(downloadConfig);

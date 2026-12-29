@@ -273,8 +273,8 @@ export class DialogChecklistIssuesComponent extends BaseDocumentComponent {
       fileName: this.getReportFileName('pdf'),
       documentType: DocumentType.Inspection,
       noPreviewMessage: 'No preview available to download.',
-      noSelectionMessage: 'Organization or Office not available',
-      errorMessage: 'Error generating PDF. Please try again.'
+      noSelectionMessage: 'The organization or office is not available. Please select an office.',
+      errorMessage: 'The PDF could not be created. Please try again later, or contact your administrator.'
     });
   }
 
@@ -309,7 +309,7 @@ export class DialogChecklistIssuesComponent extends BaseDocumentComponent {
         contentType: 'application/pdf',
         file: ''
       },
-      errorMessage: 'Error sending email. Please try again.'
+      errorMessage: 'The email could not be sent. Please try again later, or contact your administrator.'
     };
 
     this.emailCreateDraftService.setDraft({

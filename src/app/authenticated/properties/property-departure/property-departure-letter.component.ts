@@ -1049,7 +1049,7 @@ export class PropertyDepartureLetterComponent extends BaseDocumentComponent impl
       fileName: fileName,
       documentType: DocumentType.PropertyLetter,
       noPreviewMessage: 'Please select an office and reservation to generate the departure letter',
-      noSelectionMessage: 'Organization or Office not available'
+      noSelectionMessage: 'The organization or office is not available. Please select an office.'
     };
 
     await super.onDownload(downloadConfig);

@@ -197,7 +197,7 @@ export class AlertComponent implements OnInit, OnChanges, OnDestroy {
         this.router.navigateByUrl(RouterUrl.EmailList);
       },
       error: () => {
-        this.toastr.error('Failed to save alert', CommonMessage.Error);
+        this.toastr.error('The alert could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
         this.isSubmitting = false;
       }
     });

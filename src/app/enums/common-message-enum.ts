@@ -4,7 +4,9 @@ export enum CommonMessage {
 	ServiceError = 'Service Error',
 	Unauthorized = 'Unauthorized',
 	TryAgain = ' Please try again later, or contact your administrator.',
-	Unexpected = 'An unexpected error has occurred.',
+	RequestFailed = 'RentAll was unable to complete your request.',
+	InvalidData = 'Some of the information entered is not valid. Please review it and try again.',
+	NoAccess = 'You do not have access to do this. Please contact your administrator.',
 	SessionTimeout = 'Your session has expired. Please log in again.',
 	UnauthorizedAction = 'You are not authorized to perform this action.'
   }

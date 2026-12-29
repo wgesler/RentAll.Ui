@@ -1682,7 +1682,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
     const organizationId = (currentUser?.organizationId || '').trim();
     const selectedOfficeId = this.resolveEmailOfficeId();
     if (!fromEmail || !fromName) {
-      this.toastr.warning('Current user email sender information is not available.', CommonMessage.Error);
+      this.toastr.warning('Your email information is not available. Please contact your administrator.', CommonMessage.Error);
       return;
     }
     if (!organizationId || selectedOfficeId == null) {
@@ -1717,7 +1717,7 @@ export class ReceiptsListComponent implements OnInit, OnChanges, OnDestroy {
         contentType: 'application/pdf',
         file: ''
       },
-      errorMessage: 'Error sending email. Please try again.'
+      errorMessage: 'The email could not be sent. Please try again later, or contact your administrator.'
     };
     const documentConfig: DocumentConfig = {
       previewIframeHtml: listHtml,

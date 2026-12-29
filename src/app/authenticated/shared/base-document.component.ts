@@ -88,7 +88,7 @@ export abstract class BaseDocumentComponent {
       },
       error: (error: HttpErrorResponse) => {
         this.setDownloading(false);
-        const errorMsg = downloadConfig.errorMessage || 'Error generating PDF. Please try again.';
+        const errorMsg = downloadConfig.errorMessage || 'The PDF could not be created. Please try again later, or contact your administrator.';
         this.toastr.error(errorMsg, 'Error');
         console.error('PDF generation error:', error);
       }
@@ -116,26 +116,26 @@ export abstract class BaseDocumentComponent {
     const config = this.getDocumentConfig();
 
     if (!config.previewIframeHtml) {
-      this.toastr.warning('No preview available to email.', 'No Preview');
+      this.toastr.warning('There is no document to email. Please generate the document first.', 'No Preview');
       return;
     }
 
     if (!config.organizationId || !config.selectedOfficeId) {
-      this.toastr.warning('Organization or Office not available', 'No Selection');
+      this.toastr.warning('The organization or office is not available. Please select an office.', 'No Selection');
       return;
     }
 
     const fromEmail = emailConfig?.fromEmail?.trim() || '';
     const fromName = emailConfig?.fromName?.trim() || '';
     if (!fromEmail || !fromName) {
-      this.toastr.warning('Current user email sender information is not available.', 'No Sender');
+      this.toastr.warning('Your email information is not available. Please contact your administrator.', 'No Sender');
       return;
     }
 
     const toEmail = emailConfig?.toEmail?.trim() || '';
     const toName = emailConfig?.toName?.trim() || '';
     if (!toEmail || !toName) {
-      this.toastr.warning('Recipient email information is missing.', 'No Email');
+      this.toastr.warning("The recipient's email is missing. Please add it and try again.", 'No Email');
       return;
     }
 
@@ -162,7 +162,7 @@ export abstract class BaseDocumentComponent {
       );
       this.toastr.success('Email sent successfully.', 'Success');
     } catch (error) {
-      const errorMsg = emailConfig.errorMessage || 'Error sending email. Please try again.';
+      const errorMsg = emailConfig.errorMessage || 'The email could not be sent. Please try again later, or contact your administrator.';
       this.toastr.error(errorMsg, 'Error');
     }
   }
@@ -175,12 +175,12 @@ export abstract class BaseDocumentComponent {
     const config = this.getDocumentConfig();
 
     if (!config.previewIframeHtml) {
-      this.toastr.warning('No preview available to send for signature.', 'No Preview');
+      this.toastr.warning('There is no document to send for signature. Please generate the document first.', 'No Preview');
       return;
     }
 
     if (!config.organizationId || !config.selectedOfficeId) {
-      this.toastr.warning('Organization or Office not available', 'No Selection');
+      this.toastr.warning('The organization or office is not available. Please select an office.', 'No Selection');
       return;
     }
 
@@ -193,13 +193,13 @@ export abstract class BaseDocumentComponent {
       .filter(signer => signer.email && signer.name);
 
     if (signers.length === 0) {
-      this.toastr.warning('Signer email information is missing.', 'No Signer');
+      this.toastr.warning("The signer's email is missing. Please add it and try again.", 'No Signer');
       return;
     }
 
     const subject = docuSignConfig?.subject?.trim() || '';
     if (!subject) {
-      this.toastr.warning('Email subject is required for DocuSign.', 'No Subject');
+      this.toastr.warning('Email subject is required.', 'No Subject');
       return;
     }
 
@@ -207,7 +207,7 @@ export abstract class BaseDocumentComponent {
     const senderEmail = currentUser?.email?.trim() || '';
     const senderName = `${currentUser?.firstName || ''} ${currentUser?.lastName || ''}`.trim();
     if (!senderEmail || !senderName) {
-      this.toastr.warning('Current user email sender information is not available.', 'No Sender');
+      this.toastr.warning('Your email information is not available. Please contact your administrator.', 'No Sender');
       return;
     }
 
@@ -256,7 +256,7 @@ export abstract class BaseDocumentComponent {
       const senderViewUrl = this.resolveDocuSignSenderViewUrl(response);
       if (!senderViewUrl) {
         docuSignWindow.close();
-        this.toastr.warning('DocuSign draft was created, but no sender view URL was returned.', 'DocuSign');
+        this.toastr.warning('The DocuSign draft was created, but it could not be opened. Please open it from DocuSign.', 'DocuSign');
         return;
       }
 
@@ -264,7 +264,7 @@ export abstract class BaseDocumentComponent {
       this.toastr.success('DocuSign opened in a new tab. Place signature fields, then send the envelope.', 'Success');
     } catch (error) {
       docuSignWindow.close();
-      const fallbackMsg = docuSignConfig.errorMessage || 'Error sending document for signature. Please try again.';
+      const fallbackMsg = docuSignConfig.errorMessage || 'The document could not be sent for signature. Please try again later, or contact your administrator.';
       this.handleDocuSignError(error, fallbackMsg);
     } finally {
       this.isSendingDocuSign = false;

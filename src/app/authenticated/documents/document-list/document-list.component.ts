@@ -683,7 +683,7 @@ resolveOfficeIdsForRequest(): number[] {
     const fromEmail = (user?.email || '').trim();
     const fromName = `${user?.firstName || ''} ${user?.lastName || ''}`.trim();
     if (!fromEmail || !fromName) {
-      this.toastr.warning('Current user email sender information is not available.', CommonMessage.Error);
+      this.toastr.warning('Your email information is not available. Please contact your administrator.', CommonMessage.Error);
       return;
     }
 
@@ -713,7 +713,7 @@ resolveOfficeIdsForRequest(): number[] {
               contentType: documentResponse.contentType || documentResponse.fileDetails?.contentType || doc.contentType || 'application/pdf',
               file
             },
-            errorMessage: 'Error sending email. Please try again.'
+            errorMessage: 'The email could not be sent. Please try again later, or contact your administrator.'
           },
           documentConfig: {
             previewIframeHtml: ' ',

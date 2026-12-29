@@ -155,7 +155,7 @@ export class EmailCreateComponent implements OnInit, OnDestroy {
       this.toastr.success('Email sent successfully.', 'Success');
       this.navigateBackAndClear();
     } catch {
-      this.toastr.error(this.draft.emailConfig.errorMessage || 'Error sending email. Please try again.', 'Error');
+      this.toastr.error(this.draft.emailConfig.errorMessage || 'The email could not be sent. Please try again later, or contact your administrator.', 'Error');
     } finally {
       this.isSending = false;
     }
@@ -370,22 +370,22 @@ export class EmailCreateComponent implements OnInit, OnDestroy {
 
   isValidDraft(draft: EmailCreateDraft, emailConfig: EmailConfig): boolean {
     if (emailConfig.includeDocumentAttachment !== false && !draft.documentConfig.previewIframeHtml) {
-      this.toastr.warning('No preview available to email.', 'No Preview');
+      this.toastr.warning('There is no document to email. Please generate the document first.', 'No Preview');
       return false;
     }
 
     if (!draft.documentConfig.organizationId || !draft.documentConfig.selectedOfficeId) {
-      this.toastr.warning('Organization or Office not available', 'No Selection');
+      this.toastr.warning('The organization or office is not available. Please select an office.', 'No Selection');
       return false;
     }
 
     if (!emailConfig.fromEmail || !emailConfig.fromName) {
-      this.toastr.warning('Current user email sender information is not available.', 'No Sender');
+      this.toastr.warning('Your email information is not available. Please contact your administrator.', 'No Sender');
       return false;
     }
 
     if (!emailConfig.toEmail || !emailConfig.toName) {
-      this.toastr.warning('Recipient email information is missing.', 'No Email');
+      this.toastr.warning("The recipient's email is missing. Please add it and try again.", 'No Email');
       return false;
     }
 

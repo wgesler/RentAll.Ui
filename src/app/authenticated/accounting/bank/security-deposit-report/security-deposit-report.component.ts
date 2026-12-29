@@ -502,7 +502,7 @@ export class SecurityDepositReportComponent extends BaseDocumentComponent implem
     const toEmail = this.getRecipientEmail();
     const toName = this.getRecipientName();
     if (!toEmail || !toName) {
-      this.toastr.warning('Recipient email information is missing.', 'No Email');
+      this.toastr.warning("The recipient's email is missing. Please add it and try again.", 'No Email');
       return;
     }
 

@@ -2405,7 +2405,7 @@ export class LeaseComponent extends BaseDocumentComponent implements OnInit, OnD
       fileName: fileName,
       documentType: DocumentType.ReservationLease,
       noPreviewMessage: 'Please select an office and reservation to generate the lease',
-      noSelectionMessage: 'Organization or Office not available'
+      noSelectionMessage: 'The organization or office is not available. Please select an office.'
     };
 
     await super.onDownload(downloadConfig);

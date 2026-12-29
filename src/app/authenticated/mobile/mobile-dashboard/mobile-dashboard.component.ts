@@ -491,7 +491,7 @@ export class MobileDashboardComponent extends PropertyMaintenanceBase implements
     const fromName = `${currentUser?.firstName || ''} ${currentUser?.lastName || ''}`.trim();
     const fromPhone = this.formatterService.phoneNumber(currentUser?.phone || '') || '';
     if (!fromEmail || !fromName) {
-      this.toastr.warning('Current user email sender information is not available.', CommonMessage.Error);
+      this.toastr.warning('Your email information is not available. Please contact your administrator.', CommonMessage.Error);
       return;
     }
 

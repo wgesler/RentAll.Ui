@@ -330,7 +330,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
     const organizationId = this.authService.getUser()?.organizationId?.trim() || '';
     const officeId = this.selectedOffice?.officeId ?? this.headerOfficeId ?? this.authService.getUser()?.defaultOfficeId ?? null;
     if (!organizationId || officeId == null) {
-      this.toastr.warning('Organization or Office not available', 'Missing Selection');
+      this.toastr.warning('The organization or office is not available. Please select an office.', 'Missing Selection');
       return;
     }
 
@@ -923,7 +923,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
     const fromEmail = currentUser?.email || '';
     const fromName = `${currentUser?.firstName || ''} ${currentUser?.lastName || ''}`.trim();
     if (!fromEmail || !fromName) {
-      this.toastr.warning('Current user email sender information is not available.', 'No Sender');
+      this.toastr.warning('Your email information is not available. Please contact your administrator.', 'No Sender');
       return;
     }
 
@@ -989,7 +989,7 @@ export class QuoteCreateComponent extends BaseDocumentComponent implements OnIni
       fileName,
       documentType: DocumentType.Quote,
       noPreviewMessage: 'Please load quote preview before downloading.',
-      noSelectionMessage: 'Organization or Office not available'
+      noSelectionMessage: 'The organization or office is not available. Please select an office.'
     };
     await super.onDownload(downloadConfig);
   }

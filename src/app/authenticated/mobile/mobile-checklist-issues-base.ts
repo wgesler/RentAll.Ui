@@ -115,7 +115,7 @@ export abstract class MobileChecklistIssuesBase extends BaseDocumentComponent {
         contentType: 'application/pdf',
         file: ''
       },
-      errorMessage: 'Error sending email. Please try again.'
+      errorMessage: 'The email could not be sent. Please try again later, or contact your administrator.'
     };
 
     this.emailCreateDraftService.setDraft({

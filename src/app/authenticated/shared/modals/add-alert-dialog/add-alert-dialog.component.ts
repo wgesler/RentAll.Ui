@@ -77,7 +77,7 @@ export class AddAlertDialogComponent implements OnInit, OnDestroy {
     const value = this.form.getRawValue();
     const officeId = Number(value.officeId || 0);
     if (!officeId) {
-      this.toastr.error('Office is required', CommonMessage.Error);
+      this.toastr.error('Office is required.', CommonMessage.Error);
       return;
     }
 
@@ -120,7 +120,7 @@ export class AddAlertDialogComponent implements OnInit, OnDestroy {
         this.dialogRef.close(true);
       },
       error: () => {
-        this.toastr.error('Failed to save alert', CommonMessage.Error);
+        this.toastr.error('The alert could not be saved. Please try again later, or contact your administrator.', CommonMessage.Error);
       }
     });
   }
