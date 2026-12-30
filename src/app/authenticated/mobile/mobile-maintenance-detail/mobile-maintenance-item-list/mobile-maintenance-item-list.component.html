@@ -23,7 +23,7 @@
         <div class="mobile-maintenance-line-empty">No maintenance items found for this property.</div>
       } @else {
         @for (row of rows; track trackByRowId($index, row); let rowIndex = $index) {
-          <div class="mobile-maintenance-line-card">
+          <div class="mobile-maintenance-line-card" [attr.data-row-id]="row.rowId">
             <div class="mobile-maintenance-line-card-header">
               <span class="mobile-maintenance-line-no">No: {{ rowIndex + 1 }}</span>
               <button

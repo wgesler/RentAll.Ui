@@ -91,6 +91,7 @@ export class PreBillingReportComponent implements OnInit, OnChanges, OnDestroy {
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['preBillingReport']));
   destroy$ = new Subject<void>();
+  reportLoadCancel$ = new Subject<void>();
 
   //#region Pre-Billing Report
   ngOnInit(): void {
@@ -176,12 +177,15 @@ export class PreBillingReportComponent implements OnInit, OnChanges, OnDestroy {
 
     const billingMonth = this.resolveBillingMonth();
     this.isServiceError = false;
+    // A newer load replaces any load still running, so a slow earlier office or date never overwrites the latest one.
+    this.reportLoadCancel$.next();
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'preBillingReport');
 
     this.invoiceService.searchPreBillingInvoices({ officeIds, billingMonth }).pipe(take(1), finalize(() => {
         this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'preBillingReport');
         this.markViewForCheck();
       }),
-      takeUntil(this.destroy$)
+      takeUntil(this.reportLoadCancel$), takeUntil(this.destroy$)
     ).subscribe({
       next: invoices => {
         this.invoices = invoices ?? [];
@@ -569,6 +573,7 @@ export class PreBillingReportComponent implements OnInit, OnChanges, OnDestroy {
     this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'preBillingReport');
     this.destroy$.next();
     this.destroy$.complete();
+    this.reportLoadCancel$.complete();
     this.itemsToLoad$.complete();
   }
   //#endregion

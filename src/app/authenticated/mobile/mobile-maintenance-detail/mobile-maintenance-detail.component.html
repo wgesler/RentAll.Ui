@@ -32,9 +32,8 @@
           #itemList
           [maintenanceItems]="maintenanceItems"
           [isLoading]="!isPageReady"
-          [isSaving]="isSavingMaintenanceItems || isSaving"
+          [isSaving]="isSavingAny"
           [property]="property"
-          (deleteExisting)="onMaintenanceItemDelete($event)"
           (saveChanges)="onMaintenanceItemSaveChanges($event)"
           (saveRequested)="saveAllMaintenance()" />
       </mat-expansion-panel>
@@ -47,9 +46,8 @@
           #applianceList
           [appliances]="appliances"
           [isLoading]="!isPageReady"
-          [isSaving]="isSavingAppliances || isSaving"
+          [isSaving]="isSavingAny"
           [property]="property"
-          (deleteExisting)="onApplianceDelete($event)"
           (saveChanges)="onApplianceSaveChanges($event)"
           (saveRequested)="saveAllMaintenance()" />
       </mat-expansion-panel>
@@ -62,9 +60,8 @@
           #utilityList
           [utilities]="utilities"
           [isLoading]="!isPageReady"
-          [isSaving]="isSavingUtilities || isSaving"
+          [isSaving]="isSavingAny"
           [property]="property"
-          (deleteExisting)="onUtilityDelete($event)"
           (saveChanges)="onUtilitySaveChanges($event)"
           (saveRequested)="saveAllMaintenance()" />
       </mat-expansion-panel>

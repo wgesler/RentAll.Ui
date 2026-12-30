@@ -91,6 +91,7 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
   isPageReady = false;
   itemsToLoad$ = new BehaviorSubject<Set<string>>(new Set(['missingInvoiceReport']));
   destroy$ = new Subject<void>();
+  reportLoadCancel$ = new Subject<void>();
 
   //#region Missing Invoice Report
   ngOnInit(): void {
@@ -176,6 +177,9 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
     }
 
     this.isServiceError = false;
+    // A newer load replaces any load still running, so a slow earlier office or date never overwrites the latest one.
+    this.reportLoadCancel$.next();
+    this.utilityService.addLoadItem(this.itemsToLoad$, 'missingInvoiceReport');
 
     this.invoiceService.searchMissingInvoices({ officeIds, startDate: this.startDate, endDate: this.endDate }).pipe(
       take(1),
@@ -183,6 +187,7 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
         this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'missingInvoiceReport');
         this.markViewForCheck();
       }),
+      takeUntil(this.reportLoadCancel$),
       takeUntil(this.destroy$)
     ).subscribe({
       next: invoices => {
@@ -616,6 +621,7 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
     this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'missingInvoiceReport');
     this.destroy$.next();
     this.destroy$.complete();
+    this.reportLoadCancel$.complete();
     this.itemsToLoad$.complete();
   }
   //#endregion
