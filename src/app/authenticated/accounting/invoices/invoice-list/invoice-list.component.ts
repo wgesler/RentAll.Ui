@@ -841,7 +841,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   loadTenantIncidentalsForInvoices(): void {
     const reservationIds = [...new Set(this.allInvoices
       .filter(invoice => !!invoice.reservationId && !this.tenantIncidentalsByReservationId.has(invoice.reservationId)
-        && !!getTenantInvoiceContactId(invoice, this.reservations.find(r => r.reservationId === invoice.reservationId)))
+        && !!getTenantInvoiceContactId(invoice))
       .map(invoice => invoice.reservationId as string))];
     if (reservationIds.length === 0) {
       return;
@@ -857,7 +857,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   /** CC / ACH action: charge the payer's card or bank account on file, starting from this invoice's balance due. */
   chargeInvoiceCardOnFile(row: InvoiceListDisplayRow): void {
     const reservation = this.reservations.find(r => r.reservationId === row?.reservationId);
-    this.invoiceChargeService.chargeInvoiceOnFile({ invoiceId: row.invoiceId, reservationId: row.reservationId, contactId: row.contactId, dueAmount: Number(row.dueAmountValue) || 0, chargeBadge: row.chargeBadge ?? null, reservation }).pipe(take(1)).subscribe(approved => {
+    this.invoiceChargeService.chargeInvoiceOnFile({ invoiceId: row.invoiceId, reservationId: row.reservationId, contactId: row.contactId, invoiceKindId: row.invoiceKindId, dueAmount: Number(row.dueAmountValue) || 0, chargeBadge: row.chargeBadge ?? null, reservation }).pipe(take(1)).subscribe(approved => {
       if (approved) {
         this.loadInvoicesForCurrentSearchCriteria(true);
       }
@@ -920,7 +920,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
   /** Who pays an invoice: the Tenant Incidentals tenant for a tenant invoice, otherwise the invoice's contact (the company). */
   getInvoicePayerContactId(row: InvoiceListDisplayRow): string | null {
     const reservation = this.reservations.find(r => r.reservationId === row.reservationId);
-    return getTenantInvoiceContactId(row, reservation) || (row.contactId || '').trim() || (reservation?.companyId || '').trim() || null;
+    return getTenantInvoiceContactId(row) || (row.contactId || '').trim() || (reservation?.companyId || '').trim() || null;
   }
 
   /**
@@ -957,7 +957,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy, OnChanges {
     const reservationCode = reservation?.reservationCode || '';
     const invoiceCode = rows.map(item => item.invoiceCode || '').filter(code => !!code).join(', ');
     const invoiceIds = rows.map(item => item.invoiceId);
-    const contactId = getTenantInvoiceContactId(row, reservation);
+    const contactId = getTenantInvoiceContactId(row);
     const isAch = row.chargeBadge === 'ACH';
     // Each result carries the same receipt the row's CC / ACH action shows.
     const toResult = (receipt: ChargeCardResultDialogData): ProcessPaymentResult => {

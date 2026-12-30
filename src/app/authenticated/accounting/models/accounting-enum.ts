@@ -1040,6 +1040,33 @@ export function getPaymentTypeLabel(
 //#endregion
 
 //#region PaymentKind
+export enum InvoiceKind {
+  Standard = 0,
+  TenantIncidentals = 1,
+  Manual = 2,
+  Referral = 3,
+  WorkOrder = 4
+}
+
+export const InvoiceKindLabels: { value: InvoiceKind; label: string }[] = [
+  { value: InvoiceKind.Standard, label: 'Standard' },
+  { value: InvoiceKind.TenantIncidentals, label: 'Tenant Incidentals' },
+  { value: InvoiceKind.Manual, label: 'Manual' },
+  { value: InvoiceKind.Referral, label: 'Referral' },
+  { value: InvoiceKind.WorkOrder, label: 'Work Order' }
+];
+
+export function getInvoiceKind(invoiceKindId: number | undefined | null): string {
+  if (invoiceKindId === undefined || invoiceKindId === null) {
+    return '';
+  }
+  return InvoiceKindLabels.find(option => option.value === invoiceKindId)?.label ?? '';
+}
+
+export function getInvoiceKinds(): { value: number; label: string }[] {
+  return InvoiceKindLabels.map(({ value, label }) => ({ value, label }));
+}
+
 export enum PaymentKind {
   Invoice = 0,
   Bill = 1,

@@ -11,6 +11,8 @@ export interface PreBillingInvoiceSearchRequest {
 /** Body for POST accounting/invoice/missing/search — matches API GetMissingInvoicesDto. */
 export interface MissingInvoiceSearchRequest {
   officeIds: number[];
+  startDate?: string | null;
+  endDate?: string | null;
 }
 
 /** Body for POST accounting/invoice/reservation/preview-all/search — matches API GetReservationInvoicePreviewsDto. */
@@ -113,6 +115,7 @@ export interface InvoiceRequest {
   totalAmount: number;
   paidAmount: number;
   notes?: string | null;
+  invoiceKindId?: number;
   isActive: boolean;
   ledgerLines?: LedgerLineRequest[];
   refreshExchangeRate?: boolean;
@@ -151,6 +154,7 @@ export interface InvoiceResponse {
   exchangeRateDate?: string | null;
   exchangeRateRetrievedOn?: string | null;
   notes?: string | null;
+  invoiceKindId?: number;
   ledgerLines: LedgerLineResponse[];
   isActive: boolean;
   createdOn: string;
@@ -361,6 +365,7 @@ export interface InvoiceChargeRequest {
   invoiceId: string;
   reservationId: string | null | undefined;
   contactId: string | null | undefined;
+  invoiceKindId?: number;
   dueAmount: number;
   chargeBadge: InvoiceChargeBadge;
   reservation: Pick<ReservationResponse, 'reservationCode' | 'companyId' | 'reservationTypeId'> | null | undefined;

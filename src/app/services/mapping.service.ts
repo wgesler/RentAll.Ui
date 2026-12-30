@@ -34,7 +34,7 @@ import { ReceiptDraftSourceFlags } from '../authenticated/maintenance/models/mai
 import { ReceiptDisplayList, ReceiptPrefill, ReceiptRequest, ReceiptResponse, ReceiptSplitDetailLineDisplay, Split } from '../authenticated/maintenance/models/receipt.model';
 import { DepositDisplayList, DepositRequest, DepositResponse, DepositSplit } from '../authenticated/accounting/models/deposit.model';
 import { CreatePaymentWithInvoiceAllocationsRequest, OwnerOwedAllocationOption, PaymentBillAllocation, PaymentDisplayList, PaymentLedgerLine, PaymentOwnerAllocation, PaymentResponse, UpdatePaymentBillRequest, UpdatePaymentInvoiceRequest } from '../authenticated/accounting/models/payment.model';
-import { Currency, PaymentKind, getCurrency, getInvoiceMethods, getPaymentKind, getPaymentTypeLabel } from '../authenticated/accounting/models/accounting-enum';
+import { Currency, InvoiceKind, PaymentKind, getCurrency, getInvoiceMethods, getPaymentKind, getPaymentTypeLabel } from '../authenticated/accounting/models/accounting-enum';
 import { TransferDisplayList, TransferFlatReportAccountIds, TransferFlatReportRowDisplay, TransferReportLineAllocationResponse, TransferRequest, TransferResponse, TransferSplit } from '../authenticated/accounting/models/transfer.model';
 import { getReceiptType, getWorkOrderType, ReceiptType } from '../authenticated/maintenance/models/maintenance-enums';
 import { WorkOrderDisplayList, WorkOrderRequest, WorkOrderResponse } from '../authenticated/maintenance/models/work-order.model';
@@ -1361,6 +1361,7 @@ resolveJournalEntryLineSourceDisplay(
       totalAmount: Number(invoice.totalAmount) || 0,
       paidAmount: 0,
       notes: invoice.notes ?? null,
+      invoiceKindId: invoice.invoiceKindId ?? InvoiceKind.Standard,
       isActive: true,
       ledgerLines
     };

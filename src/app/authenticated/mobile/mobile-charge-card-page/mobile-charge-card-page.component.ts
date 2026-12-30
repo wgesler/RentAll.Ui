@@ -145,7 +145,7 @@ export class MobileChargeCardPageComponent implements OnInit, OnDestroy {
         this.invoice = invoice;
         this.reservation = reservation;
         this.chargeBadge = this.invoiceChargeService.getChargeBadge(invoice, reservation, tenantIncidentals);
-        this.contactId = this.invoiceChargeService.getChargeContactId(invoice, reservation);
+        this.contactId = this.invoiceChargeService.getChargeContactId(invoice);
         return this.chargeBadge === 'CC' ? this.paymentGatewayService.getChargeCardOnFileOptions(this.reservationId, this.contactId).pipe(catchError(() => {
           this.cardsError = 'The cards on file could not be loaded. Please try again later, or contact your administrator.';
           return of(null);

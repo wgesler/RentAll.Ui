@@ -306,7 +306,7 @@ export class AccountingShellComponent implements OnInit, OnDestroy {
   preBillingInvoiceDraft: InvoiceResponse | null = null;
   preBillingInvoiceEditorInstance = 0;
   missingInvoiceOfficeIds: number[] = [];
-  missingInvoiceStartDate: Date | null = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  missingInvoiceStartDate: Date | null = null;
   missingInvoiceEndDate: Date | null = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0);
   missingInvoiceRefreshTrigger = 0;
   showMissingInvoiceEditor = false;
@@ -4772,13 +4772,16 @@ persistPinnedTopBarIfActive(): void {
   onMissingInvoiceDateChange(changedField: 'start' | 'end'): void {
     const startDate = this.missingInvoiceStartDate;
     const endDate = this.missingInvoiceEndDate;
-    if (!startDate || !endDate || startDate.getTime() <= endDate.getTime()) {
+    if (changedField === 'start') {
+      if (startDate) {
+        const lastDayOfStartMonth = new Date(startDate.getFullYear(), startDate.getMonth() + 1, 0);
+        lastDayOfStartMonth.setHours(0, 0, 0, 0);
+        this.missingInvoiceEndDate = lastDayOfStartMonth;
+      }
       return;
     }
 
-    if (changedField === 'start') {
-      this.missingInvoiceEndDate = this.utilityService.endDateOneMonthAfterStart(startDate, endDate);
-    } else {
+    if (startDate && endDate && startDate.getTime() > endDate.getTime()) {
       this.missingInvoiceStartDate = null;
     }
   }

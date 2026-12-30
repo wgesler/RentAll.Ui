@@ -247,7 +247,9 @@ firstDayOfMonthFromCalendarDate(calendarDate: string): string {
     }
 
     return this.http.post<InvoiceResponse[]>(`${this.controller}invoice/missing/search`, {
-      officeIds
+      officeIds,
+      startDate: request.startDate ?? null,
+      endDate: request.endDate ?? null
     }).pipe(
       map(invoices =>
         (invoices ?? []).map(inv => this.mappingService.mapInvoiceResponse(inv as unknown as Record<string, unknown>))

@@ -20,11 +20,11 @@ export class InvoiceChargeService {
 
   //#region Charge Rules
   /** Number payment badge: CC (card on file) or ACH (bank on file). A tenant invoice uses the Tenant Billing Method, otherwise the reservation's. */
-  getChargeBadge(invoice: { contactId?: string | null; reservationId?: string | null } | null | undefined, reservation: Pick<ReservationResponse, 'companyId' | 'reservationTypeId' | 'billingMethodId'> | null | undefined, tenantIncidentals: TenantIncidentalsResponse | null | undefined): InvoiceChargeBadge {
+  getChargeBadge(invoice: { contactId?: string | null; invoiceKindId?: number; reservationId?: string | null } | null | undefined, reservation: Pick<ReservationResponse, 'companyId' | 'reservationTypeId' | 'billingMethodId'> | null | undefined, tenantIncidentals: TenantIncidentalsResponse | null | undefined): InvoiceChargeBadge {
     if (!invoice?.reservationId || !reservation) {
       return null;
     }
-    const tenantContactId = getTenantInvoiceContactId({ contactId: invoice.contactId ?? '' }, reservation);
+    const tenantContactId = getTenantInvoiceContactId(invoice);
     if (!tenantContactId) {
       return isCreditCardBillingMethod(Number(reservation.billingMethodId)) ? 'CC' : null;
     }
@@ -37,8 +37,8 @@ export class InvoiceChargeService {
   }
 
   /** Who is charged: the Tenant Incidentals tenant for a tenant invoice, otherwise null (the reservation's payer). */
-  getChargeContactId(invoice: { contactId?: string | null } | null | undefined, reservation: Pick<ReservationResponse, 'companyId' | 'reservationTypeId'> | null | undefined): string | null {
-    return getTenantInvoiceContactId({ contactId: invoice?.contactId ?? '' }, reservation);
+  getChargeContactId(invoice: { contactId?: string | null; invoiceKindId?: number } | null | undefined): string | null {
+    return getTenantInvoiceContactId(invoice);
   }
 
   /** A typed amount (1,250.00 or $1250) as a 2-decimal number; 0 when it isn't a positive amount. */
@@ -68,7 +68,7 @@ export class InvoiceChargeService {
     const isAch = request.chargeBadge === 'ACH';
     const reservationCode = request.reservation?.reservationCode || '';
     // Tenant Incidentals: a tenant invoice is charged to the tenant (their card, their invoices), not the company.
-    const contactId = this.getChargeContactId(request, request.reservation);
+    const contactId = this.getChargeContactId(request);
     const dialogRef = this.dialog.open<ChargeCardDialogComponent, ChargeCardDialogData, ChargeCardDialogResult | undefined>(ChargeCardDialogComponent, {
       ...dialogConfig,
       data: { reservationId, reservationCode, suggestedAmount: Math.max(0, Number(request.dueAmount) || 0), invoiceId: request.invoiceId, isAch, contactId },

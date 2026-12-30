@@ -27,7 +27,7 @@ import { ContactResponse } from '../../../contacts/models/contact.model';
 import { ContactService } from '../../../contacts/services/contact.service';
 import { PropertyCodeResponse } from '../../../properties/models/property.model';
 import { SearchableSelectComponent } from '../../../shared/searchable-select/searchable-select.component';
-import { Currency, LedgerLineUnit, TransactionType, TransactionTypeLabels, getCurrency, getCurrencySymbol, getLedgerLineUnits } from '../../models/accounting-enum';
+import { Currency, InvoiceKind, LedgerLineUnit, TransactionType, TransactionTypeLabels, getCurrency, getCurrencySymbol, getInvoiceKinds, getLedgerLineUnits } from '../../models/accounting-enum';
 import { CostCodesResponse } from '../../models/cost-codes.model';
 import { InvoiceMonthlyDataRequest, InvoiceMonthlyDataResponse, InvoicePreviewSelection, InvoiceRequest, InvoiceResponse, LedgerLineListDisplay, LedgerLineRequest, TenantInvoiceDraft } from '../../models/invoice.model';
 import { InvoiceService } from '../../services/invoice.service';
@@ -119,6 +119,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     dueDate: string | null;
     accountingPeriod: string | null;
     notes: string | null;
+    invoiceKindId: number;
     isActive: boolean;
   } | null = null;
 
@@ -693,8 +694,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     const reservationCode = selectedReservation?.reservationCode ?? ((this.form?.get('reservationCode')?.value || '').trim() || this.invoice?.reservationCode || null);
 
     // Tenant Incidentals: a tenant invoice (preview or saved) keeps its own contact, the tenant, not the company.
-    const reservationCompanyId = (this.selectedReservationDetail?.companyId ?? selectedReservation?.companyId ?? '').trim();
-    const tenantInvoiceContactId = this.getTenantInvoiceContactId(reservationCompanyId);
+    const tenantInvoiceContactId = this.getTenantInvoiceContactId();
     if (tenantInvoiceContactId) {
       return {
         reservationId,
@@ -756,13 +756,12 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     };
   }
 
-  /** The invoice's own contact when it is a tenant invoice: a Corporate reservation's invoice whose contact isn't the company. */
-  getTenantInvoiceContactId(reservationCompanyId: string): string | null {
-    const contactId = (this.invoice?.contactId || '').trim();
-    if (!contactId || !reservationCompanyId || !this.isCorporateReservationSelected()) {
+  /** The invoice's own contact when it is a tenant invoice (InvoiceKind.TenantIncidentals). */
+  getTenantInvoiceContactId(): string | null {
+    if (Number(this.form?.get('invoiceKindId')?.value ?? this.invoice?.invoiceKindId) !== InvoiceKind.TenantIncidentals) {
       return null;
     }
-    return contactId !== reservationCompanyId ? contactId : null;
+    return (this.invoice.contactId || '').trim() || null;
   }
 
   contactHasOfficeAccess(contact: ContactResponse, officeId: number | null): boolean {
@@ -1108,6 +1107,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       totalAmount: invoicedAmount,
       paidAmount: paidAmount,
       notes: formValue.notes || null,
+      invoiceKindId: Number(formValue.invoiceKindId ?? InvoiceKind.Standard),
       isActive: formValue.isActive !== undefined ? formValue.isActive : true,
       ledgerLines: ledgerLines,
       refreshExchangeRate: !this.isAddMode && this.refreshExchangeRate
@@ -1419,6 +1419,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       contactId: draft.contactId,
       contactName: draft.contactName,
       responsibleParty: draft.contactName,
+      invoiceKindId: InvoiceKind.TenantIncidentals,
       totalAmount: draft.total,
       paidAmount: 0,
       ledgerLines: draft.ledgerLines.map((line, index) => ({
@@ -1519,6 +1520,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       paidAmount: new FormControl({ value: '0.00', disabled: true }),
       totalDue: new FormControl({ value: '0.00', disabled: true }), 
       notes: new FormControl(''),
+      invoiceKindId: new FormControl<number>(InvoiceKind.Standard),
       isActive: new FormControl(true)
     });
     
@@ -1568,6 +1570,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
         paidAmount: (this.invoice.paidAmount || 0).toFixed(2),
         totalDue: ((this.invoice.totalAmount || 0) - (this.invoice.paidAmount || 0)).toFixed(2),
         notes: this.invoice.notes || '',
+        invoiceKindId: this.invoice.invoiceKindId ?? InvoiceKind.Standard,
         isActive: this.invoice.isActive
       }, { emitEvent: false });
 
@@ -2158,6 +2161,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
     dueDate: string | null;
     accountingPeriod: string | null;
     notes: string | null;
+    invoiceKindId: number;
     isActive: boolean;
   } {
     const toDateKey = (value: any): string | null => this.utilityService.toDateOnlyJsonString(value);
@@ -2171,6 +2175,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
       dueDate: toDateKey(formValue?.dueDate),
       accountingPeriod: toDateKey(formValue?.accountingPeriod),
       notes: (formValue?.notes ?? '').trim() || null,
+      invoiceKindId: Number(formValue?.invoiceKindId ?? InvoiceKind.Standard),
       isActive: !!formValue?.isActive
     };
   }
@@ -2315,6 +2320,7 @@ export class InvoiceComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   readonly ledgerLineUnitOptions = getLedgerLineUnits();
+  readonly invoiceKindOptions = getInvoiceKinds();
 
   getLedgerQuantityDisplay(line: LedgerLineListDisplay): string {
     const quantity = Number(line.quantity);

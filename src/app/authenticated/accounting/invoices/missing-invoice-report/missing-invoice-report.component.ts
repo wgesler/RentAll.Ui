@@ -72,7 +72,7 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
   selectedRowKeys = new Set<string>();
   isAllExpanded = false;
   isCreatingInvoices = false;
-  noDataMessage = 'No missing invoices through the current month.';
+  noDataMessage = 'No missing invoices in the selected dates.';
   loadedCompanyName = '';
   destroyed = false;
 
@@ -112,8 +112,8 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
     const endDateChange = changes['endDate'];
     if ((startDateChange && !startDateChange.firstChange) || (endDateChange && !endDateChange.firstChange)) {
       this.selectedRowKeys.clear();
-      this.buildInvoicesDisplay();
-      this.markViewForCheck();
+      this.loadReport();
+      return;
     }
 
     if (changes['refreshTrigger'] && !changes['refreshTrigger'].firstChange) {
@@ -177,7 +177,7 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
 
     this.isServiceError = false;
 
-    this.invoiceService.searchMissingInvoices({ officeIds }).pipe(
+    this.invoiceService.searchMissingInvoices({ officeIds, startDate: this.startDate, endDate: this.endDate }).pipe(
       take(1),
       finalize(() => {
         this.utilityService.removeLoadItemFromSet(this.itemsToLoad$, 'missingInvoiceReport');
@@ -190,7 +190,7 @@ export class MissingInvoiceReportComponent implements OnInit, OnChanges, OnDestr
         this.expandedRowKeys.clear();
         this.selectedRowKeys.clear();
         this.isAllExpanded = false;
-        this.noDataMessage = 'No missing invoices through the current month.';
+        this.noDataMessage = 'No missing invoices in the selected dates.';
         this.buildInvoicesDisplay();
         this.markViewForCheck();
       },

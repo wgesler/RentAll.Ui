@@ -40,6 +40,15 @@
                   <mat-datepicker #accountingPeriodPicker></mat-datepicker>
                 </mat-form-field>
 
+                <mat-form-field appearance="outline" class="col-span-1">
+                  <mat-label>Kind</mat-label>
+                  <mat-select formControlName="invoiceKindId">
+                    @for (option of invoiceKindOptions; track option.value) {
+                      <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
                 @if (isAddMode) {
                   <mat-form-field appearance="outline" class="col-span-1">
                     <mat-label>Start Date</mat-label>

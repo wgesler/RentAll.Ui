@@ -211,7 +211,7 @@ export class InvoiceDocumentService {
       switchMap(data => this.emailHtmlService.getEmailHtml(data.office?.officeId).pipe(take(1), map(emailHtml => ({ data, emailHtml })))),
       switchMap(({ data, emailHtml }) => {
         // Tenant Incidentals: a tenant invoice goes to the tenant, with the Tenant Invoice template.
-        const tenantContactId = getTenantInvoiceContactId(data.invoice, data.reservation);
+        const tenantContactId = getTenantInvoiceContactId(data.invoice);
         const reservationContactId = tenantContactId ?? this.getPrimaryReservationContactId(data.reservation);
         const contact = reservationContactId
           ? data.contacts.find(item => item.contactId === reservationContactId) ?? null
@@ -432,7 +432,7 @@ buildPrintContext(
 
 /** Tenant invoices: the Tenant Billing Method, when the invoice's contact is the reservation's Tenant Incidentals tenant. */
 loadTenantBillingMethodId(invoice: InvoiceResponse, reservation: ReservationResponse): Observable<number | null> {
-    const tenantContactId = getTenantInvoiceContactId(invoice, reservation);
+    const tenantContactId = getTenantInvoiceContactId(invoice);
     if (!tenantContactId || !reservation?.reservationId) {
       return of(null);
     }

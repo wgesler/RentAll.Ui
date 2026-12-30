@@ -4,8 +4,8 @@ import { FormatterService } from '../../../services/formatter-service';
 import { UtilityService } from '../../../services/utility.service';
 import { ContactResponse } from '../../contacts/models/contact.model';
 import { AccountingOfficeResponse } from '../../organizations/models/accounting-office.model';
-import { BillingMethod, ReservationType, getBillingMethod, isCreditCardBillingMethod } from '../../reservations/models/reservation-enum';
-import { Currency, LedgerLineUnit, TransactionType, getCurrency } from '../models/accounting-enum';
+import { BillingMethod, getBillingMethod, isCreditCardBillingMethod } from '../../reservations/models/reservation-enum';
+import { Currency, InvoiceKind, LedgerLineUnit, TransactionType, getCurrency } from '../models/accounting-enum';
 import { InvoiceResponse, LedgerLineResponse } from '../models/invoice.model';
 import { InvoicePrintContext } from '../models/invoice-print-context.model';
 
@@ -611,11 +611,9 @@ export class InvoiceHtmlBuilderService {
     };
   }
 
-  /** Tenant Incidentals: on a Corporate reservation, an invoice addressed to anyone but the company is the tenant's. */
+  /** Tenant Incidentals: the invoice's kind says it is the tenant's (InvoiceKind.TenantIncidentals). */
   isTenantInvoice(ctx: InvoicePrintContext): boolean {
-    const contactId = (ctx.invoice?.contactId || '').trim().toLowerCase();
-    const companyId = (ctx.reservation?.companyId || '').trim().toLowerCase();
-    return Number(ctx.reservation?.reservationTypeId) === ReservationType.Corporate && !!contactId && !!companyId && contactId !== companyId;
+    return ctx.invoice?.invoiceKindId === InvoiceKind.TenantIncidentals;
   }
 
   /** The tenant's invoice: Client is the tenant contact (name and address), not the company. */

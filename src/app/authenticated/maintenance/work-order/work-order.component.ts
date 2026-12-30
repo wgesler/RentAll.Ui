@@ -23,6 +23,7 @@ import { PropertyAgreementService } from '../../properties/services/property-agr
 import { ReservationListResponse } from '../../reservations/models/reservation-model';
 import { ReservationService } from '../../reservations/services/reservation.service';
 import { InvoiceRequest, LedgerLineRequest } from '../../accounting/models/invoice.model';
+import { InvoiceKind } from '../../accounting/models/accounting-enum';
 import { ChartOfAccountsService } from '../../accounting/services/chart-of-accounts.service';
 import { ChartOfAccountResponse } from '../../accounting/models/chart-of-accounts.model';
 import { CostCodesService } from '../../accounting/services/cost-codes.service';
@@ -658,6 +659,7 @@ onWorkOrderIdChanged(): void {
       totalAmount: roundedTotalAmount,
       paidAmount: 0,
       notes: `Generated from Work Order ${workOrderRef}`,
+      invoiceKindId: InvoiceKind.WorkOrder,
       isActive: true,
       // Work order totals come from bills and labor in USD; a foreign reservation's invoice shows them in its currency.
       amountsInUsd: true,

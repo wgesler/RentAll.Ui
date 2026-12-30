@@ -572,7 +572,7 @@ initializeInvoicePreview(): void {
 
   /** Tenant invoices: the Tenant Billing Method, when the invoice's contact is the reservation's Tenant Incidentals tenant. */
   loadTenantBillingMethodId(): Observable<number | null> {
-    const tenantContactId = getTenantInvoiceContactId(this.selectedInvoice, this.selectedReservation);
+    const tenantContactId = getTenantInvoiceContactId(this.selectedInvoice);
     if (!tenantContactId || !this.selectedReservation?.reservationId) {
       return of(null);
     }
@@ -901,7 +901,7 @@ initializeInvoicePreview(): void {
 
   override async onEmail(): Promise<void> {
     // Tenant Incidentals: a tenant invoice goes to the tenant, with the Tenant Invoice template.
-    const tenantContactId = getTenantInvoiceContactId(this.selectedInvoice, this.selectedReservation);
+    const tenantContactId = getTenantInvoiceContactId(this.selectedInvoice);
     const recipient = tenantContactId ? (this.contacts.find(c => c.contactId === tenantContactId) ?? null) : this.contact;
     const isCompany = !tenantContactId && recipient?.entityTypeId === EntityType.Company;
     const toEmail = isCompany ? recipient?.companyEmail : recipient?.email;

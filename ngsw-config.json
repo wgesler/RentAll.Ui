@@ -11,7 +11,10 @@
           "/index.html",
           "/manifest.webmanifest",
           "/*.css",
-          "/*.js"
+          "/*.js",
+          "/assets/images/login-backdrop-rentall-exchange.png",
+          "/assets/images/RentAll_TwoHouses_NoCardinal_Transparent.png",
+          "/assets/fonts/*.woff2"
         ]
       }
     },
