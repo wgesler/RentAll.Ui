@@ -1,3 +1,10 @@
 {
-  "build": "local-dev"
+  "version": "local",
+  "build": "2026-12-30T18:12:12.701Z",
+  "commit": "local",
+  "shortCommit": "local",
+  "branch": "local",
+  "workflow": "local",
+  "buildNumber": "local",
+  "environment": "local"
 }
